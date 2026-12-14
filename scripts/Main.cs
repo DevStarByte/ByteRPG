@@ -2,33 +2,64 @@ using Godot;
 
 namespace ByteRPG;
 
+/// Root: shows the menu, starts and ends game sessions. Command-line flags after `--` skip the menu (used by tests).
 public partial class Main : Node3D
 {
+    Menu? _menu;
+    Game? _game;
+
     public override void _Ready()
     {
         GD.Print("ByteRPG ready");
         Inputs.Setup();
-        AddChild(new World());
-        var cam = new FollowCam();
-        var player = new Player { Position = World.Spawn, Cam = cam };
-        AddChild(player);
-        AddChild(cam);
-        cam.Target = player;
-        cam.GlobalPosition = player.GlobalPosition;
-        DebugArgs(player);
+        var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--solo") ? "solo" : null;
+        if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt()).Valid(), Arg("--join", "127.0.0.1"));
+        else BackToMenu("");
+        DebugArgs();
     }
 
-    /// Debug flags after `--`: `--walk` holds forward, `--shot out.png` saves a frame after 1.5s and quits.
-    async void DebugArgs(Player player)
+    public void StartGame(string mode, string name, Look look, string ip)
     {
-        var args = OS.GetCmdlineUserArgs();
-        if (System.Array.IndexOf(args, "--walk") >= 0) Input.ActionPress("move_forward");
-        var i = System.Array.IndexOf(args, "--shot");
-        if (i < 0 || i + 1 >= args.Length) return;
-        var start = player.GlobalPosition;
-        await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
-        GD.Print($"moved {start} -> {player.GlobalPosition}");
-        GetViewport().GetTexture().GetImage().SavePng(args[i + 1]);
+        _menu?.QueueFree();
+        _menu = null;
+        _game = new Game { Name = "Game" };
+        AddChild(_game);
+        var err = _game.Begin(mode, name, look, ip);
+        if (err != null) BackToMenu(err);
+    }
+
+    public void BackToMenu(string status)
+    {
+        if (status != "") GD.Print($"menu: {status}");
+        Multiplayer.MultiplayerPeer?.Close();
+        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+        _game?.QueueFree();
+        _game = null;
+        _menu?.QueueFree();
+        _menu = new Menu { Status = status, Start = StartGame };
+        AddChild(_menu);
+        _menu.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    }
+
+    static bool Has(string flag) => System.Array.IndexOf(OS.GetCmdlineUserArgs(), flag) >= 0;
+
+    static string Arg(string flag, string def)
+    {
+        var a = OS.GetCmdlineUserArgs();
+        var i = System.Array.IndexOf(a, flag);
+        return i >= 0 && i + 1 < a.Length && !a[i + 1].StartsWith("--") ? a[i + 1] : def;
+    }
+
+    /// `--walk` holds forward, `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
+    async void DebugArgs()
+    {
+        if (Has("--walk")) Input.ActionPress("move_forward");
+        if (Has("--quit-in")) GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () => GetTree().Quit();
+        if (!Has("--shot")) return;
+        await ToSignal(GetTree().CreateTimer(Arg("--shot-delay", "1.5").ToFloat()), SceneTreeTimer.SignalName.Timeout);
+        foreach (var n in GetTree().GetNodesInGroup("players"))
+            if (n is Player p) GD.Print($"pos {p.PlayerName}: {p.GlobalPosition.Snapped(Vector3.One * 0.1f)} rot {p.Chibi.RotationDegrees.Y:0}");
+        GetViewport().GetTexture().GetImage().SavePng(Arg("--shot", "shot.png"));
         GetTree().Quit();
     }
 }

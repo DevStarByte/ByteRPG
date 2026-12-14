@@ -17,7 +17,8 @@
 ## Milestone 1: first playable
 - Pixel renderer: low-res viewport, toon shader, outline shader, pastel palette
 - Placeholder chibi built in code: big round head, small body, eyes, a pastel color you pick
-- Main menu with name, color, and Solo / Host / Join (IP)
+- Main menu and character creator: name, species (bear, bunny, cat, pup), color, hat, class, live 3D preview; Solo / Host / Join (IP)
+- Classes: Guardian (sword, tanky), Mage (ranged bolts), Ranger (bow, fast), Healer (heals friends)
 - One cozy starting area: grass, paths, houses, trees, a fountain
 - Walk with WASD or a stick, third-person camera, friends' movement smoothed
 - Name tags and a simple chat
@@ -41,7 +42,7 @@
 
 ## Milestone 3: RPG layer and world
 - XP, levels and stats; drops, inventory and equipment
-- Character customizing: hair, hats, outfits and colors made from swappable low-poly parts
+- More customizing: outfits, more hats and species, unlockable cosmetics
 - A pet companion that follows you, can be dressed up, and helps a little in fights
 - More areas (meadow, forest, cave) and a boss; enemies get stronger as more players join
 - Day/night cycle and weather (sunsets, rain, cherry-blossom wind)
