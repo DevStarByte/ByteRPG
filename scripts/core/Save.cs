@@ -9,7 +9,7 @@ namespace ByteRPG;
 public record CharacterSave(string Name, int[] Look, int Level, int Xp, Dictionary<string, int> Bag, Dictionary<string, string> Gear);
 
 /// The host's world: story progress, home furniture and where the party was.
-public record WorldSave(Dictionary<string, int> Vars, List<FurnitureSave> Furniture, string Level, List<HouseSave>? Houses = null, Dictionary<string, string>? Spouses = null);
+public record WorldSave(Dictionary<string, int> Vars, List<FurnitureSave> Furniture, string Level, List<HouseSave>? Houses = null, Dictionary<string, string>? Spouses = null, Dictionary<string, string>? Sweethearts = null);
 public record HouseSave(int Plot, string Owner, int Wall, int Roof, int Door, bool Round, string? Wallpaper = null, string? Floor = null, int Tier = 0);
 public record FurnitureSave(string Item, float X, float Y, float Z, float Rot, string Level = "res://levels/Town.tscn", string? Placer = null);
 

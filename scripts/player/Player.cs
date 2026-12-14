@@ -56,7 +56,8 @@ public partial class Player : CharacterBody3D
 
     static Label3D Tag(string text, float y, Color color) => new()
     {
-        Text = text, Position = Vector3.Up * y, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8,
+        Font = Ui.Display, // the pop font also has the ♡/♥ used for sweethearts and spouses
+        Text = text, Position = Vector3.Up * y, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 18, OutlineSize = 6,
         PixelSize = 0.01f, Modulate = color, OutlineModulate = Toon.Ink, NoDepthTest = true,
     };
 
@@ -64,7 +65,7 @@ public partial class Player : CharacterBody3D
     Label3D _tag = null!;
 
     /// Married players get a heart next to their name.
-    public void RefreshTag(bool married) => _tag.Text = married ? $"{PlayerName} <3" : PlayerName;
+    public void RefreshTag(string heart) => _tag.Text = heart == "" ? PlayerName : $"{PlayerName} {heart}";
 
     /// Speech bubble above the head for a few seconds.
     public void Say(string text)

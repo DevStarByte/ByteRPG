@@ -52,7 +52,7 @@ public partial class HouseUi : CanvasLayer
         else _rows.AddChild(new Label { Text = "Your house is fully expanded." });
         var game = Houses.GetParent<Game>();
         var myName = game.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var mr) ? mr.Name : "";
-        if (game.Marriage.SpouseOf(myName) is { } partner)
+        if ((game.Marriage.SpouseOf(myName) ?? game.Marriage.SweetheartOf(myName)) is { } partner)
         {
             var sep = new Button { Text = $"Separate from {partner}" };
             sep.Pressed += () =>

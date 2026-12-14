@@ -339,7 +339,8 @@ public partial class Main : Node3D
             var other = _game?.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
             if (me == null || other == null) return;
             me.GlobalPosition = other.GlobalPosition + new Vector3(1.2f, 0, 0);
-            GetTree().CreateTimer(0.4).Timeout += () => _game!.Loot.RequestUse("pendant");
+            GetTree().CreateTimer(0.4).Timeout += () => _game!.Loot.RequestUse("bouquet");
+            GetTree().CreateTimer(1.4).Timeout += () => _game!.Loot.RequestUse("pendant");
         };
         if (Has("--accept")) GetTree().CreateTimer(1).Timeout += async () =>
         {

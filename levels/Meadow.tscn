@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/FlowerPatch.cs" id="FlowerPatch"]
 [ext_resource type="Script" path="res://scripts/world/FishingSpot.cs" id="FishingSpot"]
 [ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
 [ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
@@ -266,3 +267,43 @@ NpcId = "pip"
 [node name="Pond" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 9)
 script = ExtResource("FishingSpot")
+
+[node name="Flowers0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.48, 0, 1.77)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.20, 0, 4.16)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.03, 0, -17.38)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.47, 0, 13.50)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.63, 0, -10.63)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.83, 0, -1.19)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.46, 0, -0.95)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers7" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.56, 0, -13.98)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers8" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, 9.65)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers9" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.86, 0, -17.44)
+script = ExtResource("FlowerPatch")

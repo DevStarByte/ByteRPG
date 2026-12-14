@@ -4,27 +4,33 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Opt-in player marriage. Offer a Promise Pendant to someone next to you; they choose "Say yes!" or "Not now".
-/// Married players share one house (both can decorate, paint and expand it) and get a heart by their names.
-/// Spouses are kept by character name on the host and saved with the world.
+/// Opt-in relationships between players, in two steps, each needing a special item given to someone next to you:
+/// a Bouquet makes you sweethearts (♡), then a Promise Pendant (sweethearts only) gets you married (♥).
+/// The other player always chooses; nothing happens without a yes. Married players share one house.
+/// Kept by character name on the host and saved with the world.
 public partial class Marriage : CanvasLayer
 {
     public const float Range = 3.5f;
-    public readonly Dictionary<string, string> Spouses = new(); // everyone: name -> partner's name (both directions)
-    readonly Dictionary<long, long> _offers = new();             // host: target peer -> proposer peer
-    long _from;                                                  // local: who is proposing to me
+    public readonly Dictionary<string, string> Spouses = new();     // everyone: name -> partner (both directions)
+    public readonly Dictionary<string, string> Sweethearts = new(); // everyone: name -> sweetheart (both directions)
+    readonly Dictionary<long, (long From, string Item)> _offers = new(); // host: target peer -> offer
+    long _from;
+    string _item = "";
     PanelContainer _popup = null!;
     Label _question = null!;
+    StickerTab _tab = null!;
+    Button _yes = null!;
     Game G => GetParent<Game>();
 
     public string? SpouseOf(string name) => Spouses.GetValueOrDefault(name);
+    public string? SweetheartOf(string name) => Sweethearts.GetValueOrDefault(name);
 
     public override void _Ready()
     {
         _popup = new PanelContainer { Position = new Vector2(130, 70), Size = new Vector2(220, 80), Visible = false, Theme = Ui.Cute(10) };
         _popup.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_popup);
-        StickerTab.For(_popup, "A proposal", Ui.Bubblegum);
+        _tab = StickerTab.For(_popup, "", Ui.Bubblegum);
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 4);
         _popup.AddChild(col);
@@ -33,41 +39,51 @@ public partial class Marriage : CanvasLayer
         col.AddChild(_question);
         var row = new HBoxContainer();
         col.AddChild(row);
-        var yes = new Button { Text = "Say yes!", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        yes.Pressed += () => Answer(true);
+        _yes = new Button { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _yes.Pressed += () => Answer(true);
         var no = new Button { Text = "Not now", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         no.Pressed += () => Answer(false);
-        row.AddChild(yes);
+        row.AddChild(_yes);
         row.AddChild(no);
     }
 
     long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
     Player? P(long id) => G.Players.GetNodeOrNull<Player>(id.ToString());
 
-    /// Host: someone used a Promise Pendant from their bag.
-    public void Propose(long from)
+    /// Host: someone used a Bouquet or Promise Pendant from their bag.
+    public void Offer(long from, string item)
     {
         if (!G.Roster.TryGetValue(from, out var me) || P(from) is not { } p) return;
-        if (SpouseOf(me.Name) != null) { Tell(from, "You're already married."); return; }
         var target = G.Players.GetChildren().OfType<Player>().Where(o => o != p && o.GlobalPosition.DistanceTo(p.GlobalPosition) < Range)
             .OrderBy(o => o.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault();
-        if (target == null) { Tell(from, "Stand next to someone to offer them the pendant."); return; }
-        if (SpouseOf(target.PlayerName) != null) { Tell(from, $"{target.PlayerName} is already married."); return; }
-        _offers[target.PeerId] = from;
-        RpcId(target.PeerId, nameof(Ask), from, me.Name);
-        Tell(from, $"You offered {target.PlayerName} your Promise Pendant...");
+        var why =
+            SpouseOf(me.Name) != null ? "You're already married." :
+            target == null ? "Stand next to someone to give it to them." :
+            SpouseOf(target.PlayerName) != null ? $"{target.PlayerName} is already married." :
+            item == "bouquet" && SweetheartOf(me.Name) is { } s1 ? (s1 == target.PlayerName ? "You're already sweethearts!" : $"You're already sweethearts with {s1}.") :
+            item == "bouquet" && SweetheartOf(target.PlayerName) != null ? $"{target.PlayerName} already has a sweetheart." :
+            item == "pendant" && SweetheartOf(me.Name) != target.PlayerName ? $"Give {target.PlayerName} a Bouquet first: only sweethearts can propose." :
+            null;
+        if (why != null) { Tell(from, why); return; }
+        _offers[target!.PeerId] = (from, item);
+        RpcId(target.PeerId, nameof(Ask), from, me.Name, item);
+        Tell(from, item == "bouquet" ? $"You gave {target.PlayerName} a Bouquet..." : $"You offered {target.PlayerName} your Promise Pendant...");
     }
 
     void Tell(long id, string text) => RpcId(id, nameof(Note), text);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Note(string text) => G.Chat.Add(text, Ui.Bubblegum.Lightened(0.2f));
+    void Note(string text) { G.Chat.Add(text, Ui.Bubblegum.Lightened(0.2f)); GD.Print($"note: {text}"); }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Ask(long from, string name)
+    void Ask(long from, string name, string item)
     {
-        _from = from;
-        _question.Text = $"{name} offers you a Promise Pendant. Do you want to marry {name} and share a home?";
+        (_from, _item) = (from, item);
+        _tab.Text = item == "bouquet" ? "A bouquet!" : "A proposal";
+        _question.Text = item == "bouquet"
+            ? $"{name} gives you a Bouquet. Do you want to be sweethearts?"
+            : $"{name} offers you a Promise Pendant. Do you want to marry {name} and share a home?";
+        _yes.Text = item == "bouquet" ? "Yes!" : "Say yes!";
         _popup.Visible = true;
         _popup.ResetSize();
     }
@@ -75,59 +91,84 @@ public partial class Marriage : CanvasLayer
     public void Answer(bool yes)
     {
         _popup.Visible = false;
-        if (_from != 0) RpcId(1, nameof(Reply), _from, yes);
+        if (_from != 0) RpcId(1, nameof(Reply), _from, _item, yes);
         _from = 0;
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Reply(long from, bool yes)
+    void Reply(long from, string item, bool yes)
     {
         var me = Sender();
-        if (!Multiplayer.IsServer() || !_offers.Remove(me, out var asked) || asked != from) return;
-        if (!G.Roster.TryGetValue(from, out var a) || !G.Roster.TryGetValue(me, out var b)) return;
+        if (!Multiplayer.IsServer() || !_offers.Remove(me, out var offer) || offer.From != from || offer.Item != item) return;
+        if (!G.Roster.TryGetValue(from, out var a) || !G.Roster.TryGetValue(me, out var b) || G.Loot.Count(from, item) <= 0) return;
         if (!yes) { Tell(from, $"{b.Name} said \"not now\"."); return; }
-        if (G.Loot.Count(from, "pendant") <= 0 || SpouseOf(a.Name) != null || SpouseOf(b.Name) != null) return;
-        G.Loot.AddItem(from, "pendant", -1);
+        G.Loot.AddItem(from, item, -1);
+        if (item == "bouquet")
+        {
+            if (SweetheartOf(a.Name) != null || SweetheartOf(b.Name) != null) return;
+            Rpc(nameof(SetPair), "sweet", a.Name, b.Name);
+            Rpc(nameof(Celebrate), from, me, $"{a.Name} and {b.Name} are sweethearts now~", 1);
+            return;
+        }
+        if (SpouseOf(a.Name) != null || SpouseOf(b.Name) != null || SweetheartOf(a.Name) != b.Name) return;
         G.Houses.MergeForWedding(a.Name, b.Name, me);
-        Rpc(nameof(SetSpouses), a.Name, b.Name);
-        Rpc(nameof(Wedding), from, me, a.Name, b.Name);
+        Rpc(nameof(SetPair), "sweet", a.Name, "");
+        Rpc(nameof(SetPair), "spouse", a.Name, b.Name);
+        Rpc(nameof(Celebrate), from, me, $"{a.Name} and {b.Name} just got married! Congratulations~", 4);
+        GD.Print($"married: {a.Name} + {b.Name}");
     }
 
+    /// kind "spouse" or "sweet"; b == "" removes a's pair.
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void SetSpouses(string a, string b)
+    void SetPair(string kind, string a, string b)
     {
-        if (b == "") { if (Spouses.Remove(a, out var old)) Spouses.Remove(old); }
-        else { Spouses[a] = b; Spouses[b] = a; }
-        foreach (var p in G.Players.GetChildren().OfType<Player>()) p.RefreshTag(SpouseOf(p.PlayerName) != null);
-        GD.Print($"spouses now: {string.Join(", ", Spouses.Select(x => $"{x.Key}->{x.Value}"))}; my house: {G.Houses.Mine?.ToString() ?? "none"}");
+        var d = kind == "spouse" ? Spouses : Sweethearts;
+        if (b == "") { if (d.Remove(a, out var old)) d.Remove(old); }
+        else { d[a] = b; d[b] = a; }
+        foreach (var p in G.Players.GetChildren().OfType<Player>()) RefreshTag(p);
+        GD.Print($"{kind}: {string.Join(", ", d.Select(x => $"{x.Key}->{x.Value}"))}; my house: {G.Houses.Mine?.ToString() ?? "none"}");
     }
 
+    public void RefreshTag(Player p) => p.RefreshTag(SpouseOf(p.PlayerName) != null ? "♥" : SweetheartOf(p.PlayerName) != null ? "♡" : "");
+
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Wedding(long a, long b, string nameA, string nameB)
+    void Celebrate(long a, long b, string text, int bursts)
     {
-        G.Chat.Add($"{nameA} and {nameB} just got married! Congratulations~", Ui.Bubblegum);
-        GD.Print($"married: {nameA} + {nameB}");
+        G.Chat.Add(text, Ui.Bubblegum);
+        GD.Print(text);
         foreach (var p in new[] { P(a), P(b) }.OfType<Player>())
-            for (var i = 0; i < 4; i++)
-            {
+        {
+            for (var i = 0; i < bursts; i++)
                 Fx.Stars(G, p.GlobalPosition + new Vector3(Mathf.Cos(i * 1.6f), 1.2f, Mathf.Sin(i * 1.6f)), i % 2 == 0 ? Toon.Pink : Toon.Butter);
-                p.Say("<3");
-            }
+            p.Say("<3");
+        }
     }
 
-    /// Local: "Separate" at the mailbox.
+    /// Local: "Separate" at the mailbox (ends a marriage or a sweetheart pair).
     public void RequestSeparate() => RpcId(1, nameof(Separate));
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Separate()
     {
-        if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(Sender(), out var r) || SpouseOf(r.Name) is not { } partner) return;
-        G.Houses.SplitAfterSeparation(r.Name, partner);
-        Rpc(nameof(SetSpouses), r.Name, "");
+        if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(Sender(), out var r)) return;
+        var partner = SpouseOf(r.Name) ?? SweetheartOf(r.Name);
+        if (partner == null) return;
+        if (SpouseOf(r.Name) != null) G.Houses.SplitAfterSeparation(r.Name, partner);
+        Rpc(nameof(SetPair), "spouse", r.Name, "");
+        Rpc(nameof(SetPair), "sweet", r.Name, "");
         Rpc(nameof(Note), $"{r.Name} and {partner} went their separate ways.");
     }
 
-    /// Host: send spouses to everyone (joiners, world load).
-    public void SyncAll() { foreach (var (a, b) in Spouses.Where(x => string.CompareOrdinal(x.Key, x.Value) < 0)) Rpc(nameof(SetSpouses), a, b); }
-    public void Import(Dictionary<string, string> s) { foreach (var (a, b) in s) Spouses[a] = b; }
+    /// Host: send pairs to everyone (joiners, world load).
+    public void SyncAll()
+    {
+        foreach (var (kind, d) in new[] { ("spouse", Spouses), ("sweet", Sweethearts) })
+            foreach (var (a, b) in d.Where(x => string.CompareOrdinal(x.Key, x.Value) < 0)) Rpc(nameof(SetPair), kind, a, b);
+    }
+
+    public void Import(Dictionary<string, string> spouses, Dictionary<string, string> sweethearts)
+    {
+        foreach (var (a, b) in spouses) Spouses[a] = b;
+        foreach (var (a, b) in sweethearts) Sweethearts[a] = b;
+    }
 }

@@ -179,9 +179,9 @@ public partial class Loot : Node3D
             AddItem(id, item, 1);
         }
         else if (Count(id, item) <= 0) return;
-        else if (item == "pendant")
+        else if (item is "pendant" or "bouquet")
         {
-            G.Marriage.Propose(id);
+            G.Marriage.Offer(id, item);
             return;
         }
         else if (def.Slot is "wallpaper" or "floor")

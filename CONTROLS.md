@@ -78,7 +78,10 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Trading:** press T next to a friend; they press T back. Both add items and press Confirm. Any change resets both confirmations.
 - **Duels:** press G next to a friend; they press G back. Only you two can hit each other. At 1 HP you lose (no one gets downed) and both heal fully.
 
-- **Marriage:** craft a Promise Pendant at the workbench (golden fish, 2 crystal shards, 2 berries), stand next to someone and click it in your bag. They choose "Say yes!" or "Not now". Married players share one house: both can decorate, paint and expand it, and their names get a heart. If you both had a house, the proposer's house becomes the shared one and the other's furniture goes back to their bag. "Separate" at the mailbox ends it (press twice); the house stays with whoever built it.
+- **Sweethearts and marriage:** it takes two special gifts, and the other player always decides.
+  1. Pick flowers from flower patches (meadow and town) and make a **Bouquet** (4 flowers) at the workbench. Give it to someone next to you by clicking it in your bag. If they say "Yes!", you're sweethearts (♡ by your names).
+  2. Sweethearts can propose with a **Promise Pendant** (golden fish, 2 crystal shards, 2 berries). If they say yes, you're married (♥): you share one house, and both can decorate, paint and expand it. If you both had a house, the proposer's becomes the shared one and the other's furniture goes back to their bag.
+  - "Separate" at the mailbox ends it (press twice); the house stays with whoever built it.
 
 ## The world
 
