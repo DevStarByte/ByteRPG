@@ -176,6 +176,7 @@ public partial class Main : Node3D
             GetTree().CreateTimer(0.3).Timeout += () => _game!.RequestRevive(1);
         };
         if (Has("--emote")) GetTree().CreateTimer(2.5).Timeout += () => _game?.SendEmote(1);
+        if (Has("--furnish")) GetTree().CreateTimer(2).Timeout += () => { if (Multiplayer.IsServer()) _game?.Home.DebugFurnish(); };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

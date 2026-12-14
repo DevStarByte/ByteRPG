@@ -131,6 +131,9 @@ public partial class Loot : Node3D
         if (id == Multiplayer.GetUniqueId()) G.Chat.Add($"Yum! {(dmg > 0 ? $"+{dmg:P0} damage " : "")}{(speed > 0 ? $"+{speed:P0} speed " : "")}for {secs}s", Toon.Peach);
     }
 
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Hint(string text) => G.Chat.Add(text, Toon.Ink.Lightened(0.5f));
+
     public void RequestCraft(string recipe) => RpcId(1, nameof(Craft), recipe);
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -167,6 +170,12 @@ public partial class Loot : Node3D
             AddItem(id, item, 1);
         }
         else if (Count(id, item) <= 0) return;
+        else if (def.Slot == "furniture")
+        {
+            if (G.Home.Place(id, item)) AddItem(id, item, -1);
+            else RpcId(id, nameof(Hint), "Stand inside Our Home (east of the plaza) to place furniture.");
+            return;
+        }
         else if (def.Slot != "")
         {
             if (gear.TryGetValue(def.Slot, out var old)) AddItem(id, old, 1);

@@ -19,6 +19,7 @@ public partial class Game : Node3D
     public readonly Fishing Fishing = new() { Name = "Fishing" };
     public CraftUi Craft = null!;
     public readonly Trade Trade = new() { Name = "Trade" };
+    public readonly Home Home = new() { Name = "Home" };
     public readonly World World = new();
     public FollowCam Cam => _cam;
     public readonly Dictionary<long, int> Hp = new();
@@ -69,6 +70,7 @@ public partial class Game : Node3D
         AddChild(new Interact());
         AddChild(Craft = new CraftUi { Loot = Loot });
         AddChild(Trade);
+        AddChild(Home);
         AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
@@ -149,6 +151,8 @@ public partial class Game : Node3D
     {
         World.Load(path);
         Slimes.ResetLevel();
+        Home.ClearViews();
+        if (Multiplayer.IsServer()) Home.CallDeferred(Home.MethodName.SyncAll); // after the new level's HomePlot is in the tree
         if (Multiplayer.IsServer()) Loot.ClearDrops();
         var i = 0;
         foreach (var p in Players.GetChildren().Cast<Player>())
@@ -304,6 +308,7 @@ public partial class Game : Node3D
             foreach (var id in ids) { Rpc(nameof(SetLevel), id, Levels[id].Lv, Levels[id].Xp, false); Rpc(nameof(SetHp), id, Hp[id], 0); }
             Story.PushVars();
             Loot.SyncAll();
+        Home.SyncAll();
             Sky.Push();
         }
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());
