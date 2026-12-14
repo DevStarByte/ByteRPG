@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace ByteRPG;
@@ -9,7 +10,9 @@ public partial class Chibi : Node3D
     public Look Look;
     public bool Walking;
     Node3D _rig = null!;
-    double _t;
+    double _t, _blinkIn = 2, _blink;
+    readonly List<MeshInstance3D> _feet = new(), _arms = new(), _eyes = new();
+    CpuParticles3D? _dust;
 
     public Chibi() { }
     public Chibi(Look look) => Look = look;
@@ -28,8 +31,8 @@ public partial class Chibi : Node3D
         Toon.Add(_rig, new CapsuleMesh { Radius = 0.26f, Height = 0.7f, RadialSegments = 10, Rings = 2 }, c, new Vector3(0, 0.42f, 0));
         foreach (var s in new[] { -1, 1 })
         {
-            Toon.Add(_rig, Ball(0.12f), Toon.Ink.Lightened(0.35f), new Vector3(s * 0.12f, 0.08f, -0.04f));
-            Toon.Add(_rig, Ball(0.1f), c, new Vector3(s * 0.3f, 0.45f, 0));
+            _feet.Add(Toon.Add(_rig, Ball(0.12f), Toon.Ink.Lightened(0.35f), new Vector3(s * 0.12f, 0.08f, -0.04f)));
+            _arms.Add(Toon.Add(_rig, Ball(0.1f), c, new Vector3(s * 0.3f, 0.45f, 0)));
         }
         var head = new Node3D { Position = new Vector3(0, 1.02f, 0) };
         _rig.AddChild(head);
@@ -38,6 +41,7 @@ public partial class Chibi : Node3D
         {
             Ear(head, s, c);
             var eye = Toon.Add(head, Ball(0.075f), Toon.Ink, new Vector3(s * 0.16f, -0.02f, -0.39f), false);
+            _eyes.Add(eye);
             eye.Scale = new Vector3(1, 1.3f, 0.5f);
             Toon.Add(head, Ball(0.025f), Colors.White, new Vector3(s * 0.16f + 0.02f, 0.02f, -0.43f), false);
             var cheek = Toon.Add(head, Ball(0.06f), new Color("#ff8fb8"), new Vector3(s * 0.27f, -0.14f, -0.33f), false);
@@ -167,6 +171,36 @@ public partial class Chibi : Node3D
         }
     }
 
+    /// Steps, arm swing, blinking and dust puffs. Purely local, so it costs no network traffic.
+    void Animate(double delta)
+    {
+        if (_feet.Count == 2)
+        {
+            var step = Walking ? Mathf.Sin((float)_t) : 0;
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i == 0 ? 1 : -1;
+                _feet[i].Position = _feet[i].Position with { Z = -0.04f + step * side * 0.12f, Y = 0.08f + Mathf.Max(0, step * side) * 0.06f };
+                _arms[i].Position = _arms[i].Position with { Z = -step * side * 0.1f };
+            }
+        }
+        if ((_blinkIn -= delta) <= 0) { _blink = 0.12; _blinkIn = GD.RandRange(2.0, 5.0); }
+        _blink -= delta;
+        foreach (var e in _eyes) e.Scale = e.Scale with { Y = _blink > 0 ? 0.15f : 1.3f };
+        if (_dust == null && !Engine.IsEditorHint() && IsInsideTree() && GetParent() is Player)
+        {
+            _dust = new CpuParticles3D
+            {
+                Amount = 8, Lifetime = 0.5, Emitting = false, Position = new Vector3(0, 0.05f, 0.1f), Direction = Vector3.Up, Spread = 60,
+                InitialVelocityMin = 0.4f, InitialVelocityMax = 0.9f, Gravity = new Vector3(0, -1, 0), ScaleAmountMin = 0.6f, ScaleAmountMax = 1.2f,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Mesh = new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 3, Material = new StandardMaterial3D { AlbedoColor = new Color(1, 1, 1, 0.6f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } },
+            };
+            AddChild(_dust);
+        }
+        if (_dust != null) _dust.Emitting = Walking;
+    }
+
     /// Quick forward lunge used for every class attack.
     public void Swing()
     {
@@ -184,6 +218,7 @@ public partial class Chibi : Node3D
 
     public override void _Process(double delta)
     {
+        Animate(delta);
         // little hop while walking, gentle breathing while idle
         _t += delta * (Walking ? 12 : 2.5);
         _rig.Position = new Vector3(0, Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0, 0);
