@@ -10,6 +10,8 @@ public partial class Main : Node3D
     /// Set when a level was started directly with F6 in the editor; skips the menu and plays it solo.
     public static string? StartLevel;
     Menu? _menu;
+    TitleScreen? _title;
+    MenuBackdrop? _backdrop;
     Game? _game;
 
     public override void _Ready()
@@ -36,6 +38,10 @@ public partial class Main : Node3D
     {
         _menu?.QueueFree();
         _menu = null;
+        _title?.QueueFree();
+        _title = null;
+        _backdrop?.QueueFree();
+        _backdrop = null;
         _game = new Game { Name = "Game" };
         AddChild(_game);
         var err = _game.Begin(mode, name, look, ip);
@@ -49,8 +55,25 @@ public partial class Main : Node3D
         Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
         _game?.QueueFree();
         _game = null;
+        if (_backdrop == null) AddChild(_backdrop = new MenuBackdrop());
+        if (status == "" && !Has("--creator")) ShowTitle(); else ShowCreator(status); // errors go straight to the creator
+    }
+
+    void ShowTitle()
+    {
         _menu?.QueueFree();
-        _menu = new Menu { Status = status, Start = StartGame };
+        _menu = null;
+        _title = new TitleScreen { Play = () => ShowCreator(""), Quit = () => GetTree().Quit() };
+        AddChild(_title);
+        _title.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    }
+
+    void ShowCreator(string status)
+    {
+        _title?.QueueFree();
+        _title = null;
+        _menu?.QueueFree();
+        _menu = new Menu { Status = status, Start = StartGame, Back = ShowTitle };
         AddChild(_menu);
         _menu.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }

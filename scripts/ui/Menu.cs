@@ -7,6 +7,7 @@ namespace ByteRPG;
 public partial class Menu : Control
 {
     public Action<string, string, Look, string>? Start; // mode, name, look, ip
+    public Action? Back;
     public string Status = "";
     public static string LastName = "Bun";
     public static Look LastLook;
@@ -21,18 +22,23 @@ public partial class Menu : Control
 
     public override void _Ready()
     {
-        Theme = new Theme { DefaultFontSize = 11 };
-        AddChild(new ColorRect { Color = new Color("#cfe8ff") });
-        GetChild<Control>(0).SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        Theme = Ui.Cute(11);
+        // see-through panel on the left; the live town (MenuBackdrop) shows around it
+        var panel = new Panel { Position = new Vector2(6, 4), Size = new Vector2(230, 262) };
+        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Toon.Cream with { A = 0.9f }));
+        AddChild(panel);
         AddPreview();
 
         var box = new VBoxContainer { Position = new Vector2(16, 10), CustomMinimumSize = new Vector2(200, 0) };
         box.AddThemeConstantOverride("separation", 2);
         AddChild(box);
-        var title = new Label { Text = "ByteRPG" };
-        title.AddThemeFontSizeOverride("font_size", 18);
+        var top = new HBoxContainer();
+        box.AddChild(top);
+        var title = new Label { Text = "Your character", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        title.AddThemeFontSizeOverride("font_size", 16);
         title.AddThemeColorOverride("font_color", Toon.Ink);
-        box.AddChild(title);
+        top.AddChild(title);
+        top.AddChild(Btn("Back", () => Back?.Invoke(), false));
         if (Status != "")
         {
             var status = new Label { Text = Status };
@@ -69,8 +75,9 @@ public partial class Menu : Control
         var classNames = Array.ConvertAll(ClassDef.All, c => c.Name);
         box.AddChild(Cycler("Class", classNames, () => _look.Class, v => _look = _look with { Class = v }));
         // class blurb sits under the preview so the left column fits in 270px
-        _classDesc = new Label { Position = new Vector2(250, 236), Size = new Vector2(220, 30), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
+        _classDesc = new Label { Position = new Vector2(250, 230), Size = new Vector2(220, 34), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         _classDesc.AddThemeColorOverride("font_color", Toon.Ink);
+        _classDesc.AddThemeStyleboxOverride("normal", Ui.Panel(Toon.Cream with { A = 0.9f }));
         AddChild(_classDesc);
 
         var row = new HBoxContainer();
