@@ -13,6 +13,22 @@ public partial class Houses : Node3D
 {
     public readonly Dictionary<int, HouseStyle> Styles = new(); // everyone (host is the source)
     readonly Dictionary<int, Node3D> _views = new();
+    readonly Dictionary<int, Node3D> _rooms = new();
+    public const float RoomW = 8, RoomD = 6, DoorRange = 1.7f;
+
+    /// Each house's room sits far outside the level (diorama: no front wall, camera looks in from +Z).
+    public static Vector3 RoomOrigin(int plot) => new(120 + plot % 4 * 16, 0, 120 + plot / 4 * 14);
+    public static Vector3 RoomEntry(int plot) => RoomOrigin(plot) + new Vector3(0, 0, RoomD / 2 - 1.2f);
+
+    /// The plot whose house door (outside) or exit mat (inside) the position is next to.
+    public int? DoorNear(Vector3 at) => Styles.Keys.Where(p => Plot(p) is { } pl && pl.DoorPos.DistanceTo(at) < DoorRange).Select(p => (int?)p).FirstOrDefault();
+    public int? ExitNear(Vector3 at) => Styles.Keys.Where(p => _rooms.ContainsKey(p) && (RoomEntry(p) + new Vector3(0, 0, 0.6f)).DistanceTo(at) < DoorRange).Select(p => (int?)p).FirstOrDefault();
+    public int? InsideRoom(Vector3 at) => Styles.Keys.Where(p => _rooms.ContainsKey(p)
+        && Mathf.Abs(at.X - RoomOrigin(p).X) < RoomW / 2 + 1 && Mathf.Abs(at.Z - RoomOrigin(p).Z) < RoomD / 2 + 1).Select(p => (int?)p).FirstOrDefault();
+
+    /// Local: walk through a door (teleports only yourself; position sync shows it to everyone).
+    public void Enter(int plot) => G.Teleport(RoomEntry(plot));
+    public void Leave(int plot) { if (Plot(plot) is { } p) G.Teleport(p.DoorPos + p.GlobalBasis.Z * 1.2f); }
     Game G => GetParent<Game>();
 
     public static IEnumerable<HousePlot> Plots(SceneTree tree) => tree.GetNodesInGroup("house_plot").OfType<HousePlot>().Where(p => p.IsInsideTree());
@@ -73,15 +89,21 @@ public partial class Houses : Node3D
     /// Everyone: the level changed; rebuild houses for whatever plots the new level has.
     public void Rebuild()
     {
-        foreach (var v in _views.Values) v.QueueFree();
+        foreach (var v in _views.Values.Concat(_rooms.Values)) v.QueueFree();
         _views.Clear();
+        _rooms.Clear();
         foreach (var plot in Styles.Keys) Build(plot);
     }
 
     void Build(int plot)
     {
         if (_views.Remove(plot, out var old)) old.QueueFree();
+        if (_rooms.Remove(plot, out var oldRoom)) oldRoom.QueueFree();
         if (Plot(plot) is not { } p || !Styles.TryGetValue(plot, out var s)) return;
+        var room = PlayerHouse.BuildRoom(s);
+        room.Position = RoomOrigin(plot);
+        AddChild(room);
+        _rooms[plot] = room;
         var house = PlayerHouse.Build(s);
         house.Transform = p.GlobalTransform;
         AddChild(house);
@@ -119,5 +141,39 @@ public static class PlayerHouse
         body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(4, 4, 3.4f) }, Position = new Vector3(0, 2, -0.6f) });
         h.AddChild(body);
         return h;
+    }
+
+    /// The inside: floor, back and side walls in the house's colors, a window, and a door mat to leave.
+    public static Node3D BuildRoom(HouseStyle s)
+    {
+        var r = new Node3D();
+        float w = Houses.RoomW, d = Houses.RoomD, hgt = 3;
+        var wall = Toon.PlayerColors[s.Wall].Lightened(0.25f);
+        var floor = new Color("#e8c9a0");
+        Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.2f, d) }, floor, new Vector3(0, -0.1f, 0), false);
+        Toon.Add(r, new BoxMesh { Size = new Vector3(w + 6, 0.1f, d + 6) }, Toon.Ink.Lightened(0.55f), new Vector3(0, -0.3f, 0), false); // soft "outside" around the room
+        Toon.Add(r, new BoxMesh { Size = new Vector3(w, hgt, 0.2f) }, wall, new Vector3(0, hgt / 2, -d / 2));
+        foreach (var x in new[] { -w / 2, w / 2 }) Toon.Add(r, new BoxMesh { Size = new Vector3(0.2f, hgt, d) }, wall.Darkened(0.05f), new Vector3(x, hgt / 2, 0));
+        Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.25f, 0.25f) }, Toon.PlayerColors[s.Roof].Darkened(0.1f), new Vector3(0, hgt, -d / 2)); // trim in roof color
+        if (s.Round) Toon.Add(r, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 0.1f, RadialSegments = 14 }, Toon.Sky, new Vector3(0, 1.8f, -d / 2 + 0.12f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+        else Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 1, 0.1f) }, Toon.Sky, new Vector3(0, 1.8f, -d / 2 + 0.12f));
+        Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 0.03f, 0.8f) }, Toon.PlayerColors[s.Door], new Vector3(0, 0.02f, d / 2 - 0.6f), false); // door mat
+        r.AddChild(new Label3D
+        {
+            Text = $"{s.Owner}'s house", Position = new Vector3(0, hgt + 0.6f, -d / 2), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 26, OutlineSize = 8, PixelSize = 0.01f, Modulate = Toon.Cream, OutlineModulate = Toon.Ink,
+        });
+        var body = new StaticBody3D { CollisionLayer = FollowCam.WorldLayer, CollisionMask = 0 };
+        void Box(Vector3 size, Vector3 pos) => body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Position = pos });
+        Box(new Vector3(w, 0.2f, d), new Vector3(0, -0.1f, 0));
+        Box(new Vector3(w, 4, 0.2f), new Vector3(0, 2, -d / 2));
+        Box(new Vector3(0.2f, 4, d), new Vector3(-w / 2, 2, 0));
+        Box(new Vector3(0.2f, 4, d), new Vector3(w / 2, 2, 0));
+        r.AddChild(body);
+        // invisible front edge so you leave by the mat; on the player layer so the camera's spring arm ignores it
+        var edge = new StaticBody3D { CollisionLayer = FollowCam.PlayerLayer, CollisionMask = 0 };
+        edge.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(w, 4, 0.2f) }, Position = new Vector3(0, 2, d / 2 + 0.3f) });
+        r.AddChild(edge);
+        return r;
     }
 }

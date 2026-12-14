@@ -132,7 +132,9 @@ public partial class Main : Node3D
         {
             await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
             var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-            var target = me == null ? null : _game!.Slimes.NearestSlime(me.GlobalPosition);
+            // the whole party goes for the slime nearest the host, like friends fighting together (shared XP range)
+            var leader = _game?.Players.GetNodeOrNull<Player>("1") ?? me;
+            var target = me == null ? null : _game!.Slimes.NearestSlime(leader!.GlobalPosition);
             if (me == null || target == null) continue;
             var d = target.Value - me.GlobalPosition;
             d.Y = 0;
@@ -281,6 +283,10 @@ public partial class Main : Node3D
                     _game.Houses.RequestPaint(new HouseStyle("", c[0], c[1], c[2], c[3] == 1));
                 };
             };
+        };
+        if (Has("--enter")) GetTree().CreateTimer(Arg("--enter-at", "5").ToFloat()).Timeout += () =>
+        {
+            if (_game?.Houses.Mine is { } mine) _game.Houses.Enter(mine);
         };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)

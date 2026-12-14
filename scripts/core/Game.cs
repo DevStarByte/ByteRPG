@@ -213,6 +213,15 @@ public partial class Game : Node3D
         Chat.Add($"~ {World.Level?.Title ?? path} ~", Toon.Lilac.Lightened(0.3f));
     }
 
+    /// Local player only: move instantly (doors, interiors) and snap the camera along.
+    public void Teleport(Vector3 to)
+    {
+        if (Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is not { } p) return;
+        p.GlobalPosition = to;
+        p.Velocity = Vector3.Zero;
+        _cam.GlobalPosition = to;
+    }
+
     /// Host only.
     public void HurtPlayer(long id, int dmg)
     {
