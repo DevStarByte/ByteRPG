@@ -60,6 +60,8 @@ public partial class Game : Node3D
             peer = enet;
         }
         Multiplayer.MultiplayerPeer = peer;
+        // remembered for saving, which must still work after the connection is gone (host left)
+        (_me, _isHost) = (Multiplayer.GetUniqueId(), Multiplayer.IsServer());
         AddChild(World);
         AddChild(Players);
         AddChild(_cam);
@@ -102,13 +104,16 @@ public partial class Game : Node3D
     static string MyProgress() => System.Text.Json.JsonSerializer.Serialize(Save.LoadCharacter());
 
     /// Everyone saves their own character; the host also saves the world. Runs every 30s, on leave and on quit.
+    long _me;
+    bool _isHost;
+
     public void SaveNow()
     {
-        var me = Multiplayer.GetUniqueId();
+        var me = _me;
         if (Roster.TryGetValue(me, out var r) && Levels.TryGetValue(me, out var lv))
             Save.SaveCharacter(new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
                 new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new())));
-        if (Multiplayer.IsServer()) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current));
+        if (_isHost) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current));
     }
 
     /// Host: restore story, furniture and the party's level from the world save.
