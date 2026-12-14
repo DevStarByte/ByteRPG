@@ -18,7 +18,11 @@ Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join**
 | Move | WASD / arrows | Left stick |
 | Turn camera | Q / E, right-drag | Right stick |
 | Attack | Space / left click | X / Square |
-| Talk | F | A / Cross |
+| Talk, fish, cook/craft, revive, pick up | F | A / Cross |
+| Bag (equip, eat, place furniture) | I / Tab | Y / Triangle |
+| Trade with a friend | T | — |
+| Challenge to a duel | G | — |
+| Emotes | Z / X / C / V | D-pad |
 | Pick answer | 1–4 or click | — |
 | Chat | Enter | Back / Select |
 
