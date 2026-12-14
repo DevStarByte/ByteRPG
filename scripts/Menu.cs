@@ -14,6 +14,7 @@ public partial class Menu : Control
     Look _look = LastLook;
     Label _classDesc = null!;
     readonly Button[] _swatches = new Button[Toon.PlayerColors.Length];
+    readonly Button[] _outfitSwatches = new Button[Toon.PlayerColors.Length];
     Node3D _stage = null!;
     Chibi? _preview;
 
@@ -25,10 +26,10 @@ public partial class Menu : Control
         AddPreview();
 
         var box = new VBoxContainer { Position = new Vector2(16, 10), CustomMinimumSize = new Vector2(200, 0) };
-        box.AddThemeConstantOverride("separation", 3);
+        box.AddThemeConstantOverride("separation", 2);
         AddChild(box);
         var title = new Label { Text = "ByteRPG" };
-        title.AddThemeFontSizeOverride("font_size", 22);
+        title.AddThemeFontSizeOverride("font_size", 18);
         title.AddThemeColorOverride("font_color", Toon.Ink);
         box.AddChild(title);
         if (Status != "")
@@ -52,11 +53,23 @@ public partial class Menu : Control
             colors.AddChild(b);
         }
         box.AddChild(Cycler("Hat", Look.HatNames, () => _look.Hat, v => _look = _look with { Hat = v }));
+        box.AddChild(Cycler("Outfit", Look.OutfitNames, () => _look.Outfit, v => _look = _look with { Outfit = v }));
+        var outfitColors = new HBoxContainer();
+        outfitColors.AddThemeConstantOverride("separation", 4);
+        box.AddChild(outfitColors);
+        for (var i = 0; i < _outfitSwatches.Length; i++)
+        {
+            var idx = i;
+            var b = _outfitSwatches[i] = new Button { CustomMinimumSize = new Vector2(19, 9) };
+            b.Pressed += () => { _look = _look with { OutfitColor = idx }; Changed(); };
+            outfitColors.AddChild(b);
+        }
         var classNames = Array.ConvertAll(ClassDef.All, c => c.Name);
         box.AddChild(Cycler("Class", classNames, () => _look.Class, v => _look = _look with { Class = v }));
-        _classDesc = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(200, 26) };
+        // class blurb sits under the preview so the left column fits in 270px
+        _classDesc = new Label { Position = new Vector2(250, 236), Size = new Vector2(220, 30), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         _classDesc.AddThemeColorOverride("font_color", Toon.Ink);
-        box.AddChild(_classDesc);
+        AddChild(_classDesc);
 
         var row = new HBoxContainer();
         box.AddChild(row);
@@ -116,16 +129,23 @@ public partial class Menu : Control
     {
         Refresh?.Invoke();
         _classDesc.Text = $"{_look.ClassDef.Desc} ({_look.ClassDef.MaxHp} HP)";
-        for (var j = 0; j < _swatches.Length; j++)
-        {
-            var sb = new StyleBoxFlat { BgColor = Toon.PlayerColors[j], BorderColor = Toon.Ink };
-            sb.SetBorderWidthAll(j == _look.Color ? 2 : 0);
-            sb.SetCornerRadiusAll(3);
-            foreach (var s in new[] { "normal", "hover", "pressed", "focus" }) _swatches[j].AddThemeStyleboxOverride(s, sb);
-        }
+        Swatches(_swatches, _look.Color, c => c);
+        Swatches(_outfitSwatches, _look.OutfitColor, c => c.Darkened(0.15f));
+        _outfitSwatches[0].GetParent<Control>().Visible = _look.Outfit != 0 || _look.Hat == 5;
         _preview?.QueueFree();
         _preview = new Chibi(_look) { RotationDegrees = new Vector3(0, 180, 0) };
         _stage.AddChild(_preview);
+    }
+
+    static void Swatches(Button[] buttons, int selected, Func<Color, Color> tint)
+    {
+        for (var j = 0; j < buttons.Length; j++)
+        {
+            var sb = new StyleBoxFlat { BgColor = tint(Toon.PlayerColors[j]), BorderColor = Toon.Ink };
+            sb.SetBorderWidthAll(j == selected ? 2 : 0);
+            sb.SetCornerRadiusAll(3);
+            foreach (var s in new[] { "normal", "hover", "pressed", "focus" }) buttons[j].AddThemeStyleboxOverride(s, sb);
+        }
     }
 
     static Button Btn(string text, Action a, bool expand = true)

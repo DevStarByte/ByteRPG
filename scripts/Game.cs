@@ -204,7 +204,7 @@ public partial class Game : Node3D
         if (!Multiplayer.IsServer())
         {
             Roster.Clear();
-            for (var i = 0; i < ids.Length; i++) Roster[ids[i]] = (names[i], Look.Unpack(looks[(i * 4)..(i * 4 + 4)]));
+            for (var i = 0; i < ids.Length; i++) Roster[ids[i]] = (names[i], Look.Unpack(looks[(i * Look.Size)..((i + 1) * Look.Size)]));
         }
         foreach (var p in Players.GetChildren().Cast<Player>().Where(p => !Roster.ContainsKey(p.PeerId)))
             p.QueueFree();

@@ -43,6 +43,7 @@ public partial class Chibi : Node3D
             cheek.Scale = new Vector3(1.2f, 0.6f, 0.4f);
         }
         Hat(head);
+        Outfit();
         Weapon();
     }
 
@@ -96,10 +97,44 @@ public partial class Chibi : Node3D
                     Toon.Add(head, Ball(0.035f), Gold, new Vector3(Mathf.Cos(a) * 0.16f, 0.56f, Mathf.Sin(a) * 0.16f), false);
                 }
                 break;
+            case 5: // beanie with pompom
+                var cap = Toon.Add(head, Ball(0.4f), Look.AccentColor, new Vector3(0, 0.16f, 0.03f));
+                cap.Scale = new Vector3(1.08f, 0.75f, 1.08f);
+                Toon.Add(head, Ball(0.08f), Toon.Cream, new Vector3(0, 0.5f, 0.03f));
+                break;
+            case 6: // witch hat
+                Toon.Add(head, new CylinderMesh { TopRadius = 0.42f, BottomRadius = 0.42f, Height = 0.03f, RadialSegments = 12 }, Toon.Ink.Lightened(0.15f), new Vector3(0, 0.33f, 0));
+                var tip = Toon.Add(head, new CylinderMesh { TopRadius = 0, BottomRadius = 0.24f, Height = 0.5f, RadialSegments = 8 }, Toon.Ink.Lightened(0.15f), new Vector3(0, 0.58f, 0.04f));
+                tip.Rotation = new Vector3(0.25f, 0, 0);
+                break;
             case 4: // sprout
                 Toon.Add(head, new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.015f, Height = 0.14f, RadialSegments = 4 }, new Color("#6cc483"), new Vector3(0, 0.5f, 0), false);
                 foreach (var s in new[] { -1, 1 })
                     Toon.Add(head, Ball(0.06f), new Color("#7fd6a0"), new Vector3(s * 0.06f, 0.58f, 0)).Scale = new Vector3(1.4f, 0.5f, 0.8f);
+                break;
+        }
+    }
+
+    void Outfit()
+    {
+        var a = Look.AccentColor;
+        switch (Look.Outfit)
+        {
+            case 1: // scarf with a little tail
+                Toon.Add(_rig, new TorusMesh { InnerRadius = 0.17f, OuterRadius = 0.27f, Rings = 10, RingSegments = 5 }, a, new Vector3(0, 0.72f, 0));
+                Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.1f, 0.22f, 0.05f) }, a, new Vector3(0.12f, 0.6f, 0.24f));
+                break;
+            case 2: // overalls: lower body plus straps
+                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.27f, BottomRadius = 0.28f, Height = 0.3f, RadialSegments = 10 }, a, new Vector3(0, 0.3f, 0));
+                foreach (var s in new[] { -1, 1 })
+                    Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.06f, 0.3f, 0.56f) }, a, new Vector3(s * 0.12f, 0.55f, 0), false);
+                break;
+            case 3: // cape hanging from the shoulders
+                var cape = Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.5f, 0.55f, 0.04f) }, a, new Vector3(0, 0.45f, 0.27f));
+                cape.Rotation = new Vector3(-0.15f, 0, 0);
+                break;
+            case 4: // dress
+                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.24f, BottomRadius = 0.38f, Height = 0.42f, RadialSegments = 10 }, a, new Vector3(0, 0.33f, 0));
                 break;
         }
     }

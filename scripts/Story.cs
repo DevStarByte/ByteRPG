@@ -29,8 +29,7 @@ public partial class Story : Node
         {
             var pos = new Vector3(n.Pos[0], 0, n.Pos[1]);
             var npc = new Node3D { Position = pos };
-            var l = n.Look;
-            npc.AddChild(new Chibi(new Look(l[0], l[1], l[2], l[3]).Valid()) { Rotation = new Vector3(0, Mathf.Atan2(pos.X, pos.Z), 0) }); // face the plaza
+            npc.AddChild(new Chibi(Look.Unpack(n.Look)) { Rotation = new Vector3(0, Mathf.Atan2(pos.X, pos.Z), 0) }); // face the plaza
             npc.AddChild(new Label3D
             {
                 Text = n.Name, Position = Vector3.Up * 1.75f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8,

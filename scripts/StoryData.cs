@@ -59,7 +59,7 @@ public record StoryFile(NpcDef[] Npcs, EndingDef[] Endings, Tracker[] Trackers, 
         }
         foreach (var npc in Npcs)
         {
-            if (npc.Look.Length != 4) errors.Add($"{npc.Id}: look needs 4 numbers");
+            if (npc.Look.Length is < 4 or > Look.Size) errors.Add($"{npc.Id}: look needs 4 to {Look.Size} numbers");
             var seen = new HashSet<string>();
             var queue = new Queue<string>();
             void Link(string where, string? to)

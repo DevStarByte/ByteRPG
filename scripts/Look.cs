@@ -2,11 +2,14 @@ using Godot;
 
 namespace ByteRPG;
 
-/// A character's appearance and class, sent over the network as four ints.
-public record struct Look(int Species, int Color, int Hat, int Class)
+/// A character's appearance and class, sent over the network as Size ints.
+public record struct Look(int Species, int Color, int Hat, int Class, int Outfit = 0, int OutfitColor = 4)
 {
+    public const int Size = 6;
     public static readonly string[] SpeciesNames = { "Bear", "Bunny", "Cat", "Pup" };
-    public static readonly string[] HatNames = { "None", "Bow", "Flower", "Crown", "Sprout" };
+    public static readonly string[] HatNames = { "None", "Bow", "Flower", "Crown", "Sprout", "Beanie", "Witch hat" };
+    public static readonly string[] OutfitNames = { "None", "Scarf", "Overalls", "Cape", "Dress" };
+    public Color AccentColor => Toon.PlayerColors[OutfitColor].Darkened(0.15f);
 
     public Color BodyColor => Toon.PlayerColors[Color];
     public ClassDef ClassDef => ClassDef.All[Class];
@@ -14,10 +17,14 @@ public record struct Look(int Species, int Color, int Hat, int Class)
     /// Clamps every field into range; the host runs this on anything a client sends.
     public Look Valid() => new(
         Mathf.Clamp(Species, 0, SpeciesNames.Length - 1), Mathf.Clamp(Color, 0, Toon.PlayerColors.Length - 1),
-        Mathf.Clamp(Hat, 0, HatNames.Length - 1), Mathf.Clamp(Class, 0, ClassDef.All.Length - 1));
+        Mathf.Clamp(Hat, 0, HatNames.Length - 1), Mathf.Clamp(Class, 0, ClassDef.All.Length - 1),
+        Mathf.Clamp(Outfit, 0, OutfitNames.Length - 1), Mathf.Clamp(OutfitColor, 0, Toon.PlayerColors.Length - 1));
 
-    public int[] Pack() => new[] { Species, Color, Hat, Class };
-    public static Look Unpack(int[] a) => a.Length == 4 ? new Look(a[0], a[1], a[2], a[3]).Valid() : default;
+    public int[] Pack() => new[] { Species, Color, Hat, Class, Outfit, OutfitColor };
+
+    /// Accepts the full Size ints, or the first 4 (story NPCs may leave out outfit fields).
+    public static Look Unpack(int[] a) =>
+        a.Length >= 4 ? new Look(a[0], a[1], a[2], a[3], a.Length > 4 ? a[4] : 0, a.Length > 5 ? a[5] : 4).Valid() : default;
 }
 
 /// Class stats. Attack behavior per class lives in Slimes.Attack.
