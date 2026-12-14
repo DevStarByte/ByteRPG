@@ -1,0 +1,55 @@
+using Godot;
+
+namespace ByteRPG;
+
+/// Small one-shot visual effects: star bursts, floating numbers, projectiles, heal rings.
+public static class Fx
+{
+    static StandardMaterial3D Flat(Color c) => new() { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+
+    static void FreeAfter(Node n, double s) => n.GetTree().CreateTimer(s).Timeout += () => { if (GodotObject.IsInstanceValid(n)) n.QueueFree(); };
+
+    public static void Stars(Node3D parent, Vector3 pos, Color c)
+    {
+        var p = new CpuParticles3D
+        {
+            Position = pos, OneShot = true, Amount = 14, Lifetime = 0.7, Explosiveness = 1, Direction = Vector3.Up, Spread = 70,
+            InitialVelocityMin = 2.5f, InitialVelocityMax = 4.5f, Gravity = new Vector3(0, -9, 0), ScaleAmountMin = 0.6f, ScaleAmountMax = 1.2f,
+            Mesh = new PrismMesh { Size = new Vector3(0.14f, 0.14f, 0.05f), Material = Flat(c) },
+        };
+        parent.AddChild(p);
+        p.Emitting = true;
+        FreeAfter(p, 1.2);
+    }
+
+    public static void Number(Node3D parent, Vector3 pos, string text, Color c)
+    {
+        var l = new Label3D
+        {
+            Text = text, Position = pos, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8, PixelSize = 0.01f,
+            Modulate = c, OutlineModulate = Toon.Ink, NoDepthTest = true, TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+        };
+        parent.AddChild(l);
+        var t = l.CreateTween();
+        t.TweenProperty(l, "position", pos + Vector3.Up * 0.8f, 0.7);
+        t.Parallel().TweenProperty(l, "modulate:a", 0f, 0.7).SetDelay(0.3);
+        FreeAfter(l, 0.8);
+    }
+
+    public static void Shot(Node3D parent, Vector3 from, Vector3 to, Color c, float size)
+    {
+        var m = new MeshInstance3D { Mesh = new SphereMesh { Radius = size, Height = size * 2, RadialSegments = 6, Rings = 3, Material = Flat(c) }, Position = from };
+        parent.AddChild(m);
+        var time = from.DistanceTo(to) / 22f;
+        m.CreateTween().TweenProperty(m, "position", to, time);
+        FreeAfter(m, time + 0.02);
+    }
+
+    public static void Ring(Node3D parent, Vector3 pos, Color c, float radius)
+    {
+        var m = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.9f, OuterRadius = 1f, Rings = 16, RingSegments = 3, Material = Flat(c) }, Position = pos + Vector3.Up * 0.1f, Scale = Vector3.One * 0.2f };
+        parent.AddChild(m);
+        m.CreateTween().TweenProperty(m, "scale", new Vector3(radius, 1, radius), 0.35);
+        FreeAfter(m, 0.4);
+    }
+}

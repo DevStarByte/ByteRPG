@@ -20,14 +20,14 @@ public record struct Look(int Species, int Color, int Hat, int Class)
     public static Look Unpack(int[] a) => a.Length == 4 ? new Look(a[0], a[1], a[2], a[3]).Valid() : default;
 }
 
-/// Class stats. Attack behavior per class is implemented with combat.
-public record ClassDef(string Name, string Desc, int MaxHp, float Speed, float Damage, float Range)
+/// Class stats. Attack behavior per class lives in Slimes.Attack.
+public record ClassDef(string Name, string Desc, int MaxHp, float Speed, float Damage, float Range, float Cooldown)
 {
     public static readonly ClassDef[] All =
     {
-        new("Guardian", "Sturdy sword fighter. Lots of HP.", 120, 4.6f, 3f, 1.8f),
-        new("Mage", "Throws sparkly bolts from afar.", 70, 5f, 4f, 8f),
-        new("Ranger", "Fast on their feet, shoots far.", 85, 5.8f, 2.5f, 11f),
-        new("Healer", "Each cast heals nearby friends.", 90, 5f, 1.5f, 6f),
+        new("Guardian", "Sturdy sword fighter. Hits all around.", 120, 4.6f, 7f, 1.9f, 0.45f),
+        new("Mage", "Sparkly bolts that splash.", 70, 5f, 9f, 8f, 0.8f),
+        new("Ranger", "Fast on their feet, shoots far.", 85, 5.8f, 5f, 11f, 0.4f),
+        new("Healer", "Each cast heals nearby friends.", 90, 5f, 3f, 6f, 0.7f),
     };
 }

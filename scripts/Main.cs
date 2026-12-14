@@ -41,6 +41,23 @@ public partial class Main : Node3D
         _menu.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
 
+    /// Debug bot: walk to the nearest slime and attack it.
+    async void FightBot()
+    {
+        while (IsInstanceValid(this))
+        {
+            await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+            var target = me == null ? null : _game!.Slimes.NearestSlime(me.GlobalPosition);
+            if (me == null || target == null) continue;
+            var d = target.Value - me.GlobalPosition;
+            d.Y = 0;
+            me.AutoMove = d.Length() > me.Look.ClassDef.Range * 0.7f ? d.Normalized() : Vector3.Zero;
+            me.Chibi.Rotation = new Vector3(0, Mathf.Atan2(-d.X, -d.Z), 0);
+            _game!.Slimes.RequestAttack(d.Normalized());
+        }
+    }
+
     static bool Has(string flag) => System.Array.IndexOf(OS.GetCmdlineUserArgs(), flag) >= 0;
 
     static string Arg(string flag, string def)
@@ -50,11 +67,12 @@ public partial class Main : Node3D
         return i >= 0 && i + 1 < a.Length && !a[i + 1].StartsWith("--") ? a[i + 1] : def;
     }
 
-    /// `--walk` holds forward, `--say text` chats after 2s, `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
+    /// `--walk` holds forward, `--fight` runs a slime-hunting bot, `--say text` chats after 2s, `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
     async void DebugArgs()
     {
         if (Has("--walk")) Input.ActionPress("move_forward");
         if (Has("--say")) GetTree().CreateTimer(2).Timeout += () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
+        if (Has("--fight")) FightBot();
         if (Has("--quit-in")) GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () => GetTree().Quit();
         if (!Has("--shot")) return;
         await ToSignal(GetTree().CreateTimer(Arg("--shot-delay", "1.5").ToFloat()), SceneTreeTimer.SignalName.Timeout);

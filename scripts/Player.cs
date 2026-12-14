@@ -8,12 +8,13 @@ public partial class Player : CharacterBody3D
     public Chibi Chibi = null!;
     public FollowCam? Cam;
     public Look Look;
+    public Vector3? AutoMove; // debug bot steering (--fight), replaces stick/keys
     public long PeerId = 1;
     public string PlayerName = "";
     Vector3 _target;
     float _targetRot;
     bool _synced;
-    double _sendT;
+    double _sendT, _attackCd;
 
     public override void _Ready()
     {
@@ -28,12 +29,18 @@ public partial class Player : CharacterBody3D
     {
         if (Cam == null) { FollowSync(delta); return; } // remote players are moved by sync, not physics
         var input = Chat.Typing ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        var dir = new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
+        var dir = AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
         var v = dir * Look.ClassDef.Speed;
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
         Velocity = v;
         MoveAndSlide();
         Face(dir, delta);
+        _attackCd -= delta;
+        if (!Chat.Typing && _attackCd <= 0 && Input.IsActionJustPressed("attack"))
+        {
+            _attackCd = Look.ClassDef.Cooldown;
+            GetParent().GetParent<Game>().Slimes.RequestAttack(-Chibi.GlobalBasis.Z);
+        }
         Chibi.Walking = dir.LengthSquared() > 0.01f;
         if ((_sendT += delta) >= 0.05) // 20 Hz
         {

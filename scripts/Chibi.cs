@@ -131,6 +131,21 @@ public partial class Chibi : Node3D
         }
     }
 
+    /// Quick forward lunge used for every class attack.
+    public void Swing()
+    {
+        var t = CreateTween();
+        t.TweenProperty(_rig, "rotation:x", -0.35f, 0.06);
+        t.TweenProperty(_rig, "rotation:x", 0f, 0.14);
+    }
+
+    /// Squash when hurt.
+    public void Bump()
+    {
+        _rig.Scale = new Vector3(1.25f, 0.75f, 1.25f);
+        CreateTween().TweenProperty(_rig, "scale", Vector3.One, 0.25);
+    }
+
     public override void _Process(double delta)
     {
         // little hop while walking, gentle breathing while idle
