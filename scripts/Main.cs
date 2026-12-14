@@ -99,6 +99,14 @@ public partial class Main : Node3D
         if (Has("--say")) GetTree().CreateTimer(Arg("--say-at", "2").ToFloat()).Timeout += () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
         if (Has("--fight")) FightBot();
         if (Has("--use-all")) UseAllBot();
+        // --time 0.75 --weather 1: host-only sky override for screenshots
+        if (Has("--time") || Has("--weather")) GetTree().CreateTimer(0.5).Timeout += () =>
+        {
+            if (_game == null || !Multiplayer.IsServer()) return;
+            _game.Sky.Time = Arg("--time", "0.3").ToFloat();
+            _game.Sky.Weather = Arg("--weather", "0").ToInt();
+            _game.Sky.Push();
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

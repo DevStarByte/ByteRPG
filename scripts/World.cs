@@ -7,6 +7,8 @@ public partial class World : Node3D
 {
     public const float Edge = 26;
     public static readonly Vector3 Spawn = new(0, 0, 6);
+    public Godot.Environment Env = null!;
+    public DirectionalLight3D Sun = null!;
 
     public override void _Ready()
     {
@@ -45,8 +47,8 @@ public partial class World : Node3D
             FogLightColor = new Color("#e6f0ff"),
             FogDensity = 0.004f,
         };
-        AddChild(new WorldEnvironment { Environment = env });
-        var sun = new DirectionalLight3D { ShadowEnabled = true, LightColor = new Color("#fff4e0"), LightEnergy = 1.1f, DirectionalShadowMaxDistance = 40 };
+        AddChild(new WorldEnvironment { Environment = Env = env });
+        var sun = Sun = new DirectionalLight3D { ShadowEnabled = true, LightColor = new Color("#fff4e0"), LightEnergy = 1.1f, DirectionalShadowMaxDistance = 40 };
         AddChild(sun);
         sun.RotationDegrees = new Vector3(-50, -35, 0);
     }
