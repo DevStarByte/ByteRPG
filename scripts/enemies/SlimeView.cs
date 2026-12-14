@@ -9,7 +9,9 @@ public partial class SlimeView : Node3D
     public Vector3 Target;
     public float HpFrac = 1;
     Node3D _blob = null!;
-    MeshInstance3D _bar = null!;
+    QuadMesh _fill = null!;
+    float _shownFrac = -1;
+    const float BarW = 0.56f;
     Node3D _barRoot = null!;
     double _t;
 
@@ -39,8 +41,9 @@ public partial class SlimeView : Node3D
         _barRoot = new Node3D { Position = Vector3.Up * 0.95f, Visible = false };
         AddChild(_barRoot);
         _barRoot.AddChild(Quad(new Color("#4a3a5c"), 0.62f, 0.1f, 0));
-        _bar = Quad(new Color("#ff6f9f"), 0.56f, 0.06f, 1);
-        _barRoot.AddChild(_bar);
+        var fill = Quad(new Color("#ff6f9f"), BarW, 0.06f, 1);
+        _fill = (QuadMesh)fill.Mesh;
+        _barRoot.AddChild(fill);
         Target = Position;
     }
 
@@ -49,7 +52,9 @@ public partial class SlimeView : Node3D
         Mesh = new QuadMesh
         {
             Size = new Vector2(w, h),
-            Material = new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, RenderPriority = priority },
+            // alpha mode so RenderPriority orders fill over background (priority does nothing for opaque materials)
+            Material = new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
+                NoDepthTest = true, RenderPriority = priority, Transparency = BaseMaterial3D.TransparencyEnum.Alpha },
         },
     };
 
@@ -64,7 +69,14 @@ public partial class SlimeView : Node3D
         _blob.Position = new Vector3(0, moving ? hop * 0.3f : 0, 0);
         _blob.Scale = new Vector3(1 + (1 - hop) * 0.12f, 1 - (1 - hop) * 0.12f, 1 + (1 - hop) * 0.12f);
         _barRoot.Visible = HpFrac < 0.999f;
-        _bar.Scale = new Vector3(Mathf.Max(HpFrac, 0.01f), 1, 1);
+        if (!Mathf.IsEqualApprox(_shownFrac, HpFrac))
+        {
+            // billboards ignore node scale, so resize the quad itself and keep it anchored on the left
+            _shownFrac = HpFrac;
+            var w = BarW * Mathf.Clamp(HpFrac, 0.01f, 1);
+            _fill.Size = new Vector2(w, 0.06f);
+            _fill.CenterOffset = new Vector3(-(BarW - w) / 2, 0, 0);
+        }
     }
 
     public void Hit()
