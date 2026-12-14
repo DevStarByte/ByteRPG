@@ -7,9 +7,15 @@ namespace ByteRPG;
 /// Slimes and attack resolution. The host simulates and decides every hit; peers draw what it broadcasts.
 public partial class Slimes : Node3D
 {
-    public const int Count = 10, MaxHp = 24, ContactDamage = 8;
+    public const int BaseCount = 10, BaseHp = 24, BaseContact = 8;
     const float Sight = 7, Speed = 2.2f;
-    class S { public int Id; public Vector3 Pos, Goal; public float Hp = MaxHp; public double Cd, Think; }
+    class S { public int Id; public Vector3 Pos, Goal; public float Hp, Max; public double Cd, Think; }
+
+    // Scaling per extra player: +35% slime HP, +15% contact damage, +2 slimes.
+    int Party => Mathf.Max(1, G.Roster.Count);
+    public static float HpMult(int party) => 1 + 0.35f * (party - 1);
+    public static float DmgMult(int party) => 1 + 0.15f * (party - 1);
+    public static int CountFor(int party) => BaseCount + 2 * (party - 1);
     readonly Dictionary<int, S> _s = new();
     readonly List<double> _respawns = new();
     readonly Dictionary<int, SlimeView> _views = new();
@@ -23,21 +29,22 @@ public partial class Slimes : Node3D
     public override void _Process(double delta)
     {
         if (!Multiplayer.IsServer()) return;
-        if (_next == 0) for (var i = 0; i < Count; i++) Spawn();
-        foreach (var t in _respawns.Where(t => t <= Now).ToList()) { _respawns.Remove(t); Spawn(); }
+        foreach (var t in _respawns.Where(t => t <= Now).ToList()) _respawns.Remove(t);
+        while (_s.Count + _respawns.Count < CountFor(Party)) Spawn();
         var players = G.Players.GetChildren().Cast<Player>().ToList();
         foreach (var s in _s.Values) Think(s, players, delta);
         if ((_sendT += delta) < 0.1) return;
         _sendT = 0;
         var list = _s.Values.ToArray();
-        Rpc(nameof(State), list.Select(s => s.Id).ToArray(), list.Select(s => s.Pos).ToArray(), list.Select(s => s.Hp / MaxHp).ToArray());
+        Rpc(nameof(State), list.Select(s => s.Id).ToArray(), list.Select(s => s.Pos).ToArray(), list.Select(s => s.Hp / s.Max).ToArray());
     }
 
     void Spawn()
     {
         var a = _rng.RandfRange(0, Mathf.Tau);
         var p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * _rng.RandfRange(8, World.Edge - 3);
-        var s = new S { Id = _next++, Pos = p, Goal = p };
+        var max = BaseHp * HpMult(Party);
+        var s = new S { Id = _next++, Pos = p, Goal = p, Hp = max, Max = max };
         _s[s.Id] = s;
     }
 
@@ -59,7 +66,7 @@ public partial class Slimes : Node3D
         if (near != null && dist < 0.95f && s.Cd <= 0)
         {
             s.Cd = 1.2;
-            G.HurtPlayer(near.PeerId, ContactDamage);
+            G.HurtPlayer(near.PeerId, Mathf.RoundToInt(BaseContact * DmgMult(Party)));
         }
     }
 
