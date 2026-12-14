@@ -81,6 +81,14 @@ public partial class Game : Node3D
         PushRoster();
     }
 
+    // Poses go through Game, which exists on every peer before any player does, so an update that
+    // overtakes the roster for a new joiner is just ignored instead of failing on a missing node.
+    public void SendPose(Vector3 pos, float rot, bool walking) => Rpc(nameof(Pose), pos, rot, walking);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
+    void Pose(Vector3 pos, float rot, bool walking) =>
+        Players.GetNodeOrNull<Player>(Multiplayer.GetRemoteSenderId().ToString())?.ApplyPose(pos, rot, walking);
+
     /// Host only.
     public void HurtPlayer(long id, int dmg)
     {

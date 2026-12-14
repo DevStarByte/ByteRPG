@@ -47,7 +47,7 @@ public partial class Player : CharacterBody3D
         if ((_sendT += delta) >= 0.05) // 20 Hz
         {
             _sendT = 0;
-            Rpc(nameof(Sync), GlobalPosition, Chibi.Rotation.Y, Chibi.Walking);
+            GetParent().GetParent<Game>().SendPose(GlobalPosition, Chibi.Rotation.Y, Chibi.Walking);
         }
     }
 
@@ -69,8 +69,8 @@ public partial class Player : CharacterBody3D
         GetTree().CreateTimer(4).Timeout += () => { if (IsInstanceValid(b)) b.QueueFree(); };
     }
 
-    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
-    void Sync(Vector3 pos, float rot, bool walking)
+    /// Pose from the owning peer, routed through Game.Pose.
+    public void ApplyPose(Vector3 pos, float rot, bool walking)
     {
         if (!_synced) GlobalPosition = pos;
         _synced = true;
