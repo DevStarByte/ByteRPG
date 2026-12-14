@@ -1,0 +1,120 @@
+using System;
+using Godot;
+
+namespace ByteRPG;
+
+/// Dialogue box, talk prompt, quest tracker and ending card.
+public partial class DialogUi : CanvasLayer
+{
+    public Action<int>? Picked;
+    PanelContainer _box = null!;
+    Label _name = null!, _text = null!, _prompt = null!, _tracker = null!;
+    VBoxContainer _choices = null!;
+    PanelContainer _ending = null!;
+    Label _endTitle = null!, _endText = null!, _endCount = null!;
+    bool _canPick;
+
+    public override void _Ready()
+    {
+        var theme = new Theme { DefaultFontSize = 10 };
+        _box = new PanelContainer { Position = new Vector2(70, 168), Size = new Vector2(340, 96), Visible = false, Theme = theme };
+        _box.AddThemeStyleboxOverride("panel", Panel(Toon.Cream, 8));
+        AddChild(_box);
+        var col = new VBoxContainer();
+        col.AddThemeConstantOverride("separation", 2);
+        _box.AddChild(col);
+        _name = Text(col, Toon.Pink.Darkened(0.35f), 11);
+        _text = Text(col, Toon.Ink, 10);
+        _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _text.CustomMinimumSize = new Vector2(320, 0);
+        _choices = new VBoxContainer();
+        _choices.AddThemeConstantOverride("separation", 1);
+        col.AddChild(_choices);
+
+        _prompt = new Label { Position = new Vector2(0, 238), Size = new Vector2(480, 14), HorizontalAlignment = HorizontalAlignment.Center, Theme = theme };
+        Outline(_prompt, Colors.White);
+        AddChild(_prompt);
+        _tracker = new Label { Position = new Vector2(280, 6), Size = new Vector2(194, 30), HorizontalAlignment = HorizontalAlignment.Right, Theme = theme };
+        Outline(_tracker, Toon.Butter);
+        AddChild(_tracker);
+
+        _ending = new PanelContainer { Position = new Vector2(90, 50), Size = new Vector2(300, 170), Visible = false, Theme = theme };
+        _ending.AddThemeStyleboxOverride("panel", Panel(Toon.Lilac.Lightened(0.5f), 14));
+        AddChild(_ending);
+        var ecol = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _ending.AddChild(ecol);
+        _endCount = Text(ecol, Toon.Ink.Lightened(0.3f), 9);
+        _endTitle = Text(ecol, Toon.Pink.Darkened(0.35f), 20);
+        _endText = Text(ecol, Toon.Ink, 10);
+        _endText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _endText.CustomMinimumSize = new Vector2(270, 0);
+        foreach (var l in new[] { _endCount, _endTitle, _endText }) l.HorizontalAlignment = HorizontalAlignment.Center;
+        var ok = new Button { Text = "Continue", SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        ok.Pressed += () => _ending.Visible = false;
+        ecol.AddChild(ok);
+    }
+
+    static StyleBoxFlat Panel(Color c, int pad)
+    {
+        var s = new StyleBoxFlat { BgColor = c, BorderColor = Toon.Ink };
+        s.SetBorderWidthAll(2);
+        s.SetCornerRadiusAll(8);
+        s.SetContentMarginAll(pad);
+        return s;
+    }
+
+    static Label Text(Container parent, Color c, int size)
+    {
+        var l = new Label();
+        l.AddThemeColorOverride("font_color", c);
+        l.AddThemeFontSizeOverride("font_size", size);
+        parent.AddChild(l);
+        return l;
+    }
+
+    static void Outline(Label l, Color c)
+    {
+        l.AddThemeColorOverride("font_color", c);
+        l.AddThemeColorOverride("font_outline_color", Toon.Ink);
+        l.AddThemeConstantOverride("outline_size", 3);
+    }
+
+    public void Show(string name, string text, string[] choices, bool canPick, string speakerName)
+    {
+        _canPick = canPick;
+        _name.Text = canPick ? name : $"{name}  ·  {speakerName} is talking";
+        _text.Text = text;
+        foreach (var c in _choices.GetChildren()) { _choices.RemoveChild(c); c.QueueFree(); } // remove now so ResetSize below ignores them
+        for (var i = 0; i < choices.Length; i++)
+        {
+            var idx = i;
+            var b = new Button { Text = $"{i + 1}. {choices[i]}", Alignment = HorizontalAlignment.Left, Disabled = !canPick, Flat = true };
+            b.AddThemeColorOverride("font_color", Toon.Ink);
+            b.AddThemeColorOverride("font_hover_color", Toon.Pink.Darkened(0.4f));
+            b.AddThemeColorOverride("font_disabled_color", Toon.Ink.Lightened(0.4f));
+            b.Pressed += () => Picked?.Invoke(idx);
+            _choices.AddChild(b);
+        }
+        _box.Visible = true;
+        _box.ResetSize();
+        _box.Position = new Vector2(70, 266 - _box.Size.Y);
+    }
+
+    public new void Hide() => _box.Visible = false;
+    public void SetPrompt(string text) => _prompt.Text = text;
+    public void SetTracker(string text) => _tracker.Text = text;
+
+    public void ShowEnding(string title, string text, string count)
+    {
+        (_endTitle.Text, _endText.Text, _endCount.Text) = (title, text, count);
+        _ending.Visible = true;
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        // number keys pick choices
+        if (!_box.Visible || !_canPick || e is not InputEventKey { Pressed: true } k) return;
+        var n = (int)k.PhysicalKeycode - (int)Key.Key1;
+        if (n >= 0 && n < _choices.GetChildCount()) { Picked?.Invoke(n); GetViewport().SetInputAsHandled(); }
+    }
+}

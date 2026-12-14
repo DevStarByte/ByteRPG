@@ -13,6 +13,7 @@ public partial class Game : Node3D
     readonly FollowCam _cam = new();
     public readonly Chat Chat = new() { Name = "Chat" };
     public readonly Slimes Slimes = new() { Name = "Slimes" };
+    public readonly Story Story = new() { Name = "Story" };
     public readonly Dictionary<long, int> Hp = new();
     readonly Hud _hud = new();
     bool _gotRoster;
@@ -37,6 +38,7 @@ public partial class Game : Node3D
         AddChild(Players);
         AddChild(_cam);
         AddChild(Slimes);
+        AddChild(Story);
         AddChild(Chat);
         AddChild(_hud);
         Multiplayer.PeerDisconnected += OnPeerLeft;
@@ -63,6 +65,7 @@ public partial class Game : Node3D
     {
         if (!Multiplayer.IsServer() || !Roster.Remove(id)) return;
         Hp.Remove(id);
+        Story.PeerLeft(id);
         PushRoster();
     }
 
@@ -135,6 +138,7 @@ public partial class Game : Node3D
     {
         var ids = Roster.Keys.ToArray();
         foreach (var id in ids) Rpc(nameof(SetHp), id, Hp[id], false);
+        Story.PushVars();
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());
     }
 

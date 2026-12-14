@@ -12,6 +12,14 @@ public partial class Main : Node3D
     {
         GD.Print("ByteRPG ready");
         Inputs.Setup();
+        if (Has("--check-story"))
+        {
+            var errors = StoryFile.Load(Arg("--check-story", "res://story/slice.json")).Validate();
+            foreach (var e in errors) GD.PrintErr($"story: {e}");
+            GD.Print(errors.Count == 0 ? "story OK" : $"story has {errors.Count} problem(s)");
+            GetTree().Quit(errors.Count == 0 ? 0 : 1);
+            return;
+        }
         var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--solo") ? "solo" : null;
         if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt()).Valid(), Arg("--join", "127.0.0.1"));
         else BackToMenu("");
@@ -73,6 +81,18 @@ public partial class Main : Node3D
         if (Has("--walk")) Input.ActionPress("move_forward");
         if (Has("--say")) GetTree().CreateTimer(Arg("--say-at", "2").ToFloat()).Timeout += () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
         if (Has("--fight")) FightBot();
+        if (Has("--talk"))
+        {
+            // --talk "npc:0,1;npc:0" --talk-at "2;15": conversations (choice numbers from 0) and when to start each
+            var talks = Arg("--talk", "").Split(';');
+            var times = Arg("--talk-at", "2").Split(';');
+            for (var t = 0; t < talks.Length; t++)
+            {
+                var spec = talks[t].Split(':');
+                var picks = spec.Length > 1 && spec[1] != "" ? System.Array.ConvertAll(spec[1].Split(','), int.Parse) : System.Array.Empty<int>();
+                GetTree().CreateTimer(times[Mathf.Min(t, times.Length - 1)].ToFloat()).Timeout += () => _game?.Story.DebugTalk(spec[0], picks);
+            }
+        }
         if (Has("--quit-in")) GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () => GetTree().Quit();
         if (!Has("--shot")) return;
         await ToSignal(GetTree().CreateTimer(Arg("--shot-delay", "1.5").ToFloat()), SceneTreeTimer.SignalName.Timeout);

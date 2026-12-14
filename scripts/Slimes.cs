@@ -138,6 +138,7 @@ public partial class Slimes : Node3D
         if (s.Hp > 0) return;
         _s.Remove(s.Id);
         GD.Print($"popped slime {s.Id}");
+        G.Story.OnPop();
         _respawns.Add(Now + 8);
     }
 

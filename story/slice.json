@@ -1,0 +1,90 @@
+{
+  "endings": [
+    { "id": "slime_friends", "title": "Slime Friends", "text": "Mira's friendship tea fills the fountain. That night the slimes bounce through the festival lanterns, and nobody pops anybody ever again. Even Barnaby wears a slime hat. (He denies it.)" },
+    { "id": "safe_walls", "title": "Safe Walls", "text": "Barnaby's goo wall wobbles up around Puffwell. The turnips are safe, the slimes bounce off it harmlessly, and Mira waves at them through the gaps every morning." }
+  ],
+  "trackers": [
+    { "if": ["quest_goo", "!ending", "goo<5"], "text": "Slime goo: {goo}/5" },
+    { "if": ["goo>=5", "!ending"], "text": "Bring the goo to Mira or Barnaby" }
+  ],
+  "onPop": [
+    { "if": ["quest_goo", "goo<5"], "add": { "goo": 1 } }
+  ],
+  "npcs": [
+    {
+      "id": "mira", "name": "Mira", "look": [1, 3, 2, 3], "pos": [-6.5, -4.5],
+      "entry": [
+        { "if": ["ending_slime_friends"], "goto": "after_friends" },
+        { "if": ["ending_safe_walls"], "goto": "after_walls" },
+        { "if": ["goo>=5"], "goto": "goo_done" },
+        { "if": ["quest_goo"], "goto": "waiting" },
+        { "goto": "start" }
+      ],
+      "nodes": {
+        "start": { "text": "Oh! A new face in Puffwell~ I'm Mira. I look after the flowers... and lately, the slimes.", "choices": [
+          { "text": "The slimes? Aren't they dangerous?", "goto": "slimes" },
+          { "text": "Slimes are adorable!", "add": { "friend_mira": 1 }, "goto": "slimes" },
+          { "text": "Bye!" }
+        ] },
+        "slimes": { "text": "They wobbled out of the old fountain one morning. Barnaby wants them gone, but I think they're just lost.", "choices": [
+          { "text": "How can I help?", "goto": "ask" },
+          { "text": "Barnaby's right. Pests are pests.", "add": { "friend_mira": -1, "friend_barnaby": 1 }, "goto": "sad" }
+        ] },
+        "ask": { "text": "When slimes pop they leave a puff of goo, and they wobble back together later! Bring me 5 goo and I'll brew a friendship tea.", "choices": [
+          { "text": "Leave it to me!", "set": { "quest_goo": 1 }, "add": { "friend_mira": 1 } },
+          { "text": "Maybe later." }
+        ] },
+        "sad": { "text": "Oh... I see. Well, the flowers still like you.", "choices": [ { "text": "Bye." } ] },
+        "waiting": { "text": "How's the goo hunt? You've got {goo} of 5.", "choices": [
+          { "text": "I picked you some flowers!", "if": ["!gift_mira"], "set": { "gift_mira": 1 }, "add": { "friend_mira": 1 }, "goto": "flowers" },
+          { "text": "Working on it!" }
+        ] },
+        "flowers": { "text": "For me?! They're perfect. You're sweet, you know that?", "choices": [ { "text": "Hehe." } ] },
+        "goo_done": { "text": "Five goo puffs! With this tea the slimes could live with us... but Barnaby wants the goo for his slime wall.", "choices": [
+          { "text": "Brew the tea. Slimes belong in Puffwell too.", "if": ["friend_mira>=2"], "ending": "slime_friends" },
+          { "text": "Brew the tea!", "if": ["friend_mira<2"], "goto": "unsure" },
+          { "text": "Let me talk to Barnaby first." }
+        ] },
+        "unsure": { "text": "Hmm... I'm not sure you really believe in them yet. Spend a little more time with me?", "choices": [ { "text": "Okay." } ] },
+        "after_friends": { "text": "Look at them bounce with the kids! Thank you, really~", "choices": [ { "text": "Bye!" } ] },
+        "after_walls": { "text": "The wall is... sturdy. I still wave to them every morning.", "choices": [ { "text": "Bye." } ] }
+      }
+    },
+    {
+      "id": "barnaby", "name": "Barnaby", "look": [0, 1, 3, 0], "pos": [3.5, -8.5],
+      "entry": [
+        { "if": ["ending_slime_friends"], "goto": "after_friends" },
+        { "if": ["ending_safe_walls"], "goto": "after_walls" },
+        { "if": ["goo>=5"], "goto": "goo_done" },
+        { "if": ["quest_goo"], "goto": "waiting" },
+        { "goto": "start" }
+      ],
+      "nodes": {
+        "start": { "text": "Halt! Er... hello. Captain Barnaby, Puffwell Guard. Mind the slimes, citizen.", "choices": [
+          { "text": "What's the deal with the slimes?", "goto": "deal" },
+          { "text": "Yes, Captain!", "add": { "friend_barnaby": 1 }, "goto": "salute" }
+        ] },
+        "salute": { "text": "Ha! Finally, someone with manners.", "choices": [ { "text": "What's the deal with the slimes?", "goto": "deal" }, { "text": "Bye!" } ] },
+        "deal": { "text": "They bounce into gardens and nibble Mira's turnips! With enough goo I could build a slime-proof wall around town.", "choices": [
+          { "text": "I'll gather goo for you!", "set": { "quest_goo": 1 }, "add": { "friend_barnaby": 1 }, "goto": "thanks" },
+          { "text": "Mira thinks they're just lost.", "add": { "friend_barnaby": -1 }, "goto": "grump" }
+        ] },
+        "thanks": { "text": "Splendid! Five goo should do. Pop 'em, they wobble back anyway.", "choices": [ { "text": "On it!" } ] },
+        "grump": { "text": "Mira thinks everything is just lost. Including my patience.", "choices": [ { "text": "...Okay." } ] },
+        "waiting": { "text": "Goo count: {goo} of 5. Keep at it!", "choices": [
+          { "text": "Need help with patrol, Captain?", "if": ["!help_barnaby"], "set": { "help_barnaby": 1 }, "add": { "friend_barnaby": 1 }, "goto": "patrol" },
+          { "text": "Working on it!" }
+        ] },
+        "patrol": { "text": "You walked the whole fence line? Good work, citizen!", "choices": [ { "text": "Anytime." } ] },
+        "goo_done": { "text": "Five goo! The wall goes up by sundown. Shall I start building?", "choices": [
+          { "text": "Build the wall. Puffwell stays safe.", "if": ["friend_barnaby>=2"], "ending": "safe_walls" },
+          { "text": "Build it!", "if": ["friend_barnaby<2"], "goto": "distrust" },
+          { "text": "Wait, let me talk to Mira." }
+        ] },
+        "distrust": { "text": "Hmph. I barely know you. Help around town a bit more first.", "choices": [ { "text": "Fine." } ] },
+        "after_friends": { "text": "These slimes... are acceptable. Do not tell anyone about the hat.", "choices": [ { "text": "Bye!" } ] },
+        "after_walls": { "text": "Not a single turnip lost since the wall went up. Good work, citizen.", "choices": [ { "text": "Bye!" } ] }
+      }
+    }
+  ]
+}

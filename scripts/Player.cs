@@ -30,7 +30,8 @@ public partial class Player : CharacterBody3D
     public override void _PhysicsProcess(double delta)
     {
         if (Cam == null) { FollowSync(delta); return; } // remote players are moved by sync, not physics
-        var input = Chat.Typing ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        var game = GetParent().GetParent<Game>();
+        var input = Chat.Typing || game.Story.IAmSpeaking ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var dir = AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
         var v = dir * Look.ClassDef.Speed;
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
@@ -38,16 +39,16 @@ public partial class Player : CharacterBody3D
         MoveAndSlide();
         Face(dir, delta);
         _attackCd -= delta;
-        if (!Chat.Typing && _attackCd <= 0 && Input.IsActionJustPressed("attack"))
+        if (!Chat.Typing && !game.Story.IAmSpeaking && _attackCd <= 0 && Input.IsActionJustPressed("attack"))
         {
             _attackCd = Look.ClassDef.Cooldown;
-            GetParent().GetParent<Game>().Slimes.RequestAttack(-Chibi.GlobalBasis.Z);
+            game.Slimes.RequestAttack(-Chibi.GlobalBasis.Z);
         }
         Chibi.Walking = dir.LengthSquared() > 0.01f;
         if ((_sendT += delta) >= 0.05) // 20 Hz
         {
             _sendT = 0;
-            GetParent().GetParent<Game>().SendPose(GlobalPosition, Chibi.Rotation.Y, Chibi.Walking);
+            game.SendPose(GlobalPosition, Chibi.Rotation.Y, Chibi.Walking);
         }
     }
 
