@@ -30,7 +30,8 @@ public partial class Interact : Node
             G.Houses.SignNear(me.GlobalPosition) is { } plot ? (G.HouseUi.IsOpen ? "" : G.Houses.Prompt(plot)) :
             G.Home.NearestPiece(me.GlobalPosition) is { } piece ? $"[F] Pick up {G.Home.NameOf(piece)}" :
             NearStation(me.GlobalPosition) is { } st ? (G.Craft.IsOpen ? "" : $"[F] Use {st.Title}") :
-            Fishing.NearestSpot(GetTree(), me.GlobalPosition) != null ? "[F] Fish" : "");
+            Fishing.NearestSpot(GetTree(), me.GlobalPosition) != null ? "[F] Fish" :
+            G.Gathering.Near(me.GlobalPosition) is { } g ? $"[F] {g.Verb}" : "");
         if (G.Craft.IsOpen && NearStation(me.GlobalPosition) == null) G.Craft.Close(); // walked away
         if (G.HouseUi.IsOpen && G.Houses.SignNear(me.GlobalPosition) == null) G.HouseUi.Close();
     }
@@ -63,6 +64,7 @@ public partial class Interact : Node
         else if (G.Home.NearestPiece(me.GlobalPosition) is { } piece) G.Home.RequestPickUp(piece);
         else if (NearStation(me.GlobalPosition) is { } st) G.Craft.Open(st.Kind, st.Title);
         else if (Fishing.NearestSpot(GetTree(), me.GlobalPosition) != null) G.Fishing.Press();
+        else if (G.Gathering.Near(me.GlobalPosition) is { } g) G.Gathering.Request(g.Node);
         else return;
         GetViewport().SetInputAsHandled();
     }

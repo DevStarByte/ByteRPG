@@ -298,6 +298,20 @@ public partial class Main : Node3D
                 await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
             }
         };
+        if (Has("--gather")) GetTree().CreateTimer(2.5).Timeout += async () =>
+        {
+            // debug bot: visit the nearest trees/rocks/crystals one by one and gather each twice (second time is on cooldown)
+            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+            if (me == null) return;
+            var spots = new[] { "tree", "rock", "crystal" }.SelectMany(g => GetTree().GetNodesInGroup(g).OfType<Node3D>().Take(3)).ToList();
+            foreach (var s in spots)
+                for (var k = 0; k < 2; k++)
+                {
+                    me.GlobalPosition = s.GlobalPosition + new Vector3(1.2f, 0, 0);
+                    await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+                    _game!.Gathering.Request(s);
+                }
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

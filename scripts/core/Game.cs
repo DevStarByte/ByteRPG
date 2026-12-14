@@ -24,6 +24,7 @@ public partial class Game : Node3D
     public readonly Houses Houses = new() { Name = "Houses" };
     public HouseUi HouseUi = null!;
     public readonly Decorator Decorator = new() { Name = "Decorator" };
+    public readonly Gathering Gathering = new() { Name = "Gathering" };
     public readonly World World = new();
     public FollowCam Cam => _cam;
     public readonly Dictionary<long, int> Hp = new();
@@ -81,6 +82,7 @@ public partial class Game : Node3D
         AddChild(Houses);
         AddChild(HouseUi = new HouseUi { Houses = Houses });
         AddChild(Decorator);
+        AddChild(Gathering);
         AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);

@@ -14,7 +14,7 @@
 
 | Action | Keyboard / mouse | Gamepad |
 |---|---|---|
-| Interact (talk, fish, cook, craft, revive, pick up furniture) | F | A / Cross |
+| Interact (talk, fish, gather, cook, craft, revive, enter houses) | F | A / Cross |
 | Open / close bag | I or Tab | Y / Triangle |
 | Pick a dialogue answer | 1–4 or click | — |
 | Chat | Enter (type, Enter again to send) | Back / Select |
@@ -65,6 +65,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 ## Cozy stuff
 
+- **Gathering:** press F next to a tree to shake it (wood or an apple), a rock to tap it (stone) or a cave crystal to chip it (crystal shard). Each spot needs about two minutes to recover.
 - **Fishing:** stand next to a pond (town or meadow) and press F. When **!** appears, press F again quickly. You might catch a Fish, a Golden Fish… or an Old Boot.
 - **Cooking (pot on the plaza):** Fish Stew (+20% damage), Goo Jelly (+20% speed), Golden Sushi (both). Eat food from the bag. It heals, and the buff lasts 60–90 s.
 - **Crafting (workbench on the plaza):** weapons, charms and furniture from goo, fish, berries and boots.

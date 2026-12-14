@@ -12,6 +12,7 @@ public partial class TownTree : Prop
 
     protected override void Build(Node3D g)
     {
+        AddToGroup("tree");
         var s = Size;
         Toon.Add(g, new CylinderMesh { TopRadius = 0.18f * s, BottomRadius = 0.26f * s, Height = 1.4f * s, RadialSegments = 6 }, new Color("#c9a27e"), Vector3.Up * 0.7f * s);
         var leaf = Blossom ? new Color("#ffc0db") : new Color("#7fd6a0");

@@ -11,6 +11,7 @@ public partial class Crystal : Prop
 
     protected override void Build(Node3D g)
     {
+        AddToGroup("crystal");
         foreach (var (x, z, h, tilt) in new[] { (0f, 0f, 1.1f, 0f), (0.3f, 0.1f, 0.7f, -0.35f), (-0.25f, 0.15f, 0.6f, 0.4f) })
         {
             var c = Toon.Add(g, new PrismMesh { Size = new Vector3(0.3f, h, 0.3f) }, Tint, new Vector3(x, h / 2, z));
