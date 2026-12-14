@@ -44,7 +44,7 @@ public partial class MenuBackdrop : Node3D
             var (c, start, r, speed) = _walkers[i];
             var ang = start + (float)_t * speed;
             c.Position = new Vector3(Mathf.Cos(ang) * r, 0, Mathf.Sin(ang) * r);
-            c.Rotation = new Vector3(0, -ang, 0); // face along the circle
+            c.Rotation = new Vector3(0, Mathf.Pi - ang, 0); // chibis face -Z; this points them along their walking direction
         }
     }
 }
