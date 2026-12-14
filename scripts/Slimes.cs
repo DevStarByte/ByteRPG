@@ -95,6 +95,7 @@ public partial class Slimes : Node3D
         dir.Y = 0;
         if (p == null || dir.LengthSquared() < 0.01f) return;
         var cls = p.Look.ClassDef;
+        var dmg = cls.Damage * G.DamageMult(id);
         if (_lastAttack.TryGetValue(id, out var last) && Now - last < cls.Cooldown * 0.8) return; // spam guard
         _lastAttack[id] = Now;
         dir = dir.Normalized();
@@ -106,7 +107,7 @@ public partial class Slimes : Node3D
             foreach (var s in _s.Values.ToList())
             {
                 var d = s.Pos - at;
-                if (d.Length() < cls.Range && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)) Damage(s, cls.Damage);
+                if (d.Length() < cls.Range && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)) Damage(s, dmg);
             }
             to = from + dir * 1.2f;
         }
@@ -120,8 +121,8 @@ public partial class Slimes : Node3D
             {
                 to = best.Pos + Vector3.Up * 0.35f;
                 if (p.Look.Class == 1)
-                    foreach (var s in _s.Values.Where(s => s != best && s.Pos.DistanceTo(best.Pos) < 1.6f).ToList()) Damage(s, cls.Damage / 2);
-                Damage(best, cls.Damage);
+                    foreach (var s in _s.Values.Where(s => s != best && s.Pos.DistanceTo(best.Pos) < 1.6f).ToList()) Damage(s, dmg / 2);
+                Damage(best, dmg);
             }
             if (p.Look.Class == 3)
                 foreach (var friend in G.Players.GetChildren().Cast<Player>().Where(f => f.GlobalPosition.DistanceTo(at) < 5))
@@ -129,6 +130,8 @@ public partial class Slimes : Node3D
         }
         Rpc(nameof(AttackFx), id, from, to);
     }
+
+    public const int XpPerSlime = 10;
 
     void Damage(S s, float dmg)
     {
@@ -139,6 +142,7 @@ public partial class Slimes : Node3D
         _s.Remove(s.Id);
         GD.Print($"popped slime {s.Id}");
         G.Story.OnPop();
+        G.GiveXp(s.Pos, XpPerSlime);
         _respawns.Add(Now + 8);
     }
 

@@ -15,6 +15,14 @@ public partial class Game : Node3D
     public readonly Slimes Slimes = new() { Name = "Slimes" };
     public readonly Story Story = new() { Name = "Story" };
     public readonly Dictionary<long, int> Hp = new();
+    public readonly Dictionary<long, (int Lv, int Xp)> Levels = new();
+    public const float XpShareRange = 15;
+
+    public static int XpToNext(int lv) => 30 + lv * 20;
+    public int Lv(long id) => Levels.TryGetValue(id, out var l) ? l.Lv : 1;
+    /// Each level adds 10% HP and 8% damage on top of the class base.
+    public int MaxHp(long id) => Mathf.RoundToInt(Roster[id].Look.ClassDef.MaxHp * (1 + 0.1f * (Lv(id) - 1)));
+    public float DamageMult(long id) => 1 + 0.08f * (Lv(id) - 1);
     readonly Hud _hud = new();
     bool _gotRoster;
     string _myName = "";
@@ -65,6 +73,7 @@ public partial class Game : Node3D
     {
         if (!Multiplayer.IsServer() || !Roster.Remove(id)) return;
         Hp.Remove(id);
+        Levels.Remove(id);
         Story.PeerLeft(id);
         PushRoster();
     }
@@ -79,7 +88,8 @@ public partial class Game : Node3D
         if (name.Length > MaxName) name = name[..MaxName];
         if (name == "") name = "Bun";
         Roster[id] = (name, Look.Unpack(look));
-        Hp[id] = Roster[id].Look.ClassDef.MaxHp;
+        Levels[id] = (1, 0);
+        Hp[id] = MaxHp(id);
         GD.Print($"joined: {name} (peer {id})");
         PushRoster();
     }
@@ -97,7 +107,7 @@ public partial class Game : Node3D
     {
         if (!Hp.ContainsKey(id)) return;
         var fainted = Hp[id] - dmg <= 0;
-        Hp[id] = fainted ? Roster[id].Look.ClassDef.MaxHp : Hp[id] - dmg;
+        Hp[id] = fainted ? MaxHp(id) : Hp[id] - dmg;
         Rpc(nameof(SetHp), id, Hp[id], true);
         if (fainted) Rpc(nameof(Faint), id);
     }
@@ -106,10 +116,41 @@ public partial class Game : Node3D
     public void HealPlayer(long id, int amount)
     {
         if (!Hp.ContainsKey(id)) return;
-        var max = Roster[id].Look.ClassDef.MaxHp;
+        var max = MaxHp(id);
         if (Hp[id] >= max) return;
         Hp[id] = Mathf.Min(max, Hp[id] + amount);
         Rpc(nameof(SetHp), id, Hp[id], false);
+    }
+
+    /// Host only: everyone within XpShareRange of pos gets the XP, so friends level together.
+    public void GiveXp(Vector3 pos, int xp)
+    {
+        foreach (var p in Players.GetChildren().Cast<Player>().Where(p => p.GlobalPosition.DistanceTo(pos) < XpShareRange && Levels.ContainsKey(p.PeerId)))
+        {
+            var (lv, cur) = Levels[p.PeerId];
+            cur += xp;
+            var up = false;
+            while (cur >= XpToNext(lv)) { cur -= XpToNext(lv); lv++; up = true; }
+            Levels[p.PeerId] = (lv, cur);
+            if (up) Hp[p.PeerId] = MaxHp(p.PeerId); // full heal on level up
+            Rpc(nameof(SetLevel), p.PeerId, lv, cur, up);
+            if (up) Rpc(nameof(SetHp), p.PeerId, Hp[p.PeerId], false);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SetLevel(long id, int lv, int xp, bool levelUp)
+    {
+        Levels[id] = (lv, xp);
+        var p = Players.GetNodeOrNull<Player>(id.ToString());
+        if (levelUp && p != null)
+        {
+            Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Butter);
+            Fx.Number(this, p.GlobalPosition + Vector3.Up * 2f, "Level up!", Toon.Butter);
+            Chat.Add($"{p.PlayerName} reached level {lv}!", Toon.Butter);
+            GD.Print($"level up: {p.PlayerName} -> {lv}");
+        }
+        _hud.Refresh(this);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -137,7 +178,7 @@ public partial class Game : Node3D
     void PushRoster()
     {
         var ids = Roster.Keys.ToArray();
-        foreach (var id in ids) Rpc(nameof(SetHp), id, Hp[id], false);
+        foreach (var id in ids) { Rpc(nameof(SetLevel), id, Levels[id].Lv, Levels[id].Xp, false); Rpc(nameof(SetHp), id, Hp[id], false); }
         Story.PushVars();
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());
     }

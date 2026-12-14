@@ -7,10 +7,10 @@ GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --host --name Hosty --class 0 --fight --say "hello from host" --say-at 6 --quit-in 9 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --host --name Hosty --class 0 --fight --say "hello from host" --say-at 6 --quit-in 16 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --join 127.0.0.1 --name Mochi --species 1 --class 1 --fight --say "hi from mochi" --quit-in 7 >"$LOG/c1.log" 2>&1 &
-$GODOT --headless --path . -- --join 127.0.0.1 --name Pip --species 2 --class 3 --fight --quit-in 7 >"$LOG/c2.log" 2>&1 &
+$GODOT --headless --path . -- --join 127.0.0.1 --name Mochi --species 1 --class 1 --fight --say "hi from mochi" --quit-in 14 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --join 127.0.0.1 --name Pip --species 2 --class 3 --fight --quit-in 14 >"$LOG/c2.log" 2>&1 &
 wait
 
 fail=0
@@ -21,6 +21,7 @@ for f in host.log c1.log c2.log; do
   check $f "chat Mochi: hi from mochi" "got client's chat"
 done
 check host.log "popped slime" "slimes get popped"
+check c1.log "level up: (Hosty|Mochi|Pip) -> 2" "shared XP levels players up"
 if grep -hE "ERROR|Unhandled exception" "$LOG"/*.log; then echo "FAIL: errors in logs ($LOG)"; fail=1; fi
 [ $fail = 0 ] && echo "PASS" || echo "logs in $LOG"
 exit $fail
