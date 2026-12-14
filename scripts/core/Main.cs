@@ -350,6 +350,25 @@ public partial class Main : Node3D
                 _game?.Marriage.Answer(true);
             }
         };
+        if (Has("--arena-length")) Arena.Length = Arg("--arena-length", "90").ToFloat();
+        if (Has("--snowball")) GetTree().CreateTimer(Arg("--snowball-at", "4").ToFloat()).Timeout += async () =>
+        {
+            // debug bot: start a round (host), then keep throwing at the nearest opponent
+            if (_game == null) return;
+            if (Multiplayer.IsServer()) _game.Arena.RequestStart();
+            for (var i = 0; i < 200 && IsInstanceValid(this); i++)
+            {
+                await ToSignal(GetTree().CreateTimer(0.45), SceneTreeTimer.SignalName.Timeout);
+                var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                if (me == null || !_game.Arena.InRound(me.PeerId)) continue;
+                var foe = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p => _game.Arena.Teams.GetValueOrDefault(p.PeerId, -1) is var t && t >= 0 && t != _game.Arena.Teams[me.PeerId]);
+                if (foe == null) continue;
+                var d = foe.GlobalPosition - me.GlobalPosition;
+                d.Y = 0;
+                if (d.Length() > 6) me.AutoMove = d.Normalized(); else me.AutoMove = Vector3.Zero;
+                _game.Slimes.RequestAttack(d.Normalized());
+            }
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

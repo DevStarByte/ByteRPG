@@ -156,6 +156,11 @@ public partial class Slimes : Node3D
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         dir.Y = 0;
         if (p == null || dir.LengthSquared() < 0.01f || G.Downed.Contains(id)) return;
+        if (G.Arena.InRound(id)) // during a snowball fight every attack is a snowball
+        {
+            if (G.Arena.TryHit(id, p.GlobalPosition, dir.Normalized(), out var snowTo)) Rpc(nameof(AttackFx), id, p.GlobalPosition + Vector3.Up * 0.6f, snowTo);
+            return;
+        }
         var cls = p.Look.ClassDef;
         var dmg = cls.Damage * G.DamageMult(id);
         if (_lastAttack.TryGetValue(id, out var last) && Now - last < cls.Cooldown * 0.8) return; // spam guard
@@ -242,6 +247,7 @@ public partial class Slimes : Node3D
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (p == null) return;
         p.Chibi.Swing();
+        if (G.Arena.InRound(id)) { Fx.Shot(this, from, to, Colors.White, 0.13f); return; }
         switch (p.Look.Class)
         {
             case 1: Fx.Shot(this, from, to, Toon.Lilac.Darkened(0.1f), 0.14f); break;

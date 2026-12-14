@@ -76,6 +76,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 - **Downed:** at 0 HP you fall over. A friend presses F next to you to revive you (40% HP). Nobody comes? You wake up at the arrival point after 12 s (3 s when playing solo).
 - **Trading:** press T next to a friend; they press T back. Both add items and press Confirm. Any change resets both confirmations.
+- **Snowball fight:** walk through the portal at the east end of town to the Snowball Field and press F at the sign. Everyone is split into team Pink and team Blue for 90 seconds; your attack button throws snowballs. Each hit scores a point and bonks the other player for a moment (no damage, and they're safe for a second after). The winning team gets 3 berries and 2 goo each. Needs at least 2 players.
 - **Duels:** press G next to a friend; they press G back. Only you two can hit each other. At 1 HP you lose (no one gets downed) and both heal fully.
 
 - **Sweethearts and marriage:** it takes two special gifts, and the other player always decides.
@@ -87,7 +88,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 Walk into a **portal** to travel. The whole group goes together.
 
-Cozy Lane ← Puffwell Town → Blossom Meadow → Whisper Forest → Crystal Cave (King Slime boss)
+Cozy Lane ← Puffwell Town → Blossom Meadow (and Snowball Field to the east) → Whisper Forest → Crystal Cave (King Slime boss)
 
 Each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
 

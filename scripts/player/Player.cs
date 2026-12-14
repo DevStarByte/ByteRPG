@@ -32,7 +32,8 @@ public partial class Player : CharacterBody3D
     {
         if (Cam == null) { FollowSync(delta); return; } // remote players are moved by sync, not physics
         var game = GetParent().GetParent<Game>();
-        var down = game.Downed.Contains(PeerId) || game.Decorator.Active; // decorating: stand still, clicks place furniture
+        // downed, decorating (clicks place furniture) or bonked by a snowball: stand still
+        var down = game.Downed.Contains(PeerId) || game.Decorator.Active || game.Arena.Bonked(PeerId);
         var input = Chat.Typing || game.Story.IAmSpeaking || down ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var dir = down ? Vector3.Zero : AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
         var v = dir * Look.ClassDef.Speed * game.Loot.SpeedMult(PeerId);

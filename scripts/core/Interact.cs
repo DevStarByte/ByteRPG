@@ -25,6 +25,7 @@ public partial class Interact : Node
             G.Downed.Contains(Multiplayer.GetUniqueId()) ? "You're down... wait for a friend" :
             DownedFriend(me) is { } f ? $"[F] Revive {f.PlayerName}" :
             G.Story.NearestNpc(me.GlobalPosition) is { } npc ? $"[F] Talk to {Story.Data.Npc(npc).Name}" :
+            Arena.SignNear(GetTree(), me.GlobalPosition) != null ? (G.Arena.Active ? "Snowball fight in progress!" : "[F] Start a snowball fight") :
             G.Houses.ExitNear(me.GlobalPosition) is not null ? "[F] Go outside" :
             G.Houses.StairsNear(me.GlobalPosition) is { } st0 ? (st0.Up ? "[F] Go upstairs" : "[F] Go downstairs") :
             G.Houses.DoorNear(me.GlobalPosition) is { } door ? $"[F] Enter {G.Houses.Styles[door].Owner}'s house" :
@@ -55,6 +56,7 @@ public partial class Interact : Node
         else if (G.Craft.IsOpen) G.Craft.Close();
         else if (G.Story.NearestNpc(me.GlobalPosition) is { } npc) G.Story.RequestTalk(npc);
         else if (G.HouseUi.IsOpen) G.HouseUi.Close();
+        else if (Arena.SignNear(GetTree(), me.GlobalPosition) != null) { if (!G.Arena.Active) G.Arena.RequestStart(); }
         else if (G.Houses.ExitNear(me.GlobalPosition) is { } exitPlot) G.Houses.Leave(exitPlot);
         else if (G.Houses.StairsNear(me.GlobalPosition) is { } stairs) G.Houses.Climb(stairs.Plot, stairs.Up);
         else if (G.Houses.DoorNear(me.GlobalPosition) is { } doorPlot) G.Houses.Enter(doorPlot);

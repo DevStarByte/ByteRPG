@@ -6,6 +6,8 @@ namespace ByteRPG;
 public partial class TownTree : Prop
 {
     [Export] public bool Blossom { get => _blossom; set { _blossom = value; Rebuild(); } }
+    [Export] public bool Snowy { get => _snowy; set { _snowy = value; Rebuild(); } }
+    bool _snowy;
     [Export(PropertyHint.Range, "0.5,2,0.05")] public float Size { get => _size; set { _size = value; Rebuild(); } }
     bool _blossom;
     float _size = 1;
@@ -15,7 +17,7 @@ public partial class TownTree : Prop
         AddToGroup("tree");
         var s = Size;
         Toon.Add(g, new CylinderMesh { TopRadius = 0.18f * s, BottomRadius = 0.26f * s, Height = 1.4f * s, RadialSegments = 6 }, new Color("#c9a27e"), Vector3.Up * 0.7f * s);
-        var leaf = Blossom ? new Color("#ffc0db") : new Color("#7fd6a0");
+        var leaf = Snowy ? new Color("#f4f8ff") : Blossom ? new Color("#ffc0db") : new Color("#7fd6a0");
         // crown in its own node so the camera can hide it when it blocks the view (see FollowCam)
         var crown = new Node3D();
         g.AddChild(crown);
