@@ -82,6 +82,15 @@ public partial class Loot : Node3D
         else RpcId(id, nameof(SetBag), bag.Keys.ToArray(), bag.Values.ToArray());
     }
 
+    /// Host: a joining player's saved bag and gear.
+    public void Restore(long id, Dictionary<string, int> bag, Dictionary<string, string> gear)
+    {
+        Bags[id] = bag;
+        Gear[id] = gear;
+        SendBag(id);
+        Rpc(nameof(SetGear), id, gear.Keys.ToArray(), gear.Values.ToArray());
+    }
+
     /// Host: catch a (new) peer up on drops and everyone's gear.
     public void SyncAll()
     {

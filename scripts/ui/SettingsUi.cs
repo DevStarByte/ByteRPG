@@ -39,6 +39,18 @@ public partial class SettingsUi : Control
         var back = new Button { Text = "Back", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         back.Pressed += () => Closed?.Invoke();
         row.AddChild(back);
+        if (Leave == null) // title screen only: start the shared world over
+        {
+            var reset = new Button { Text = "Reset world", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            reset.Pressed += () =>
+            {
+                if (reset.Text != "Really reset?") { reset.Text = "Really reset?"; return; }
+                Save.DeleteWorld();
+                reset.Text = "World reset";
+                reset.Disabled = true;
+            };
+            row.AddChild(reset);
+        }
         if (Leave != null)
         {
             var leave = new Button { Text = "Leave game", SizeFlagsHorizontal = SizeFlags.ExpandFill };

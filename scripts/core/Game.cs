@@ -80,7 +80,10 @@ public partial class Game : Node3D
         Multiplayer.ConnectedToServer += OnConnected;
         Multiplayer.ConnectionFailed += OnFailed;
         Multiplayer.ServerDisconnected += OnHostLeft;
-        if (Multiplayer.IsServer()) Register(_myName, _myLook.Pack());
+        if (Multiplayer.IsServer()) { LoadWorld(); Register(_myName, _myLook.Pack(), MyProgress()); }
+        var autosave = new Timer { WaitTime = 30, Autostart = true };
+        autosave.Timeout += SaveNow;
+        AddChild(autosave);
         GD.Print($"session {mode} as {_myName} (peer {Multiplayer.GetUniqueId()})");
         return null;
     }
@@ -93,7 +96,33 @@ public partial class Game : Node3D
         Multiplayer.ServerDisconnected -= OnHostLeft;
     }
 
-    void OnConnected() => RpcId(1, nameof(Register), _myName, _myLook.Pack());
+    void OnConnected() => RpcId(1, nameof(Register), _myName, _myLook.Pack(), MyProgress());
+
+    /// My saved level, bag and gear, sent to the host when joining (empty for a new character).
+    static string MyProgress() => System.Text.Json.JsonSerializer.Serialize(Save.LoadCharacter());
+
+    /// Everyone saves their own character; the host also saves the world. Runs every 30s, on leave and on quit.
+    public void SaveNow()
+    {
+        var me = Multiplayer.GetUniqueId();
+        if (Roster.TryGetValue(me, out var r) && Levels.TryGetValue(me, out var lv))
+            Save.SaveCharacter(new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
+                new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new())));
+        if (Multiplayer.IsServer()) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current));
+    }
+
+    /// Host: restore story, furniture and the party's level from the world save.
+    void LoadWorld()
+    {
+        if (Save.LoadWorld() is not { } w) return;
+        foreach (var (k, v) in w.Vars ?? new()) Story.Vars[k] = v;
+        Story.PushVars();
+        Home.Import(w.Furniture ?? new());
+        if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
+            Rpc(nameof(Travel), w.Level);
+        else Home.SyncAll();
+        GD.Print($"world loaded: {w.Vars?.Count ?? 0} story vars, {w.Furniture?.Count ?? 0} furniture");
+    }
     void OnFailed() => GetParent<Main>().BackToMenu("Couldn't connect to host");
     void OnHostLeft() => GetParent<Main>().BackToMenu("The host left the game");
     void OnPeerLeft(long id)
@@ -111,7 +140,7 @@ public partial class Game : Node3D
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Register(string name, int[] look)
+    void Register(string name, int[] look, string progress)
     {
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
@@ -121,7 +150,11 @@ public partial class Game : Node3D
         if (name == "") name = "Bun";
         Roster[id] = (name, Look.Unpack(look));
         if (World.Current != World.LevelPath && id != 1) RpcId(id, nameof(Travel), World.Current); // late joiner: load the party's level first
-        Levels[id] = (1, 0);
+        CharacterSave? saved = null;
+        try { saved = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(progress); } catch (System.Text.Json.JsonException) { }
+        var (lvl, xp, bag, gear) = Save.Sanitize(saved);
+        Levels[id] = (lvl, xp);
+        Loot.Restore(id, bag, gear);
         Hp[id] = MaxHp(id);
         GD.Print($"joined: {name} (peer {id})");
         PushRoster();

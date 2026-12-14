@@ -1,0 +1,58 @@
+using System;
+using Godot;
+
+namespace ByteRPG;
+
+/// Endings gallery: endings you've seen show their story; the rest stay a mystery.
+public partial class EndingsUi : Control
+{
+    public Action? Closed;
+
+    public override void _Ready()
+    {
+        Theme = Ui.Cute(10);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Stop;
+        var dim = new ColorRect { Color = Ui.Ink with { A = 0.35f } };
+        AddChild(dim);
+        dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var panel = new PanelContainer { Position = new Vector2(70, 22), Size = new Vector2(340, 230) };
+        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        AddChild(panel);
+        var seen = Save.SeenEndings();
+        var endings = Story.Data.Endings;
+        var found = 0;
+        foreach (var e in endings) if (seen.Contains(e.Id)) found++;
+        StickerTab.For(panel, $"Endings  {found} / {endings.Length}", Ui.Butter);
+        var col = new VBoxContainer();
+        col.AddThemeConstantOverride("separation", 4);
+        panel.AddChild(col);
+        var hint = new Label { Text = found == endings.Length ? "You found every ending!" : "Your choices with Puffwell's friends decide which ending you reach." };
+        hint.AddThemeFontSizeOverride("font_size", 8);
+        hint.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.4f));
+        col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
+        col.AddChild(hint);
+        foreach (var e in endings)
+        {
+            var known = seen.Contains(e.Id);
+            var title = new Label { Text = known ? e.Title : "???" };
+            title.AddThemeFontOverride("font", Ui.Display);
+            title.AddThemeFontSizeOverride("font_size", 11);
+            title.AddThemeColorOverride("font_color", known ? Ui.Ink : Ui.Ink.Lightened(0.5f));
+            col.AddChild(title);
+            if (!known) continue;
+            var text = new Label
+            {
+                Text = e.Text,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(316, 0),
+            };
+            text.AddThemeFontSizeOverride("font_size", 8);
+            text.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.15f));
+            col.AddChild(text);
+        }
+        var back = new Button { Text = "Back", SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
+        back.Pressed += () => Closed?.Invoke();
+        col.AddChild(back);
+        back.CallDeferred(Control.MethodName.GrabFocus);
+    }
+}

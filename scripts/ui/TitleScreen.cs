@@ -7,7 +7,7 @@ namespace ByteRPG;
 /// Title screen over the live town: bouncing logo, Play and Quit.
 public partial class TitleScreen : Control
 {
-    public Action? Play, Quit, OpenSettings;
+    public Action? Play, Quit, OpenSettings, OpenEndings;
     readonly List<Label> _letters = new();
     double _t;
 
@@ -48,7 +48,7 @@ public partial class TitleScreen : Control
         col.AddChild(sub);
         col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 18) });
 
-        foreach (var (text, action) in new (string, Action)[] { ("Play", () => Play?.Invoke()), ("Settings", () => OpenSettings?.Invoke()), ("Quit", () => Quit?.Invoke()) })
+        foreach (var (text, action) in new (string, Action)[] { ("Play", () => Play?.Invoke()), ("Endings", () => OpenEndings?.Invoke()), ("Settings", () => OpenSettings?.Invoke()), ("Quit", () => Quit?.Invoke()) })
         {
             var b = new Button { Text = text, CustomMinimumSize = new Vector2(120, 24), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
             b.Pressed += action;

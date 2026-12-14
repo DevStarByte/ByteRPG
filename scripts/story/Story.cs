@@ -108,6 +108,7 @@ public partial class Story : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Ending(string id)
     {
+        Save.MarkEndingSeen(id);
         var e = Data.Endings.First(x => x.Id == id);
         var n = System.Array.IndexOf(Data.Endings, e) + 1;
         GD.Print($"ending {id}");

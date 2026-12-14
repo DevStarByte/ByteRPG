@@ -47,6 +47,18 @@ public partial class Home : Node3D
         G.Loot.AddItem(id, piece.Item, 1);
     }
 
+    public List<FurnitureSave> Export() => _pieces.Values.Select(p => new FurnitureSave(p.Item, p.Pos.X, p.Pos.Y, p.Pos.Z, p.Rot)).ToList();
+
+    /// Host: furniture from the world save (sent to everyone by SyncAll).
+    public void Import(List<FurnitureSave> list)
+    {
+        foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot == "furniture"))
+        {
+            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z), f.Rot);
+            _pieces[p.Id] = p;
+        }
+    }
+
     /// Host: (re)send all furniture, e.g. to a new joiner or after returning to the level with the home.
     public void SyncAll() { if (Plot != null) foreach (var x in _pieces.Values) Rpc(nameof(Placed), x.Id, x.Item, x.Pos, x.Rot); }
 

@@ -19,6 +19,8 @@ public partial class Main : Node3D
         GD.Print("ByteRPG ready");
         Inputs.Setup();
         Ui.InstallFonts();
+        Save.Enabled = !Has("--no-save");
+        if (Save.LoadCharacter() is { } c) { Menu.LastName = c.Name; Menu.LastLook = Look.Unpack(c.Look); }
         Settings.Load();
         Settings.Apply(GetTree());
         AddChild(new FpsLabel());
@@ -55,6 +57,7 @@ public partial class Main : Node3D
     public void BackToMenu(string status)
     {
         if (status != "") GD.Print($"menu: {status}");
+        _game?.SaveNow();
         Multiplayer.MultiplayerPeer?.Close();
         Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
         _game?.QueueFree();
@@ -67,12 +70,21 @@ public partial class Main : Node3D
     {
         _menu?.QueueFree();
         _menu = null;
-        _title = new TitleScreen { Play = () => ShowCreator(""), Quit = () => GetTree().Quit(), OpenSettings = () => OpenSettings(false) };
+        _title = new TitleScreen { Play = () => ShowCreator(""), Quit = () => GetTree().Quit(), OpenSettings = () => OpenSettings(false), OpenEndings = OpenEndings };
         AddChild(_title);
         _title.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
 
     SettingsUi? _settings;
+
+    void OpenEndings()
+    {
+        var layer = new CanvasLayer { Layer = 50 };
+        var ui = new EndingsUi();
+        ui.Closed = () => layer.QueueFree();
+        layer.AddChild(ui);
+        AddChild(layer);
+    }
 
     /// inGame adds "Leave game". Esc in a session toggles it.
     void OpenSettings(bool inGame)
@@ -84,6 +96,11 @@ public partial class Main : Node3D
         layer.AddChild(_settings);
         _settings.TreeExited += () => layer.QueueFree();
         AddChild(layer);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) _game?.SaveNow(); // closing the window saves first
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -242,6 +259,7 @@ public partial class Main : Node3D
             }
         };
         if (Has("--settings")) GetTree().CreateTimer(1).Timeout += () => OpenSettings(_game != null);
+        if (Has("--endings")) GetTree().CreateTimer(1).Timeout += OpenEndings;
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>
@@ -260,7 +278,7 @@ public partial class Main : Node3D
                 GetTree().CreateTimer(times[Mathf.Min(t, times.Length - 1)].ToFloat()).Timeout += () => _game?.Story.DebugTalk(spec[0], picks);
             }
         }
-        if (Has("--quit-in")) GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () => GetTree().Quit();
+        if (Has("--quit-in")) GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () => { _game?.SaveNow(); GetTree().Quit(); };
         if (!Has("--shot")) return;
         await ToSignal(GetTree().CreateTimer(Arg("--shot-delay", "1.5").ToFloat()), SceneTreeTimer.SignalName.Timeout);
         foreach (var n in GetTree().GetNodesInGroup("players"))
