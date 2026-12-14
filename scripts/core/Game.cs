@@ -97,6 +97,7 @@ public partial class Game : Node3D
         if (!Multiplayer.IsServer() || !Roster.Remove(id)) return;
         Hp.Remove(id);
         Levels.Remove(id);
+        Downed.Remove(id);
         Loot.PeerLeft(id);
         Trade.PeerLeft(id);
         Story.PeerLeft(id);
@@ -162,11 +163,83 @@ public partial class Game : Node3D
     /// Host only.
     public void HurtPlayer(long id, int dmg)
     {
-        if (!Hp.ContainsKey(id)) return;
-        var fainted = Hp[id] - dmg <= 0;
-        Hp[id] = fainted ? MaxHp(id) : Hp[id] - dmg;
-        Rpc(nameof(SetHp), id, Hp[id], fainted ? 0 : -dmg);
-        if (fainted) Rpc(nameof(Faint), id);
+        if (!Hp.ContainsKey(id) || Downed.Contains(id)) return;
+        var down = Hp[id] - dmg <= 0;
+        Hp[id] = down ? 0 : Hp[id] - dmg;
+        Rpc(nameof(SetHp), id, Hp[id], -dmg);
+        if (!down) return;
+        Downed.Add(id);
+        Rpc(nameof(SetDowned), id, true);
+        // nobody came: wake up at the arrival point (quicker when playing alone)
+        GetTree().CreateTimer(Roster.Count > 1 ? 12 : 3).Timeout += () => { if (IsInstanceValid(this) && Downed.Contains(id)) StandUp(id, MaxHp(id), true); };
+    }
+
+    public readonly HashSet<long> Downed = new(); // everyone
+    public const float ReviveRange = 2.2f;
+
+    /// Host: get a downed player back up with hp; respawn = also move them to the arrival point.
+    void StandUp(long id, int hp, bool respawn)
+    {
+        if (!Downed.Remove(id) || !Hp.ContainsKey(id)) return;
+        Hp[id] = hp;
+        Rpc(nameof(SetHp), id, hp, respawn ? 0 : hp);
+        Rpc(nameof(SetDowned), id, false);
+        if (respawn) RpcId(id, nameof(Respawn));
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SetDowned(long id, bool down)
+    {
+        if (down) Downed.Add(id); else Downed.Remove(id);
+        var p = Players.GetNodeOrNull<Player>(id.ToString());
+        if (p == null) return;
+        p.Chibi.Rotation = p.Chibi.Rotation with { X = down ? -Mathf.Pi / 2 : 0 }; // lie down / stand up
+        p.Chibi.Position = down ? new Vector3(0, 0.3f, 0) : Vector3.Zero;
+        if (down) { Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Pink); Chat.Add($"{p.PlayerName} is down! Stand next to them and press F", Toon.Peach); }
+        GD.Print(down ? $"downed: {p.PlayerName}" : $"up: {p.PlayerName}");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Respawn()
+    {
+        if (Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } p) p.GlobalPosition = World.Spawn;
+    }
+
+    /// Local: F next to a downed friend.
+    public void RequestRevive(long target) => RpcId(1, nameof(Revive), target);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Revive(long target)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        bool Close() => id != target && Downed.Contains(target) && !Downed.Contains(id) && Players.GetNodeOrNull<Player>(id.ToString()) is { } a
+            && Players.GetNodeOrNull<Player>(target.ToString()) is { } b && a.GlobalPosition.DistanceTo(b.GlobalPosition) < ReviveRange + 0.5f;
+        if (!Close()) return;
+        Rpc(nameof(Reviving), id, target);
+        GetTree().CreateTimer(1.5).Timeout += () => { if (IsInstanceValid(this) && Close()) StandUp(target, MaxHp(target) * 4 / 10, false); };
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Reviving(long who, long target)
+    {
+        if (Players.GetNodeOrNull<Player>(target.ToString()) is { } p) Fx.Ring(this, p.GlobalPosition, Toon.Mint, 1.5f);
+    }
+
+    static readonly string[] EmoteText = { "hi~", "<3", "!!", "zzz" };
+
+    /// Local: an emote key was pressed. Everyone sees it above the sender's head.
+    public void SendEmote(int n) => Rpc(nameof(Emote), n);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable)]
+    void Emote(int n)
+    {
+        var id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = Multiplayer.GetUniqueId();
+        if (n < 0 || n >= EmoteText.Length || Players.GetNodeOrNull<Player>(id.ToString()) is not { } p) return;
+        p.Say(EmoteText[n]);
+        p.Chibi.Bump();
     }
 
     /// Host only.
@@ -220,17 +293,6 @@ public partial class Game : Node3D
         if (p != null && change < 0) { p.Chibi.Bump(); Fx.Number(this, p.GlobalPosition + Vector3.Up * 1.6f, change.ToString(), new Color("#ff6f9f")); }
         if (p != null && change > 0) Fx.Number(this, p.GlobalPosition + Vector3.Up * 1.6f, $"+{change}", Toon.Mint);
         _hud.Refresh(this);
-    }
-
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Faint(long id)
-    {
-        var p = Players.GetNodeOrNull<Player>(id.ToString());
-        if (p == null) return;
-        Chat.Add($"{p.PlayerName} fainted! Back to the fountain~", Toon.Peach);
-        Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Pink);
-        if (p.Cam != null) p.GlobalPosition = World.Spawn;
-        GD.Print($"fainted: {p.PlayerName}");
     }
 
     /// catchUp also resends levels, HP, story, loot and sky, which only a newly joined player needs.

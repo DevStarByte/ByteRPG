@@ -82,7 +82,7 @@ public partial class Slimes : Node3D
     void Think(S s, List<Player> players, double delta)
     {
         s.Cd -= delta;
-        var near = players.OrderBy(p => p.GlobalPosition.DistanceSquaredTo(s.Pos)).FirstOrDefault();
+        var near = players.Where(p => !G.Downed.Contains(p.PeerId)).OrderBy(p => p.GlobalPosition.DistanceSquaredTo(s.Pos)).FirstOrDefault();
         var dist = near == null ? 999 : near.GlobalPosition.DistanceTo(s.Pos);
         if (dist < Sight) s.Goal = near!.GlobalPosition;
         else if ((s.Think -= delta) <= 0)
@@ -104,7 +104,7 @@ public partial class Slimes : Node3D
         {
             s.Slam = 5;
             Rpc(nameof(SlamFx), s.Pos);
-            foreach (var p in players.Where(p => p.GlobalPosition.DistanceTo(s.Pos) < 4))
+            foreach (var p in players.Where(p => p.GlobalPosition.DistanceTo(s.Pos) < 4 && !G.Downed.Contains(p.PeerId)))
                 G.HurtPlayer(p.PeerId, Mathf.RoundToInt(14 * DmgMult(Party) * Difficulty));
         }
     }
@@ -155,7 +155,7 @@ public partial class Slimes : Node3D
         if (id == 0) id = 1;
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         dir.Y = 0;
-        if (p == null || dir.LengthSquared() < 0.01f) return;
+        if (p == null || dir.LengthSquared() < 0.01f || G.Downed.Contains(id)) return;
         var cls = p.Look.ClassDef;
         var dmg = cls.Damage * G.DamageMult(id);
         if (_lastAttack.TryGetValue(id, out var last) && Now - last < cls.Cooldown * 0.8) return; // spam guard

@@ -31,7 +31,7 @@ public partial class DialogUi : CanvasLayer
         _choices.AddThemeConstantOverride("separation", 1);
         col.AddChild(_choices);
 
-        _prompt = new Label { Position = new Vector2(0, 238), Size = new Vector2(480, 14), HorizontalAlignment = HorizontalAlignment.Center, Theme = theme };
+        _prompt = new Label { Position = new Vector2(0, 172), Size = new Vector2(480, 14), HorizontalAlignment = HorizontalAlignment.Center, Theme = theme };
         Outline(_prompt, Colors.White);
         AddChild(_prompt);
         _tracker = new Label { Position = new Vector2(280, 6), Size = new Vector2(194, 30), HorizontalAlignment = HorizontalAlignment.Right, Theme = theme };

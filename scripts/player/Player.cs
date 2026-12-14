@@ -32,15 +32,16 @@ public partial class Player : CharacterBody3D
     {
         if (Cam == null) { FollowSync(delta); return; } // remote players are moved by sync, not physics
         var game = GetParent().GetParent<Game>();
-        var input = Chat.Typing || game.Story.IAmSpeaking ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        var dir = AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
+        var down = game.Downed.Contains(PeerId);
+        var input = Chat.Typing || game.Story.IAmSpeaking || down ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        var dir = down ? Vector3.Zero : AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
         var v = dir * Look.ClassDef.Speed * game.Loot.SpeedMult(PeerId);
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
         Velocity = v;
         MoveAndSlide();
         Face(dir, delta);
         _attackCd -= delta;
-        if (!Chat.Typing && !game.Story.IAmSpeaking && _attackCd <= 0 && Input.IsActionJustPressed("attack"))
+        if (!Chat.Typing && !game.Story.IAmSpeaking && !down && _attackCd <= 0 && Input.IsActionJustPressed("attack"))
         {
             _attackCd = Look.ClassDef.Cooldown;
             game.Slimes.RequestAttack(-Chibi.GlobalBasis.Z);
