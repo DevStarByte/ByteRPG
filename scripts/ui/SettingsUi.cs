@@ -18,14 +18,13 @@ public partial class SettingsUi : Control
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var panel = new PanelContainer { Position = new Vector2(130, 20), Size = new Vector2(220, 230) };
-        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Toon.Cream));
+        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
+        StickerTab.For(panel, "Settings", Ui.Bubblegum);
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 3);
         panel.AddChild(col);
-        var title = new Label { Text = "Settings" };
-        title.AddThemeFontSizeOverride("font_size", 16);
-        col.AddChild(title);
+        col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
 
         Toggle(col, "Fullscreen", Settings.Fullscreen, v => Settings.Fullscreen = v);
         Toggle(col, "VSync", Settings.VSync, v => Settings.VSync = v);

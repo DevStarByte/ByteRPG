@@ -13,13 +13,16 @@ public partial class DialogUi : CanvasLayer
     PanelContainer _ending = null!;
     Label _endTitle = null!, _endText = null!, _endCount = null!;
     bool _canPick;
+    StickerTab _nameTab = null!;
 
     public override void _Ready()
     {
         var theme = new Theme { DefaultFontSize = 10 };
         _box = new PanelContainer { Position = new Vector2(70, 168), Size = new Vector2(340, 96), Visible = false, Theme = theme };
-        _box.AddThemeStyleboxOverride("panel", Panel(Toon.Cream, 8));
+        _box.Theme = Ui.Cute(10);
+        _box.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_box);
+        _nameTab = StickerTab.For(_box, "", Ui.Bubblegum);
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 2);
         _box.AddChild(col);
@@ -39,12 +42,14 @@ public partial class DialogUi : CanvasLayer
         AddChild(_tracker);
 
         _ending = new PanelContainer { Position = new Vector2(90, 50), Size = new Vector2(300, 170), Visible = false, Theme = theme };
-        _ending.AddThemeStyleboxOverride("panel", Panel(Toon.Lilac.Lightened(0.5f), 14));
+        _ending.AddThemeStyleboxOverride("panel", Ui.Panel(Toon.Lilac.Lightened(0.55f)));
+        _ending.Theme = Ui.Cute(10);
         AddChild(_ending);
         var ecol = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _ending.AddChild(ecol);
         _endCount = Text(ecol, Toon.Ink.Lightened(0.3f), 9);
-        _endTitle = Text(ecol, Toon.Pink.Darkened(0.35f), 20);
+        _endTitle = Text(ecol, Ui.Ink, 18);
+        _endTitle.AddThemeFontOverride("font", Ui.Display);
         _endText = Text(ecol, Toon.Ink, 10);
         _endText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _endText.CustomMinimumSize = new Vector2(270, 0);
@@ -82,13 +87,15 @@ public partial class DialogUi : CanvasLayer
     public void Show(string name, string text, string[] choices, bool canPick, string speakerName)
     {
         _canPick = canPick;
-        _name.Text = canPick ? name : $"{name}  ·  {speakerName} is talking";
+        _nameTab.Text = name;
+        _name.Text = canPick ? "" : $"{speakerName} is choosing...";
+        _name.Visible = !canPick;
         _text.Text = text;
         foreach (var c in _choices.GetChildren()) { _choices.RemoveChild(c); c.QueueFree(); } // remove now so ResetSize below ignores them
         for (var i = 0; i < choices.Length; i++)
         {
             var idx = i;
-            var b = new Button { Text = $"{i + 1}. {choices[i]}", Alignment = HorizontalAlignment.Left, Disabled = !canPick, Flat = true };
+            var b = new Button { Text = $"{i + 1}  {choices[i]}", Alignment = HorizontalAlignment.Left, Disabled = !canPick };
             b.AddThemeColorOverride("font_color", Toon.Ink);
             b.AddThemeColorOverride("font_hover_color", Toon.Pink.Darkened(0.4f));
             b.AddThemeColorOverride("font_disabled_color", Toon.Ink.Lightened(0.4f));
@@ -97,7 +104,7 @@ public partial class DialogUi : CanvasLayer
         }
         _box.Visible = true;
         _box.ResetSize();
-        _box.Position = new Vector2(70, 266 - _box.Size.Y);
+        _box.Position = new Vector2(70, 262 - _box.Size.Y);
     }
 
     public new void Hide() => _box.Visible = false;

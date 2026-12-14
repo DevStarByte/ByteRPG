@@ -13,13 +13,10 @@ public partial class InventoryUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(300, 40), Size = new Vector2(170, 150), Visible = false, Theme = new Theme { DefaultFontSize = 10 } };
-        var sb = new StyleBoxFlat { BgColor = Toon.Cream, BorderColor = Toon.Ink };
-        sb.SetBorderWidthAll(2);
-        sb.SetCornerRadiusAll(8);
-        sb.SetContentMarginAll(6);
-        _panel.AddThemeStyleboxOverride("panel", sb);
+        _panel = new PanelContainer { Position = new Vector2(300, 40), Size = new Vector2(170, 150), Visible = false, Theme = Ui.Cute(10) };
+        _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
+        StickerTab.For(_panel, "Bag", Ui.Sky);
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 0);
         _panel.AddChild(_rows);
@@ -40,12 +37,11 @@ public partial class InventoryUi : CanvasLayer
         if (!_panel.Visible) return;
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         var me = Multiplayer.GetUniqueId();
-        Line("Bag", Toon.Pink.Darkened(0.35f));
         var gear = Loot.Gear.GetValueOrDefault(me) ?? new();
         foreach (var slot in ItemDef.Slots)
         {
             var item = gear.TryGetValue(slot, out var id) ? ItemDef.Get(id) : null;
-            Button($"{slot}: {item?.Name ?? "-"}", item?.Id, Toon.Ink);
+            Button($"{char.ToUpper(slot[0])}{slot[1..]}: {item?.Name ?? "nothing equipped"}", item?.Id, Toon.Ink);
         }
         var bag = Loot.Bags.GetValueOrDefault(me);
         if (bag == null || bag.Count == 0) Line("(empty, go pop some slimes!)", Toon.Ink.Lightened(0.4f));

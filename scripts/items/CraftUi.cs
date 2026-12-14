@@ -14,13 +14,10 @@ public partial class CraftUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(120, 30), Size = new Vector2(240, 150), Visible = false, Theme = new Theme { DefaultFontSize = 10 } };
-        var sb = new StyleBoxFlat { BgColor = Toon.Cream, BorderColor = Toon.Ink };
-        sb.SetBorderWidthAll(2);
-        sb.SetCornerRadiusAll(8);
-        sb.SetContentMarginAll(6);
-        _panel.AddThemeStyleboxOverride("panel", sb);
+        _panel = new PanelContainer { Position = new Vector2(120, 30), Size = new Vector2(240, 150), Visible = false, Theme = Ui.Cute(10) };
+        _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
+        _tab = StickerTab.For(_panel, "", Ui.Butter);
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 0);
         _panel.AddChild(_rows);
@@ -34,20 +31,23 @@ public partial class CraftUi : CanvasLayer
         Station = station;
         _panel.Visible = true;
         _title = title;
+        _tab.Text = title;
         Refresh();
     }
 
     public void Close() { Station = null; _panel.Visible = false; }
     public bool IsOpen => _panel.Visible;
     string _title = "";
+    StickerTab _tab = null!;
 
     void Refresh()
     {
         if (!_panel.Visible || Station == null) return;
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         var me = Multiplayer.GetUniqueId();
-        var title = new Label { Text = $"{_title}   (F to close)" };
-        title.AddThemeColorOverride("font_color", Toon.Pink.Darkened(0.35f));
+        var title = new Label { Text = "Pick something to make. F closes.", HorizontalAlignment = HorizontalAlignment.Right };
+        title.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
+        title.AddThemeFontSizeOverride("font_size", 9);
         _rows.AddChild(title);
         foreach (var r in Recipe.All.Where(r => r.Station == Station))
         {

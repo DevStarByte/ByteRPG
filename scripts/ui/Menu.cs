@@ -24,21 +24,20 @@ public partial class Menu : Control
     {
         Theme = Ui.Cute(11);
         // see-through panel on the left; the live town (MenuBackdrop) shows around it
-        var panel = new Panel { Position = new Vector2(6, 4), Size = new Vector2(230, 262) };
-        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Toon.Cream with { A = 0.9f }));
+        var panel = new Panel { Position = new Vector2(6, 14), Size = new Vector2(230, 252) };
+        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper with { A = 0.94f }));
         AddChild(panel);
+        StickerTab.For(panel, "Your character", Ui.Bubblegum);
         AddPreview();
 
-        var box = new VBoxContainer { Position = new Vector2(16, 10), CustomMinimumSize = new Vector2(200, 0) };
+        var box = new VBoxContainer { Position = new Vector2(16, 30), CustomMinimumSize = new Vector2(200, 0) };
         box.AddThemeConstantOverride("separation", 2);
         AddChild(box);
-        var top = new HBoxContainer();
-        box.AddChild(top);
-        var title = new Label { Text = "Your character", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        title.AddThemeFontSizeOverride("font_size", 16);
-        title.AddThemeColorOverride("font_color", Toon.Ink);
-        top.AddChild(title);
-        top.AddChild(Btn("Back", () => Back?.Invoke(), false));
+        // Back is a small sticker on the panel's top edge, opposite the title tab
+        var back = Btn("Back", () => Back?.Invoke(), false);
+        back.Position = new Vector2(176, 4);
+        back.Rotation = 0.05f;
+        AddChild(back);
         if (Status != "")
         {
             var status = new Label { Text = Status };
@@ -77,7 +76,7 @@ public partial class Menu : Control
         // class blurb sits under the preview so the left column fits in 270px
         _classDesc = new Label { Position = new Vector2(250, 230), Size = new Vector2(220, 34), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         _classDesc.AddThemeColorOverride("font_color", Toon.Ink);
-        _classDesc.AddThemeStyleboxOverride("normal", Ui.Panel(Toon.Cream with { A = 0.9f }));
+        _classDesc.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Paper with { A = 0.94f }, 10, 3, 8, 3));
         AddChild(_classDesc);
 
         var row = new HBoxContainer();

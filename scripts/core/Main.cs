@@ -18,6 +18,7 @@ public partial class Main : Node3D
     {
         GD.Print("ByteRPG ready");
         Inputs.Setup();
+        Ui.InstallFonts();
         Settings.Load();
         Settings.Apply(GetTree());
         AddChild(new FpsLabel());

@@ -13,7 +13,8 @@ public partial class Trade : CanvasLayer
     // shortcut: one trade at a time for the whole party; make this a per-pair dictionary if groups trade a lot
     Deal? _deal;
     readonly Dictionary<long, long> _invites = new(); // host: target -> asker
-    long _partner;                                 // local: who I'm trading with (0 = none)
+    long _partner;
+    StickerTab _tab = null!;                                 // local: who I'm trading with (0 = none)
     PanelContainer _panel = null!;
     VBoxContainer _rows = null!;
     Game G => GetParent<Game>();
@@ -23,13 +24,10 @@ public partial class Trade : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(90, 24), Size = new Vector2(300, 170), Visible = false, Theme = new Theme { DefaultFontSize = 10 } };
-        var sb = new StyleBoxFlat { BgColor = Toon.Cream, BorderColor = Toon.Ink };
-        sb.SetBorderWidthAll(2);
-        sb.SetCornerRadiusAll(8);
-        sb.SetContentMarginAll(6);
-        _panel.AddThemeStyleboxOverride("panel", sb);
+        _panel = new PanelContainer { Position = new Vector2(90, 24), Size = new Vector2(300, 170), Visible = false, Theme = Ui.Cute(10) };
+        _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
+        _tab = StickerTab.For(_panel, "Trade", Ui.Mint);
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 0);
         _panel.AddChild(_rows);
@@ -158,7 +156,7 @@ public partial class Trade : CanvasLayer
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         string List(string[] k, int[] v) => k.Length == 0 ? "nothing" : string.Join(", ", k.Zip(v, (a, b) => $"{ItemDef.Get(a)?.Name} x{b}"));
         var name = G.Roster.TryGetValue(s.Partner, out var r) ? r.Name : "?";
-        Line($"Trading with {name}", Toon.Pink.Darkened(0.35f));
+        _tab.Text = $"Trade with {name}";
         Line($"You give: {List(s.MineK, s.MineV)}{(s.OkMe ? "  ✓" : "")}", Toon.Ink);
         Line($"You get: {List(s.TheirK, s.TheirV)}{(s.OkThem ? "  ✓" : "")}", Toon.Ink);
         var bag = new HFlowContainer();

@@ -34,8 +34,7 @@ public partial class Hud : CanvasLayer
             name.AddThemeConstantOverride("outline_size", 3);
             row.AddChild(name);
             var bar = new ProgressBar { MaxValue = max, Value = hp, ShowPercentage = false, CustomMinimumSize = new Vector2(60, 6), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-            bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = Toon.Ink });
-            bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = new Color("#ff6f9f") });
+            Ui.StyleBar(bar, hp * 3 < max ? Ui.Bubblegum.Darkened(0.15f) : Ui.Mint);
             row.AddChild(bar);
             _list.AddChild(row);
         }
