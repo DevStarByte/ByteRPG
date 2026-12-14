@@ -18,6 +18,7 @@
 | Open / close bag | I or Tab | Y / Triangle |
 | Pick a dialogue answer | 1–4 or click | — |
 | Chat | Enter (type, Enter again to send) | Back / Select |
+| Settings / leave game | Esc | — |
 
 ### With friends
 

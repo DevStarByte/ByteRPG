@@ -42,12 +42,12 @@ public partial class FollowCam : Node3D
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is InputEventMouseMotion m && (m.ButtonMask & MouseButtonMask.Right) != 0)
-            Yaw -= m.Relative.X * 0.01f;
+            Yaw -= Settings.CamTurn(m.Relative.X * 0.01f);
     }
 
     public override void _Process(double delta)
     {
-        Yaw += Input.GetAxis("cam_left", "cam_right") * -2.5f * (float)delta;
+        Yaw += Settings.CamTurn(Input.GetAxis("cam_left", "cam_right") * -2.5f * (float)delta);
         Rotation = new Vector3(0, Yaw, 0);
         HideBlockers();
         if (Target != null) GlobalPosition = GlobalPosition.Lerp(Target.GlobalPosition, 1 - Mathf.Exp(-10 * (float)delta));

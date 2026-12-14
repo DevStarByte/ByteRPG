@@ -18,6 +18,9 @@ public partial class Main : Node3D
     {
         GD.Print("ByteRPG ready");
         Inputs.Setup();
+        Settings.Load();
+        Settings.Apply(GetTree());
+        AddChild(new FpsLabel());
         if (Has("--check-story"))
         {
             var errors = StoryFile.Load(Arg("--check-story", "res://data/story/slice.json")).Validate();
@@ -63,9 +66,28 @@ public partial class Main : Node3D
     {
         _menu?.QueueFree();
         _menu = null;
-        _title = new TitleScreen { Play = () => ShowCreator(""), Quit = () => GetTree().Quit() };
+        _title = new TitleScreen { Play = () => ShowCreator(""), Quit = () => GetTree().Quit(), OpenSettings = () => OpenSettings(false) };
         AddChild(_title);
         _title.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    }
+
+    SettingsUi? _settings;
+
+    /// inGame adds "Leave game". Esc in a session toggles it.
+    void OpenSettings(bool inGame)
+    {
+        if (_settings != null) { _settings.QueueFree(); _settings = null; return; }
+        _settings = new SettingsUi { Closed = () => OpenSettings(inGame) };
+        if (inGame) _settings.Leave = () => { _settings?.QueueFree(); _settings = null; BackToMenu(""); };
+        var layer = new CanvasLayer { Layer = 50 };
+        layer.AddChild(_settings);
+        _settings.TreeExited += () => layer.QueueFree();
+        AddChild(layer);
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (e.IsActionPressed("ui_cancel") && _game != null && !Chat.Typing) { OpenSettings(true); GetViewport().SetInputAsHandled(); }
     }
 
     void ShowCreator(string status)
@@ -218,6 +240,7 @@ public partial class Main : Node3D
                 _game.Slimes.RequestAttack(d.Normalized());
             }
         };
+        if (Has("--settings")) GetTree().CreateTimer(1).Timeout += () => OpenSettings(_game != null);
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

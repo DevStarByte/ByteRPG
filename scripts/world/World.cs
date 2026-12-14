@@ -28,6 +28,7 @@ public partial class World : Node3D
         Sun = _scene.GetNode<DirectionalLight3D>("Sun");
         Spawn = _scene.GetNodeOrNull<Node3D>("Spawn")?.GlobalPosition ?? Vector3.Zero;
         BossSpawn = _scene.GetNodeOrNull<Node3D>("BossSpawn")?.GlobalPosition;
+        Settings.ApplyShadows(GetTree());
         GD.Print($"level: {path}");
     }
 }

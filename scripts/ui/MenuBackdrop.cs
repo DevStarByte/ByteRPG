@@ -13,6 +13,7 @@ public partial class MenuBackdrop : Node3D
     public override void _Ready()
     {
         AddChild(GD.Load<PackedScene>("res://levels/Town.tscn").Instantiate());
+        Settings.ApplyShadows(GetTree());
         _cam = new Camera3D { Fov = 50, Current = true };
         AddChild(_cam);
         var rng = new RandomNumberGenerator();

@@ -1,0 +1,59 @@
+using System.Linq;
+using Godot;
+
+namespace ByteRPG;
+
+/// Player settings, saved to user://settings.cfg and applied at start and whenever they change.
+public static class Settings
+{
+    const string Path = "user://settings.cfg";
+    public static bool Fullscreen, VSync = true, Shadows = true, ShowFps, InvertCamera;
+    public static float RenderScale = 1, CameraSpeed = 1;
+
+    public static void Load()
+    {
+        var c = new ConfigFile();
+        if (c.Load(Path) == Error.Ok)
+        {
+            Fullscreen = (bool)c.GetValue("video", "fullscreen", Fullscreen);
+            VSync = (bool)c.GetValue("video", "vsync", VSync);
+            Shadows = (bool)c.GetValue("video", "shadows", Shadows);
+            RenderScale = Mathf.Clamp((float)c.GetValue("video", "render_scale", RenderScale), 0.5f, 1);
+            ShowFps = (bool)c.GetValue("video", "show_fps", ShowFps);
+            CameraSpeed = Mathf.Clamp((float)c.GetValue("controls", "camera_speed", CameraSpeed), 0.25f, 3);
+            InvertCamera = (bool)c.GetValue("controls", "invert_camera", InvertCamera);
+        }
+    }
+
+    public static void Save()
+    {
+        var c = new ConfigFile();
+        c.SetValue("video", "fullscreen", Fullscreen);
+        c.SetValue("video", "vsync", VSync);
+        c.SetValue("video", "shadows", Shadows);
+        c.SetValue("video", "render_scale", RenderScale);
+        c.SetValue("video", "show_fps", ShowFps);
+        c.SetValue("controls", "camera_speed", CameraSpeed);
+        c.SetValue("controls", "invert_camera", InvertCamera);
+        c.Save(Path);
+    }
+
+    public static void Apply(SceneTree tree)
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetVsyncMode(VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        tree.Root.Scaling3DScale = RenderScale;
+        ApplyShadows(tree);
+    }
+
+    /// Every sun in the scene (current level, menu backdrop); called again after a level loads.
+    public static void ApplyShadows(SceneTree tree)
+    {
+        foreach (var sun in tree.Root.FindChildren("*", nameof(DirectionalLight3D), true, false).OfType<DirectionalLight3D>())
+            sun.ShadowEnabled = Shadows && !sun.IsInGroup("no_shadows");
+    }
+
+    /// Camera turn amount for mouse/stick input, with sensitivity and invert applied.
+    public static float CamTurn(float raw) => raw * CameraSpeed * (InvertCamera ? -1 : 1);
+}
