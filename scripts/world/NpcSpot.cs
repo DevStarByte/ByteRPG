@@ -3,7 +3,7 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Where a story NPC stands. NpcId must match an "id" in story/slice.json; the look and name come from there.
+/// Where a story NPC stands. NpcId must match an "id" in data/story/slice.json; the look and name come from there.
 [Tool, GlobalClass]
 public partial class NpcSpot : Prop
 {

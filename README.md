@@ -27,8 +27,32 @@ Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join**
     tests/coop_test.sh    # headless host + 2 bots: join, chat, combat
     tests/story_test.sh   # story links, reachable endings, dead ends
 
+## Project layout
+
+    scenes/Main.tscn     game entry: menu, sessions
+    levels/              one .tscn per level (Town.tscn for now)
+    scripts/core/        Main, Game (session + network), input, palette, effects
+    scripts/player/      Player, Chibi model, Look, Pet, camera
+    scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
+    scripts/enemies/     slimes
+    scripts/items/       items, loot, bag UI
+    scripts/story/       dialogue runtime, story data + validator, dialogue UI
+    scripts/ui/          menu, HUD, chat
+    shaders/             toon + outline shaders
+    data/story/          story JSON
+    assets/              models, textures, audio (for artists)
+    tests/               test scripts
+
+## Editing levels
+
+1. Run `dotnet build`, then `godot-mono -e` and open `levels/Town.tscn`.
+2. Move, duplicate (Ctrl+D) or delete pieces. Add new ones from the Add Node dialog: `TownHouse`, `TownTree`, `TownFountain`, `NpcSpot`. Their colors, size and NPC id are in the Inspector.
+3. Press **F6** to play the open level solo right away.
+
+A level's root uses `scripts/world/Level.cs` and needs three children: `Environment` (WorldEnvironment), `Sun` (DirectionalLight3D) and `Spawn` (Marker3D). To make a new level, duplicate `Town.tscn` in the FileSystem dock and edit it.
+
 ## Writing story
 
-All dialogue lives in `story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Run `tests/story_test.sh` after editing.
+All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Run `tests/story_test.sh` after editing.
 
 See [PLAN.md](PLAN.md) for the roadmap. MIT licensed.

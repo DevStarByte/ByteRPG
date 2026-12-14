@@ -7,6 +7,8 @@ namespace ByteRPG;
 /// Root: shows the menu, starts and ends game sessions. Command-line flags after `--` skip the menu (used by tests).
 public partial class Main : Node3D
 {
+    /// Set when a level was started directly with F6 in the editor; skips the menu and plays it solo.
+    public static string? StartLevel;
     Menu? _menu;
     Game? _game;
 
@@ -16,13 +18,15 @@ public partial class Main : Node3D
         Inputs.Setup();
         if (Has("--check-story"))
         {
-            var errors = StoryFile.Load(Arg("--check-story", "res://story/slice.json")).Validate();
+            var errors = StoryFile.Load(Arg("--check-story", "res://data/story/slice.json")).Validate();
             foreach (var e in errors) GD.PrintErr($"story: {e}");
             GD.Print(errors.Count == 0 ? "story OK" : $"story has {errors.Count} problem(s)");
             GetTree().Quit(errors.Count == 0 ? 0 : 1);
             return;
         }
-        var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--solo") ? "solo" : null;
+        var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--solo") || StartLevel != null ? "solo" : null;
+        // shortcut: every peer loads the same level path; sync it from the host once there is more than one level (#32)
+        World.LevelPath = StartLevel ?? Arg("--level", World.LevelPath);
         if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt(), Arg("--outfit", "0").ToInt(), Arg("--outfit-color", "4").ToInt(), Arg("--pet", "0").ToInt()).Valid(), Arg("--join", "127.0.0.1"));
         else BackToMenu("");
         DebugArgs();

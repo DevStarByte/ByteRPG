@@ -1,10 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/TownGround.cs" id="1_gry36"]
-[ext_resource type="Script" path="res://scripts/TownFountain.cs" id="2_8xh0m"]
-[ext_resource type="Script" path="res://scripts/TownHouse.cs" id="3_hgxhk"]
-[ext_resource type="Script" path="res://scripts/TownTree.cs" id="4_66q70"]
-[ext_resource type="Script" path="res://scripts/NpcSpot.cs" id="5_7q67j"]
+[ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="1_gry36"]
+[ext_resource type="Script" path="res://scripts/world/TownFountain.cs" id="2_8xh0m"]
+[ext_resource type="Script" path="res://scripts/world/TownHouse.cs" id="3_hgxhk"]
+[ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="4_66q70"]
+[ext_resource type="Script" path="res://scripts/world/NpcSpot.cs" id="5_7q67j"]
+[ext_resource type="Script" path="res://scripts/world/Level.cs" id="6_level"]
 
 [sub_resource type="Environment" id="Environment_ecsv0"]
 background_mode = 1
@@ -17,6 +18,7 @@ fog_light_color = Color(0.9019608, 0.9411765, 1, 1)
 fog_density = 0.004
 
 [node name="Town" type="Node3D" unique_id=1234021656]
+script = ExtResource("6_level")
 
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=2060250635]
 environment = SubResource("Environment_ecsv0")
