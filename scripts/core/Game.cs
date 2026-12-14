@@ -106,6 +106,7 @@ public partial class Game : Node3D
         if (name.Length > MaxName) name = name[..MaxName];
         if (name == "") name = "Bun";
         Roster[id] = (name, Look.Unpack(look));
+        if (World.Current != World.LevelPath && id != 1) RpcId(id, nameof(Travel), World.Current); // late joiner: load the party's level first
         Levels[id] = (1, 0);
         Hp[id] = MaxHp(id);
         GD.Print($"joined: {name} (peer {id})");
@@ -119,6 +120,36 @@ public partial class Game : Node3D
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
     void Pose(Vector3 pos, float rot, bool walking) =>
         Players.GetNodeOrNull<Player>(Multiplayer.GetRemoteSenderId().ToString())?.ApplyPose(pos, rot, walking);
+
+    double _travelCd;
+
+    /// Local player stepped into a portal.
+    public void RequestTravel(string path) => RpcId(1, nameof(TravelRequest), path);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void TravelRequest(string path)
+    {
+        var now = Time.GetTicksMsec() / 1000.0;
+        if (!Multiplayer.IsServer() || now < _travelCd || !path.StartsWith("res://levels/") || !ResourceLoader.Exists(path)) return;
+        _travelCd = now + 3;
+        Rpc(nameof(Travel), path);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Travel(string path)
+    {
+        World.Load(path);
+        Slimes.ResetLevel();
+        if (Multiplayer.IsServer()) Loot.ClearDrops();
+        var i = 0;
+        foreach (var p in Players.GetChildren().Cast<Player>())
+        {
+            var spot = World.Spawn + new Vector3((i++ % 4 - 1.5f) * 1.2f, 0, 0);
+            if (p.Cam != null) { p.GlobalPosition = spot; _cam.GlobalPosition = spot; }
+        }
+        Story.CallDeferred(Story.MethodName.RefreshNpcs);
+        Chat.Add($"~ {World.Level?.Title ?? path} ~", Toon.Lilac.Lightened(0.3f));
+    }
 
     /// Host only.
     public void HurtPlayer(long id, int dmg)

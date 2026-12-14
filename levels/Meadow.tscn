@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
+[ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
+[ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="TownTree"]
+[ext_resource type="Script" path="res://scripts/world/Rock.cs" id="Rock"]
+[ext_resource type="Script" path="res://scripts/world/Crystal.cs" id="Crystal"]
+[ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.8392, 0.9255, 1.0000, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7608, 0.6902, 0.9020, 1)
+ambient_light_energy = 0.6
+fog_enabled = true
+fog_light_color = Color(0.8392, 0.9255, 1.0000, 1)
+fog_density = 0.004
+
+[node name="Meadow" type="Node3D"]
+script = ExtResource("Level")
+Title = "Blossom Meadow"
+Difficulty = 1.4
+SlimeCount = 12
+Indoor = false
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(1.0000, 0.9647, 0.9098, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, 19.000)
+
+[node name="Ground" type="Node3D" parent="."]
+script = ExtResource("TownGround")
+GroundColor = Color(0.7137, 0.9255, 0.6588, 1)
+Paths = false
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="TownTree1" type="Node3D" parent="Trees"]
+transform = Transform3D(0.61224, 0, 0.79067, 0, 1, 0, -0.79067, 0, 0.61224, -5.487, 0.000, 10.967)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 0.82
+
+[node name="TownTree2" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.64658, 0, -0.76285, 0, 1, 0, 0.76285, 0, -0.64658, -6.464, 0.000, -9.007)
+script = ExtResource("TownTree")
+Blossom = false
+Size = 1.14
+
+[node name="TownTree3" type="Node3D" parent="Trees"]
+transform = Transform3D(0.51455, 0, -0.85746, 0, 1, 0, 0.85746, 0, 0.51455, -15.093, 0.000, -3.462)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.22
+
+[node name="TownTree4" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.91119, 0, -0.41198, 0, 1, 0, 0.41198, 0, -0.91119, 16.455, 0.000, 6.277)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.07
+
+[node name="TownTree5" type="Node3D" parent="Trees"]
+transform = Transform3D(0.32160, 0, -0.94688, 0, 1, 0, 0.94688, 0, 0.32160, 16.049, 0.000, 3.853)
+script = ExtResource("TownTree")
+Blossom = false
+Size = 1.08
+
+[node name="TownTree6" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.66499, 0, -0.74686, 0, 1, 0, 0.74686, 0, -0.66499, 10.284, 0.000, 4.828)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.22
+
+[node name="TownTree7" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.73767, 0, -0.67516, 0, 1, 0, 0.67516, 0, -0.73767, -19.930, 0.000, 10.231)
+script = ExtResource("TownTree")
+Blossom = false
+Size = 1.29
+
+[node name="TownTree8" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.13635, 0, 0.99066, 0, 1, 0, -0.99066, 0, -0.13635, 9.510, 0.000, 9.368)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.20
+
+[node name="TownTree9" type="Node3D" parent="Trees"]
+transform = Transform3D(0.99085, 0, 0.13496, 0, 1, 0, -0.13496, 0, 0.99085, -16.859, 0.000, -17.383)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 0.90
+
+[node name="TownTree10" type="Node3D" parent="Trees"]
+transform = Transform3D(0.76318, 0, 0.64618, 0, 1, 0, -0.64618, 0, 0.76318, -14.115, 0.000, -7.428)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.26
+
+[node name="TownTree11" type="Node3D" parent="Trees"]
+transform = Transform3D(0.71369, 0, 0.70046, 0, 1, 0, -0.70046, 0, 0.71369, 10.580, 0.000, -1.590)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.03
+
+[node name="TownTree12" type="Node3D" parent="Trees"]
+transform = Transform3D(0.49353, 0, -0.86973, 0, 1, 0, 0.86973, 0, 0.49353, 9.037, 0.000, -11.140)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.07
+
+[node name="TownTree13" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.98800, 0, -0.15443, 0, 1, 0, 0.15443, 0, -0.98800, 7.255, 0.000, 9.264)
+script = ExtResource("TownTree")
+Blossom = false
+Size = 1.29
+
+[node name="TownTree14" type="Node3D" parent="Trees"]
+transform = Transform3D(0.45424, 0, -0.89088, 0, 1, 0, 0.89088, 0, 0.45424, -7.990, 0.000, 20.757)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.05
+
+[node name="TownTree15" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.54955, 0, 0.83546, 0, 1, 0, -0.83546, 0, -0.54955, 7.895, 0.000, 16.978)
+script = ExtResource("TownTree")
+Blossom = false
+Size = 1.37
+
+[node name="TownTree16" type="Node3D" parent="Trees"]
+transform = Transform3D(0.61727, 0, 0.78675, 0, 1, 0, -0.78675, 0, 0.61727, -10.017, 0.000, -11.941)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 0.94
+
+[node name="TownTree17" type="Node3D" parent="Trees"]
+transform = Transform3D(0.16995, 0, 0.98545, 0, 1, 0, -0.98545, 0, 0.16995, -10.453, 0.000, -3.233)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.15
+
+[node name="TownTree18" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.00568, 0, 0.99998, 0, 1, 0, -0.99998, 0, -0.00568, 12.182, 0.000, 4.788)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.05
+
+[node name="TownTree19" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.60098, 0, 0.79926, 0, 1, 0, -0.79926, 0, -0.60098, -6.951, 0.000, -14.869)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.37
+
+[node name="TownTree20" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.53915, 0, -0.84221, 0, 1, 0, 0.84221, 0, -0.53915, -7.367, 0.000, 17.278)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.17
+
+[node name="TownTree21" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.60931, 0, -0.79293, 0, 1, 0, 0.79293, 0, -0.60931, -13.874, 0.000, 4.203)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.34
+
+[node name="TownTree22" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.03257, 0, -0.99947, 0, 1, 0, 0.99947, 0, -0.03257, 5.638, 0.000, -19.694)
+script = ExtResource("TownTree")
+Blossom = false
+Size = 1.28
+
+[node name="TownTree23" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.70575, 0, 0.70846, 0, 1, 0, -0.70846, 0, -0.70575, -22.838, 0.000, -3.646)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 0.86
+
+[node name="TownTree24" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.78744, 0, -0.61639, 0, 1, 0, 0.61639, 0, -0.78744, -1.844, 0.000, -14.200)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 0.84
+
+[node name="TownTree25" type="Node3D" parent="Trees"]
+transform = Transform3D(0.31287, 0, 0.94979, 0, 1, 0, -0.94979, 0, 0.31287, 11.680, 0.000, -1.462)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 1.00
+
+[node name="TownTree26" type="Node3D" parent="Trees"]
+transform = Transform3D(0.95066, 0, 0.31025, 0, 1, 0, -0.31025, 0, 0.95066, -18.593, 0.000, 10.509)
+script = ExtResource("TownTree")
+Blossom = true
+Size = 0.89
+
+[node name="Rocks" type="Node3D" parent="."]
+
+[node name="Rock1" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.46622, 0, 0.88467, 0, 1, 0, -0.88467, 0, -0.46622, 10.081, 0.000, 7.467)
+script = ExtResource("Rock")
+Size = 0.79
+
+[node name="Rock2" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.25780, 0, -0.96620, 0, 1, 0, 0.96620, 0, 0.25780, 21.460, 0.000, 3.468)
+script = ExtResource("Rock")
+Size = 0.71
+
+[node name="Rock3" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.99041, 0, 0.13813, 0, 1, 0, -0.13813, 0, 0.99041, -6.540, 0.000, -5.698)
+script = ExtResource("Rock")
+Size = 1.27
+
+[node name="Rock4" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.99961, 0, -0.02795, 0, 1, 0, 0.02795, 0, -0.99961, -0.174, 0.000, 12.252)
+script = ExtResource("Rock")
+Size = 0.70
+
+[node name="Rock5" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.99311, 0, -0.11717, 0, 1, 0, 0.11717, 0, -0.99311, -5.398, 0.000, 6.188)
+script = ExtResource("Rock")
+Size = 0.62
+
+[node name="Rock6" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.99963, 0, -0.02706, 0, 1, 0, 0.02706, 0, -0.99963, 13.905, 0.000, -19.409)
+script = ExtResource("Rock")
+Size = 1.28
+
+[node name="Rock7" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.45071, 0, -0.89267, 0, 1, 0, 0.89267, 0, 0.45071, -14.374, 0.000, 3.119)
+script = ExtResource("Rock")
+Size = 1.09
+
+[node name="Rock8" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.00411, 0, 0.99999, 0, 1, 0, -0.99999, 0, 0.00411, 6.725, 0.000, 4.028)
+script = ExtResource("Rock")
+Size = 0.86
+
+[node name="Portals" type="Node3D" parent="."]
+
+[node name="Portal1" type="Node3D" parent="Portals"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, 23.500)
+script = ExtResource("Portal")
+Target = "res://levels/Town.tscn"
+Label = "Town"
+
+[node name="Portal2" type="Node3D" parent="Portals"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -22.000)
+script = ExtResource("Portal")
+Target = "res://levels/Forest.tscn"
+Label = "Forest"

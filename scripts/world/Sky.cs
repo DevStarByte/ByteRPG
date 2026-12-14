@@ -75,6 +75,10 @@ public partial class Sky : Node
 
     void Apply()
     {
+        var indoor = G.World.Level?.Indoor == true;
+        _rain.Emitting = !indoor && Weather == 1;
+        _petals.Emitting = !indoor && Weather == 2;
+        if (indoor) return; // caves keep the lighting set in their scene
         var i = 1;
         while (Keys[i].T < Time) i++;
         var (a, b) = (Keys[i - 1], Keys[i]);
@@ -88,7 +92,5 @@ public partial class Sky : Node
         // sun swings across the sky by day; at night the same light acts as soft moonlight from above
         var arc = (float)(Time * Mathf.Tau);
         w.Sun.Rotation = new Vector3(-Mathf.Lerp(0.5f, 1.3f, Mathf.Abs(Mathf.Sin(arc))), arc, 0);
-        _rain.Emitting = Weather == 1;
-        _petals.Emitting = Weather == 2;
     }
 }

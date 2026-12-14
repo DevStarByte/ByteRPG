@@ -30,7 +30,7 @@ Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join**
 ## Project layout
 
     scenes/Main.tscn     game entry: menu, sessions
-    levels/              one .tscn per level (Town.tscn for now)
+    levels/              one .tscn per level: Town → Meadow → Forest → Cave (boss)
     scripts/core/        Main, Game (session + network), input, palette, effects
     scripts/player/      Player, Chibi model, Look, Pet, camera
     scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
@@ -46,10 +46,10 @@ Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join**
 ## Editing levels
 
 1. Run `dotnet build`, then `godot-mono -e` and open `levels/Town.tscn`.
-2. Move, duplicate (Ctrl+D) or delete pieces. Add new ones from the Add Node dialog: `TownHouse`, `TownTree`, `TownFountain`, `NpcSpot`. Their colors, size and NPC id are in the Inspector.
+2. Move, duplicate (Ctrl+D) or delete pieces. Add new ones from the Add Node dialog: `TownHouse`, `TownTree`, `TownFountain`, `Rock`, `Crystal`, `Portal`, `NpcSpot`. Their colors, size, portal target and NPC id are in the Inspector.
 3. Press **F6** to play the open level solo right away.
 
-A level's root uses `scripts/world/Level.cs` and needs three children: `Environment` (WorldEnvironment), `Sun` (DirectionalLight3D) and `Spawn` (Marker3D). To make a new level, duplicate `Town.tscn` in the FileSystem dock and edit it.
+A level's root uses `scripts/world/Level.cs` and needs three children: `Environment` (WorldEnvironment), `Sun` (DirectionalLight3D) and `Spawn` (Marker3D). Add a `BossSpawn` (Marker3D) for the King Slime. The root's Inspector sets the level's title, difficulty, slime count and whether it is indoor (no day/night). To make a new level, duplicate one in the FileSystem dock, edit it, and point a `Portal` at it. The whole party travels together through portals.
 
 ## Writing story
 

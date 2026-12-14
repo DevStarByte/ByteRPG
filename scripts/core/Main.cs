@@ -111,6 +111,9 @@ public partial class Main : Node3D
             _game.Sky.Weather = Arg("--weather", "0").ToInt();
             _game.Sky.Push();
         };
+        // --travel res://levels/X.tscn: walk-through-portal equivalent after 1.5s (debug)
+        if (Has("--travel")) GetTree().CreateTimer(1.5).Timeout += () => _game?.RequestTravel(Arg("--travel", ""));
+        if (Has("--kill-boss")) GetTree().CreateTimer(4).Timeout += () => { if (Multiplayer.IsServer()) _game?.Slimes.DebugKillBoss(); };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

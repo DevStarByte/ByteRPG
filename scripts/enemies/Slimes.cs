@@ -9,13 +9,15 @@ public partial class Slimes : Node3D
 {
     public const int BaseCount = 10, BaseHp = 24, BaseContact = 8;
     const float Sight = 7, Speed = 2.2f;
-    class S { public int Id; public Vector3 Pos, Goal; public float Hp, Max; public double Cd, Think; }
+    class S { public int Id; public Vector3 Pos, Goal; public float Hp, Max, Size = 1; public bool Boss; public double Cd, Think, Slam = 4; }
+    bool _bossSpawned;
+    float Difficulty => G.World.Level?.Difficulty ?? 1;
 
     // Scaling per extra player: +35% slime HP, +15% contact damage, +2 slimes.
     int Party => Mathf.Max(1, G.Roster.Count);
     public static float HpMult(int party) => 1 + 0.35f * (party - 1);
     public static float DmgMult(int party) => 1 + 0.15f * (party - 1);
-    public static int CountFor(int party) => BaseCount + 2 * (party - 1);
+    int CountFor(int party) => (G.World.Level?.SlimeCount ?? BaseCount) + 2 * (party - 1);
     readonly Dictionary<int, S> _s = new();
     readonly List<double> _respawns = new();
     readonly Dictionary<int, SlimeView> _views = new();
@@ -30,23 +32,51 @@ public partial class Slimes : Node3D
     {
         if (!Multiplayer.IsServer()) return;
         foreach (var t in _respawns.Where(t => t <= Now).ToList()) _respawns.Remove(t);
-        while (_s.Count + _respawns.Count < CountFor(Party)) Spawn();
+        while (_s.Count(x => !x.Value.Boss) + _respawns.Count < CountFor(Party)) Spawn();
+        if (!_bossSpawned && G.World.BossSpawn is { } b) SpawnBoss(b);
         var players = G.Players.GetChildren().Cast<Player>().ToList();
         foreach (var s in _s.Values.ToList()) Think(s, players, delta);
         PetNibbles(players, delta);
         if ((_sendT += delta) < 0.1) return;
         _sendT = 0;
         var list = _s.Values.ToArray();
-        Rpc(nameof(State), list.Select(s => s.Id).ToArray(), list.Select(s => s.Pos).ToArray(), list.Select(s => s.Hp / s.Max).ToArray());
+        Rpc(nameof(State), list.Select(s => s.Id).ToArray(), list.Select(s => s.Pos).ToArray(), list.Select(s => s.Hp / s.Max).ToArray(), list.Select(s => s.Size).ToArray());
     }
 
     void Spawn()
     {
-        var a = _rng.RandfRange(0, Mathf.Tau);
-        var p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * _rng.RandfRange(8, World.Edge - 3);
-        var max = BaseHp * HpMult(Party);
+        Vector3 p;
+        do // keep the arrival point clear so players don't land in a pile of slimes
+        {
+            var a = _rng.RandfRange(0, Mathf.Tau);
+            p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * _rng.RandfRange(8, World.Edge - 3);
+        } while (p.DistanceTo(World.Spawn) < 10);
+        var max = BaseHp * HpMult(Party) * Difficulty;
         var s = new S { Id = _next++, Pos = p, Goal = p, Hp = max, Max = max };
         _s[s.Id] = s;
+    }
+
+    /// The King Slime: big, slow, slams the ground. Spawns once per visit to a level with a BossSpawn.
+    void SpawnBoss(Vector3 at)
+    {
+        _bossSpawned = true;
+        var max = 320 * HpMult(Party) * Difficulty;
+        var s = new S { Id = _next++, Pos = at, Goal = at, Hp = max, Max = max, Size = 2.6f, Boss = true };
+        _s[s.Id] = s;
+        GD.Print("boss spawned");
+    }
+
+    /// Debug (host): defeat the boss through the normal damage path.
+    public void DebugKillBoss() { foreach (var b in _s.Values.Where(x => x.Boss).ToList()) Damage(b, b.Hp + 1); }
+
+    /// Host and peers: the party changed level.
+    public void ResetLevel()
+    {
+        _s.Clear();
+        _respawns.Clear();
+        _bossSpawned = false;
+        foreach (var v in _views.Values) v.QueueFree();
+        _views.Clear();
     }
 
     void Think(S s, List<Player> players, double delta)
@@ -62,24 +92,32 @@ public partial class Slimes : Node3D
         }
         // shortcut: slimes ignore houses and trees (no physics); give them navigation if that looks bad
         var to = s.Goal - s.Pos;
-        if (to.Length() > 0.8f) s.Pos += to.Normalized() * Speed * (dist < Sight ? 1 : 0.5f) * (float)delta;
+        var speed = s.Boss ? 1.3f : Speed;
+        if (to.Length() > 0.8f * s.Size) s.Pos += to.Normalized() * speed * (dist < Sight * s.Size ? 1 : 0.5f) * (float)delta;
         s.Pos = new Vector3(Mathf.Clamp(s.Pos.X, -World.Edge + 1, World.Edge - 1), 0, Mathf.Clamp(s.Pos.Z, -World.Edge + 1, World.Edge - 1));
-        if (near != null && dist < 0.95f && s.Cd <= 0)
+        if (near != null && dist < 0.95f * s.Size && s.Cd <= 0)
         {
             s.Cd = 1.2;
-            G.HurtPlayer(near.PeerId, Mathf.RoundToInt(BaseContact * DmgMult(Party)));
+            G.HurtPlayer(near.PeerId, Mathf.RoundToInt(BaseContact * DmgMult(Party) * Difficulty * (s.Boss ? 2 : 1)));
+        }
+        if (s.Boss && near != null && dist < 7 && (s.Slam -= delta) <= 0)
+        {
+            s.Slam = 5;
+            Rpc(nameof(SlamFx), s.Pos);
+            foreach (var p in players.Where(p => p.GlobalPosition.DistanceTo(s.Pos) < 4))
+                G.HurtPlayer(p.PeerId, Mathf.RoundToInt(14 * DmgMult(Party) * Difficulty));
         }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
-    void State(int[] ids, Vector3[] pos, float[] hp)
+    void State(int[] ids, Vector3[] pos, float[] hp, float[] size)
     {
         foreach (var gone in _views.Keys.Except(ids).ToList()) { _views[gone].QueueFree(); _views.Remove(gone); }
         for (var i = 0; i < ids.Length; i++)
         {
             if (!_views.TryGetValue(ids[i], out var v))
             {
-                v = _views[ids[i]] = new SlimeView(ids[i]) { Position = pos[i] };
+                v = _views[ids[i]] = new SlimeView(ids[i], size[i]) { Position = pos[i] };
                 AddChild(v);
             }
             v.Target = pos[i];
@@ -131,7 +169,7 @@ public partial class Slimes : Node3D
             foreach (var s in _s.Values.ToList())
             {
                 var d = s.Pos - at;
-                if (d.Length() < cls.Range && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)) Damage(s, dmg);
+                if (d.Length() < cls.Range + (s.Size - 1) * 0.5f && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)) Damage(s, dmg);
             }
             to = from + dir * 1.2f;
         }
@@ -139,7 +177,7 @@ public partial class Slimes : Node3D
         {
             var best = _s.Values
                 .Select(s => (s, along: (s.Pos - at).Dot(dir)))
-                .Where(x => x.along > 0 && x.along < cls.Range && (x.s.Pos - at - dir * x.along).Length() < 0.8f)
+                .Where(x => x.along > 0 && x.along < cls.Range && (x.s.Pos - at - dir * x.along).Length() < 0.8f * x.s.Size)
                 .OrderBy(x => x.along).Select(x => x.s).FirstOrDefault();
             if (best != null)
             {
@@ -166,9 +204,14 @@ public partial class Slimes : Node3D
         _s.Remove(s.Id);
         GD.Print($"popped slime {s.Id}");
         G.Story.OnPop();
-        G.GiveXp(s.Pos, XpPerSlime);
+        G.GiveXp(s.Pos, s.Boss ? 150 : Mathf.RoundToInt(XpPerSlime * Difficulty));
         G.Loot.RollDrops(s.Pos);
-        _respawns.Add(Now + 8);
+        if (!s.Boss) { _respawns.Add(Now + 8); return; }
+        G.Loot.DropItem("blade", s.Pos);
+        G.Loot.DropItem("heart", s.Pos);
+        for (var i = 0; i < 3; i++) G.Loot.DropItem("berry", s.Pos);
+        G.Story.Set("boss_down", 1);
+        Rpc(nameof(BossDown), s.Pos);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -179,6 +222,17 @@ public partial class Slimes : Node3D
         if (!popped) return;
         Fx.Stars(this, pos + Vector3.Up * 0.4f, Toon.Butter);
         if (_views.Remove(id, out var dead)) dead.QueueFree();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SlamFx(Vector3 pos) => Fx.Ring(this, pos, Toon.Pink, 4);
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void BossDown(Vector3 pos)
+    {
+        for (var i = 0; i < 4; i++) Fx.Stars(this, pos + new Vector3(i - 1.5f, 1, 0), Toon.Butter);
+        G.Chat.Add("The King Slime is defeated!", Toon.Butter);
+        GD.Print("boss defeated");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

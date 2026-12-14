@@ -1,0 +1,43 @@
+using System.Linq;
+using Godot;
+
+namespace ByteRPG;
+
+/// Walk into it to take the whole party to Target (a level scene). The host decides; everyone travels together.
+[Tool, GlobalClass]
+public partial class Portal : Prop
+{
+    [Export(PropertyHint.File, "*.tscn")] public string Target { get => _target; set { _target = value; Rebuild(); } }
+    [Export] public string Label { get => _label; set { _label = value; Rebuild(); } }
+    string _target = "", _label = "";
+    static double _cooldownUntil;
+
+    protected override void Build(Node3D g)
+    {
+        var ring = Toon.Add(g, new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1.05f, Rings = 16, RingSegments = 6 }, Toon.Lilac, Vector3.Up * 1.1f);
+        ring.Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+        var disc = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0.86f, BottomRadius = 0.86f, Height = 0.02f, RadialSegments = 16,
+                Material = new StandardMaterial3D { AlbedoColor = Toon.Sky with { A = 0.55f }, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } },
+            Position = Vector3.Up * 1.1f, Rotation = new Vector3(Mathf.Pi / 2, 0, 0),
+        };
+        g.AddChild(disc);
+        g.AddChild(new Label3D
+        {
+            Text = Label == "" ? "Portal" : $"→ {Label}", Position = Vector3.Up * 2.5f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 32, OutlineSize = 8, PixelSize = 0.01f, Modulate = Toon.Lilac.Lightened(0.4f), OutlineModulate = Toon.Ink,
+        });
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Engine.IsEditorHint() || Target == "") return;
+        var now = Time.GetTicksMsec() / 1000.0;
+        if (now < _cooldownUntil) return;
+        var me = GetTree().GetNodesInGroup("players").OfType<Player>().FirstOrDefault(p => p.Cam != null);
+        if (me == null || me.GlobalPosition.DistanceTo(GlobalPosition) > 1.3f) return;
+        _cooldownUntil = now + 3;
+        GetTree().Root.GetNodeOrNull<Game>("Main/Game")?.RequestTravel(Target);
+    }
+}

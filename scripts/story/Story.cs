@@ -25,16 +25,21 @@ public partial class Story : Node
     {
         AddChild(_ui);
         _ui.Picked = i => RpcId(1, nameof(Choose), i);
-        // NPCs stand where an NpcSpot is placed in the town scene; story NPCs without one fall back to their JSON pos
-        foreach (var spot in GetTree().GetNodesInGroup("npc_spot").OfType<NpcSpot>()) Npcs[spot.NpcId] = spot;
-        foreach (var n in Data.Npcs.Where(n => !Npcs.ContainsKey(n.Id)))
-        {
-            var spot = new NpcSpot { NpcId = n.Id, Position = n.Pos is { Length: 2 } p ? new Vector3(p[0], 0, p[1]) : Vector3.Zero };
-            G.AddChild(spot);
-            Npcs[n.Id] = spot;
-        }
+        RefreshNpcs();
         _ui.SetTracker(Tracker());
     }
+
+    /// NPCs are the NpcSpots placed in the current level; call again after the level changes.
+    public void RefreshNpcs()
+    {
+        Npcs.Clear();
+        foreach (var spot in GetTree().GetNodesInGroup("npc_spot").OfType<NpcSpot>().Where(s => s.IsInsideTree() && !s.IsQueuedForDeletion()))
+            Npcs[spot.NpcId] = spot;
+        if (_npc != null && !Npcs.ContainsKey(_npc)) Closed();
+    }
+
+    /// Host: set one story variable from game events (e.g. the boss going down).
+    public void Set(string key, int value) { Vars[key] = value; PushVars(); }
 
     public override void _Process(double delta)
     {

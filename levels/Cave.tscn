@@ -1,0 +1,292 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
+[ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
+[ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="TownTree"]
+[ext_resource type="Script" path="res://scripts/world/Rock.cs" id="Rock"]
+[ext_resource type="Script" path="res://scripts/world/Crystal.cs" id="Crystal"]
+[ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.1176, 0.1020, 0.1804, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4784, 0.4157, 0.6824, 1)
+ambient_light_energy = 0.95
+fog_enabled = true
+fog_light_color = Color(0.1176, 0.1020, 0.1804, 1)
+fog_density = 0.02
+
+[node name="Cave" type="Node3D"]
+script = ExtResource("Level")
+Title = "Crystal Cave"
+Difficulty = 2.5
+SlimeCount = 8
+Indoor = true
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(0.7882, 0.7216, 1.0000, 1)
+light_energy = 0.35
+shadow_enabled = false
+directional_shadow_max_distance = 40.0
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, 19.000)
+
+[node name="BossSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -12.000)
+
+[node name="Ground" type="Node3D" parent="."]
+script = ExtResource("TownGround")
+GroundColor = Color(0.3647, 0.3294, 0.4392, 1)
+Paths = false
+
+[node name="Rocks" type="Node3D" parent="."]
+
+[node name="Rock1" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.21416, 0, 0.97680, 0, 1, 0, -0.97680, 0, -0.21416, 6.120, 0.000, 23.734)
+script = ExtResource("Rock")
+Size = 2.53
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock3" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.70073, 0, -0.71343, 0, 1, 0, 0.71343, 0, -0.70073, 13.030, 0.000, 16.106)
+script = ExtResource("Rock")
+Size = 1.74
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock4" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.97960, 0, -0.20096, 0, 1, 0, 0.20096, 0, -0.97960, 16.441, 0.000, -5.031)
+script = ExtResource("Rock")
+Size = 1.91
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock5" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.53694, 0, 0.84362, 0, 1, 0, -0.84362, 0, 0.53694, 8.787, 0.000, -18.608)
+script = ExtResource("Rock")
+Size = 1.49
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock6" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.31794, 0, 0.94811, 0, 1, 0, -0.94811, 0, 0.31794, 16.922, 0.000, -14.570)
+script = ExtResource("Rock")
+Size = 2.83
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock8" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.66326, 0, -0.74839, 0, 1, 0, 0.74839, 0, 0.66326, -16.162, 0.000, 1.411)
+script = ExtResource("Rock")
+Size = 2.99
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock9" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.90397, 0, 0.42759, 0, 1, 0, -0.42759, 0, -0.90397, 20.420, 0.000, 0.461)
+script = ExtResource("Rock")
+Size = 1.45
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock10" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.40443, 0, 0.91457, 0, 1, 0, -0.91457, 0, 0.40443, -17.829, 0.000, 5.699)
+script = ExtResource("Rock")
+Size = 1.36
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock11" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.46261, 0, 0.88656, 0, 1, 0, -0.88656, 0, -0.46261, 12.107, 0.000, 14.767)
+script = ExtResource("Rock")
+Size = 1.36
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock12" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.13562, 0, 0.99076, 0, 1, 0, -0.99076, 0, 0.13562, -9.504, 0.000, 21.560)
+script = ExtResource("Rock")
+Size = 1.67
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock13" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.96212, 0, -0.27262, 0, 1, 0, 0.27262, 0, -0.96212, 22.755, 0.000, 0.249)
+script = ExtResource("Rock")
+Size = 2.80
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock14" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.21280, 0, -0.97710, 0, 1, 0, 0.97710, 0, -0.21280, 9.071, 0.000, -14.472)
+script = ExtResource("Rock")
+Size = 1.94
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock15" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.79104, 0, 0.61177, 0, 1, 0, -0.61177, 0, -0.79104, 20.063, 0.000, -10.001)
+script = ExtResource("Rock")
+Size = 2.14
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock16" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.63684, 0, 0.77099, 0, 1, 0, -0.77099, 0, -0.63684, 15.162, 0.000, -10.789)
+script = ExtResource("Rock")
+Size = 1.81
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock17" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.93147, 0, 0.36381, 0, 1, 0, -0.36381, 0, 0.93147, -13.571, 0.000, 14.053)
+script = ExtResource("Rock")
+Size = 1.70
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock18" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.88834, 0, -0.45918, 0, 1, 0, 0.45918, 0, 0.88834, 21.302, 0.000, -0.162)
+script = ExtResource("Rock")
+Size = 1.43
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock19" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.99266, 0, 0.12092, 0, 1, 0, -0.12092, 0, -0.99266, -12.722, 0.000, 15.240)
+script = ExtResource("Rock")
+Size = 2.33
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock21" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.05530, 0, 0.99847, 0, 1, 0, -0.99847, 0, -0.05530, 18.872, 0.000, 14.024)
+script = ExtResource("Rock")
+Size = 1.65
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock22" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.73641, 0, 0.67654, 0, 1, 0, -0.67654, 0, -0.73641, -5.420, 0.000, 23.811)
+script = ExtResource("Rock")
+Size = 2.00
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock24" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.50118, 0, -0.86535, 0, 1, 0, 0.86535, 0, 0.50118, -17.667, 0.000, -1.219)
+script = ExtResource("Rock")
+Size = 1.24
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock25" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.98134, 0, 0.19226, 0, 1, 0, -0.19226, 0, 0.98134, -17.217, 0.000, 17.578)
+script = ExtResource("Rock")
+Size = 2.48
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock26" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.61453, 0, -0.78889, 0, 1, 0, 0.78889, 0, 0.61453, 17.412, 0.000, -15.494)
+script = ExtResource("Rock")
+Size = 2.05
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock27" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.92812, 0, -0.37228, 0, 1, 0, 0.37228, 0, -0.92812, -16.481, 0.000, -17.749)
+script = ExtResource("Rock")
+Size = 1.20
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock28" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.70209, 0, 0.71209, 0, 1, 0, -0.71209, 0, -0.70209, 19.506, 0.000, -7.624)
+script = ExtResource("Rock")
+Size = 2.87
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock29" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.23882, 0, -0.97106, 0, 1, 0, 0.97106, 0, 0.23882, -3.125, 0.000, -16.146)
+script = ExtResource("Rock")
+Size = 2.74
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock30" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.90056, 0, -0.43473, 0, 1, 0, 0.43473, 0, 0.90056, -2.220, 0.000, -19.935)
+script = ExtResource("Rock")
+Size = 1.65
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock31" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.79349, 0, 0.60858, 0, 1, 0, -0.60858, 0, 0.79349, 0.365, 0.000, -21.797)
+script = ExtResource("Rock")
+Size = 1.48
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock33" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.80552, 0, -0.59257, 0, 1, 0, 0.59257, 0, 0.80552, 15.363, 0.000, -7.613)
+script = ExtResource("Rock")
+Size = 2.50
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Rock34" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.73678, 0, -0.67613, 0, 1, 0, 0.67613, 0, -0.73678, -18.802, 0.000, 3.320)
+script = ExtResource("Rock")
+Size = 2.58
+Tint = Color(0.4902, 0.4471, 0.6000, 1)
+
+[node name="Crystals" type="Node3D" parent="."]
+
+[node name="Crystal1" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.16148, 0, 0.98688, 0, 1, 0, -0.98688, 0, 0.16148, -13.663, 0.000, 3.754)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Crystal2" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.98461, 0, 0.17478, 0, 1, 0, -0.17478, 0, 0.98461, 16.643, 0.000, 4.223)
+script = ExtResource("Crystal")
+Tint = Color(0.7020, 0.8627, 1.0000, 1)
+
+[node name="Crystal3" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.46574, 0, -0.88492, 0, 1, 0, 0.88492, 0, -0.46574, -6.683, 0.000, -8.673)
+script = ExtResource("Crystal")
+Tint = Color(0.7020, 0.8627, 1.0000, 1)
+
+[node name="Crystal4" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.94544, 0, 0.32579, 0, 1, 0, -0.32579, 0, 0.94544, 7.128, 0.000, 7.398)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Crystal5" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.98851, 0, 0.15115, 0, 1, 0, -0.15115, 0, -0.98851, -10.537, 0.000, -12.149)
+script = ExtResource("Crystal")
+Tint = Color(1.0000, 0.7020, 0.8196, 1)
+
+[node name="Crystal6" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.73751, 0, -0.67533, 0, 1, 0, 0.67533, 0, -0.73751, 6.030, 0.000, 5.126)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Crystal7" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.02726, 0, 0.99963, 0, 1, 0, -0.99963, 0, 0.02726, -14.406, 0.000, -2.229)
+script = ExtResource("Crystal")
+Tint = Color(1.0000, 0.7020, 0.8196, 1)
+
+[node name="Crystal8" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.82778, 0, 0.56105, 0, 1, 0, -0.56105, 0, -0.82778, -7.556, 0.000, 6.406)
+script = ExtResource("Crystal")
+Tint = Color(0.7020, 0.8627, 1.0000, 1)
+
+[node name="Crystal9" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.20854, 0, 0.97801, 0, 1, 0, -0.97801, 0, 0.20854, -5.745, 0.000, -4.233)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Crystal10" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.51195, 0, -0.85902, 0, 1, 0, 0.85902, 0, -0.51195, -4.132, 0.000, 12.314)
+script = ExtResource("Crystal")
+Tint = Color(1.0000, 0.7020, 0.8196, 1)
+
+[node name="Crystal11" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.81489, 0, 0.57961, 0, 1, 0, -0.57961, 0, -0.81489, 14.871, 0.000, -3.924)
+script = ExtResource("Crystal")
+Tint = Color(1.0000, 0.7020, 0.8196, 1)
+
+[node name="Crystal12" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.72246, 0, 0.69141, 0, 1, 0, -0.69141, 0, -0.72246, 9.818, 0.000, -8.791)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Portals" type="Node3D" parent="."]
+
+[node name="Portal1" type="Node3D" parent="Portals"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, 23.500)
+script = ExtResource("Portal")
+Target = "res://levels/Forest.tscn"
+Label = "Forest"

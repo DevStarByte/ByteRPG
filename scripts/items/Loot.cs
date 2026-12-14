@@ -27,13 +27,23 @@ public partial class Loot : Node3D
     /// Host: a slime popped; roll each item's drop chance.
     public void RollDrops(Vector3 pos)
     {
-        foreach (var item in ItemDef.All.Where(i => _rng.Randf() < i.DropChance))
-        {
-            var p = pos + new Vector3(_rng.RandfRange(-0.6f, 0.6f), 0, _rng.RandfRange(-0.6f, 0.6f));
-            var d = new Drop(_next++, item.Id, p, Now + Lifetime);
-            _drops[d.Id] = d;
-            Rpc(nameof(Spawned), d.Id, d.Item, d.Pos);
-        }
+        foreach (var item in ItemDef.All.Where(i => _rng.Randf() < i.DropChance)) DropItem(item.Id, pos);
+    }
+
+    /// Host only.
+    public void DropItem(string item, Vector3 pos)
+    {
+        var p = pos + new Vector3(_rng.RandfRange(-0.8f, 0.8f), 0, _rng.RandfRange(-0.8f, 0.8f));
+        var d = new Drop(_next++, item, p, Now + Lifetime);
+        _drops[d.Id] = d;
+        Rpc(nameof(Spawned), d.Id, d.Item, d.Pos);
+    }
+
+    /// Host: the party changed level; remove every drop.
+    public void ClearDrops()
+    {
+        foreach (var id in _drops.Keys) Rpc(nameof(Gone), id);
+        _drops.Clear();
     }
 
     public override void _Process(double delta)
