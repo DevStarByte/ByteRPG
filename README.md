@@ -11,20 +11,9 @@ Needs Godot 4.8 with .NET (`godot-mono`) and the .NET 10 SDK.
 
 Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join** (host's IP, UDP port 7777).
 
-## Controls
+## Controls & how to play
 
-| Action | Keyboard / mouse | Gamepad |
-|---|---|---|
-| Move | WASD / arrows | Left stick |
-| Turn camera | Q / E, right-drag | Right stick |
-| Attack | Space / left click | X / Square |
-| Talk, fish, cook/craft, revive, pick up | F | A / Cross |
-| Bag (equip, eat, place furniture) | I / Tab | Y / Triangle |
-| Trade with a friend | T | — |
-| Challenge to a duel | G | — |
-| Emotes | Z / X / C / V | D-pad |
-| Pick answer | 1–4 or click | — |
-| Chat | Enter | Back / Select |
+See **[CONTROLS.md](CONTROLS.md)**: all keys and gamepad buttons, classes, fishing, cooking, crafting, trading, duels, the world and the story.
 
 ## Tests
 

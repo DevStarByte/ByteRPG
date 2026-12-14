@@ -1,0 +1,78 @@
+# Controls & How to Play
+
+## Controls
+
+### Moving and fighting
+
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| Move | WASD / arrow keys | Left stick |
+| Turn camera | Q / E, or hold right mouse and drag | Right stick |
+| Attack | Space / left click | X / Square |
+
+### Doing things
+
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| Interact (talk, fish, cook, craft, revive, pick up furniture) | F | A / Cross |
+| Open / close bag | I or Tab | Y / Triangle |
+| Pick a dialogue answer | 1–4 or click | — |
+| Chat | Enter (type, Enter again to send) | Back / Select |
+
+### With friends
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Trade (stand next to a friend) | T | — |
+| Challenge to a duel (stand next to a friend) | G | — |
+| Emote: hi~ / <3 / !! / zzz | Z / X / C / V | D-pad up / right / down / left |
+
+The F key does whatever is closest, in this order: revive a downed friend → talk to an NPC → pick up furniture → use a cooking pot or workbench → fish.
+
+## Starting a game
+
+1. Pick a name, species, color, hat, outfit, pet and class.
+2. Press **Solo** to play alone, **Host** to open a game for friends, or type the host's IP and press **Join**.
+   The host needs UDP port **7777** reachable (same Wi-Fi works; over the internet the host must forward the port).
+3. Up to 8 players. Slimes get tougher and more numerous with each extra player.
+
+## Classes
+
+| Class | Style | HP |
+|---|---|---|
+| Guardian | Sword, hits everything in front of you | 120 |
+| Mage | Sparkly bolts that splash nearby slimes | 70 |
+| Ranger | Fastest, longest range | 85 |
+| Healer | Bolt that also heals friends within 5 m | 90 |
+
+## Getting stronger
+
+- **XP:** popping slimes gives XP to everyone within 15 m, so stay together. Each level adds HP and damage and heals you fully.
+- **Loot:** slimes drop goo, berries, weapons and charms. Walk over a drop to pick it up.
+- **Gear:** open the bag and click a weapon or charm to equip it. Click it again to take it off.
+- **Pets:** your pet follows you and nibbles nearby slimes.
+
+## Cozy stuff
+
+- **Fishing:** stand next to a pond (town or meadow) and press F. When **!** appears, press F again quickly. You might catch a Fish, a Golden Fish… or an Old Boot.
+- **Cooking (pot on the plaza):** Fish Stew (+20% damage), Goo Jelly (+20% speed), Golden Sushi (both). Eat food from the bag. It heals, and the buff lasts 60–90 s.
+- **Crafting (workbench on the plaza):** weapons, charms and furniture from goo, fish, berries and boots.
+- **Our Home (fenced plot east of the plaza):** stand inside and click furniture in your bag to place it. F next to a piece picks it up. Everyone can decorate.
+
+## Playing together
+
+- **Downed:** at 0 HP you fall over. A friend presses F next to you to revive you (40% HP). Nobody comes? You wake up at the arrival point after 12 s (3 s when playing solo).
+- **Trading:** press T next to a friend; they press T back. Both add items and press Confirm. Any change resets both confirmations.
+- **Duels:** press G next to a friend; they press G back. Only you two can hit each other. At 1 HP you lose (no one gets downed) and both heal fully.
+
+## The world
+
+Walk into a **portal** to travel. The whole group goes together.
+
+Puffwell Town → Blossom Meadow → Whisper Forest → Crystal Cave (King Slime boss)
+
+Each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
+
+## Story
+
+Talk to **Mira** and **Barnaby** in town, **Pip** in the meadow and **Willow** in the forest. Your answers change how much they like you and which paths open up. There are **5 endings**, one of them secret. Whoever is talking picks the answers, and everyone else sees the conversation live.
