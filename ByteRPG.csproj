@@ -1,0 +1,12 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <!-- Godot 4.8 packages require net10.0 -->
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ByteRPG</RootNamespace>
+    <!-- Godot loads this DLL, so `dotnet run` starts the engine instead -->
+    <RunCommand>godot-mono</RunCommand>
+    <RunArguments>--path "$(MSBuildProjectDirectory)"</RunArguments>
+  </PropertyGroup>
+</Project>
