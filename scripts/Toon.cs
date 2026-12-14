@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace ByteRPG;
+
+/// Pastel palette and cached toon materials shared by everything in the world.
+public static class Toon
+{
+    public static readonly Color Pink = new("#ffb3d1");
+    public static readonly Color Peach = new("#ffd1b3");
+    public static readonly Color Butter = new("#fff1a8");
+    public static readonly Color Mint = new("#b8f0c8");
+    public static readonly Color Sky = new("#b3dcff");
+    public static readonly Color Lilac = new("#d6c2ff");
+    public static readonly Color Cream = new("#fff8ec");
+    public static readonly Color Grass = new("#a8e6a1");
+    public static readonly Color Path = new("#f3dfc1");
+    public static readonly Color Ink = new("#4a3a5c");
+    public static readonly Color[] PlayerColors = { Pink, Peach, Butter, Mint, Sky, Lilac, Cream, new("#ffc8e8") };
+
+    static readonly Shader ToonShader = GD.Load<Shader>("res://shaders/toon.gdshader");
+    static readonly Shader OutlineShader = GD.Load<Shader>("res://shaders/outline.gdshader");
+    static readonly Dictionary<(Color, bool), ShaderMaterial> Cache = new();
+
+    public static ShaderMaterial Mat(Color c, bool outline = true)
+    {
+        if (Cache.TryGetValue((c, outline), out var m)) return m;
+        m = new ShaderMaterial { Shader = ToonShader };
+        m.SetShaderParameter("albedo", c);
+        if (outline)
+        {
+            var o = new ShaderMaterial { Shader = OutlineShader };
+            o.SetShaderParameter("color", c.Darkened(0.55f));
+            m.NextPass = o;
+        }
+        return Cache[(c, outline)] = m;
+    }
+
+    /// Adds a primitive mesh with a toon material as a child of parent.
+    public static MeshInstance3D Add(Node3D parent, PrimitiveMesh mesh, Color c, Vector3 pos, bool outline = true)
+    {
+        mesh.Material = Mat(c, outline);
+        var mi = new MeshInstance3D { Mesh = mesh, Position = pos };
+        parent.AddChild(mi);
+        return mi;
+    }
+}
