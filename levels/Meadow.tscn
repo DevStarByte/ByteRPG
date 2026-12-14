@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/world/Rock.cs" id="Rock"]
 [ext_resource type="Script" path="res://scripts/world/Crystal.cs" id="Crystal"]
 [ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
+[ext_resource type="Script" path="res://scripts/world/NpcSpot.cs" id="NpcSpot"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -255,3 +256,8 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.00
 script = ExtResource("Portal")
 Target = "res://levels/Forest.tscn"
 Label = "Forest"
+
+[node name="Pip" type="Node3D" parent="."]
+transform = Transform3D(-0.80000, 0, 0.60000, 0, 1, 0, -0.60000, 0, -0.80000, 4.5, 0, 13)
+script = ExtResource("NpcSpot")
+NpcId = "pip"

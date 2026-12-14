@@ -14,7 +14,8 @@ public record Entry(string Goto, string[]? If = null);
 public record NpcDef(string Id, string Name, int[] Look, Entry[] Entry, Dictionary<string, DNode> Nodes, float[]? Pos = null);
 public record EndingDef(string Id, string Title, string Text);
 public record Tracker(string Text, string[]? If = null);
-public record StoryFile(NpcDef[] Npcs, EndingDef[] Endings, Tracker[] Trackers, Choice[] OnPop)
+/// GameVars are variables the game code sets (e.g. "boss_down"), so the validator knows they exist.
+public record StoryFile(NpcDef[] Npcs, EndingDef[] Endings, Tracker[] Trackers, Choice[] OnPop, string[]? GameVars = null)
 {
     public static StoryFile Load(string path = "res://data/story/slice.json") =>
         JsonSerializer.Deserialize<StoryFile>(FileAccess.GetFileAsString(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
@@ -47,7 +48,7 @@ public record StoryFile(NpcDef[] Npcs, EndingDef[] Endings, Tracker[] Trackers, 
     public List<string> Validate()
     {
         var errors = new List<string>();
-        var written = new HashSet<string> { "ending" };
+        var written = new HashSet<string>(GameVars ?? System.Array.Empty<string>()) { "ending" };
         foreach (var e in Endings) written.Add("ending_" + e.Id);
         var allChoices = Npcs.SelectMany(n => n.Nodes.Values.SelectMany(d => d.Choices ?? System.Array.Empty<Choice>())).Concat(OnPop).ToList();
         foreach (var c in allChoices) { written.UnionWith(c.Set?.Keys ?? Enumerable.Empty<string>()); written.UnionWith(c.Add?.Keys ?? Enumerable.Empty<string>()); }

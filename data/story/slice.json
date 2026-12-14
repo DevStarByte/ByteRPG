@@ -1,90 +1,814 @@
 {
   "endings": [
-    { "id": "slime_friends", "title": "Slime Friends", "text": "Mira's friendship tea fills the fountain. That night the slimes bounce through the festival lanterns, and nobody pops anybody ever again. Even Barnaby wears a slime hat. (He denies it.)" },
-    { "id": "safe_walls", "title": "Safe Walls", "text": "Barnaby's goo wall wobbles up around Puffwell. The turnips are safe, the slimes bounce off it harmlessly, and Mira waves at them through the gaps every morning." }
+    {
+      "id": "slime_friends",
+      "title": "Slime Friends",
+      "text": "Mira's friendship tea fills the fountain. That night the slimes bounce through the festival lanterns, and nobody pops anybody ever again. Even Barnaby wears a slime hat. (He denies it.)"
+    },
+    {
+      "id": "safe_walls",
+      "title": "Safe Walls",
+      "text": "Barnaby's goo wall wobbles up around Puffwell. The turnips are safe, the slimes bounce off it harmlessly, and Mira waves at them through the gaps every morning."
+    },
+    {
+      "id": "runaway",
+      "title": "Run Away Together",
+      "text": "You and Pip hop the morning breeze to the cloud islands. Every island has its own sunset, and you see all of them. Puffwell gets a postcard every week."
+    },
+    {
+      "id": "crystal_crown",
+      "title": "The Crystal Crown",
+      "text": "Willow sets the crown back on the King Slime's wobbly head. The curse fades, the slimes calm down, and once a year they parade through Puffwell in a very bouncy line."
+    },
+    {
+      "id": "grand_festival",
+      "title": "The Grand Festival",
+      "text": "Mira brews the tea, Barnaby builds a stage, Willow lights the lanterns and Pip plays the flute. Slimes, chibis and one very proud King dance until sunrise. Everyone is friends. Everyone."
+    }
   ],
   "trackers": [
-    { "if": ["quest_goo", "!ending", "goo<5"], "text": "Slime goo: {goo}/5" },
-    { "if": ["goo>=5", "!ending"], "text": "Bring the goo to Mira or Barnaby" }
+    {
+      "if": [
+        "quest_goo",
+        "!ending",
+        "goo<5"
+      ],
+      "text": "Slime goo: {goo}/5"
+    },
+    {
+      "if": [
+        "goo>=5",
+        "!ending"
+      ],
+      "text": "Bring the goo to Mira or Barnaby"
+    },
+    {
+      "if": [
+        "!boss_down",
+        "!ending",
+        "met_pip"
+      ],
+      "text": "Defeat the King Slime in the Crystal Cave"
+    }
   ],
   "onPop": [
-    { "if": ["quest_goo", "goo<5"], "add": { "goo": 1 } }
+    {
+      "if": [
+        "quest_goo",
+        "goo<5"
+      ],
+      "add": {
+        "goo": 1
+      }
+    }
   ],
   "npcs": [
     {
-      "id": "mira", "name": "Mira", "look": [1, 3, 2, 3], "pos": [-6.5, -4.5],
+      "id": "mira",
+      "name": "Mira",
+      "look": [
+        1,
+        3,
+        2,
+        3
+      ],
+      "pos": [
+        -6.5,
+        -4.5
+      ],
       "entry": [
-        { "if": ["ending_slime_friends"], "goto": "after_friends" },
-        { "if": ["ending_safe_walls"], "goto": "after_walls" },
-        { "if": ["goo>=5"], "goto": "goo_done" },
-        { "if": ["quest_goo"], "goto": "waiting" },
-        { "goto": "start" }
+        {
+          "if": [
+            "ending_slime_friends"
+          ],
+          "goto": "after_friends"
+        },
+        {
+          "if": [
+            "ending_safe_walls"
+          ],
+          "goto": "after_walls"
+        },
+        {
+          "if": [
+            "goo>=5"
+          ],
+          "goto": "goo_done"
+        },
+        {
+          "if": [
+            "quest_goo"
+          ],
+          "goto": "waiting"
+        },
+        {
+          "goto": "start"
+        }
       ],
       "nodes": {
-        "start": { "text": "Oh! A new face in Puffwell~ I'm Mira. I look after the flowers... and lately, the slimes.", "choices": [
-          { "text": "The slimes? Aren't they dangerous?", "goto": "slimes" },
-          { "text": "Slimes are adorable!", "add": { "friend_mira": 1 }, "goto": "slimes" },
-          { "text": "Bye!" }
-        ] },
-        "slimes": { "text": "They wobbled out of the old fountain one morning. Barnaby wants them gone, but I think they're just lost.", "choices": [
-          { "text": "How can I help?", "goto": "ask" },
-          { "text": "Barnaby's right. Pests are pests.", "add": { "friend_mira": -1, "friend_barnaby": 1 }, "goto": "sad" }
-        ] },
-        "ask": { "text": "When slimes pop they leave a puff of goo, and they wobble back together later! Bring me 5 goo and I'll brew a friendship tea.", "choices": [
-          { "text": "Leave it to me!", "set": { "quest_goo": 1 }, "add": { "friend_mira": 1 } },
-          { "text": "Maybe later." }
-        ] },
-        "sad": { "text": "Oh... I see. Well, the flowers still like you.", "choices": [ { "text": "Bye." } ] },
-        "waiting": { "text": "How's the goo hunt? You've got {goo} of 5.", "choices": [
-          { "text": "I picked you some flowers!", "if": ["!gift_mira"], "set": { "gift_mira": 1 }, "add": { "friend_mira": 1 }, "goto": "flowers" },
-          { "text": "Working on it!" }
-        ] },
-        "flowers": { "text": "For me?! They're perfect. You're sweet, you know that?", "choices": [ { "text": "Hehe." } ] },
-        "goo_done": { "text": "Five goo puffs! With this tea the slimes could live with us... but Barnaby wants the goo for his slime wall.", "choices": [
-          { "text": "Brew the tea. Slimes belong in Puffwell too.", "if": ["friend_mira>=2"], "ending": "slime_friends" },
-          { "text": "Brew the tea!", "if": ["friend_mira<2"], "goto": "unsure" },
-          { "text": "Let me talk to Barnaby first." }
-        ] },
-        "unsure": { "text": "Hmm... I'm not sure you really believe in them yet. Spend a little more time with me?", "choices": [ { "text": "Okay." } ] },
-        "after_friends": { "text": "Look at them bounce with the kids! Thank you, really~", "choices": [ { "text": "Bye!" } ] },
-        "after_walls": { "text": "The wall is... sturdy. I still wave to them every morning.", "choices": [ { "text": "Bye." } ] }
+        "start": {
+          "text": "Oh! A new face in Puffwell~ I'm Mira. I look after the flowers... and lately, the slimes.",
+          "choices": [
+            {
+              "text": "The slimes? Aren't they dangerous?",
+              "goto": "slimes"
+            },
+            {
+              "text": "Slimes are adorable!",
+              "add": {
+                "friend_mira": 1
+              },
+              "goto": "slimes"
+            },
+            {
+              "text": "Bye!"
+            }
+          ]
+        },
+        "slimes": {
+          "text": "They wobbled out of the old fountain one morning. Barnaby wants them gone, but I think they're just lost.",
+          "choices": [
+            {
+              "text": "How can I help?",
+              "goto": "ask"
+            },
+            {
+              "text": "Barnaby's right. Pests are pests.",
+              "add": {
+                "friend_mira": -1,
+                "friend_barnaby": 1
+              },
+              "goto": "sad"
+            }
+          ]
+        },
+        "ask": {
+          "text": "When slimes pop they leave a puff of goo, and they wobble back together later! Bring me 5 goo and I'll brew a friendship tea.",
+          "choices": [
+            {
+              "text": "Leave it to me!",
+              "set": {
+                "quest_goo": 1
+              },
+              "add": {
+                "friend_mira": 1
+              }
+            },
+            {
+              "text": "Maybe later."
+            }
+          ]
+        },
+        "sad": {
+          "text": "Oh... I see. Well, the flowers still like you.",
+          "choices": [
+            {
+              "text": "Bye."
+            }
+          ]
+        },
+        "waiting": {
+          "text": "How's the goo hunt? You've got {goo} of 5.",
+          "choices": [
+            {
+              "text": "I picked you some flowers!",
+              "if": [
+                "!gift_mira"
+              ],
+              "set": {
+                "gift_mira": 1
+              },
+              "add": {
+                "friend_mira": 1
+              },
+              "goto": "flowers"
+            },
+            {
+              "text": "Working on it!"
+            }
+          ]
+        },
+        "flowers": {
+          "text": "For me?! They're perfect. You're sweet, you know that?",
+          "choices": [
+            {
+              "text": "Hehe."
+            }
+          ]
+        },
+        "goo_done": {
+          "text": "Five goo puffs! With this tea the slimes could live with us... but Barnaby wants the goo for his slime wall.",
+          "choices": [
+            {
+              "text": "Let's throw a festival for everyone!",
+              "if": [
+                "friend_mira>=2",
+                "friend_barnaby>=2",
+                "friend_pip>=2",
+                "friend_willow>=2",
+                "boss_down"
+              ],
+              "ending": "grand_festival"
+            },
+            {
+              "text": "Brew the tea. Slimes belong in Puffwell too.",
+              "if": [
+                "friend_mira>=2"
+              ],
+              "ending": "slime_friends"
+            },
+            {
+              "text": "Brew the tea!",
+              "if": [
+                "friend_mira<2"
+              ],
+              "goto": "unsure"
+            },
+            {
+              "text": "Let me talk to Barnaby first."
+            }
+          ]
+        },
+        "unsure": {
+          "text": "Hmm... I'm not sure you really believe in them yet. Spend a little more time with me?",
+          "choices": [
+            {
+              "text": "Okay."
+            }
+          ]
+        },
+        "after_friends": {
+          "text": "Look at them bounce with the kids! Thank you, really~",
+          "choices": [
+            {
+              "text": "Bye!"
+            }
+          ]
+        },
+        "after_walls": {
+          "text": "The wall is... sturdy. I still wave to them every morning.",
+          "choices": [
+            {
+              "text": "Bye."
+            }
+          ]
+        }
       }
     },
     {
-      "id": "barnaby", "name": "Barnaby", "look": [0, 1, 3, 0], "pos": [3.5, -8.5],
+      "id": "barnaby",
+      "name": "Barnaby",
+      "look": [
+        0,
+        1,
+        3,
+        0
+      ],
+      "pos": [
+        3.5,
+        -8.5
+      ],
       "entry": [
-        { "if": ["ending_slime_friends"], "goto": "after_friends" },
-        { "if": ["ending_safe_walls"], "goto": "after_walls" },
-        { "if": ["goo>=5"], "goto": "goo_done" },
-        { "if": ["quest_goo"], "goto": "waiting" },
-        { "goto": "start" }
+        {
+          "if": [
+            "ending_slime_friends"
+          ],
+          "goto": "after_friends"
+        },
+        {
+          "if": [
+            "ending_safe_walls"
+          ],
+          "goto": "after_walls"
+        },
+        {
+          "if": [
+            "goo>=5"
+          ],
+          "goto": "goo_done"
+        },
+        {
+          "if": [
+            "quest_goo"
+          ],
+          "goto": "waiting"
+        },
+        {
+          "goto": "start"
+        }
       ],
       "nodes": {
-        "start": { "text": "Halt! Er... hello. Captain Barnaby, Puffwell Guard. Mind the slimes, citizen.", "choices": [
-          { "text": "What's the deal with the slimes?", "goto": "deal" },
-          { "text": "Yes, Captain!", "add": { "friend_barnaby": 1 }, "goto": "salute" }
-        ] },
-        "salute": { "text": "Ha! Finally, someone with manners.", "choices": [ { "text": "What's the deal with the slimes?", "goto": "deal" }, { "text": "Bye!" } ] },
-        "deal": { "text": "They bounce into gardens and nibble Mira's turnips! With enough goo I could build a slime-proof wall around town.", "choices": [
-          { "text": "I'll gather goo for you!", "set": { "quest_goo": 1 }, "add": { "friend_barnaby": 1 }, "goto": "thanks" },
-          { "text": "Mira thinks they're just lost.", "add": { "friend_barnaby": -1 }, "goto": "grump" }
-        ] },
-        "thanks": { "text": "Splendid! Five goo should do. Pop 'em, they wobble back anyway.", "choices": [ { "text": "On it!" } ] },
-        "grump": { "text": "Mira thinks everything is just lost. Including my patience.", "choices": [ { "text": "...Okay." } ] },
-        "waiting": { "text": "Goo count: {goo} of 5. Keep at it!", "choices": [
-          { "text": "Need help with patrol, Captain?", "if": ["!help_barnaby"], "set": { "help_barnaby": 1 }, "add": { "friend_barnaby": 1 }, "goto": "patrol" },
-          { "text": "Working on it!" }
-        ] },
-        "patrol": { "text": "You walked the whole fence line? Good work, citizen!", "choices": [ { "text": "Anytime." } ] },
-        "goo_done": { "text": "Five goo! The wall goes up by sundown. Shall I start building?", "choices": [
-          { "text": "Build the wall. Puffwell stays safe.", "if": ["friend_barnaby>=2"], "ending": "safe_walls" },
-          { "text": "Build it!", "if": ["friend_barnaby<2"], "goto": "distrust" },
-          { "text": "Wait, let me talk to Mira." }
-        ] },
-        "distrust": { "text": "Hmph. I barely know you. Help around town a bit more first.", "choices": [ { "text": "Fine." } ] },
-        "after_friends": { "text": "These slimes... are acceptable. Do not tell anyone about the hat.", "choices": [ { "text": "Bye!" } ] },
-        "after_walls": { "text": "Not a single turnip lost since the wall went up. Good work, citizen.", "choices": [ { "text": "Bye!" } ] }
+        "start": {
+          "text": "Halt! Er... hello. Captain Barnaby, Puffwell Guard. Mind the slimes, citizen.",
+          "choices": [
+            {
+              "text": "What's the deal with the slimes?",
+              "goto": "deal"
+            },
+            {
+              "text": "Yes, Captain!",
+              "add": {
+                "friend_barnaby": 1
+              },
+              "goto": "salute"
+            }
+          ]
+        },
+        "salute": {
+          "text": "Ha! Finally, someone with manners.",
+          "choices": [
+            {
+              "text": "What's the deal with the slimes?",
+              "goto": "deal"
+            },
+            {
+              "text": "Bye!"
+            }
+          ]
+        },
+        "deal": {
+          "text": "They bounce into gardens and nibble Mira's turnips! With enough goo I could build a slime-proof wall around town.",
+          "choices": [
+            {
+              "text": "I'll gather goo for you!",
+              "set": {
+                "quest_goo": 1
+              },
+              "add": {
+                "friend_barnaby": 1
+              },
+              "goto": "thanks"
+            },
+            {
+              "text": "Mira thinks they're just lost.",
+              "add": {
+                "friend_barnaby": -1
+              },
+              "goto": "grump"
+            }
+          ]
+        },
+        "thanks": {
+          "text": "Splendid! Five goo should do. Pop 'em, they wobble back anyway.",
+          "choices": [
+            {
+              "text": "On it!"
+            }
+          ]
+        },
+        "grump": {
+          "text": "Mira thinks everything is just lost. Including my patience.",
+          "choices": [
+            {
+              "text": "...Okay."
+            }
+          ]
+        },
+        "waiting": {
+          "text": "Goo count: {goo} of 5. Keep at it!",
+          "choices": [
+            {
+              "text": "Need help with patrol, Captain?",
+              "if": [
+                "!help_barnaby"
+              ],
+              "set": {
+                "help_barnaby": 1
+              },
+              "add": {
+                "friend_barnaby": 1
+              },
+              "goto": "patrol"
+            },
+            {
+              "text": "Working on it!"
+            }
+          ]
+        },
+        "patrol": {
+          "text": "You walked the whole fence line? Good work, citizen!",
+          "choices": [
+            {
+              "text": "Anytime."
+            }
+          ]
+        },
+        "goo_done": {
+          "text": "Five goo! The wall goes up by sundown. Shall I start building?",
+          "choices": [
+            {
+              "text": "Build the wall. Puffwell stays safe.",
+              "if": [
+                "friend_barnaby>=2"
+              ],
+              "ending": "safe_walls"
+            },
+            {
+              "text": "Build it!",
+              "if": [
+                "friend_barnaby<2"
+              ],
+              "goto": "distrust"
+            },
+            {
+              "text": "Wait, let me talk to Mira."
+            }
+          ]
+        },
+        "distrust": {
+          "text": "Hmph. I barely know you. Help around town a bit more first.",
+          "choices": [
+            {
+              "text": "Fine."
+            }
+          ]
+        },
+        "after_friends": {
+          "text": "These slimes... are acceptable. Do not tell anyone about the hat.",
+          "choices": [
+            {
+              "text": "Bye!"
+            }
+          ]
+        },
+        "after_walls": {
+          "text": "Not a single turnip lost since the wall went up. Good work, citizen.",
+          "choices": [
+            {
+              "text": "Bye!"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "look": [
+        2,
+        2,
+        5,
+        2,
+        1,
+        4,
+        0
+      ],
+      "entry": [
+        {
+          "if": [
+            "ending_runaway"
+          ],
+          "goto": "after_run"
+        },
+        {
+          "if": [
+            "ending"
+          ],
+          "goto": "after_other"
+        },
+        {
+          "if": [
+            "boss_down"
+          ],
+          "goto": "brave"
+        },
+        {
+          "if": [
+            "met_pip"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Oh hey! Didn't expect anyone out here. I'm Pip. I go wherever the wind blows.",
+          "choices": [
+            {
+              "text": "That sounds amazing!",
+              "set": {
+                "met_pip": 1
+              },
+              "add": {
+                "friend_pip": 1
+              },
+              "goto": "dream"
+            },
+            {
+              "text": "Isn't that lonely?",
+              "set": {
+                "met_pip": 1
+              },
+              "goto": "lonely"
+            },
+            {
+              "text": "Bye!"
+            }
+          ]
+        },
+        "dream": {
+          "text": "Someday I'll see the cloud islands. But there's a King Slime in the Crystal Cave, and nobody gets past it.",
+          "choices": [
+            {
+              "text": "I'll take care of it.",
+              "add": {
+                "friend_pip": 1
+              }
+            },
+            {
+              "text": "Sounds scary."
+            }
+          ]
+        },
+        "lonely": {
+          "text": "A little. Maybe it'd be less lonely with a buddy?",
+          "choices": [
+            {
+              "text": "Maybe I could come along sometime.",
+              "add": {
+                "friend_pip": 1
+              }
+            },
+            {
+              "text": "Bye."
+            }
+          ]
+        },
+        "again": {
+          "text": "Back again? The cave's still waiting, hero.",
+          "choices": [
+            {
+              "text": "Tell me about the cloud islands.",
+              "if": [
+                "!pip_islands"
+              ],
+              "set": {
+                "pip_islands": 1
+              },
+              "add": {
+                "friend_pip": 1
+              },
+              "goto": "islands"
+            },
+            {
+              "text": "See you!"
+            }
+          ]
+        },
+        "islands": {
+          "text": "They float above the sea, and every island has its own sunset. I'd love to show someone.",
+          "choices": [
+            {
+              "text": "Hehe."
+            }
+          ]
+        },
+        "brave": {
+          "text": "You beat the King Slime?! ...Hey. Want to see the cloud islands with me? For real this time.",
+          "choices": [
+            {
+              "text": "Let's go. Right now.",
+              "if": [
+                "friend_pip>=2"
+              ],
+              "ending": "runaway"
+            },
+            {
+              "text": "Let's go!",
+              "if": [
+                "friend_pip<2"
+              ],
+              "goto": "unsure"
+            },
+            {
+              "text": "Puffwell needs me.",
+              "goto": "stay"
+            }
+          ]
+        },
+        "unsure": {
+          "text": "Hmm, maybe get to know me a little first~",
+          "choices": [
+            {
+              "text": "Okay."
+            }
+          ]
+        },
+        "stay": {
+          "text": "Ha, I knew you'd say that. The offer stands!",
+          "choices": [
+            {
+              "text": "Thanks, Pip."
+            }
+          ]
+        },
+        "after_run": {
+          "text": "Look at that sunset! Island number forty-two!",
+          "choices": [
+            {
+              "text": "Bye!"
+            }
+          ]
+        },
+        "after_other": {
+          "text": "Puffwell looks happy. Maybe I'll stick around a while.",
+          "choices": [
+            {
+              "text": "Bye!"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "willow",
+      "name": "Willow",
+      "look": [
+        1,
+        5,
+        6,
+        1,
+        3,
+        7,
+        0
+      ],
+      "entry": [
+        {
+          "if": [
+            "ending_crystal_crown"
+          ],
+          "goto": "after_crown"
+        },
+        {
+          "if": [
+            "ending"
+          ],
+          "goto": "after_other"
+        },
+        {
+          "if": [
+            "boss_down"
+          ],
+          "goto": "crown"
+        },
+        {
+          "if": [
+            "met_willow"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Shh... the trees are listening. I am Willow. You smell of goo, little one.",
+          "choices": [
+            {
+              "text": "The slimes are everywhere!",
+              "set": {
+                "met_willow": 1
+              },
+              "goto": "why"
+            },
+            {
+              "text": "Your hat is so cool.",
+              "set": {
+                "met_willow": 1
+              },
+              "add": {
+                "friend_willow": 1
+              },
+              "goto": "hat"
+            }
+          ]
+        },
+        "hat": {
+          "text": "Hehe. It was my grandmother's. She talked to slimes too.",
+          "choices": [
+            {
+              "text": "Tell me about the slimes.",
+              "goto": "why"
+            }
+          ]
+        },
+        "why": {
+          "text": "They are lost. Their king sleeps in the Crystal Cave, cursed and cranky. Break the curse and they will calm.",
+          "choices": [
+            {
+              "text": "How do I break it?",
+              "goto": "how"
+            },
+            {
+              "text": "Bye."
+            }
+          ]
+        },
+        "how": {
+          "text": "Pop the King, gently. When he wobbles back together, his crown will be free. Bring it to me.",
+          "choices": [
+            {
+              "text": "I'll do it!",
+              "add": {
+                "friend_willow": 1
+              }
+            },
+            {
+              "text": "Gently?",
+              "goto": "gently"
+            }
+          ]
+        },
+        "gently": {
+          "text": "Gently. Like a pillow fight.",
+          "choices": [
+            {
+              "text": "Got it."
+            }
+          ]
+        },
+        "again": {
+          "text": "The forest remembers you.",
+          "choices": [
+            {
+              "text": "Can I help with anything?",
+              "if": [
+                "!help_willow"
+              ],
+              "set": {
+                "help_willow": 1
+              },
+              "add": {
+                "friend_willow": 1
+              },
+              "goto": "herbs"
+            },
+            {
+              "text": "Bye."
+            }
+          ]
+        },
+        "herbs": {
+          "text": "I have everything I need. But you asked, and that counts.",
+          "choices": [
+            {
+              "text": "Anytime."
+            }
+          ]
+        },
+        "crown": {
+          "text": "The King's crown! The curse is broken. Return it to the slimes, and they will finally have their king back.",
+          "choices": [
+            {
+              "text": "Return the crown to the slimes.",
+              "if": [
+                "friend_willow>=2"
+              ],
+              "ending": "crystal_crown"
+            },
+            {
+              "text": "Here, take the crown.",
+              "if": [
+                "friend_willow<2"
+              ],
+              "goto": "wary"
+            },
+            {
+              "text": "Let me think about it."
+            }
+          ]
+        },
+        "wary": {
+          "text": "Hmm. The trees don't know you well yet. Visit me a little more.",
+          "choices": [
+            {
+              "text": "Okay."
+            }
+          ]
+        },
+        "after_crown": {
+          "text": "Do you hear that? Bouncing. Happy bouncing.",
+          "choices": [
+            {
+              "text": "Bye!"
+            }
+          ]
+        },
+        "after_other": {
+          "text": "The forest is calm. You did well, little one.",
+          "choices": [
+            {
+              "text": "Bye!"
+            }
+          ]
+        }
       }
     }
+  ],
+  "gameVars": [
+    "boss_down"
   ]
 }
