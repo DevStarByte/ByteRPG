@@ -26,6 +26,7 @@ public partial class Interact : Node
             DownedFriend(me) is { } f ? $"[F] Revive {f.PlayerName}" :
             G.Story.NearestNpc(me.GlobalPosition) is { } npc ? $"[F] Talk to {Story.Data.Npc(npc).Name}" :
             G.Houses.ExitNear(me.GlobalPosition) is not null ? "[F] Go outside" :
+            G.Houses.StairsNear(me.GlobalPosition) is { } st0 ? (st0.Up ? "[F] Go upstairs" : "[F] Go downstairs") :
             G.Houses.DoorNear(me.GlobalPosition) is { } door ? $"[F] Enter {G.Houses.Styles[door].Owner}'s house" :
             G.Houses.SignNear(me.GlobalPosition) is { } plot ? (G.HouseUi.IsOpen ? "" : G.Houses.Prompt(plot)) :
             G.Home.NearestPiece(me.GlobalPosition) is { } piece ? $"[F] Pick up {G.Home.NameOf(piece)}" :
@@ -55,6 +56,7 @@ public partial class Interact : Node
         else if (G.Story.NearestNpc(me.GlobalPosition) is { } npc) G.Story.RequestTalk(npc);
         else if (G.HouseUi.IsOpen) G.HouseUi.Close();
         else if (G.Houses.ExitNear(me.GlobalPosition) is { } exitPlot) G.Houses.Leave(exitPlot);
+        else if (G.Houses.StairsNear(me.GlobalPosition) is { } stairs) G.Houses.Climb(stairs.Plot, stairs.Up);
         else if (G.Houses.DoorNear(me.GlobalPosition) is { } doorPlot) G.Houses.Enter(doorPlot);
         else if (G.Houses.SignNear(me.GlobalPosition) is { } plot)
         {

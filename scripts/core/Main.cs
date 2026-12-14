@@ -286,7 +286,13 @@ public partial class Main : Node3D
         };
         if (Has("--enter")) GetTree().CreateTimer(Arg("--enter-at", "5").ToFloat()).Timeout += () =>
         {
-            if (_game?.Houses.Mine is { } mine) _game.Houses.Enter(mine);
+            if (_game?.Houses.Mine is not { } mine) return;
+            for (var i = 0; i < Arg("--expand", "0").ToInt(); i++) _game.Houses.RequestExpand();
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                _game.Houses.Enter(mine);
+                if (Has("--upstairs")) GetTree().CreateTimer(0.5).Timeout += () => _game.Houses.Climb(mine, true);
+            };
         };
         if (Has("--decorate")) GetTree().CreateTimer(Arg("--decorate-at", "6").ToFloat()).Timeout += async () =>
         {

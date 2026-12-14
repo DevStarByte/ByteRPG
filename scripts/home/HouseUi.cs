@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
@@ -37,6 +38,18 @@ public partial class HouseUi : CanvasLayer
         var win = new Button { Text = _style.Round ? "Windows: round" : "Windows: square" };
         win.Pressed += () => { _style = _style with { Round = !_style.Round }; Apply(); };
         _rows.AddChild(win);
+        var tier = _style.Tier;
+        if (tier < Houses.Expansions.Length)
+        {
+            var (label, cost) = Houses.Expansions[tier];
+            var me = Multiplayer.GetUniqueId();
+            var loot = Houses.GetParent<Game>().Loot;
+            var can = cost.All(c => loot.Count(me, c.Key) >= c.Value);
+            var grow = new Button { Text = $"{label} ({string.Join(", ", cost.Select(c => $"{ItemDef.Get(c.Key)?.Name} {loot.Count(me, c.Key)}/{c.Value}"))})", Disabled = !can };
+            grow.Pressed += () => { Houses.RequestExpand(); _style = _style with { Tier = tier + 1 }; Draw(); };
+            _rows.AddChild(grow);
+        }
+        else _rows.AddChild(new Label { Text = "Your house is fully expanded." });
         var done = new Button { Text = "Done" };
         done.Pressed += Close;
         _rows.AddChild(done);

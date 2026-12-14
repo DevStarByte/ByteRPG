@@ -73,14 +73,15 @@ public partial class Decorator : CanvasLayer
     /// Where the mouse points on the room floor, snapped to the grid and kept inside the room.
     Vector3? Aim()
     {
-        if (GetViewport().GetCamera3D() is not { } cam || Room is not { } room) return null;
+        if (GetViewport().GetCamera3D() is not { } cam || G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is not { } me
+            || G.Houses.AreaAt(me.GlobalPosition) is not { } area) return null;
         var m = GetViewport().GetMousePosition();
         var from = cam.ProjectRayOrigin(m);
         var dir = cam.ProjectRayNormal(m);
         if (Mathf.Abs(dir.Y) < 0.001f) return null;
         var hit = from + dir * (-from.Y / dir.Y);
-        var o = Houses.RoomOrigin(room);
-        float hx = Houses.RoomW / 2 - 0.6f, hz = Houses.RoomD / 2 - 0.6f;
+        var o = area.Center;
+        float hx = area.W / 2 - 0.6f, hz = area.D / 2 - 0.6f;
         return new Vector3(Mathf.Clamp(Mathf.Snapped(hit.X - o.X, Grid), -hx, hx) + o.X, 0, Mathf.Clamp(Mathf.Snapped(hit.Z - o.Z, Grid), -hz, hz) + o.Z);
     }
 

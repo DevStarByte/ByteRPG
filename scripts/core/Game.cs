@@ -122,7 +122,7 @@ public partial class Game : Node3D
             Save.SaveCharacter(new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
                 new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new())));
         if (_isHost) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current,
-            Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor)).ToList()));
+            Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor, h.Value.Tier)).ToList()));
     }
 
     /// Host: restore story, furniture and the party's level from the world save.
@@ -134,7 +134,7 @@ public partial class Game : Node3D
         Home.Import(w.Furniture ?? new());
         Houses.Import((w.Houses ?? new()).Where(h => h.Plot is >= 0 and < 8 && h.Owner != "")
             .Select(h => (h.Plot, new HouseStyle(h.Owner, Mathf.Clamp(h.Wall, 0, 7), Mathf.Clamp(h.Roof, 0, 7), Mathf.Clamp(h.Door, 0, 7), h.Round,
-                ItemDef.Get(h.Wallpaper ?? "")?.Slot == "wallpaper" ? h.Wallpaper! : "", ItemDef.Get(h.Floor ?? "")?.Slot == "floor" ? h.Floor! : ""))));
+                ItemDef.Get(h.Wallpaper ?? "")?.Slot == "wallpaper" ? h.Wallpaper! : "", ItemDef.Get(h.Floor ?? "")?.Slot == "floor" ? h.Floor! : "", Mathf.Clamp(h.Tier, 0, Houses.Expansions.Length)))));
         if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
             Rpc(nameof(Travel), w.Level);
         else { Home.SyncAll(); Houses.SyncAll(); }
