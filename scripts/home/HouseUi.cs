@@ -50,6 +50,19 @@ public partial class HouseUi : CanvasLayer
             _rows.AddChild(grow);
         }
         else _rows.AddChild(new Label { Text = "Your house is fully expanded." });
+        var game = Houses.GetParent<Game>();
+        var myName = game.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var mr) ? mr.Name : "";
+        if (game.Marriage.SpouseOf(myName) is { } partner)
+        {
+            var sep = new Button { Text = $"Separate from {partner}" };
+            sep.Pressed += () =>
+            {
+                if (sep.Text != "Really separate?") { sep.Text = "Really separate?"; return; }
+                game.Marriage.RequestSeparate();
+                Close();
+            };
+            _rows.AddChild(sep);
+        }
         var done = new Button { Text = "Done" };
         done.Pressed += Close;
         _rows.AddChild(done);

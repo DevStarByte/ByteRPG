@@ -25,6 +25,7 @@ public partial class Game : Node3D
     public HouseUi HouseUi = null!;
     public readonly Decorator Decorator = new() { Name = "Decorator" };
     public readonly Gathering Gathering = new() { Name = "Gathering" };
+    public readonly Marriage Marriage = new() { Name = "Marriage" };
     public readonly World World = new();
     public FollowCam Cam => _cam;
     public readonly Dictionary<long, int> Hp = new();
@@ -83,6 +84,7 @@ public partial class Game : Node3D
         AddChild(HouseUi = new HouseUi { Houses = Houses });
         AddChild(Decorator);
         AddChild(Gathering);
+        AddChild(Marriage);
         AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
@@ -122,7 +124,8 @@ public partial class Game : Node3D
             Save.SaveCharacter(new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
                 new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new())));
         if (_isHost) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current,
-            Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor, h.Value.Tier)).ToList()));
+            Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor, h.Value.Tier)).ToList(),
+            new Dictionary<string, string>(Marriage.Spouses)));
     }
 
     /// Host: restore story, furniture and the party's level from the world save.
@@ -132,12 +135,14 @@ public partial class Game : Node3D
         foreach (var (k, v) in w.Vars ?? new()) Story.Vars[k] = v;
         Story.PushVars();
         Home.Import(w.Furniture ?? new());
+        Marriage.Import(w.Spouses ?? new());
         Houses.Import((w.Houses ?? new()).Where(h => h.Plot is >= 0 and < 8 && h.Owner != "")
             .Select(h => (h.Plot, new HouseStyle(h.Owner, Mathf.Clamp(h.Wall, 0, 7), Mathf.Clamp(h.Roof, 0, 7), Mathf.Clamp(h.Door, 0, 7), h.Round,
                 ItemDef.Get(h.Wallpaper ?? "")?.Slot == "wallpaper" ? h.Wallpaper! : "", ItemDef.Get(h.Floor ?? "")?.Slot == "floor" ? h.Floor! : "", Mathf.Clamp(h.Tier, 0, Houses.Expansions.Length)))));
         if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
             Rpc(nameof(Travel), w.Level);
         else { Home.SyncAll(); Houses.SyncAll(); }
+        Marriage.SyncAll();
         GD.Print($"world loaded: {w.Vars?.Count ?? 0} story vars, {w.Furniture?.Count ?? 0} furniture");
     }
     void OnFailed() => GetParent<Main>().BackToMenu("Couldn't connect to host");
@@ -373,6 +378,7 @@ public partial class Game : Node3D
             Loot.SyncAll();
         Home.SyncAll();
         Houses.SyncAll();
+        Marriage.SyncAll();
             Sky.Push();
         }
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());

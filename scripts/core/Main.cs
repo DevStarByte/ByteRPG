@@ -333,6 +333,22 @@ public partial class Main : Node3D
                 _game.Decorator.Toggle(); // not my house: must refuse
             };
         };
+        if (Has("--propose")) GetTree().CreateTimer(Arg("--propose-at", "6").ToFloat()).Timeout += () =>
+        {
+            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+            var other = _game?.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
+            if (me == null || other == null) return;
+            me.GlobalPosition = other.GlobalPosition + new Vector3(1.2f, 0, 0);
+            GetTree().CreateTimer(0.4).Timeout += () => _game!.Loot.RequestUse("pendant");
+        };
+        if (Has("--accept")) GetTree().CreateTimer(1).Timeout += async () =>
+        {
+            for (var i = 0; i < 100 && IsInstanceValid(this); i++)
+            {
+                await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
+                _game?.Marriage.Answer(true);
+            }
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

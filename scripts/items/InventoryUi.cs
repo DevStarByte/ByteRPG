@@ -50,6 +50,7 @@ public partial class InventoryUi : CanvasLayer
     }
 
     static string Hint(ItemDef d) =>
+        d.Id == "pendant" ? "  (offer to someone next to you)" :
         d.Slot == "furniture" ? "  (place at home)" :
         d.Slot is "wallpaper" or "floor" ? "  (use while decorating)" :
         d.Heal > 0 ? $"  (eat: +{d.Heal} HP)" : d.DmgPct > 0 ? $"  (+{d.DmgPct:P0} dmg)" : d.Hp > 0 ? $"  (+{d.Hp} HP)" : d.SpeedPct > 0 ? $"  (+{d.SpeedPct:P0} speed)" : "";

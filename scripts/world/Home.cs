@@ -8,7 +8,7 @@ namespace ByteRPG;
 public partial class Home : Node3D
 {
     public const float PickRange = 1.6f;
-    record Piece(int Id, string Item, Vector3 Pos, float Rot, string Level); // Level: furniture only shows in its own level
+    record Piece(int Id, string Item, Vector3 Pos, float Rot, string Level, string Placer = ""); // Level: shows only there; Placer: gets it back on separation
     readonly Dictionary<int, Piece> _pieces = new();  // host
     readonly Dictionary<int, Node3D> _views = new();  // everyone
     int _next;
@@ -21,7 +21,7 @@ public partial class Home : Node3D
     {
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (p == null || Plot is not { } plot || !plot.Contains(p.GlobalPosition)) return false;
-        var piece = new Piece(_next++, item, p.GlobalPosition with { Y = 0 } - p.Chibi.GlobalBasis.Z * 0.9f, p.Chibi.Rotation.Y, G.World.Current);
+        var piece = new Piece(_next++, item, p.GlobalPosition with { Y = 0 } - p.Chibi.GlobalBasis.Z * 0.9f, p.Chibi.Rotation.Y, G.World.Current, p.PlayerName);
         if (!plot.Contains(piece.Pos)) piece = piece with { Pos = p.GlobalPosition with { Y = 0 } };
         _pieces[piece.Id] = piece;
         Rpc(nameof(Placed), piece.Id, piece.Item, piece.Pos, piece.Rot, piece.Level);
@@ -40,7 +40,7 @@ public partial class Home : Node3D
         if (id == 0) id = 1;
         if (ItemDef.Get(item)?.Slot != "furniture" || G.Loot.Count(id, item) <= 0 || !MayDecorate(id, pos)) return;
         G.Loot.AddItem(id, item, -1);
-        var piece = new Piece(_next++, item, pos with { Y = 0 }, Mathf.Snapped(rot, Mathf.Pi / 2), G.World.Current);
+        var piece = new Piece(_next++, item, pos with { Y = 0 }, Mathf.Snapped(rot, Mathf.Pi / 2), G.World.Current, G.Roster[id].Name);
         _pieces[piece.Id] = piece;
         Rpc(nameof(Placed), piece.Id, piece.Item, piece.Pos, piece.Rot, piece.Level);
         GD.Print($"decorated {item} at {pos.Snapped(Vector3.One * 0.1f)}");
@@ -71,15 +71,26 @@ public partial class Home : Node3D
         G.Loot.AddItem(id, piece.Item, 1);
     }
 
-    public List<FurnitureSave> Export() => _pieces.Values.Select(p => new FurnitureSave(p.Item, p.Pos.X, p.Pos.Y, p.Pos.Z, p.Rot, p.Level)).ToList();
+    public List<FurnitureSave> Export() => _pieces.Values.Select(p => new FurnitureSave(p.Item, p.Pos.X, p.Pos.Y, p.Pos.Z, p.Rot, p.Level, p.Placer)).ToList();
 
     /// Host: furniture from the world save (sent to everyone by SyncAll).
     public void Import(List<FurnitureSave> list)
     {
         foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot == "furniture"))
         {
-            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z), f.Rot, f.Level ?? "res://levels/Town.tscn");
+            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z), f.Rot, f.Level ?? "res://levels/Town.tscn", f.Placer ?? "");
             _pieces[p.Id] = p;
+        }
+    }
+
+    /// Host: move every piece inside a house's rooms into someone's bag (only pieces placed by `placer`, or all if null).
+    public void ReturnFromHouse(int plot, long toPeer, string? placer)
+    {
+        foreach (var piece in _pieces.Values.Where(x => G.Houses.InsideRoom(x.Pos) == plot && (placer == null || x.Placer == placer)).ToList())
+        {
+            _pieces.Remove(piece.Id);
+            Rpc(nameof(Removed), piece.Id);
+            G.Loot.AddItem(toPeer, piece.Item, 1);
         }
     }
 

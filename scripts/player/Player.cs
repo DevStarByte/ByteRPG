@@ -24,7 +24,7 @@ public partial class Player : CharacterBody3D
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.4f }, Position = Vector3.Up * 0.7f });
         Chibi = new Chibi(Look);
         AddChild(Chibi);
-        AddChild(Tag(PlayerName, 1.75f, Look.BodyColor.Lightened(0.4f)));
+        AddChild(_tag = Tag(PlayerName, 1.75f, Look.BodyColor.Lightened(0.4f)));
         if (Look.Pet != 0) GetParent().GetParent().CallDeferred(Node.MethodName.AddChild, new Pet { Owner_ = this }); // lives beside, not under, the player so it can lag behind
     }
 
@@ -61,6 +61,10 @@ public partial class Player : CharacterBody3D
     };
 
     Label3D? _bubble;
+    Label3D _tag = null!;
+
+    /// Married players get a heart next to their name.
+    public void RefreshTag(bool married) => _tag.Text = married ? $"{PlayerName} <3" : PlayerName;
 
     /// Speech bubble above the head for a few seconds.
     public void Say(string text)

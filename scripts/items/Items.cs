@@ -37,6 +37,7 @@ public record ItemDef(string Id, string Name, string Slot, Color Color, float Dm
         new("stone", "Stone", "", new Color("#b8b0c8")),
         new("crystal", "Crystal Shard", "", Toon.Lilac),
         new("apple", "Apple", "", new Color("#ff8a8a"), Heal: 15),
+        new("pendant", "Promise Pendant", "", Toon.Pink.Lightened(0.2f)),
         new("stick", "Sparkle Stick", "weapon", Toon.Lilac, DmgPct: 0.15f, DropChance: 0.05f),
         new("blade", "Star Blade", "weapon", Toon.Butter, DmgPct: 0.30f, DropChance: 0.015f),
         new("clover", "Clover Charm", "charm", Toon.Grass.Darkened(0.2f), Hp: 15, DropChance: 0.05f),

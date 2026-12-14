@@ -61,7 +61,37 @@ public partial class Houses : Node3D
     public static IEnumerable<HousePlot> Plots(SceneTree tree) => tree.GetNodesInGroup("house_plot").OfType<HousePlot>().Where(p => p.IsInsideTree());
     public HousePlot? Plot(int index) => Plots(GetTree()).FirstOrDefault(p => p.Index == index);
 
-    public int? OwnedBy(string name) => Styles.Where(s => s.Value.Owner == name).Select(s => (int?)s.Key).FirstOrDefault();
+    /// Your house, or your spouse's: married partners share one home.
+    public int? OwnedBy(string name) => Styles.Where(s => s.Value.Owner == name || (G.Marriage.SpouseOf(name) is { } sp && s.Value.Owner == sp))
+        .OrderBy(s => s.Value.Owner != name).Select(s => (int?)s.Key).FirstOrDefault();
+
+    /// Host: at the wedding, if both had a house, the accepter's house is given up and its furniture goes back to them.
+    public void MergeForWedding(string proposer, string accepter, long accepterPeer)
+    {
+        if (Styles.Any(s => s.Value.Owner == proposer) && Styles.FirstOrDefault(s => s.Value.Owner == accepter) is { Value: not null } theirs)
+        {
+            G.Home.ReturnFromHouse(theirs.Key, accepterPeer, null);
+            Rpc(nameof(Remove), theirs.Key);
+        }
+    }
+
+    /// Host: after separating, the house stays with its builder; the partner's furniture in it goes back to the partner (if online).
+    public void SplitAfterSeparation(string a, string b)
+    {
+        foreach (var (owner, partner) in new[] { (a, b), (b, a) })
+            if (Styles.FirstOrDefault(s => s.Value.Owner == owner) is { Value: not null } house
+                && G.Roster.FirstOrDefault(r => r.Value.Name == partner) is { Value.Name: not null } pr)
+                G.Home.ReturnFromHouse(house.Key, pr.Key, partner);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Remove(int plot)
+    {
+        Styles.Remove(plot);
+        GD.Print($"house {plot} given up");
+        if (_views.Remove(plot, out var v)) v.QueueFree();
+        if (_rooms.Remove(plot, out var r)) r.QueueFree();
+    }
     string MyName => G.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var r) ? r.Name : "";
     public int? Mine => OwnedBy(MyName);
 
@@ -70,7 +100,7 @@ public partial class Houses : Node3D
 
     public string Prompt(HousePlot plot) =>
         !Styles.TryGetValue(plot.Index, out var s) ? (Mine == null ? "[F] Claim this plot" : "This plot is free") :
-        s.Owner == MyName ? "[F] Paint your house" : $"{s.Owner}'s house";
+        plot.Index == Mine ? "[F] Your house" : $"{s.Owner}'s house";
 
     long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
 
