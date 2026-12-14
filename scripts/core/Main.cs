@@ -177,6 +177,24 @@ public partial class Main : Node3D
         };
         if (Has("--emote")) GetTree().CreateTimer(2.5).Timeout += () => _game?.SendEmote(1);
         if (Has("--furnish")) GetTree().CreateTimer(2).Timeout += () => { if (Multiplayer.IsServer()) _game?.Home.DebugFurnish(); };
+        if (Has("--duel-bot")) GetTree().CreateTimer(3).Timeout += async () =>
+        {
+            if (_game == null) return;
+            var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+            var other = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
+            if (me == null || other == null) return;
+            me.GlobalPosition = Multiplayer.IsServer() ? new Vector3(0, 0, 8) : new Vector3(1.2f, 0, 8);
+            await ToSignal(GetTree().CreateTimer(Multiplayer.IsServer() ? 0.5 : 1.2), SceneTreeTimer.SignalName.Timeout);
+            _game.Duel.RequestDuel(other.PeerId);
+            for (var i = 0; i < 80 && IsInstanceValid(this); i++)
+            {
+                await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+                if (!_game.Duel.InDuel(Multiplayer.GetUniqueId())) continue;
+                var d = other.GlobalPosition - me.GlobalPosition;
+                d.Y = 0;
+                _game.Slimes.RequestAttack(d.Normalized());
+            }
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

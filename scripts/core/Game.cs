@@ -20,6 +20,7 @@ public partial class Game : Node3D
     public CraftUi Craft = null!;
     public readonly Trade Trade = new() { Name = "Trade" };
     public readonly Home Home = new() { Name = "Home" };
+    public readonly Duel Duel = new() { Name = "Duel" };
     public readonly World World = new();
     public FollowCam Cam => _cam;
     public readonly Dictionary<long, int> Hp = new();
@@ -71,6 +72,7 @@ public partial class Game : Node3D
         AddChild(Craft = new CraftUi { Loot = Loot });
         AddChild(Trade);
         AddChild(Home);
+        AddChild(Duel);
         AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
@@ -102,6 +104,7 @@ public partial class Game : Node3D
         Downed.Remove(id);
         Loot.PeerLeft(id);
         Trade.PeerLeft(id);
+        Duel.PeerLeft(id);
         Story.PeerLeft(id);
         // short delay: when several players quit together, don't send to peers that are mid-disconnect
         GetTree().CreateTimer(0.3).Timeout += () => { if (IsInstanceValid(this)) PushRoster(catchUp: false); };

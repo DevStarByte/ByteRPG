@@ -18,6 +18,7 @@ public static class Inputs
         Key("interact", Godot.Key.F); Button("interact", JoyButton.A);
         Key("inventory", Godot.Key.I, Godot.Key.Tab); Button("inventory", JoyButton.Y);
         Key("trade", Godot.Key.T);
+        Key("duel", Godot.Key.G);
         Key("emote_0", Godot.Key.Z); Button("emote_0", JoyButton.DpadUp);
         Key("emote_1", Godot.Key.X); Button("emote_1", JoyButton.DpadRight);
         Key("emote_2", Godot.Key.C); Button("emote_2", JoyButton.DpadDown);

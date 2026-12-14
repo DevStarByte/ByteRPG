@@ -190,6 +190,7 @@ public partial class Slimes : Node3D
                 foreach (var friend in G.Players.GetChildren().Cast<Player>().Where(f => f.GlobalPosition.DistanceTo(at) < 5))
                     G.HealPlayer(friend.PeerId, 12);
         }
+        G.Duel.TryHit(id, at, dir, cls, dmg, p.Look.Class == 0);
         Rpc(nameof(AttackFx), id, from, to);
     }
 
