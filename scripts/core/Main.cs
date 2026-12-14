@@ -81,7 +81,7 @@ public partial class Main : Node3D
             if (_game == null) continue;
             var me = Multiplayer.GetUniqueId();
             foreach (var item in (_game.Loot.Bags.GetValueOrDefault(me) ?? new()).Keys.ToList())
-                if (ItemDef.Get(item)?.Slot != "") _game.Loot.RequestUse(item);
+                if (ItemDef.Get(item) is { } d && (d.Slot is "weapon" or "charm" || d.IsFood)) _game.Loot.RequestUse(item);
             if (_game.Roster.ContainsKey(me))
                 GD.Print($"stats: maxhp {_game.MaxHp(me)} dmg x{_game.DamageMult(me):0.00} speed x{_game.Loot.SpeedMult(me):0.00} gear [{string.Join(",", (_game.Loot.Gear.GetValueOrDefault(me) ?? new()).Values)}] bag [{string.Join(",", (_game.Loot.Bags.GetValueOrDefault(me) ?? new()).Select(b => $"{b.Key}:{b.Value}"))}]");
         }
@@ -138,6 +138,19 @@ public partial class Main : Node3D
             }
         if (Has("--kill-boss")) GetTree().CreateTimer(Arg("--kill-boss", "4").ToFloat()).Timeout += () => { if (Multiplayer.IsServer()) _game?.Slimes.DebugKillBoss(); };
         if (Has("--fish")) FishBot(Arg("--fish", "3").ToInt());
+        if (Has("--craft")) GetTree().CreateTimer(3).Timeout += async () =>
+        {
+            foreach (var rid in Arg("--craft", "").Split(','))
+            {
+                var r = Recipe.Get(rid);
+                var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                var st = GetTree().GetNodesInGroup("station").OfType<CraftStation>().FirstOrDefault(s => s.Kind == r?.Station);
+                if (r == null || me == null || st == null) continue;
+                me.GlobalPosition = st.GlobalPosition + new Vector3(0, 0, 1.5f);
+                await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
+                _game!.Loot.RequestCraft(rid);
+            }
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

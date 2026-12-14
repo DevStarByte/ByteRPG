@@ -19,9 +19,11 @@ public partial class Loot : Node3D
     Game G => GetParent<Game>();
     static double Now => Time.GetTicksMsec() / 1000.0;
 
-    public float DamageMult(long id) => 1 + Equipped(id).Sum(i => i.DmgPct);
+    public readonly Dictionary<long, (float Dmg, float Speed, double Until)> Buffs = new(); // everyone, local clock
+    (float Dmg, float Speed) Buff(long id) => Buffs.TryGetValue(id, out var b) && Now < b.Until ? (b.Dmg, b.Speed) : (0, 0);
+    public float DamageMult(long id) => 1 + Equipped(id).Sum(i => i.DmgPct) + Buff(id).Dmg;
     public int BonusHp(long id) => Equipped(id).Sum(i => i.Hp);
-    public float SpeedMult(long id) => 1 + Equipped(id).Sum(i => i.SpeedPct);
+    public float SpeedMult(long id) => 1 + Equipped(id).Sum(i => i.SpeedPct) + Buff(id).Speed;
     IEnumerable<ItemDef> Equipped(long id) => Gear.TryGetValue(id, out var g) ? g.Values.Select(ItemDef.Get).OfType<ItemDef>() : Enumerable.Empty<ItemDef>();
 
     /// Host: a slime popped; roll each item's drop chance.
@@ -122,6 +124,32 @@ public partial class Loot : Node3D
         G.RefreshHud();
     }
 
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SetBuff(long id, float dmg, float speed, float secs)
+    {
+        Buffs[id] = (dmg, speed, Now + secs);
+        if (id == Multiplayer.GetUniqueId()) G.Chat.Add($"Yum! {(dmg > 0 ? $"+{dmg:P0} damage " : "")}{(speed > 0 ? $"+{speed:P0} speed " : "")}for {secs}s", Toon.Peach);
+    }
+
+    public void RequestCraft(string recipe) => RpcId(1, nameof(Craft), recipe);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Craft(string recipeId)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        var p = G.Players.GetNodeOrNull<Player>(id.ToString());
+        var r = Recipe.Get(recipeId);
+        if (p == null || r == null) return;
+        var atStation = GetTree().GetNodesInGroup("station").OfType<CraftStation>()
+            .Any(s => s.Kind == r.Station && s.IsInsideTree() && s.GlobalPosition.DistanceTo(p.GlobalPosition) < CraftStation.Range + 0.5f);
+        if (!atStation || r.Needs.Any(n => Count(id, n.Key) < n.Value)) return;
+        foreach (var (item, n) in r.Needs) AddItem(id, item, -n);
+        AddItem(id, r.Output, 1);
+        GD.Print($"crafted {r.Output} by {id}");
+    }
+
     /// Local player clicked an item in the bag: equip it, unequip it, or eat it.
     public void RequestUse(string item) => RpcId(1, nameof(Use), item);
 
@@ -149,6 +177,7 @@ public partial class Loot : Node3D
         {
             AddItem(id, item, -1);
             G.HealPlayer(id, def.Heal);
+            if (def.BuffSecs > 0) Rpc(nameof(SetBuff), id, def.BuffDmg, def.BuffSpeed, def.BuffSecs);
             return;
         }
         else return; // materials do nothing on their own (crafting comes later)

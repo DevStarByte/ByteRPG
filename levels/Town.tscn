@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/CraftStation.cs" id="CraftStation"]
 [ext_resource type="Script" path="res://scripts/world/FishingSpot.cs" id="FishingSpot"]
 [ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="1_gry36"]
 [ext_resource type="Script" path="res://scripts/world/TownFountain.cs" id="2_8xh0m"]
@@ -284,3 +285,13 @@ Label = "Meadow"
 [node name="Pond" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 11)
 script = ExtResource("FishingSpot")
+
+[node name="CookingPot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2.6)
+script = ExtResource("CraftStation")
+Kind = "pot"
+
+[node name="Workbench" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 2.6)
+script = ExtResource("CraftStation")
+Kind = "bench"
