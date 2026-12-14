@@ -97,14 +97,20 @@ public partial class World : Node3D
     {
         Toon.Add(this, new CylinderMesh { TopRadius = 0.18f * s, BottomRadius = 0.26f * s, Height = 1.4f * s, RadialSegments = 6 }, new Color("#c9a27e"), pos + Vector3.Up * 0.7f * s);
         var leaf = blossom ? new Color("#ffc0db") : new Color("#7fd6a0");
-        Toon.Add(this, new SphereMesh { Radius = 0.95f * s, Height = 1.7f * s, RadialSegments = 7, Rings = 4 }, leaf, pos + Vector3.Up * 2.0f * s);
-        Toon.Add(this, new SphereMesh { Radius = 0.6f * s, Height = 1.1f * s, RadialSegments = 7, Rings = 4 }, leaf.Lightened(0.15f), pos + new Vector3(0.3f, 2.7f, 0.2f) * s);
+        // crown in its own node so the camera can hide it when it blocks the view
+        var crown = new Node3D { Position = pos };
+        AddChild(crown);
+        Toon.Add(crown, new SphereMesh { Radius = 0.95f * s, Height = 1.7f * s, RadialSegments = 7, Rings = 4 }, leaf, Vector3.Up * 2.0f * s);
+        Toon.Add(crown, new SphereMesh { Radius = 0.6f * s, Height = 1.1f * s, RadialSegments = 7, Rings = 4 }, leaf.Lightened(0.15f), new Vector3(0.3f, 2.7f, 0.2f) * s);
+        var sensor = new StaticBody3D { Position = Vector3.Up * 2.2f * s, CollisionLayer = FollowCam.CameraLayer, CollisionMask = 0 };
+        sensor.AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = 1.1f * s } });
+        crown.AddChild(sensor);
         Solid(new CylinderShape3D { Radius = 0.35f * s, Height = 3 }, pos + Vector3.Up * 1.5f, 0);
     }
 
-    void Solid(Shape3D shape, Vector3 pos, float rotY)
+    void Solid(Shape3D shape, Vector3 pos, float rotY, uint layer = FollowCam.WorldLayer)
     {
-        var body = new StaticBody3D { Position = pos, RotationDegrees = new Vector3(0, rotY, 0) };
+        var body = new StaticBody3D { Position = pos, RotationDegrees = new Vector3(0, rotY, 0), CollisionLayer = layer, CollisionMask = 0 };
         body.AddChild(new CollisionShape3D { Shape = shape });
         AddChild(body);
     }

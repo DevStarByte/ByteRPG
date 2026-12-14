@@ -19,6 +19,8 @@ public partial class Player : CharacterBody3D
     public override void _Ready()
     {
         AddToGroup("players");
+        CollisionLayer = FollowCam.PlayerLayer;
+        CollisionMask = FollowCam.WorldLayer | FollowCam.PlayerLayer;
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.4f }, Position = Vector3.Up * 0.7f });
         Chibi = new Chibi(Look);
         AddChild(Chibi);
