@@ -9,7 +9,8 @@ namespace ByteRPG;
 public record CharacterSave(string Name, int[] Look, int Level, int Xp, Dictionary<string, int> Bag, Dictionary<string, string> Gear);
 
 /// The host's world: story progress, home furniture and where the party was.
-public record WorldSave(Dictionary<string, int> Vars, List<FurnitureSave> Furniture, string Level);
+public record WorldSave(Dictionary<string, int> Vars, List<FurnitureSave> Furniture, string Level, List<HouseSave>? Houses = null);
+public record HouseSave(int Plot, string Owner, int Wall, int Roof, int Door, bool Round);
 public record FurnitureSave(string Item, float X, float Y, float Z, float Rot);
 
 /// JSON save files in user://. Writes go to a temp file first and are then swapped in, so a crash mid-save

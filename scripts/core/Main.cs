@@ -267,6 +267,21 @@ public partial class Main : Node3D
         };
         if (Has("--settings")) GetTree().CreateTimer(1).Timeout += () => OpenSettings(_game != null);
         if (Has("--endings")) GetTree().CreateTimer(1).Timeout += OpenEndings;
+        if (Has("--claim")) GetTree().CreateTimer(Arg("--claim-at", "3").ToFloat()).Timeout += () =>
+        {
+            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+            if (me == null || _game!.Houses.Plot(Arg("--claim", "0").ToInt()) is not { } plot) return;
+            me.GlobalPosition = plot.SignPos + new Vector3(0, 0, 0.5f);
+            GetTree().CreateTimer(0.3).Timeout += () =>
+            {
+                _game.Houses.RequestClaim(plot.Index);
+                if (Has("--paint")) GetTree().CreateTimer(0.5).Timeout += () =>
+                {
+                    var c = System.Array.ConvertAll(Arg("--paint", "6,0,4,0").Split(','), int.Parse);
+                    _game.Houses.RequestPaint(new HouseStyle("", c[0], c[1], c[2], c[3] == 1));
+                };
+            };
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

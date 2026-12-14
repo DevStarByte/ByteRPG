@@ -58,6 +58,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Fishing:** stand next to a pond (town or meadow) and press F. When **!** appears, press F again quickly. You might catch a Fish, a Golden Fish… or an Old Boot.
 - **Cooking (pot on the plaza):** Fish Stew (+20% damage), Goo Jelly (+20% speed), Golden Sushi (both). Eat food from the bag. It heals, and the buff lasts 60–90 s.
 - **Crafting (workbench on the plaza):** weapons, charms and furniture from goo, fish, berries and boots.
+- **Your own house (Cozy Lane, portal on the town's west path):** walk to a free plot's mailbox and press F to move in. Press F at your mailbox again to paint walls, roof and door and pick round or square windows. Your house is saved under your character's name.
 - **Our Home (fenced plot east of the plaza):** stand inside and click furniture in your bag to place it. F next to a piece picks it up. Everyone can decorate.
 
 ## Playing together
@@ -70,7 +71,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 Walk into a **portal** to travel. The whole group goes together.
 
-Puffwell Town → Blossom Meadow → Whisper Forest → Crystal Cave (King Slime boss)
+Cozy Lane ← Puffwell Town → Blossom Meadow → Whisper Forest → Crystal Cave (King Slime boss)
 
 Each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
 

@@ -21,6 +21,8 @@ public partial class Game : Node3D
     public readonly Trade Trade = new() { Name = "Trade" };
     public readonly Home Home = new() { Name = "Home" };
     public readonly Duel Duel = new() { Name = "Duel" };
+    public readonly Houses Houses = new() { Name = "Houses" };
+    public HouseUi HouseUi = null!;
     public readonly World World = new();
     public FollowCam Cam => _cam;
     public readonly Dictionary<long, int> Hp = new();
@@ -75,6 +77,8 @@ public partial class Game : Node3D
         AddChild(Trade);
         AddChild(Home);
         AddChild(Duel);
+        AddChild(Houses);
+        AddChild(HouseUi = new HouseUi { Houses = Houses });
         AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
@@ -113,7 +117,8 @@ public partial class Game : Node3D
         if (Roster.TryGetValue(me, out var r) && Levels.TryGetValue(me, out var lv))
             Save.SaveCharacter(new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
                 new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new())));
-        if (_isHost) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current));
+        if (_isHost) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current,
+            Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round)).ToList()));
     }
 
     /// Host: restore story, furniture and the party's level from the world save.
@@ -123,9 +128,11 @@ public partial class Game : Node3D
         foreach (var (k, v) in w.Vars ?? new()) Story.Vars[k] = v;
         Story.PushVars();
         Home.Import(w.Furniture ?? new());
+        Houses.Import((w.Houses ?? new()).Where(h => h.Plot is >= 0 and < 8 && h.Owner != "")
+            .Select(h => (h.Plot, new HouseStyle(h.Owner, Mathf.Clamp(h.Wall, 0, 7), Mathf.Clamp(h.Roof, 0, 7), Mathf.Clamp(h.Door, 0, 7), h.Round))));
         if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
             Rpc(nameof(Travel), w.Level);
-        else Home.SyncAll();
+        else { Home.SyncAll(); Houses.SyncAll(); }
         GD.Print($"world loaded: {w.Vars?.Count ?? 0} story vars, {w.Furniture?.Count ?? 0} furniture");
     }
     void OnFailed() => GetParent<Main>().BackToMenu("Couldn't connect to host");
@@ -193,6 +200,7 @@ public partial class Game : Node3D
         World.Load(path);
         Slimes.ResetLevel();
         Home.ClearViews();
+        Houses.CallDeferred(Houses.MethodName.Rebuild); // after the new level's plots are in the tree
         if (Multiplayer.IsServer()) Home.CallDeferred(Home.MethodName.SyncAll); // after the new level's HomePlot is in the tree
         if (Multiplayer.IsServer()) Loot.ClearDrops();
         var i = 0;
@@ -350,6 +358,7 @@ public partial class Game : Node3D
             Story.PushVars();
             Loot.SyncAll();
         Home.SyncAll();
+        Houses.SyncAll();
             Sky.Push();
         }
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());
