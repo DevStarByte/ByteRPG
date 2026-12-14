@@ -21,6 +21,7 @@ for f in host.log c1.log c2.log; do
   check $f "chat Mochi: hi from mochi" "got client's chat"
 done
 check host.log "popped slime" "slimes get popped"
+check host.log "picked up" "loot drops get picked up"
 check c1.log "level up: (Hosty|Mochi|Pip) -> 2" "shared XP levels players up"
 if grep -hE "ERROR|Unhandled exception" "$LOG"/*.log; then echo "FAIL: errors in logs ($LOG)"; fail=1; fi
 [ $fail = 0 ] && echo "PASS" || echo "logs in $LOG"

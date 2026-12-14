@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
@@ -66,6 +68,21 @@ public partial class Main : Node3D
         }
     }
 
+    /// Debug: every 3s equip/eat whatever is in the bag, and log the resulting stats.
+    async void UseAllBot()
+    {
+        while (IsInstanceValid(this))
+        {
+            await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
+            if (_game == null) continue;
+            var me = Multiplayer.GetUniqueId();
+            foreach (var item in (_game.Loot.Bags.GetValueOrDefault(me) ?? new()).Keys.ToList())
+                if (ItemDef.Get(item)?.Slot != "") _game.Loot.RequestUse(item);
+            if (_game.Roster.ContainsKey(me))
+                GD.Print($"stats: maxhp {_game.MaxHp(me)} dmg x{_game.DamageMult(me):0.00} speed x{_game.Loot.SpeedMult(me):0.00} gear [{string.Join(",", (_game.Loot.Gear.GetValueOrDefault(me) ?? new()).Values)}] bag [{string.Join(",", (_game.Loot.Bags.GetValueOrDefault(me) ?? new()).Select(b => $"{b.Key}:{b.Value}"))}]");
+        }
+    }
+
     static bool Has(string flag) => System.Array.IndexOf(OS.GetCmdlineUserArgs(), flag) >= 0;
 
     static string Arg(string flag, string def)
@@ -81,6 +98,13 @@ public partial class Main : Node3D
         if (Has("--walk")) Input.ActionPress("move_forward");
         if (Has("--say")) GetTree().CreateTimer(Arg("--say-at", "2").ToFloat()).Timeout += () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
         if (Has("--fight")) FightBot();
+        if (Has("--use-all")) UseAllBot();
+        if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
+        // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
+        if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>
+        {
+            if (_game != null && Multiplayer.IsServer()) foreach (var it in Arg("--give", "").Split(',')) _game.Loot.AddItem(1, it, 1);
+        };
         if (Has("--talk"))
         {
             // --talk "npc:0,1;npc:0" --talk-at "2;15": conversations (choice numbers from 0) and when to start each

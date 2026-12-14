@@ -150,6 +150,7 @@ public partial class Slimes : Node3D
         GD.Print($"popped slime {s.Id}");
         G.Story.OnPop();
         G.GiveXp(s.Pos, XpPerSlime);
+        G.Loot.RollDrops(s.Pos);
         _respawns.Add(Now + 8);
     }
 

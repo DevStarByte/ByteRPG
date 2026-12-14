@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace ByteRPG;
+
+/// Pickups in the world plus every player's inventory and gear. The host owns all of it.
+public partial class Loot : Node3D
+{
+    public const float PickupRange = 1.0f, Lifetime = 60;
+    record Drop(int Id, string Item, Vector3 Pos, double Expires);
+    readonly Dictionary<int, Drop> _drops = new();                       // host
+    readonly Dictionary<int, Node3D> _views = new();                     // everyone
+    public readonly Dictionary<long, Dictionary<string, int>> Bags = new(); // host: everyone's bag; clients: only their own
+    public readonly Dictionary<long, Dictionary<string, string>> Gear = new(); // everyone: slot -> item id
+    readonly RandomNumberGenerator _rng = new();
+    int _next;
+    public System.Action? Changed;
+    Game G => GetParent<Game>();
+    static double Now => Time.GetTicksMsec() / 1000.0;
+
+    public float DamageMult(long id) => 1 + Equipped(id).Sum(i => i.DmgPct);
+    public int BonusHp(long id) => Equipped(id).Sum(i => i.Hp);
+    public float SpeedMult(long id) => 1 + Equipped(id).Sum(i => i.SpeedPct);
+    IEnumerable<ItemDef> Equipped(long id) => Gear.TryGetValue(id, out var g) ? g.Values.Select(ItemDef.Get).OfType<ItemDef>() : Enumerable.Empty<ItemDef>();
+
+    /// Host: a slime popped; roll each item's drop chance.
+    public void RollDrops(Vector3 pos)
+    {
+        foreach (var item in ItemDef.All.Where(i => _rng.Randf() < i.DropChance))
+        {
+            var p = pos + new Vector3(_rng.RandfRange(-0.6f, 0.6f), 0, _rng.RandfRange(-0.6f, 0.6f));
+            var d = new Drop(_next++, item.Id, p, Now + Lifetime);
+            _drops[d.Id] = d;
+            Rpc(nameof(Spawned), d.Id, d.Item, d.Pos);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        foreach (var v in _views.Values) v.RotateY((float)delta * 2);
+        if (!Multiplayer.IsServer()) return;
+        var players = G.Players.GetChildren().Cast<Player>().ToList();
+        foreach (var d in _drops.Values.ToList())
+        {
+            var who = players.FirstOrDefault(p => p.GlobalPosition.DistanceTo(d.Pos) < PickupRange);
+            if (who == null && Now < d.Expires) continue;
+            _drops.Remove(d.Id);
+            Rpc(nameof(Gone), d.Id);
+            if (who != null) AddItem(who.PeerId, d.Item, 1);
+        }
+    }
+
+    /// Host only.
+    public void AddItem(long id, string item, int n)
+    {
+        var bag = Bags.TryGetValue(id, out var b) ? b : Bags[id] = new();
+        bag[item] = bag.GetValueOrDefault(item) + n;
+        if (bag[item] <= 0) bag.Remove(item);
+        SendBag(id);
+        if (n > 0) GD.Print($"picked up {item} by {id}");
+    }
+
+    public int Count(long id, string item) => Bags.TryGetValue(id, out var b) ? b.GetValueOrDefault(item) : 0;
+
+    void SendBag(long id)
+    {
+        var bag = Bags.GetValueOrDefault(id) ?? new();
+        if (id == Multiplayer.GetUniqueId()) Changed?.Invoke(); // host's own bag is already up to date
+        else RpcId(id, nameof(SetBag), bag.Keys.ToArray(), bag.Values.ToArray());
+    }
+
+    /// Host: catch a (new) peer up on drops and everyone's gear.
+    public void SyncAll()
+    {
+        foreach (var d in _drops.Values) Rpc(nameof(Spawned), d.Id, d.Item, d.Pos);
+        foreach (var (id, g) in Gear) Rpc(nameof(SetGear), id, g.Keys.ToArray(), g.Values.ToArray());
+    }
+
+    public void PeerLeft(long id) { Bags.Remove(id); Gear.Remove(id); }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Spawned(int id, string item, Vector3 pos)
+    {
+        if (_views.ContainsKey(id) || ItemDef.Get(item) is not { } def) return;
+        var v = new Node3D { Position = pos + Vector3.Up * 0.35f };
+        var mesh = def.Slot == "" ? (PrimitiveMesh)new SphereMesh { Radius = 0.16f, Height = 0.32f, RadialSegments = 8, Rings = 4 } : new PrismMesh { Size = new Vector3(0.3f, 0.36f, 0.12f) };
+        Toon.Add(v, mesh, def.Color, Vector3.Zero);
+        AddChild(v);
+        _views[id] = v;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Gone(int id)
+    {
+        if (_views.Remove(id, out var v)) v.QueueFree();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SetBag(string[] items, int[] counts)
+    {
+        var bag = Bags[Multiplayer.GetUniqueId()] = new();
+        for (var i = 0; i < items.Length; i++) bag[items[i]] = counts[i];
+        Changed?.Invoke();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SetGear(long id, string[] slots, string[] items)
+    {
+        Gear[id] = slots.Zip(items).ToDictionary(x => x.First, x => x.Second);
+        Changed?.Invoke();
+        G.RefreshHud();
+    }
+
+    /// Local player clicked an item in the bag: equip it, unequip it, or eat it.
+    public void RequestUse(string item) => RpcId(1, nameof(Use), item);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Use(string item)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        if (ItemDef.Get(item) is not { } def || !G.Roster.ContainsKey(id)) return;
+        var gear = Gear.TryGetValue(id, out var g) ? g : Gear[id] = new();
+        if (def.Slot != "" && gear.GetValueOrDefault(def.Slot) == item)
+        {
+            gear.Remove(def.Slot); // unequip: item goes back in the bag
+            AddItem(id, item, 1);
+        }
+        else if (Count(id, item) <= 0) return;
+        else if (def.Slot != "")
+        {
+            if (gear.TryGetValue(def.Slot, out var old)) AddItem(id, old, 1);
+            gear[def.Slot] = item;
+            AddItem(id, item, -1);
+        }
+        else if (def.Heal > 0)
+        {
+            AddItem(id, item, -1);
+            G.HealPlayer(id, def.Heal);
+            return;
+        }
+        else return; // materials do nothing on their own (crafting comes later)
+        Rpc(nameof(SetGear), id, gear.Keys.ToArray(), gear.Values.ToArray());
+        G.ClampHp(id);
+    }
+}

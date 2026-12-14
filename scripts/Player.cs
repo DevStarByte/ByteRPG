@@ -33,7 +33,7 @@ public partial class Player : CharacterBody3D
         var game = GetParent().GetParent<Game>();
         var input = Chat.Typing || game.Story.IAmSpeaking ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var dir = AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
-        var v = dir * Look.ClassDef.Speed;
+        var v = dir * Look.ClassDef.Speed * game.Loot.SpeedMult(PeerId);
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
         Velocity = v;
         MoveAndSlide();

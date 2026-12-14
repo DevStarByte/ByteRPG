@@ -14,6 +14,7 @@ public partial class Game : Node3D
     public readonly Chat Chat = new() { Name = "Chat" };
     public readonly Slimes Slimes = new() { Name = "Slimes" };
     public readonly Story Story = new() { Name = "Story" };
+    public readonly Loot Loot = new() { Name = "Loot" };
     public readonly Dictionary<long, int> Hp = new();
     public readonly Dictionary<long, (int Lv, int Xp)> Levels = new();
     public const float XpShareRange = 15;
@@ -21,8 +22,17 @@ public partial class Game : Node3D
     public static int XpToNext(int lv) => 30 + lv * 20;
     public int Lv(long id) => Levels.TryGetValue(id, out var l) ? l.Lv : 1;
     /// Each level adds 10% HP and 8% damage on top of the class base.
-    public int MaxHp(long id) => Mathf.RoundToInt(Roster[id].Look.ClassDef.MaxHp * (1 + 0.1f * (Lv(id) - 1)));
-    public float DamageMult(long id) => 1 + 0.08f * (Lv(id) - 1);
+    public int MaxHp(long id) => Mathf.RoundToInt(Roster[id].Look.ClassDef.MaxHp * (1 + 0.1f * (Lv(id) - 1))) + Loot.BonusHp(id);
+    public float DamageMult(long id) => (1 + 0.08f * (Lv(id) - 1)) * Loot.DamageMult(id);
+    public void RefreshHud() => _hud.Refresh(this);
+
+    /// Host: after gear changes, keep HP within the new max.
+    public void ClampHp(long id)
+    {
+        if (!Hp.ContainsKey(id)) return;
+        Hp[id] = Mathf.Min(Hp[id], MaxHp(id));
+        Rpc(nameof(SetHp), id, Hp[id], false);
+    }
     readonly Hud _hud = new();
     bool _gotRoster;
     string _myName = "";
@@ -47,6 +57,8 @@ public partial class Game : Node3D
         AddChild(_cam);
         AddChild(Slimes);
         AddChild(Story);
+        AddChild(Loot);
+        AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
         Multiplayer.PeerDisconnected += OnPeerLeft;
@@ -74,6 +86,7 @@ public partial class Game : Node3D
         if (!Multiplayer.IsServer() || !Roster.Remove(id)) return;
         Hp.Remove(id);
         Levels.Remove(id);
+        Loot.PeerLeft(id);
         Story.PeerLeft(id);
         PushRoster();
     }
@@ -180,6 +193,7 @@ public partial class Game : Node3D
         var ids = Roster.Keys.ToArray();
         foreach (var id in ids) { Rpc(nameof(SetLevel), id, Levels[id].Lv, Levels[id].Xp, false); Rpc(nameof(SetHp), id, Hp[id], false); }
         Story.PushVars();
+        Loot.SyncAll();
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());
     }
 

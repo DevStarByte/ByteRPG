@@ -6,15 +6,17 @@ namespace ByteRPG;
 public partial class Hud : CanvasLayer
 {
     VBoxContainer _list = null!;
-    readonly ProgressBar _xp = new() { Position = new Vector2(0, 267), Size = new Vector2(480, 3), ShowPercentage = false };
+    // UI is laid out for a fixed 480x270 canvas (stretch aspect "keep" letterboxes other window shapes).
+    // shortcut: anchor HUD pieces to screen edges instead if letterboxing ever bothers players
+    readonly ColorRect _xpBack = new() { Position = new Vector2(0, 268), Size = new Vector2(480, 2), Color = Toon.Ink with { A = 0.5f } };
+    readonly ColorRect _xp = new() { Position = new Vector2(0, 268), Size = new Vector2(0, 2), Color = Toon.Butter };
 
     public override void _Ready()
     {
         _list = new VBoxContainer { Position = new Vector2(6, 6), Theme = new Theme { DefaultFontSize = 10 } };
         _list.AddThemeConstantOverride("separation", 1);
         AddChild(_list);
-        _xp.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = Toon.Ink with { A = 0.5f } });
-        _xp.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Toon.Butter });
+        AddChild(_xpBack);
         AddChild(_xp);
     }
 
@@ -41,8 +43,7 @@ public partial class Hud : CanvasLayer
         var me = Multiplayer.GetUniqueId();
         if (g.Levels.TryGetValue(me, out var l))
         {
-            _xp.MaxValue = Game.XpToNext(l.Lv);
-            _xp.Value = l.Xp;
+            _xp.Size = new Vector2(480f * l.Xp / Game.XpToNext(l.Lv), 2);
         }
     }
 }
