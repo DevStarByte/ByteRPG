@@ -70,6 +70,7 @@
 - House interiors you walk into, and a decorating mode with grid snapping and rotation
 - Wallpaper and floors, a bigger furniture catalog, gathering wood, fruit and stone
 - Expand the house with more rooms; visit friends' homes in co-op
+- Marry another player (opt-in, with a crafted Promise Pendant) and live together in one shared house
 
 ## Never
 - Dedicated servers, accounts, matchmaking
