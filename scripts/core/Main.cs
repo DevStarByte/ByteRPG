@@ -98,6 +98,13 @@ public partial class Main : Node3D
         AddChild(layer);
     }
 
+    public override void _ExitTree()
+    {
+        // the whole game is going away: release static Godot references before .NET shuts down (#41)
+        Toon.Release();
+        Ui.Release();
+    }
+
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest) _game?.SaveNow(); // closing the window saves first

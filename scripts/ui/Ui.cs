@@ -19,6 +19,13 @@ public static class Ui
     /// Body font for everything that has no theme (chat, HUD, name tags in 3D).
     public static void InstallFonts() => ThemeDB.FallbackFont = Body;
 
+    /// See Toon.Release (#41).
+    public static void Release()
+    {
+        ThemeDB.FallbackFont = null;
+        Body.Dispose();
+    }
+
     public static StyleBoxFlat Sticker(Color bg, int radius, int bottom = 4, int padX = 8, int padY = 4)
     {
         var s = new StyleBoxFlat { BgColor = bg, BorderColor = Ink, AntiAliasing = true };

@@ -22,6 +22,14 @@ public static class Toon
     static readonly Shader OutlineShader = GD.Load<Shader>("res://shaders/outline.gdshader");
     static readonly Dictionary<(Color, bool), ShaderMaterial> Cache = new();
 
+    /// Drop the cached materials before the engine shuts down (#41: Godot objects held by static C# fields
+    /// during .NET shutdown crash the exit).
+    public static void Release()
+    {
+        foreach (var m in Cache.Values) m.Dispose();
+        Cache.Clear();
+    }
+
     public static ShaderMaterial Mat(Color c, bool outline = true)
     {
         if (Cache.TryGetValue((c, outline), out var m)) return m;
