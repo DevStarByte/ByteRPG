@@ -21,12 +21,13 @@ public partial class Player : CharacterBody3D
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.4f }, Position = Vector3.Up * 0.7f });
         Chibi = new Chibi(Look);
         AddChild(Chibi);
+        AddChild(Tag(PlayerName, 1.75f, Look.BodyColor.Lightened(0.4f)));
     }
 
     public override void _PhysicsProcess(double delta)
     {
         if (Cam == null) { FollowSync(delta); return; } // remote players are moved by sync, not physics
-        var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        var input = Chat.Typing ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var dir = new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
         var v = dir * Look.ClassDef.Speed;
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
@@ -39,6 +40,24 @@ public partial class Player : CharacterBody3D
             _sendT = 0;
             Rpc(nameof(Sync), GlobalPosition, Chibi.Rotation.Y, Chibi.Walking);
         }
+    }
+
+    static Label3D Tag(string text, float y, Color color) => new()
+    {
+        Text = text, Position = Vector3.Up * y, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8,
+        PixelSize = 0.01f, Modulate = color, OutlineModulate = Toon.Ink, NoDepthTest = true, TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+    };
+
+    Label3D? _bubble;
+
+    /// Speech bubble above the head for a few seconds.
+    public void Say(string text)
+    {
+        _bubble?.QueueFree();
+        _bubble = Tag(text.Length > 40 ? text[..40] + "…" : text, 2.2f, Colors.White);
+        AddChild(_bubble);
+        var b = _bubble;
+        GetTree().CreateTimer(4).Timeout += () => { if (IsInstanceValid(b)) b.QueueFree(); };
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]

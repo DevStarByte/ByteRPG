@@ -1,0 +1,77 @@
+using System.Linq;
+using Godot;
+
+namespace ByteRPG;
+
+/// Bottom-left chat log plus input line. Messages go through the host, which checks them and stamps the sender's name.
+public partial class Chat : CanvasLayer
+{
+    public const int MaxLen = 100;
+    public static bool Typing;
+    VBoxContainer _log = null!;
+    LineEdit _input = null!;
+
+    public override void _Ready()
+    {
+        var theme = new Theme { DefaultFontSize = 10 };
+        _log = new VBoxContainer { Position = new Vector2(6, 150), CustomMinimumSize = new Vector2(230, 0), Theme = theme };
+        _log.AddThemeConstantOverride("separation", 0);
+        AddChild(_log);
+        _input = new LineEdit { Position = new Vector2(6, 252), Size = new Vector2(230, 14), MaxLength = MaxLen, Visible = false, Theme = theme, PlaceholderText = "Say something..." };
+        _input.TextSubmitted += Submit;
+        AddChild(_input);
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (!e.IsActionPressed("chat") || _input.Visible) return;
+        _input.Visible = Typing = true;
+        _input.GrabFocus();
+        GetViewport().SetInputAsHandled();
+    }
+
+    void Submit(string text)
+    {
+        _input.Text = "";
+        _input.ReleaseFocus();
+        _input.Visible = Typing = false;
+        text = text.StripEdges();
+        if (text != "") RpcId(1, nameof(Send), text);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Send(string text)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        text = text.StripEdges();
+        if (text.Length > MaxLen) text = text[..MaxLen];
+        if (text == "" || !GetParent<Game>().Roster.ContainsKey(id)) return;
+        Rpc(nameof(Show), id, text);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Show(long id, string text)
+    {
+        var game = GetParent<Game>();
+        var name = game.Roster.TryGetValue(id, out var r) ? r.Name : "?";
+        Add($"{name}: {text}", game.Roster.TryGetValue(id, out var rr) ? rr.Look.BodyColor : Colors.White);
+        game.Players.GetNodeOrNull<Player>(id.ToString())?.Say(text);
+        GD.Print($"chat {name}: {text}");
+    }
+
+    /// Adds a local line (also used for join/leave notices). Keeps the last 7 lines.
+    public void Add(string line, Color color)
+    {
+        var l = new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(230, 0) };
+        l.AddThemeColorOverride("font_color", color.Lightened(0.3f));
+        l.AddThemeColorOverride("font_outline_color", Toon.Ink);
+        l.AddThemeConstantOverride("outline_size", 3);
+        _log.AddChild(l);
+        foreach (var old in _log.GetChildren().SkipLast(7)) old.QueueFree();
+        // keep the log growing upward from just above the input line
+        _log.Position = new Vector2(6, 250 - _log.GetCombinedMinimumSize().Y);
+        GetTree().CreateTimer(20).Timeout += () => { if (IsInstanceValid(l)) l.QueueFree(); };
+    }
+}

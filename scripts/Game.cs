@@ -11,6 +11,8 @@ public partial class Game : Node3D
     public readonly Dictionary<long, (string Name, Look Look)> Roster = new();
     public Node3D Players = new() { Name = "Players" };
     readonly FollowCam _cam = new();
+    public readonly Chat Chat = new() { Name = "Chat" };
+    bool _gotRoster;
     string _myName = "";
     Look _myLook;
 
@@ -31,6 +33,7 @@ public partial class Game : Node3D
         AddChild(new World());
         AddChild(Players);
         AddChild(_cam);
+        AddChild(Chat);
         Multiplayer.PeerDisconnected += OnPeerLeft;
         Multiplayer.ConnectedToServer += OnConnected;
         Multiplayer.ConnectionFailed += OnFailed;
@@ -80,6 +83,7 @@ public partial class Game : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void SetRoster(long[] ids, string[] names, int[] looks)
     {
+        var before = Players.GetChildren().Cast<Player>().ToDictionary(p => p.PeerId, p => p.PlayerName);
         if (!Multiplayer.IsServer())
         {
             Roster.Clear();
@@ -101,6 +105,12 @@ public partial class Game : Node3D
             Players.AddChild(p);
             if (me) { _cam.Target = p; _cam.GlobalPosition = p.GlobalPosition; }
         }
+        if (_gotRoster)
+        {
+            foreach (var (id, name) in before.Where(b => !Roster.ContainsKey(b.Key))) Chat.Add($"{name} left", Toon.Ink.Lightened(0.6f));
+            foreach (var id in ids.Where(i => !before.ContainsKey(i))) Chat.Add($"{Roster[id].Name} joined!", Toon.Butter);
+        }
+        _gotRoster = true;
         GD.Print($"roster: {string.Join(", ", names)}");
     }
 }

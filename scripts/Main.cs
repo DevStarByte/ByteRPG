@@ -50,10 +50,11 @@ public partial class Main : Node3D
         return i >= 0 && i + 1 < a.Length && !a[i + 1].StartsWith("--") ? a[i + 1] : def;
     }
 
-    /// `--walk` holds forward, `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
+    /// `--walk` holds forward, `--say text` chats after 2s, `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
     async void DebugArgs()
     {
         if (Has("--walk")) Input.ActionPress("move_forward");
+        if (Has("--say")) GetTree().CreateTimer(2).Timeout += () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
         if (Has("--quit-in")) GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () => GetTree().Quit();
         if (!Has("--shot")) return;
         await ToSignal(GetTree().CreateTimer(Arg("--shot-delay", "1.5").ToFloat()), SceneTreeTimer.SignalName.Timeout);
