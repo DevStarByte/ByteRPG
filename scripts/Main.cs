@@ -9,10 +9,9 @@ public partial class Main : Node3D
         GD.Print("ByteRPG ready");
         AddEnvironment();
         Toon.Add(this, new PlaneMesh { Size = new Vector2(40, 40) }, Toon.Grass, Vector3.Zero, false);
-        Toon.Add(this, new SphereMesh { Radius = 1, Height = 2 }, Toon.Pink, new Vector3(0, 1, 0));
-        Toon.Add(this, new BoxMesh { Size = Vector3.One * 1.4f }, Toon.Sky, new Vector3(2.5f, 0.7f, -1));
-        Toon.Add(this, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 1.6f }, Toon.Butter, new Vector3(-2.5f, 0.8f, -0.5f));
-        var cam = new Camera3D { Position = new Vector3(0, 5, 8), Fov = 45 };
+        for (var i = 0; i < 3; i++)
+            AddChild(new Chibi(Toon.PlayerColors[i * 2]) { Position = new Vector3((i - 1) * 1.6f, 0, 0), RotationDegrees = new Vector3(0, 180 + (i - 1) * 20, 0) });
+        var cam = new Camera3D { Position = new Vector3(0, 2.6f, 4.5f), Fov = 40 };
         AddChild(cam);
         cam.LookAt(new Vector3(0, 0.8f, 0));
         MaybeScreenshot();
