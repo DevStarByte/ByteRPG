@@ -25,6 +25,7 @@ public partial class Player : CharacterBody3D
         Chibi = new Chibi(Look);
         AddChild(Chibi);
         AddChild(Tag(PlayerName, 1.75f, Look.BodyColor.Lightened(0.4f)));
+        if (Look.Pet != 0) GetParent().GetParent().CallDeferred(Node.MethodName.AddChild, new Pet { Owner_ = this }); // lives beside, not under, the player so it can lag behind
     }
 
     public override void _PhysicsProcess(double delta)

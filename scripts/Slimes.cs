@@ -32,7 +32,8 @@ public partial class Slimes : Node3D
         foreach (var t in _respawns.Where(t => t <= Now).ToList()) _respawns.Remove(t);
         while (_s.Count + _respawns.Count < CountFor(Party)) Spawn();
         var players = G.Players.GetChildren().Cast<Player>().ToList();
-        foreach (var s in _s.Values) Think(s, players, delta);
+        foreach (var s in _s.Values.ToList()) Think(s, players, delta);
+        PetNibbles(players, delta);
         if ((_sendT += delta) < 0.1) return;
         _sendT = 0;
         var list = _s.Values.ToArray();
@@ -88,6 +89,22 @@ public partial class Slimes : Node3D
 
     public Vector3? NearestSlime(Vector3 from) =>
         _views.Values.OrderBy(v => v.Target.DistanceSquaredTo(from)).Select(v => (Vector3?)v.Target).FirstOrDefault();
+
+    double _petT;
+
+    /// Host: every 1.5s each pet nibbles the nearest slime within 3m of its owner.
+    void PetNibbles(List<Player> players, double delta)
+    {
+        if ((_petT += delta) < 1.5) return;
+        _petT = 0;
+        foreach (var p in players.Where(p => p.Look.Pet != 0))
+        {
+            var s = _s.Values.Where(s => s.Pos.DistanceTo(p.GlobalPosition) < 3).OrderBy(s => s.Pos.DistanceTo(p.GlobalPosition)).FirstOrDefault();
+            if (s == null) continue;
+            GD.Print($"pet nibble by {p.PlayerName}");
+            Damage(s, 2 * G.DamageMult(p.PeerId));
+        }
+    }
 
     /// Local player pressed attack: ask the host to resolve it.
     public void RequestAttack(Vector3 dir) => RpcId(1, nameof(Attack), dir);

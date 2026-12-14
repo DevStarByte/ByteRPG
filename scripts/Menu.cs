@@ -17,6 +17,7 @@ public partial class Menu : Control
     readonly Button[] _outfitSwatches = new Button[Toon.PlayerColors.Length];
     Node3D _stage = null!;
     Chibi? _preview;
+    Pet? _petPreview;
 
     public override void _Ready()
     {
@@ -64,6 +65,7 @@ public partial class Menu : Control
             b.Pressed += () => { _look = _look with { OutfitColor = idx }; Changed(); };
             outfitColors.AddChild(b);
         }
+        box.AddChild(Cycler("Pet", Pet.Names, () => _look.Pet, v => _look = _look with { Pet = v }));
         var classNames = Array.ConvertAll(ClassDef.All, c => c.Name);
         box.AddChild(Cycler("Class", classNames, () => _look.Class, v => _look = _look with { Class = v }));
         // class blurb sits under the preview so the left column fits in 270px
@@ -135,6 +137,13 @@ public partial class Menu : Control
         _preview?.QueueFree();
         _preview = new Chibi(_look) { RotationDegrees = new Vector3(0, 180, 0) };
         _stage.AddChild(_preview);
+        _petPreview?.QueueFree();
+        _petPreview = null;
+        if (_look.Pet != 0)
+        {
+            _petPreview = new Pet { Look = _look };
+            _stage.AddChild(_petPreview);
+        }
     }
 
     static void Swatches(Button[] buttons, int selected, Func<Color, Color> tint)

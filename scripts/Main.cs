@@ -23,7 +23,7 @@ public partial class Main : Node3D
             return;
         }
         var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--solo") ? "solo" : null;
-        if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt(), Arg("--outfit", "0").ToInt(), Arg("--outfit-color", "4").ToInt()).Valid(), Arg("--join", "127.0.0.1"));
+        if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt(), Arg("--outfit", "0").ToInt(), Arg("--outfit-color", "4").ToInt(), Arg("--pet", "0").ToInt()).Valid(), Arg("--join", "127.0.0.1"));
         else BackToMenu("");
         DebugArgs();
     }
