@@ -5,7 +5,7 @@ using Godot;
 namespace ByteRPG;
 
 /// How a player's house looks. Colors are indices into Toon.PlayerColors; Round = round windows.
-public record HouseStyle(string Owner, int Wall, int Roof, int Door, bool Round);
+public record HouseStyle(string Owner, int Wall, int Roof, int Door, bool Round, string Wallpaper = "", string Floor = "");
 
 /// Player houses on HousePlots: claiming, painting, and building the 3D house. The host owns the data
 /// (keyed by plot index, owner = character name) and saves it with the world.
@@ -58,7 +58,7 @@ public partial class Houses : Node3D
         if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } pl || pl.GlobalPosition.DistanceTo(p.SignPos) > HousePlot.SignRange + 1) return;
         // start in the player's own colors
         var style = new HouseStyle(r.Name, 6, r.Look.Color, r.Look.OutfitColor, false);
-        Rpc(nameof(SetStyle), plot, style.Owner, style.Wall, style.Roof, style.Door, style.Round);
+        Send(plot, style);
         Rpc(nameof(Announce), $"{r.Name} moved into Cozy Lane!");
     }
 
@@ -69,13 +69,35 @@ public partial class Houses : Node3D
     {
         if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(Sender(), out var r) || OwnedBy(r.Name) is not { } plot) return;
         int C(int i) => Mathf.Clamp(i, 0, Toon.PlayerColors.Length - 1);
-        Rpc(nameof(SetStyle), plot, r.Name, C(wall), C(roof), C(door), round);
+        Send(plot, Styles[plot] with { Wall = C(wall), Roof = C(roof), Door = C(door), Round = round });
+    }
+
+    void Send(int plot, HouseStyle s) => Rpc(nameof(SetStyle), plot, s.Owner, s.Wall, s.Roof, s.Door, s.Round, s.Wallpaper, s.Floor);
+
+    /// Decorating: put up wallpaper or lay a floor from your bag; the previous one goes back to your bag.
+    public void RequestRoomItem(string item) => RpcId(1, nameof(UseRoomItem), item);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void UseRoomItem(string item)
+    {
+        var id = Sender();
+        if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(id, out var r) || OwnedBy(r.Name) is not { } plot || G.Loot.Count(id, item) <= 0) return;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || InsideRoom(p.GlobalPosition) != plot) return;
+        var s = Styles[plot];
+        var slot = ItemDef.Get(item)?.Slot;
+        if (slot is not ("wallpaper" or "floor")) return;
+        var old = slot == "wallpaper" ? s.Wallpaper : s.Floor;
+        G.Loot.AddItem(id, item, -1);
+        if (old != "") G.Loot.AddItem(id, old, 1);
+        Send(plot, slot == "wallpaper" ? s with { Wallpaper = item } : s with { Floor = item });
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void SetStyle(int plot, string owner, int wall, int roof, int door, bool round)
+    void SetStyle(int plot, string owner, int wall, int roof, int door, bool round, string wallpaper, string floor)
     {
-        Styles[plot] = new HouseStyle(owner, wall, roof, door, round);
+        // unknown item ids (old or edited saves) fall back to the plain look
+        Styles[plot] = new HouseStyle(owner, wall, roof, door, round,
+            ItemDef.Get(wallpaper)?.Slot == "wallpaper" ? wallpaper : "", ItemDef.Get(floor)?.Slot == "floor" ? floor : "");
         Build(plot);
         GD.Print($"house {plot}: {owner}");
     }
@@ -84,7 +106,7 @@ public partial class Houses : Node3D
     void Announce(string text) => G.Chat.Add(text, Toon.Mint);
 
     /// Host: send every house to everyone (new joiner, or after loading the world).
-    public void SyncAll() { foreach (var (plot, s) in Styles) Rpc(nameof(SetStyle), plot, s.Owner, s.Wall, s.Roof, s.Door, s.Round); }
+    public void SyncAll() { foreach (var (plot, s) in Styles) Send(plot, s); }
 
     /// Everyone: the level changed; rebuild houses for whatever plots the new level has.
     public void Rebuild()
@@ -148,8 +170,8 @@ public static class PlayerHouse
     {
         var r = new Node3D();
         float w = Houses.RoomW, d = Houses.RoomD, hgt = 3;
-        var wall = Toon.PlayerColors[s.Wall].Lightened(0.25f);
-        var floor = new Color("#e8c9a0");
+        var wall = ItemDef.Get(s.Wallpaper)?.Color ?? Toon.PlayerColors[s.Wall].Lightened(0.25f);
+        var floor = ItemDef.Get(s.Floor)?.Color ?? new Color("#e8c9a0");
         Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.2f, d) }, floor, new Vector3(0, -0.1f, 0), false);
         Toon.Add(r, new BoxMesh { Size = new Vector3(w + 6, 0.1f, d + 6) }, Toon.Ink.Lightened(0.55f), new Vector3(0, -0.3f, 0), false); // soft "outside" around the room
         Toon.Add(r, new BoxMesh { Size = new Vector3(w, hgt, 0.2f) }, wall, new Vector3(0, hgt / 2, -d / 2));

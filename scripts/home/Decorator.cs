@@ -14,7 +14,7 @@ public partial class Decorator : CanvasLayer
     float _rot;
     Node3D? _ghost;
     PanelContainer _bar = null!;
-    HBoxContainer _items = null!;
+    HFlowContainer _items = null!;
     Game G => GetParent<Game>();
     int? Room => G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } p ? G.Houses.InsideRoom(p.GlobalPosition) : null;
 
@@ -27,10 +27,10 @@ public partial class Decorator : CanvasLayer
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 2);
         _bar.AddChild(col);
-        _items = new HBoxContainer();
+        _items = new HFlowContainer();
         _items.AddThemeConstantOverride("separation", 3);
         col.AddChild(_items);
-        var hint = new Label { Text = "Click to place · R to rotate · right-click to pick up · B when you're done" };
+        var hint = new Label { Text = "Click to place · R to rotate · right-click to pick up · B when you're done", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(290, 0) };
         hint.AddThemeFontSizeOverride("font_size", 8);
         hint.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
         col.AddChild(hint);
@@ -50,15 +50,20 @@ public partial class Decorator : CanvasLayer
     void Fill()
     {
         foreach (var c in _items.GetChildren()) { _items.RemoveChild(c); c.QueueFree(); }
-        var furniture = (G.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new()).Where(b => ItemDef.Get(b.Key)?.Slot == "furniture").ToList();
+        var furniture = (G.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new())
+            .Where(b => ItemDef.Get(b.Key)?.Slot is "furniture" or "wallpaper" or "floor").OrderBy(b => ItemDef.Get(b.Key)!.Slot != "furniture").ToList();
         if (_item != null && furniture.All(f => f.Key != _item)) { _item = null; ClearGhost(); }
-        if (furniture.Count == 0) _items.AddChild(new Label { Text = "No furniture in your bag. Craft some at the workbench in town!" });
+        if (furniture.Count == 0)
+            _items.AddChild(new Label { Text = "Nothing to decorate with. Craft furniture, wallpaper and floors at the workbench in town!",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(290, 0) });
         foreach (var (item, n) in furniture)
         {
             var it = item;
             var b = new Button { Text = $"{ItemDef.Get(item)!.Name} x{n}" };
             if (item == _item) b.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Butter, 14));
-            b.Pressed += () => { _item = it; ClearGhost(); Fill(); };
+            var roomItem = ItemDef.Get(item)!.Slot != "furniture";
+            if (roomItem) b.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Sky, 14));
+            b.Pressed += () => { if (roomItem) G.Houses.RequestRoomItem(it); else { _item = it; ClearGhost(); Fill(); } };
             _items.AddChild(b);
         }
     }
@@ -114,5 +119,8 @@ public partial class Decorator : CanvasLayer
         if (Room is not { } room) return;
         var item = (G.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new()).Keys.FirstOrDefault(k => ItemDef.Get(k)?.Slot == "furniture");
         if (item != null) G.Home.RequestPlaceAt(item, Houses.RoomOrigin(room) + offset, offset.X > 0 ? Mathf.Pi / 2 : 0);
+        // and use any wallpaper/floor from the bag
+        foreach (var k in (G.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new()).Keys.Where(k => ItemDef.Get(k)?.Slot is "wallpaper" or "floor").ToList())
+            G.Houses.RequestRoomItem(k);
     }
 }

@@ -10,7 +10,7 @@ public record CharacterSave(string Name, int[] Look, int Level, int Xp, Dictiona
 
 /// The host's world: story progress, home furniture and where the party was.
 public record WorldSave(Dictionary<string, int> Vars, List<FurnitureSave> Furniture, string Level, List<HouseSave>? Houses = null);
-public record HouseSave(int Plot, string Owner, int Wall, int Roof, int Door, bool Round);
+public record HouseSave(int Plot, string Owner, int Wall, int Roof, int Door, bool Round, string? Wallpaper = null, string? Floor = null);
 public record FurnitureSave(string Item, float X, float Y, float Z, float Rot, string Level = "res://levels/Town.tscn");
 
 /// JSON save files in user://. Writes go to a temp file first and are then swapped in, so a crash mid-save

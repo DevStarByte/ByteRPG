@@ -179,6 +179,11 @@ public partial class Loot : Node3D
             AddItem(id, item, 1);
         }
         else if (Count(id, item) <= 0) return;
+        else if (def.Slot is "wallpaper" or "floor")
+        {
+            RpcId(id, nameof(Hint), "Use it in decorating mode (B) inside your house.");
+            return;
+        }
         else if (def.Slot == "furniture")
         {
             if (G.Home.Place(id, item)) AddItem(id, item, -1);
