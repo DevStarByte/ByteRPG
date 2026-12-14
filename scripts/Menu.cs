@@ -73,9 +73,12 @@ public partial class Menu : Control
     /// Right half: a small 3D stage in its own world showing the chibi turning slowly.
     void AddPreview()
     {
-        var holder = new SubViewportContainer { Position = new Vector2(240, 0), Size = new Vector2(240, 270), Stretch = true };
+        // UI is laid out at 480x270 and scaled up; render the preview at real window pixels so it stays sharp.
+        // shortcut: size is fixed when the menu opens, resizing the window while in the menu leaves it soft
+        var s = Mathf.Max(1f, DisplayServer.WindowGetSize().Y / 270f);
+        var holder = new SubViewportContainer { Position = new Vector2(240, 0), Scale = Vector2.One / s };
         AddChild(holder);
-        var vp = new SubViewport { OwnWorld3D = true, TransparentBg = true };
+        var vp = new SubViewport { OwnWorld3D = true, TransparentBg = true, Size = (Vector2I)(new Vector2(240, 270) * s), Msaa3D = Viewport.Msaa.Msaa2X };
         holder.AddChild(vp);
         _stage = new Node3D();
         vp.AddChild(_stage);

@@ -52,7 +52,7 @@ public partial class Player : CharacterBody3D
     static Label3D Tag(string text, float y, Color color) => new()
     {
         Text = text, Position = Vector3.Up * y, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8,
-        PixelSize = 0.01f, Modulate = color, OutlineModulate = Toon.Ink, NoDepthTest = true, TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+        PixelSize = 0.01f, Modulate = color, OutlineModulate = Toon.Ink, NoDepthTest = true,
     };
 
     Label3D? _bubble;

@@ -1,9 +1,9 @@
-# ByteRPG plan: cute poly-pixel 3D chibi co-op RPG (Godot 4)
+# ByteRPG plan: cute low-poly 3D chibi co-op RPG (Godot 4)
 
 ## Vision
 - Cozy, pastel, anime-cute world with our own original characters, no Hello Kitty IP
 - Play solo, or co-op with 1–8 friends in the same world
-- Poly-pixel look: low-poly 3D rendered at about 480×270, scaled up with nearest-neighbor, toon banded light, 1px outlines
+- Low-poly look: low-poly 3D at full resolution, toon banded light, soft outlines (no forced pixel filter)
 - Native on Linux and Windows (Steam Deck friendly)
 
 ## Tech choices
@@ -15,7 +15,7 @@
 - Keyboard/mouse and gamepad both work from the start
 
 ## Milestone 1: first playable
-- Pixel renderer: low-res viewport, toon shader, outline shader, pastel palette
+- Renderer: toon shader, outline shader, pastel palette
 - Placeholder chibi built in code: big round head, small body, eyes, a pastel color you pick
 - Main menu and character creator: name, species (bear, bunny, cat, pup), color, hat, class, live 3D preview; Solo / Host / Join (IP)
 - Classes: Guardian (sword, tanky), Mage (ranged bolts), Ranger (bow, fast), Healer (heals friends)

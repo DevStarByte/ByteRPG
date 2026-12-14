@@ -27,7 +27,7 @@ public static class Fx
         var l = new Label3D
         {
             Text = text, Position = pos, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8, PixelSize = 0.01f,
-            Modulate = c, OutlineModulate = Toon.Ink, NoDepthTest = true, TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+            Modulate = c, OutlineModulate = Toon.Ink, NoDepthTest = true,
         };
         parent.AddChild(l);
         var t = l.CreateTween();
