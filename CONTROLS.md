@@ -28,6 +28,16 @@
 | Challenge to a duel (stand next to a friend) | G | — |
 | Emote: hi~ / <3 / !! / zzz | Z / X / C / V | D-pad up / right / down / left |
 
+### At home
+
+| Action | Keyboard / mouse |
+|---|---|
+| Enter / leave a house | F at the door / on the door mat |
+| Decorating mode (in your own house) | B |
+| Place the selected furniture | Left click |
+| Rotate | R |
+| Put a piece back in your bag | Right click |
+
 The F key does whatever is closest, in this order: revive a downed friend → talk to an NPC → pick up furniture → use a cooking pot or workbench → fish.
 
 ## Starting a game
@@ -58,7 +68,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Fishing:** stand next to a pond (town or meadow) and press F. When **!** appears, press F again quickly. You might catch a Fish, a Golden Fish… or an Old Boot.
 - **Cooking (pot on the plaza):** Fish Stew (+20% damage), Goo Jelly (+20% speed), Golden Sushi (both). Eat food from the bag. It heals, and the buff lasts 60–90 s.
 - **Crafting (workbench on the plaza):** weapons, charms and furniture from goo, fish, berries and boots.
-- **Your own house (Cozy Lane, portal on the town's west path):** walk to a free plot's mailbox and press F to move in. Press F at your mailbox again to paint walls, roof and door and pick round or square windows. Your house is saved under your character's name.
+- **Your own house (Cozy Lane, portal on the town's west path):** walk to a free plot's mailbox and press F to move in. Press F at your mailbox again to paint walls, roof and door and pick round or square windows. Walk through the door to go inside, and press B there to decorate with furniture from your bag. Your house is saved under your character's name.
 - **Our Home (fenced plot east of the plaza):** stand inside and click furniture in your bag to place it. F next to a piece picks it up. Everyone can decorate.
 
 ## Playing together

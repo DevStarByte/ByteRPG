@@ -18,7 +18,7 @@ public partial class Interact : Node
 
     public override void _Process(double delta)
     {
-        if (G.Story.InDialog || Me is not { } me) { G.Story.SetPrompt(""); return; }
+        if (G.Story.InDialog || G.Decorator.Active || Me is not { } me) { G.Story.SetPrompt(""); return; }
         G.Story.SetPrompt(
             G.Fishing.Biting ? "!!! [F] Reel it in !!!" :
             G.Fishing.Waiting ? "Waiting for a bite..." :
@@ -46,7 +46,7 @@ public partial class Interact : Node
                 G.SendEmote(n);
                 return;
             }
-        if (!e.IsActionPressed("interact") || Chat.Typing || G.Story.InDialog || Me is not { } me) return;
+        if (!e.IsActionPressed("interact") || Chat.Typing || G.Story.InDialog || G.Decorator.Active || Me is not { } me) return;
         if (G.Fishing.Waiting || G.Fishing.Biting) G.Fishing.Press();
         else if (G.Downed.Contains(Multiplayer.GetUniqueId())) return;
         else if (DownedFriend(me) is { } f) G.RequestRevive(f.PeerId);

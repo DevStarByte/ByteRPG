@@ -288,6 +288,16 @@ public partial class Main : Node3D
         {
             if (_game?.Houses.Mine is { } mine) _game.Houses.Enter(mine);
         };
+        if (Has("--decorate")) GetTree().CreateTimer(Arg("--decorate-at", "6").ToFloat()).Timeout += async () =>
+        {
+            if (_game == null) return;
+            _game.Decorator.Toggle();
+            foreach (var off in new[] { new Vector3(-2.5f, 0, -1.5f), new Vector3(2.5f, 0, -1.5f), new Vector3(0, 0, -1), new Vector3(-2, 0, 1) })
+            {
+                _game.Decorator.DebugPlace(off);
+                await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+            }
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>
