@@ -87,6 +87,24 @@ public partial class Main : Node3D
         }
     }
 
+    /// Debug bot: walk to the nearest pond and fish n times, reacting to bites like a player would.
+    async void FishBot(int n)
+    {
+        await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+        var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+        var pond = GetTree().GetNodesInGroup("fishing_spot").OfType<Node3D>().FirstOrDefault();
+        if (me == null || pond == null) return;
+        me.GlobalPosition = pond.GlobalPosition + new Vector3(0, 0, 2.4f);
+        for (var i = 0; i < n && IsInstanceValid(this); i++)
+        {
+            _game!.Fishing.Press();
+            while (!_game.Fishing.Biting && _game.Fishing.Waiting) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+            if (_game.Fishing.Biting) _game.Fishing.Press();
+            await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        }
+    }
+
     static bool Has(string flag) => System.Array.IndexOf(OS.GetCmdlineUserArgs(), flag) >= 0;
 
     static string Arg(string flag, string def)
@@ -119,6 +137,7 @@ public partial class Main : Node3D
                 GetTree().CreateTimer(parts.Length > 1 ? parts[1].ToFloat() : 1.5).Timeout += () => _game?.RequestTravel(parts[0]);
             }
         if (Has("--kill-boss")) GetTree().CreateTimer(Arg("--kill-boss", "4").ToFloat()).Timeout += () => { if (Multiplayer.IsServer()) _game?.Slimes.DebugKillBoss(); };
+        if (Has("--fish")) FishBot(Arg("--fish", "3").ToInt());
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>

@@ -11,6 +11,9 @@ public record ItemDef(string Id, string Name, string Slot, Color Color, float Dm
     {
         new("goo", "Slime Goo", "", Toon.Mint, DropChance: 0.55f),
         new("berry", "Berry", "", new Color("#ff6f9f"), Heal: 30, DropChance: 0.15f),
+        new("fish", "Fish", "", Toon.Sky, Heal: 10),
+        new("golden_fish", "Golden Fish", "", Toon.Butter, Heal: 25),
+        new("boot", "Old Boot", "", Toon.Ink.Lightened(0.3f)),
         new("stick", "Sparkle Stick", "weapon", Toon.Lilac, DmgPct: 0.15f, DropChance: 0.05f),
         new("blade", "Star Blade", "weapon", Toon.Butter, DmgPct: 0.30f, DropChance: 0.015f),
         new("clover", "Clover Charm", "charm", Toon.Grass.Darkened(0.2f), Hp: 15, DropChance: 0.05f),

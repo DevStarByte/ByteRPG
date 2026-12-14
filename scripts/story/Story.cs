@@ -41,20 +41,8 @@ public partial class Story : Node
     /// Host: set one story variable from game events (e.g. the boss going down).
     public void Set(string key, int value) { Vars[key] = value; PushVars(); }
 
-    public override void _Process(double delta)
-    {
-        var me = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-        var near = me == null || InDialog ? null : NearestNpc(me.GlobalPosition);
-        _ui.SetPrompt(near == null ? "" : $"[F] Talk to {Data.Npc(near).Name}");
-    }
-
-    public override void _UnhandledInput(InputEvent e)
-    {
-        if (!e.IsActionPressed("interact") || Chat.Typing || InDialog) return;
-        var me = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-        var npc = me == null ? null : NearestNpc(me.GlobalPosition);
-        if (npc != null) RpcId(1, nameof(Talk), npc);
-    }
+    public void SetPrompt(string text) => _ui.SetPrompt(text);
+    public void RequestTalk(string npcId) => RpcId(1, nameof(Talk), npcId);
 
     public string? NearestNpc(Vector3 from) =>
         Npcs.Where(n => n.Value.GlobalPosition.DistanceTo(from) < TalkRange).OrderBy(n => n.Value.GlobalPosition.DistanceTo(from)).Select(n => n.Key).FirstOrDefault();

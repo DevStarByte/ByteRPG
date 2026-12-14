@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/FishingSpot.cs" id="FishingSpot"]
 [ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
 [ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
 [ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="TownTree"]
@@ -261,3 +262,7 @@ Label = "Forest"
 transform = Transform3D(-0.80000, 0, 0.60000, 0, 1, 0, -0.60000, 0, -0.80000, 4.5, 0, 13)
 script = ExtResource("NpcSpot")
 NpcId = "pip"
+
+[node name="Pond" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 9)
+script = ExtResource("FishingSpot")

@@ -16,6 +16,7 @@ public partial class Game : Node3D
     public readonly Story Story = new() { Name = "Story" };
     public readonly Loot Loot = new() { Name = "Loot" };
     public readonly Sky Sky = new() { Name = "Sky" };
+    public readonly Fishing Fishing = new() { Name = "Fishing" };
     public readonly World World = new();
     public FollowCam Cam => _cam;
     public readonly Dictionary<long, int> Hp = new();
@@ -62,6 +63,8 @@ public partial class Game : Node3D
         AddChild(Story);
         AddChild(Loot);
         AddChild(Sky);
+        AddChild(Fishing);
+        AddChild(new Interact());
         AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
