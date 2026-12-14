@@ -312,6 +312,21 @@ public partial class Main : Node3D
                     _game!.Gathering.Request(s);
                 }
         };
+        // --visit: walk into someone else's house and try to take a piece of their furniture (should be refused)
+        if (Has("--visit")) GetTree().CreateTimer(Arg("--visit-at", "8").ToFloat()).Timeout += () =>
+        {
+            if (_game == null) return;
+            var other = _game.Houses.Styles.Keys.FirstOrDefault(k => k != _game.Houses.Mine, -1);
+            if (other < 0) return;
+            _game.Houses.Enter(other);
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                var at = Houses.RoomOrigin(other) + new Vector3(-2.5f, 0, -1.5f);
+                GD.Print($"visit: trying to take {(_game.Home.NearestPiece(at) is { } p ? _game.Home.NameOf(p) : "nothing")}");
+                if (_game.Home.NearestPiece(at) is { } piece) _game.Home.RequestPickUp(piece);
+                _game.Decorator.Toggle(); // not my house: must refuse
+            };
+        };
         if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
         if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>
