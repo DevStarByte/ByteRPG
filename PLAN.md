@@ -65,6 +65,12 @@
 - Real low-poly chibi models (Blender, or commissioned art)
 - Animations, particles, music and sound effects
 
+## Milestone 7: Home & life
+- Your own house on a plot, with colors, door and windows you choose
+- House interiors you walk into, and a decorating mode with grid snapping and rotation
+- Wallpaper and floors, a bigger furniture catalog, gathering wood, fruit and stone
+- Expand the house with more rooms; visit friends' homes in co-op
+
 ## Never
 - Dedicated servers, accounts, matchmaking
 
