@@ -92,7 +92,8 @@ public partial class Game : Node3D
         Levels.Remove(id);
         Loot.PeerLeft(id);
         Story.PeerLeft(id);
-        PushRoster();
+        // short delay: when several players quit together, don't send to peers that are mid-disconnect
+        GetTree().CreateTimer(0.3).Timeout += () => { if (IsInstanceValid(this)) PushRoster(catchUp: false); };
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -193,13 +194,17 @@ public partial class Game : Node3D
         GD.Print($"fainted: {p.PlayerName}");
     }
 
-    void PushRoster()
+    /// catchUp also resends levels, HP, story, loot and sky, which only a newly joined player needs.
+    void PushRoster(bool catchUp = true)
     {
         var ids = Roster.Keys.ToArray();
-        foreach (var id in ids) { Rpc(nameof(SetLevel), id, Levels[id].Lv, Levels[id].Xp, false); Rpc(nameof(SetHp), id, Hp[id], 0); }
-        Story.PushVars();
-        Loot.SyncAll();
-        Sky.Push();
+        if (catchUp)
+        {
+            foreach (var id in ids) { Rpc(nameof(SetLevel), id, Levels[id].Lv, Levels[id].Xp, false); Rpc(nameof(SetHp), id, Hp[id], 0); }
+            Story.PushVars();
+            Loot.SyncAll();
+            Sky.Push();
+        }
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());
     }
 

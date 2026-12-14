@@ -25,21 +25,13 @@ public partial class Story : Node
     {
         AddChild(_ui);
         _ui.Picked = i => RpcId(1, nameof(Choose), i);
-        foreach (var n in Data.Npcs)
+        // NPCs stand where an NpcSpot is placed in the town scene; story NPCs without one fall back to their JSON pos
+        foreach (var spot in GetTree().GetNodesInGroup("npc_spot").OfType<NpcSpot>()) Npcs[spot.NpcId] = spot;
+        foreach (var n in Data.Npcs.Where(n => !Npcs.ContainsKey(n.Id)))
         {
-            var pos = new Vector3(n.Pos[0], 0, n.Pos[1]);
-            var npc = new Node3D { Position = pos };
-            npc.AddChild(new Chibi(Look.Unpack(n.Look)) { Rotation = new Vector3(0, Mathf.Atan2(pos.X, pos.Z), 0) }); // face the plaza
-            npc.AddChild(new Label3D
-            {
-                Text = n.Name, Position = Vector3.Up * 1.75f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8,
-                PixelSize = 0.01f, Modulate = Toon.Butter, OutlineModulate = Toon.Ink, NoDepthTest = true,
-            });
-            var body = new StaticBody3D { CollisionLayer = FollowCam.WorldLayer, CollisionMask = 0 };
-            body.AddChild(new CollisionShape3D { Shape = new CylinderShape3D { Radius = 0.4f, Height = 1.6f }, Position = Vector3.Up * 0.8f });
-            npc.AddChild(body);
-            G.AddChild(npc);
-            Npcs[n.Id] = npc;
+            var spot = new NpcSpot { NpcId = n.Id, Position = n.Pos is { Length: 2 } p ? new Vector3(p[0], 0, p[1]) : Vector3.Zero };
+            G.AddChild(spot);
+            Npcs[n.Id] = spot;
         }
         _ui.SetTracker(Tracker());
     }

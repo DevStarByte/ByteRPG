@@ -1,0 +1,271 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/TownGround.cs" id="1_gry36"]
+[ext_resource type="Script" path="res://scripts/TownFountain.cs" id="2_8xh0m"]
+[ext_resource type="Script" path="res://scripts/TownHouse.cs" id="3_hgxhk"]
+[ext_resource type="Script" path="res://scripts/TownTree.cs" id="4_66q70"]
+[ext_resource type="Script" path="res://scripts/NpcSpot.cs" id="5_7q67j"]
+
+[sub_resource type="Environment" id="Environment_ecsv0"]
+background_mode = 1
+background_color = Color(0.8117647, 0.9098039, 1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7254902, 0.65882355, 0.8784314, 1)
+ambient_light_energy = 0.55
+fog_enabled = true
+fog_light_color = Color(0.9019608, 0.9411765, 1, 1)
+fog_density = 0.004
+
+[node name="Town" type="Node3D" unique_id=1234021656]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=2060250635]
+environment = SubResource("Environment_ecsv0")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=357243814]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(1, 0.95686275, 0.8784314, 1)
+light_energy = 1.1
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Spawn" type="Marker3D" parent="." unique_id=1626584076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+
+[node name="Ground" type="Node3D" parent="." unique_id=373302849]
+script = ExtResource("1_gry36")
+
+[node name="Fountain" type="Node3D" parent="." unique_id=557953473]
+script = ExtResource("2_8xh0m")
+
+[node name="Houses" type="Node3D" parent="." unique_id=1798151701]
+
+[node name="House1" type="Node3D" parent="Houses" unique_id=752155764]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -9, 0, -8)
+script = ExtResource("3_hgxhk")
+
+[node name="House2" type="Node3D" parent="Houses" unique_id=197844166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+script = ExtResource("3_hgxhk")
+Wall = Color(1, 0.81960785, 0.7019608, 1)
+Roof = Color(0.7019608, 0.8627451, 1, 1)
+
+[node name="House3" type="Node3D" parent="Houses" unique_id=468982350]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 9, 0, -8)
+script = ExtResource("3_hgxhk")
+Wall = Color(0.8392157, 0.7607843, 1, 1)
+Roof = Color(0.72156864, 0.9411765, 0.78431374, 1)
+
+[node name="House4" type="Node3D" parent="Houses" unique_id=1075380994]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -11, 0, 5)
+script = ExtResource("3_hgxhk")
+Wall = Color(1, 0.94509804, 0.65882355, 1)
+Roof = Color(0.8392157, 0.7607843, 1, 1)
+
+[node name="House5" type="Node3D" parent="Houses" unique_id=1035130554]
+transform = Transform3D(0.17364822, 0, -0.9848077, 0, 1, 0, 0.9848077, 0, 0.17364822, 11, 0, 5)
+script = ExtResource("3_hgxhk")
+Wall = Color(0.72156864, 0.9411765, 0.78431374, 1)
+Roof = Color(1, 0.81960785, 0.7019608, 1)
+
+[node name="Trees" type="Node3D" parent="." unique_id=390405638]
+
+[node name="Tree0" type="Node3D" parent="Trees" unique_id=30855903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2602625, 0, 12.1661215)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.127532
+
+[node name="Tree1" type="Node3D" parent="Trees" unique_id=1882495387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.429676, 0, -11.526228)
+script = ExtResource("4_66q70")
+Size = 1.1515229
+
+[node name="Tree3" type="Node3D" parent="Trees" unique_id=1071979250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8174596, 0, -16.757881)
+script = ExtResource("4_66q70")
+Size = 1.0071431
+
+[node name="Tree4" type="Node3D" parent="Trees" unique_id=1847587370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.444323, 0, -14.20345)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.0047987
+
+[node name="Tree5" type="Node3D" parent="Trees" unique_id=886522182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.9825, 0, 7.370542)
+script = ExtResource("4_66q70")
+Size = 1.2972589
+
+[node name="Tree6" type="Node3D" parent="Trees" unique_id=427672169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.256973, 0, -7.9884095)
+script = ExtResource("4_66q70")
+Size = 0.85600585
+
+[node name="Tree8" type="Node3D" parent="Trees" unique_id=608017147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.556037, 0, -14.260498)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 0.90214527
+
+[node name="Tree9" type="Node3D" parent="Trees" unique_id=1694367926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.002402, 0, 17.537264)
+script = ExtResource("4_66q70")
+Size = 1.0416704
+
+[node name="Tree10" type="Node3D" parent="Trees" unique_id=1968385039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.922162, 0, -18.910515)
+script = ExtResource("4_66q70")
+Size = 0.86900675
+
+[node name="Tree11" type="Node3D" parent="Trees" unique_id=205282210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.82402, 0, 12.144921)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 0.8457716
+
+[node name="Tree13" type="Node3D" parent="Trees" unique_id=300803848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.791368, 0, 21.842197)
+script = ExtResource("4_66q70")
+Size = 1.012605
+
+[node name="Tree14" type="Node3D" parent="Trees" unique_id=494329171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.216878, 0, 19.811071)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.1579214
+
+[node name="Tree15" type="Node3D" parent="Trees" unique_id=205697702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.392414, 0, 10.647184)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.0381737
+
+[node name="Tree16" type="Node3D" parent="Trees" unique_id=214884033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3830295, 0, 17.86751)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.0531716
+
+[node name="Tree17" type="Node3D" parent="Trees" unique_id=1492847547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8976083, 0, 18.7281)
+script = ExtResource("4_66q70")
+Size = 1.1308119
+
+[node name="Tree18" type="Node3D" parent="Trees" unique_id=588775050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1545668, 0, -19.04171)
+script = ExtResource("4_66q70")
+Size = 0.81287104
+
+[node name="Tree19" type="Node3D" parent="Trees" unique_id=1379023303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.334562, 0, 11.943323)
+script = ExtResource("4_66q70")
+Size = 1.0460186
+
+[node name="Tree20" type="Node3D" parent="Trees" unique_id=193430615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.641008, 0, 14.705631)
+script = ExtResource("4_66q70")
+Size = 0.8230507
+
+[node name="Tree21" type="Node3D" parent="Trees" unique_id=1461331232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.02627, 0, -5.078759)
+script = ExtResource("4_66q70")
+Size = 1.2649326
+
+[node name="Tree23" type="Node3D" parent="Trees" unique_id=2014767378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.20772, 0, 12.7252245)
+script = ExtResource("4_66q70")
+Size = 1.0913066
+
+[node name="Tree24" type="Node3D" parent="Trees" unique_id=1139466991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.714705, 0, 8.467595)
+script = ExtResource("4_66q70")
+Size = 0.938636
+
+[node name="Tree25" type="Node3D" parent="Trees" unique_id=916604899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7377093, 0, -17.725359)
+script = ExtResource("4_66q70")
+Size = 0.93212575
+
+[node name="Tree26" type="Node3D" parent="Trees" unique_id=327866873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.090249, 0, 16.351046)
+script = ExtResource("4_66q70")
+Size = 1.2286937
+
+[node name="Tree27" type="Node3D" parent="Trees" unique_id=287249010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.238823, 0, 9.046461)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.1921684
+
+[node name="Tree28" type="Node3D" parent="Trees" unique_id=1694412518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.554243, 0, -13.380164)
+script = ExtResource("4_66q70")
+Size = 1.2753775
+
+[node name="Tree29" type="Node3D" parent="Trees" unique_id=1682122573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5540576, 0, 16.707428)
+script = ExtResource("4_66q70")
+Size = 0.96837616
+
+[node name="Tree30" type="Node3D" parent="Trees" unique_id=1716443413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.413882, 0, -24.296915)
+script = ExtResource("4_66q70")
+Size = 1.1737832
+
+[node name="Tree31" type="Node3D" parent="Trees" unique_id=800616978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7327423, 0, 21.558414)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 0.83914673
+
+[node name="Tree32" type="Node3D" parent="Trees" unique_id=1693376115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.319732, 0, 15.877916)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.2831151
+
+[node name="Tree33" type="Node3D" parent="Trees" unique_id=1868058642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.334049, 0, -21.188572)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.2350587
+
+[node name="Tree35" type="Node3D" parent="Trees" unique_id=1284412196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8887205, 0, -18.497744)
+script = ExtResource("4_66q70")
+Size = 0.86401093
+
+[node name="Tree36" type="Node3D" parent="Trees" unique_id=534758620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.73813, 0, -4.0256853)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 0.83703446
+
+[node name="Tree37" type="Node3D" parent="Trees" unique_id=1552102530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.687513, 0, -11.071232)
+script = ExtResource("4_66q70")
+Size = 1.0817173
+
+[node name="Tree38" type="Node3D" parent="Trees" unique_id=795993049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.98831, 0, 12.721422)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.1517537
+
+[node name="Tree39" type="Node3D" parent="Trees" unique_id=1249078409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.85748, 0, 6.153279)
+script = ExtResource("4_66q70")
+Blossom = true
+Size = 1.0507361
+
+[node name="Npcs" type="Node3D" parent="." unique_id=1273272731]
+
+[node name="Mira" type="Node3D" parent="Npcs" unique_id=455308832]
+transform = Transform3D(-0.56921005, 0, -0.82219213, 0, 1, 0, 0.82219213, 0, -0.56921005, -6.5, 0, -4.5)
+script = ExtResource("5_7q67j")
+NpcId = "mira"
+
+[node name="Barnaby" type="Node3D" parent="Npcs" unique_id=1675325026]
+transform = Transform3D(-0.9246781, 0, 0.3807498, 0, 1, 0, -0.3807498, 0, -0.9246781, 3.5, 0, -8.5)
+script = ExtResource("5_7q67j")
+NpcId = "barnaby"

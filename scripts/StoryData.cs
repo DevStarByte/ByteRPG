@@ -10,7 +10,8 @@ namespace ByteRPG;
 public record Choice(string Text = "", string? Goto = null, string[]? If = null, Dictionary<string, int>? Set = null, Dictionary<string, int>? Add = null, string? Ending = null);
 public record DNode(string Text, Choice[]? Choices = null);
 public record Entry(string Goto, string[]? If = null);
-public record NpcDef(string Id, string Name, int[] Look, float[] Pos, Entry[] Entry, Dictionary<string, DNode> Nodes);
+/// Pos is only a fallback; NPCs normally stand where an NpcSpot with their id is placed in scenes/Town.tscn.
+public record NpcDef(string Id, string Name, int[] Look, Entry[] Entry, Dictionary<string, DNode> Nodes, float[]? Pos = null);
 public record EndingDef(string Id, string Title, string Text);
 public record Tracker(string Text, string[]? If = null);
 public record StoryFile(NpcDef[] Npcs, EndingDef[] Endings, Tracker[] Trackers, Choice[] OnPop)

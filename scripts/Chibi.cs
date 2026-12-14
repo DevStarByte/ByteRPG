@@ -3,6 +3,7 @@ using Godot;
 namespace ByteRPG;
 
 /// Placeholder chibi built from low-poly primitives. Faces -Z. Swap for a real model later by replacing Build().
+[Tool]
 public partial class Chibi : Node3D
 {
     public Look Look;
