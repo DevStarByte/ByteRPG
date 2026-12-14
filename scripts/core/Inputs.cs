@@ -17,6 +17,7 @@ public static class Inputs
         InputMap.ActionAddEvent("attack", new InputEventMouseButton { ButtonIndex = MouseButton.Left });
         Key("interact", Godot.Key.F); Button("interact", JoyButton.A);
         Key("inventory", Godot.Key.I, Godot.Key.Tab); Button("inventory", JoyButton.Y);
+        Key("trade", Godot.Key.T);
         Key("chat", Godot.Key.Enter); Button("chat", JoyButton.Back);
     }
 
