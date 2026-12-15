@@ -25,7 +25,7 @@
 
 <h2><img src="docs/readme/h-friends.png" width="384" alt="Better with friends"></h2>
 
-<img src="docs/screenshots/coop.png" alt="Four chibi friends, a bunny, a cat, a bear and a mouse, sending hearts on the town plaza">
+<img src="docs/screenshots/coop.png" alt="Four chibi friends, a bunny, a cat, a bear and a mouse, together on the town plaza">
 
 Up to **8 players** share one world. Whoever hosts is the server: no accounts, no dedicated servers. With Steam running, friends join with **Join Game** in your friends list, no port forwarding needed. Without Steam, they join with your IP address.
 
@@ -86,7 +86,7 @@ Days pass, seasons turn, and the world changes with them. Here's the same corner
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/autumn.png" alt="Autumn: orange and red trees beside the same house, with falling leaves"><p align="center"><b>Autumn</b>, falling leaves</p></td>
-    <td width="50%"><img src="docs/screenshots/winter.png" alt="Winter: snow-covered trees and ground around the same house in the evening"><p align="center"><b>Winter</b>, snow</p></td>
+    <td width="50%"><img src="docs/screenshots/winter.png" alt="Winter: snow-covered trees and ground around the same house at midday"><p align="center"><b>Winter</b>, snow</p></td>
   </tr>
 </table>
 
