@@ -140,7 +140,7 @@ public partial class Slimes : Node3D
             var s = _s.Values.Where(s => s.Pos.DistanceTo(p.GlobalPosition) < 3).OrderBy(s => s.Pos.DistanceTo(p.GlobalPosition)).FirstOrDefault();
             if (s == null) continue;
             GD.Print($"pet nibble by {p.PlayerName}");
-            Damage(s, 2 * G.DamageMult(p.PeerId));
+            Damage(s, 2 * G.DamageMult(p.PeerId), p.PeerId);
         }
     }
 
@@ -174,7 +174,7 @@ public partial class Slimes : Node3D
             foreach (var s in _s.Values.ToList())
             {
                 var d = s.Pos - at;
-                if (d.Length() < cls.Range + (s.Size - 1) * 0.5f && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)) Damage(s, dmg);
+                if (d.Length() < cls.Range + (s.Size - 1) * 0.5f && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)) Damage(s, dmg, id);
             }
             to = from + dir * 1.2f;
         }
@@ -188,8 +188,8 @@ public partial class Slimes : Node3D
             {
                 to = best.Pos + Vector3.Up * 0.35f;
                 if (p.Look.Class == 1)
-                    foreach (var s in _s.Values.Where(s => s != best && s.Pos.DistanceTo(best.Pos) < 1.6f).ToList()) Damage(s, dmg / 2);
-                Damage(best, dmg);
+                    foreach (var s in _s.Values.Where(s => s != best && s.Pos.DistanceTo(best.Pos) < 1.6f).ToList()) Damage(s, dmg / 2, id);
+                Damage(best, dmg, id);
             }
             if (p.Look.Class == 3)
                 foreach (var friend in G.Players.GetChildren().Cast<Player>().Where(f => f.GlobalPosition.DistanceTo(at) < 5))
@@ -201,7 +201,8 @@ public partial class Slimes : Node3D
 
     public const int XpPerSlime = 10;
 
-    void Damage(S s, float dmg)
+    /// by: who hit it, so a pop counts toward their pets (0 = nobody, e.g. debug).
+    void Damage(S s, float dmg, long by = 0)
     {
         if (!_s.ContainsKey(s.Id)) return;
         s.Hp -= dmg;
@@ -210,6 +211,7 @@ public partial class Slimes : Node3D
         _s.Remove(s.Id);
         GD.Print($"popped slime {s.Id}");
         G.Story.OnPop();
+        if (by != 0) G.Pets.Count(by, "slime");
         G.GiveXp(s.Pos, s.Boss ? 150 : Mathf.RoundToInt(XpPerSlime * Difficulty));
         G.Loot.RollDrops(s.Pos);
         if (!s.Boss) { _respawns.Add(Now + 8); return; }

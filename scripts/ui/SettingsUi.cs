@@ -7,7 +7,7 @@ namespace ByteRPG;
 /// Settings panel, used from the title screen and in-game (Esc). In-game it also offers "Leave game".
 public partial class SettingsUi : Control
 {
-    public Action? Closed, Leave, LanguageChanged;
+    public Action? Closed, Leave, LanguageChanged, Invite;
     Label? _fps;
 
     public override void _Ready()
@@ -43,6 +43,12 @@ public partial class SettingsUi : Control
         Slider(col, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v, v => $"{v:P0}");
         Language(col);
 
+        if (Invite != null) // in a Steam game: the overlay's invite dialog
+        {
+            var invite = new Button { Text = L.T("Settings_Invite") };
+            invite.Pressed += () => Invite();
+            col.AddChild(invite);
+        }
         var row = new HBoxContainer();
         col.AddChild(row);
         var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ExpandFill };

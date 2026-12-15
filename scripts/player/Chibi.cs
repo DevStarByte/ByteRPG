@@ -13,6 +13,7 @@ public partial class Chibi : Node3D
     double _t, _blinkIn = 2, _blink;
     readonly List<MeshInstance3D> _feet = new(), _arms = new(), _eyes = new();
     CpuParticles3D? _dust;
+    Node3D? _tail;
 
     public Chibi() { }
     public Chibi(Look look) => Look = look;
@@ -40,16 +41,103 @@ public partial class Chibi : Node3D
         foreach (var s in new[] { -1, 1 })
         {
             Ear(head, s, c);
-            var eye = Toon.Add(head, Ball(0.075f), Toon.Ink, new Vector3(s * 0.16f, -0.02f, -0.39f), false);
-            _eyes.Add(eye);
-            eye.Scale = new Vector3(1, 1.3f, 0.5f);
-            Toon.Add(head, Ball(0.025f), Colors.White, new Vector3(s * 0.16f + 0.02f, 0.02f, -0.43f), false);
-            var cheek = Toon.Add(head, Ball(0.06f), new Color("#ff8fb8"), new Vector3(s * 0.27f, -0.14f, -0.33f), false);
-            cheek.Scale = new Vector3(1.2f, 0.6f, 0.4f);
+            Eye(head, s);
+            Mark(head, s);
         }
+        Tail(c);
         Hat(head);
-        Outfit();
+        Outfit(head);
+        Accessory(head);
         Weapon();
+    }
+
+    void Eye(Node3D head, int s)
+    {
+        var at = new Vector3(s * 0.16f, -0.02f, -0.39f);
+        switch (Look.Eyes)
+        {
+            case 1: // happy: closed ^ ^ arcs
+                foreach (var side in new[] { -1, 1 })
+                {
+                    var stroke = Toon.Add(head, new BoxMesh { Size = new Vector3(0.075f, 0.022f, 0.03f) }, Toon.Ink, at + new Vector3(side * 0.03f, 0, -0.01f), false);
+                    stroke.Rotation = new Vector3(0, 0, -side * 0.6f);
+                }
+                break;
+            case 2: // sleepy: half-closed under a heavy lid
+                var low = Toon.Add(head, Ball(0.075f), Toon.Ink, at + new Vector3(0, -0.03f, 0), false);
+                low.Scale = new Vector3(1.15f, 0.5f, 0.5f);
+                _eyes.Add(low);
+                var lid = Toon.Add(head, new BoxMesh { Size = new Vector3(0.2f, 0.025f, 0.03f) }, Toon.Ink, at + new Vector3(0, 0.0f, -0.02f), false);
+                lid.Rotation = new Vector3(0, 0, s * 0.12f);
+                break;
+            case 3: // sparkly: big eyes with two shines
+                var big = Toon.Add(head, Ball(0.095f), Toon.Ink, at, false);
+                big.Scale = new Vector3(1, 1.3f, 0.5f);
+                _eyes.Add(big);
+                Toon.Add(head, Ball(0.032f), Colors.White, at + new Vector3(0.025f, 0.04f, -0.045f), false);
+                Toon.Add(head, Ball(0.016f), Colors.White, at + new Vector3(-0.025f, -0.035f, -0.045f), false);
+                break;
+            default: // round
+                var eye = Toon.Add(head, Ball(0.075f), Toon.Ink, at, false);
+                eye.Scale = new Vector3(1, 1.3f, 0.5f);
+                _eyes.Add(eye);
+                Toon.Add(head, Ball(0.025f), Colors.White, at + new Vector3(0.02f, 0.04f, -0.04f), false);
+                break;
+        }
+    }
+
+    void Mark(Node3D head, int s)
+    {
+        switch (Look.Marks)
+        {
+            case 0: // blush
+                Toon.Add(head, Ball(0.06f), new Color("#ff8fb8"), new Vector3(s * 0.27f, -0.14f, -0.33f), false).Scale = new Vector3(1.2f, 0.6f, 0.4f);
+                break;
+            case 2: // freckles
+                foreach (var (x, y) in new[] { (0.23f, -0.12f), (0.29f, -0.14f), (0.26f, -0.18f) })
+                    Toon.Add(head, Ball(0.016f), Look.BodyColor.Darkened(0.45f), new Vector3(s * x, y, -0.36f), false);
+                break;
+            case 3: // whiskers
+                for (var i = -1; i <= 1; i++)
+                {
+                    var w = Toon.Add(head, new BoxMesh { Size = new Vector3(0.16f, 0.012f, 0.012f) }, Toon.Ink, new Vector3(s * 0.3f, -0.12f + i * 0.04f, -0.3f), false);
+                    w.Rotation = new Vector3(0, s * 0.5f, s * i * 0.2f);
+                }
+                break;
+        }
+    }
+
+    /// Every species has a little tail at the back (+Z); it wags while walking.
+    void Tail(Color c)
+    {
+        _tail = new Node3D { Position = new Vector3(0, 0.3f, 0.26f) };
+        _rig.AddChild(_tail);
+        switch (Look.Species)
+        {
+            case 1: // bunny: cotton puff
+                Toon.Add(_tail, Ball(0.1f), Toon.Cream, new Vector3(0, 0, 0.04f));
+                break;
+            case 2: // cat: long and curving up
+                var cat = Toon.Add(_tail, new CapsuleMesh { Radius = 0.045f, Height = 0.5f, RadialSegments = 6, Rings = 2 }, c, new Vector3(0, 0.18f, 0.12f));
+                cat.Rotation = new Vector3(0.6f, 0, 0);
+                break;
+            case 3: // pup: short and perky
+                var pup = Toon.Add(_tail, new CapsuleMesh { Radius = 0.05f, Height = 0.26f, RadialSegments = 6, Rings = 2 }, c.Darkened(0.2f), new Vector3(0, 0.1f, 0.08f));
+                pup.Rotation = new Vector3(0.8f, 0, 0);
+                break;
+            case 4: // fox: big and bushy with a cream tip
+                var fox = Toon.Add(_tail, new CapsuleMesh { Radius = 0.12f, Height = 0.5f, RadialSegments = 8, Rings = 2 }, c, new Vector3(0, 0.12f, 0.2f));
+                fox.Rotation = new Vector3(1.0f, 0, 0);
+                Toon.Add(fox, Ball(0.1f), Toon.Cream, new Vector3(0, 0.22f, 0));
+                break;
+            case 5: // mouse: long thin pink tail
+                var mouse = Toon.Add(_tail, new CapsuleMesh { Radius = 0.022f, Height = 0.55f, RadialSegments = 5, Rings = 2 }, InnerEar, new Vector3(0, -0.05f, 0.25f), false);
+                mouse.Rotation = new Vector3(1.3f, 0, 0);
+                break;
+            default: // bear: a tiny round nub
+                Toon.Add(_tail, Ball(0.07f), c, Vector3.Zero);
+                break;
+        }
     }
 
     void Ear(Node3D head, int s, Color c)
@@ -69,6 +157,16 @@ public partial class Chibi : Node3D
                 var flop = Toon.Add(head, Ball(0.14f), c.Darkened(0.2f), new Vector3(s * 0.42f, 0.02f, 0.02f));
                 flop.Scale = new Vector3(0.6f, 1.4f, 0.6f);
                 flop.Rotation = new Vector3(0, 0, s * 0.25f);
+                break;
+            case 4: // fox: tall pointy ears with cream insides
+                var fox = Toon.Add(head, new CylinderMesh { TopRadius = 0, BottomRadius = 0.16f, Height = 0.4f, RadialSegments = 6 }, c, new Vector3(s * 0.22f, 0.44f, 0));
+                fox.Rotation = new Vector3(0, 0, -s * 0.3f);
+                Toon.Add(fox, new CylinderMesh { TopRadius = 0, BottomRadius = 0.09f, Height = 0.24f, RadialSegments = 5 }, Toon.Cream, new Vector3(0, -0.04f, -0.07f), false);
+                break;
+            case 5: // mouse: big round flat ears
+                var round = Toon.Add(head, Ball(0.22f), c, new Vector3(s * 0.34f, 0.36f, 0.04f));
+                round.Scale = new Vector3(1, 1, 0.35f);
+                Toon.Add(round, Ball(0.15f), InnerEar, new Vector3(0, 0, -0.1f), false);
                 break;
             default: // bear: round ears
                 Toon.Add(head, Ball(0.14f), c, new Vector3(s * 0.28f, 0.34f, 0.02f));
@@ -117,10 +215,21 @@ public partial class Chibi : Node3D
                 foreach (var s in new[] { -1, 1 })
                     Toon.Add(head, Ball(0.06f), new Color("#7fd6a0"), new Vector3(s * 0.06f, 0.58f, 0)).Scale = new Vector3(1.4f, 0.5f, 0.8f);
                 break;
+            case 7: // straw hat with a band in the outfit color
+                var straw = new Color("#f2d58c");
+                Toon.Add(head, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.03f, RadialSegments = 14 }, straw, new Vector3(0, 0.33f, 0));
+                Toon.Add(head, new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.26f, Height = 0.16f, RadialSegments = 10 }, straw, new Vector3(0, 0.42f, 0));
+                Toon.Add(head, new CylinderMesh { TopRadius = 0.265f, BottomRadius = 0.265f, Height = 0.05f, RadialSegments = 10 }, Look.AccentColor, new Vector3(0, 0.37f, 0), false);
+                break;
+            case 8: // party hat, tipped a little, with a pompom
+                var party = Toon.Add(head, new CylinderMesh { TopRadius = 0, BottomRadius = 0.15f, Height = 0.36f, RadialSegments = 8 }, Look.AccentColor, new Vector3(0.12f, 0.5f, 0));
+                party.Rotation = new Vector3(0, 0, -0.3f);
+                Toon.Add(party, Ball(0.06f), Gold, new Vector3(0, 0.2f, 0));
+                break;
         }
     }
 
-    void Outfit()
+    void Outfit(Node3D head)
     {
         var a = Look.AccentColor;
         switch (Look.Outfit)
@@ -140,6 +249,42 @@ public partial class Chibi : Node3D
                 break;
             case 4: // dress
                 Toon.Add(_rig, new CylinderMesh { TopRadius = 0.24f, BottomRadius = 0.38f, Height = 0.42f, RadialSegments = 10 }, a, new Vector3(0, 0.33f, 0));
+                break;
+            case 5: // apron: a cream bib with a pocket, tied in the outfit color
+                Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.36f, 0.48f, 0.03f) }, Toon.Cream, new Vector3(0, 0.42f, -0.255f));
+                Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.16f, 0.1f, 0.02f) }, a, new Vector3(0, 0.34f, -0.275f), false);
+                Toon.Add(_rig, new TorusMesh { InnerRadius = 0.25f, OuterRadius = 0.29f, Rings = 10, RingSegments = 4 }, a, new Vector3(0, 0.42f, 0), false);
+                break;
+            case 6: // hoodie with a pocket and the hood resting behind the head
+                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.26f, BottomRadius = 0.3f, Height = 0.46f, RadialSegments = 10 }, a, new Vector3(0, 0.45f, 0));
+                Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.26f, 0.1f, 0.03f) }, a.Darkened(0.12f), new Vector3(0, 0.34f, -0.29f), false);
+                var hood = Toon.Add(head, Ball(0.3f), a, new Vector3(0, -0.22f, 0.3f));
+                hood.Scale = new Vector3(1.2f, 0.7f, 0.8f);
+                break;
+        }
+    }
+
+    void Accessory(Node3D head)
+    {
+        switch (Look.Accessory)
+        {
+            case 1: // round glasses
+            case 2: // sunglasses
+                var sun = Look.Accessory == 2;
+                foreach (var s in new[] { -1, 1 })
+                {
+                    if (sun) Toon.Add(head, Ball(0.1f), Toon.Ink.Lightened(0.1f), new Vector3(s * 0.16f, -0.01f, -0.43f), false).Scale = new Vector3(1.2f, 0.9f, 0.3f);
+                    else Toon.Add(head, new TorusMesh { InnerRadius = 0.085f, OuterRadius = 0.105f, Rings = 12, RingSegments = 4 }, Toon.Ink, new Vector3(s * 0.16f, -0.01f, -0.43f), false).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+                }
+                Toon.Add(head, new BoxMesh { Size = new Vector3(0.1f, 0.02f, 0.02f) }, Toon.Ink, new Vector3(0, 0.01f, -0.44f), false);
+                break;
+            case 3: // red collar with a golden bell
+                Toon.Add(_rig, new TorusMesh { InnerRadius = 0.17f, OuterRadius = 0.26f, Rings = 10, RingSegments = 5 }, new Color("#e5536f"), new Vector3(0, 0.71f, 0), false);
+                Toon.Add(_rig, Ball(0.06f), Gold, new Vector3(0, 0.64f, -0.25f));
+                break;
+            case 4: // canvas backpack with a flap in the outfit color
+                Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.36f, 0.4f, 0.18f) }, new Color("#d9a066"), new Vector3(0, 0.5f, 0.33f));
+                Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.38f, 0.14f, 0.2f) }, Look.AccentColor.Darkened(0.1f), new Vector3(0, 0.65f, 0.34f), false);
                 break;
         }
     }
@@ -199,6 +344,7 @@ public partial class Chibi : Node3D
             AddChild(_dust);
         }
         if (_dust != null) _dust.Emitting = Walking;
+        if (_tail != null) _tail.Rotation = new Vector3(0, Mathf.Sin((float)_t * (Walking ? 1 : 1.5f)) * (Walking ? 0.35f : 0.12f), 0);
     }
 
     /// Quick forward lunge used for every class attack.

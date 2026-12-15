@@ -240,19 +240,19 @@ fight!</value>
     <value>{0} ({1} HP)</value>
   </data>
   <data name="Look_Species" xml:space="preserve">
-    <value>Bear|Bunny|Cat|Pup</value>
+    <value>Bear|Bunny|Cat|Pup|Fox|Mouse</value>
     <comment>Keep the order and the | separators</comment>
   </data>
   <data name="Look_Hats" xml:space="preserve">
-    <value>None|Bow|Flower|Crown|Sprout|Beanie|Witch hat</value>
+    <value>None|Bow|Flower|Crown|Sprout|Beanie|Witch hat|Straw hat|Party hat</value>
     <comment>Keep the order and the | separators</comment>
   </data>
   <data name="Look_Outfits" xml:space="preserve">
-    <value>None|Scarf|Overalls|Cape|Dress</value>
+    <value>None|Scarf|Overalls|Cape|Dress|Apron|Hoodie</value>
     <comment>Keep the order and the | separators</comment>
   </data>
   <data name="Look_Pets" xml:space="preserve">
-    <value>None|Chick|Mini slime|Puff</value>
+    <value>None|Chick|Mini slime|Puff|Frog|Bee</value>
     <comment>Keep the order and the | separators</comment>
   </data>
   <data name="Class_Guardian" xml:space="preserve">
@@ -809,5 +809,82 @@ fight!</value>
   </data>
   <data name="Chat_Placeholder" xml:space="preserve">
     <value>Say something...</value>
+  </data>
+  <!-- Steam -->
+  <data name="Steam_NotRunning" xml:space="preserve">
+    <value>Steam isn't running.</value>
+  </data>
+  <data name="Steam_Failed" xml:space="preserve">
+    <value>Couldn't start the Steam game ({0})</value>
+  </data>
+  <data name="Steam_JoinFailed" xml:space="preserve">
+    <value>Couldn't join your friend's game on Steam.</value>
+  </data>
+  <data name="Steam_NotByteRpg" xml:space="preserve">
+    <value>That Steam lobby isn't a ByteRPG game.</value>
+  </data>
+  <data name="Steam_LobbyReady" xml:space="preserve">
+    <value>Hosting on Steam: friends join from the Steam friends list, or invite them in the settings (Esc).</value>
+  </data>
+  <data name="Settings_Invite" xml:space="preserve">
+    <value>Invite friends</value>
+  </data>
+  <!-- character looks and pets -->
+  <data name="Look_Eyes" xml:space="preserve">
+    <value>Round|Happy|Sleepy|Sparkly</value>
+    <comment>Keep the order and the | separators</comment>
+  </data>
+  <data name="Look_Marks" xml:space="preserve">
+    <value>Blush|None|Freckles|Whiskers</value>
+    <comment>Keep the order and the | separators</comment>
+  </data>
+  <data name="Look_Accessories" xml:space="preserve">
+    <value>None|Glasses|Sunglasses|Bell collar|Backpack</value>
+    <comment>Keep the order and the | separators</comment>
+  </data>
+  <data name="Menu_Eyes" xml:space="preserve">
+    <value>Eyes</value>
+  </data>
+  <data name="Menu_Face" xml:space="preserve">
+    <value>Face</value>
+  </data>
+  <data name="Menu_Extra" xml:space="preserve">
+    <value>Extra</value>
+  </data>
+  <data name="Menu_TabBody" xml:space="preserve">
+    <value>Body</value>
+  </data>
+  <data name="Menu_TabClothes" xml:space="preserve">
+    <value>Clothes</value>
+  </data>
+  <data name="Pet_Hint" xml:space="preserve">
+    <value>{0} becomes your friend when you {1} ({2}/{3})</value>
+  </data>
+  <data name="Pet_Goal_harvest" xml:space="preserve">
+    <value>harvest crops</value>
+  </data>
+  <data name="Pet_Goal_slime" xml:space="preserve">
+    <value>pop slimes</value>
+  </data>
+  <data name="Pet_Goal_gift" xml:space="preserve">
+    <value>give villagers gifts</value>
+  </data>
+  <data name="Pet_Goal_fish" xml:space="preserve">
+    <value>catch fish</value>
+  </data>
+  <data name="Pet_Goal_gather" xml:space="preserve">
+    <value>gather from trees, rocks and flowers</value>
+  </data>
+  <data name="Pet_Befriended" xml:space="preserve">
+    <value>{0} made a new friend: {1}!</value>
+  </data>
+  <data name="Pet_BefriendedYou" xml:space="preserve">
+    <value>{0} wants to come along with you! Switch pets in your bag (I).</value>
+  </data>
+  <data name="Bag_Pet" xml:space="preserve">
+    <value>Pet: {0} (click to switch)</value>
+  </data>
+  <data name="Bag_NextPet" xml:space="preserve">
+    <value>Next friend: {0}</value>
   </data>
 </root>

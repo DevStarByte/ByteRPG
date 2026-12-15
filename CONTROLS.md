@@ -42,9 +42,12 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 ## Starting a game
 
-1. Pick a name, species, color, hat, outfit, pet and class.
+1. Pick a name and class, then your look in two tabs: **Body** (bear, bunny, cat, pup, fox or mouse, color, eyes, face)
+   and **Clothes** (hat, outfit and its color, an extra like glasses or a backpack, and a pet once you have one).
 2. Press **Solo** to play alone, **Host** to open a game for friends, or type the host's IP and press **Join**.
    The host needs UDP port **7777** reachable (same Wi-Fi works; over the internet the host must forward the port).
+   **With Steam running** there's nothing to forward: Host opens a Steam lobby, and friends press **Join Game** on you in
+   the Steam friends list (with ByteRPG already open), or you invite them with **Invite friends** in the settings (Esc).
 3. Up to 8 players. Slimes get tougher and more numerous with each extra player.
 
 ## Classes
@@ -61,7 +64,18 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **XP:** popping slimes gives XP to everyone within 15 m, so stay together. Each level adds HP and damage and heals you fully.
 - **Loot:** slimes drop goo, berries, weapons and charms. Walk over a drop to pick it up.
 - **Gear:** open the bag and click a weapon or charm to equip it. Click it again to take it off.
-- **Pets:** your pet follows you and nibbles nearby slimes.
+- **Pets:** you befriend pets by playing, and your first one joins you at once. Your pet follows you and nibbles nearby slimes.
+  Switch pets by clicking the pet line in your bag (I); the bag also shows your closest next friend.
+
+  | Pet | Befriend it by |
+  |---|---|
+  | Chick | harvesting 5 crops |
+  | Mini slime | popping 30 slimes |
+  | Puff | giving villagers 5 gifts (not ones they dislike) |
+  | Frog | catching 8 fish |
+  | Bee | gathering 20 times from trees, rocks and flowers |
+
+  Characters from before pets were earned keep the pet they already had.
 
 ## Cozy stuff
 

@@ -6,7 +6,9 @@ using Godot;
 namespace ByteRPG;
 
 /// Your character: saved on your own computer and brought into any game you join.
-public record CharacterSave(string Name, int[] Look, int Level, int Xp, Dictionary<string, int> Bag, Dictionary<string, string> Gear);
+/// Stats: what counts toward befriending pets (Pet.Goals). Pets: the ones befriended (null in saves from before that).
+public record CharacterSave(string Name, int[] Look, int Level, int Xp, Dictionary<string, int> Bag, Dictionary<string, string> Gear,
+    Dictionary<string, int>? Stats = null, int[]? Pets = null);
 
 /// The host's world: story progress, home furniture and where the party was.
 /// Day/Time: the calendar. Crops: the farm. Crate: coins waiting for players who weren't there at payout. Museum: item -> donor.

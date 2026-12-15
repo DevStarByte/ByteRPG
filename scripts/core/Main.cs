@@ -45,10 +45,18 @@ public partial class Main : Node3D
             GetTree().Quit(errors.Count == 0 ? 0 : 1);
             return;
         }
-        var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--solo") || StartLevel != null ? "solo" : null;
+        // --fake-steam 24680: --steam-host / --steam-join 24680 run over UDP on this machine (tests/steam_test.sh)
+        Pets.Easy = Has("--easy-pets"); // tests: every pet befriended after one try
+        if (Has("--fake-steam")) Game.FakeSteamPort = Arg("--fake-steam", "24680").ToInt();
+        Steam.Init();
+        Steam.JoinRequested += JoinSteamLobby;
+        var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--steam-host") ? "steam-host" : Has("--steam-join") ? "steam-join"
+            : Has("--solo") || StartLevel != null ? "solo" : null;
         // shortcut: every peer loads the same level path; sync it from the host once there is more than one level (#32)
         World.LevelPath = StartLevel ?? Arg("--level", World.LevelPath);
-        if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt(), Arg("--outfit", "0").ToInt(), Arg("--outfit-color", "4").ToInt(), Arg("--pet", "0").ToInt()).Valid(), Arg("--join", "127.0.0.1"));
+        if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt(), Arg("--outfit", "0").ToInt(), Arg("--outfit-color", "4").ToInt(), Arg("--pet", "0").ToInt(),
+            Arg("--eyes", "0").ToInt(), Arg("--marks", "0").ToInt(), Arg("--accessory", "0").ToInt()).Valid(), mode == "steam-join" ? Arg("--steam-join", "") : Arg("--join", "127.0.0.1"));
+        else if (Steam.LaunchLobby() is { } lobby) { BackToMenu(""); JoinSteamLobby(lobby); } // started by Steam to join a friend
         else BackToMenu("");
         DebugArgs();
     }
@@ -69,6 +77,7 @@ public partial class Main : Node3D
 
     public void BackToMenu(string status)
     {
+        Steam.LeaveLobby();
         if (status != "") GD.Print($"menu: {status}");
         _game?.SaveNow();
         Multiplayer.MultiplayerPeer?.Close();
@@ -107,6 +116,7 @@ public partial class Main : Node3D
         if (_settings != null) { _settings.QueueFree(); _settings = null; return; }
         _settings = new SettingsUi { Closed = () => OpenSettings(inGame), LanguageChanged = () => Relocalize(inGame) };
         if (inGame) _settings.Leave = () => { _settings?.QueueFree(); _settings = null; BackToMenu(""); };
+        if (inGame && Steam.InLobby) _settings.Invite = Steam.Invite;
         var layer = new CanvasLayer { Layer = 50 };
         layer.AddChild(_settings);
         _settings.TreeExited += () => layer.QueueFree();
@@ -123,8 +133,21 @@ public partial class Main : Node3D
         if (inGame) _game?.Chat.Add(L.T("Settings_LanguageInGame"), Toon.Ink.Lightened(0.5f));
     }
 
+    public override void _Process(double delta) => Steam.Tick();
+
+    /// A friend's Steam lobby (friends list "Join Game", an invite): leave the current game, enter the lobby,
+    /// then join its host over Steam as the character from the menu.
+    void JoinSteamLobby(ulong lobby)
+    {
+        if (_game != null && Steam.Lobby.m_SteamID == lobby) return; // already there
+        if (_game != null) BackToMenu("");
+        GD.Print($"steam: joining lobby {lobby}");
+        Steam.JoinLobby(lobby, host => StartGame("steam-join", Menu.LastName, Menu.LastLook, host.ToString()), why => BackToMenu(L.T(why)));
+    }
+
     public override void _ExitTree()
     {
+        Steam.Shutdown();
         // the whole game is going away: release static Godot references before .NET shuts down (#41)
         Toon.Release();
         Ui.Release();

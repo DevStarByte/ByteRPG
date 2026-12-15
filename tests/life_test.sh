@@ -8,7 +8,7 @@ GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --host --name Farmy --life-bot --quit-in 30 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --host --name Farmy --life-bot --easy-pets --quit-in 30 >"$LOG/host.log" 2>&1 &
 sleep 2
 $GODOT --headless --path . -- --no-save --lang en --join 127.0.0.1 --name Visitor --life-bot --quit-in 28 >"$LOG/c1.log" 2>&1 &
 wait
@@ -30,6 +30,12 @@ check host.log "donated fish by Farmy \(1/" "donates to the collection"
 check host.log "gift berry to mira by Farmy: tier 2, hearts 2" "a liked gift gives 2 hearts"
 check host.log "bot: hearts_mira 2" "second gift the same day is refused"
 check c1.log "bot client: date Spring 3, Year 1, collection 1, hearts_mira 2" "client sees date, collection and hearts"
+check host.log "pet befriended: harvest pet 1 by Farmy" "harvesting befriends the chick (--easy-pets)"
+check host.log "look: Farmy pet 1" "the first pet joins at once"
+check c1.log "look: Farmy pet 1" "others see the new pet"
+check host.log "pet befriended: gift pet 3 by Farmy" "gifts befriend the puff"
+check host.log "bot: pets 1,3" "befriended pets reach their owner"
+check c1.log "look: Farmy pet 3" "switching pets in the bag shows for everyone"
 if grep -hE "ERROR|Unhandled exception" "$LOG"/*.log | grep -v "Unable to send packet on channel 0, max channels: 0"; then echo "FAIL: errors in logs ($LOG)"; fail=1; fi
 [ $fail = 0 ] && echo "PASS" || echo "logs in $LOG"
 exit $fail

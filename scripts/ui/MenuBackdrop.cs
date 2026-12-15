@@ -19,7 +19,8 @@ public partial class MenuBackdrop : Node3D
         var rng = new RandomNumberGenerator();
         for (var i = 0; i < 7; i++)
         {
-            var look = new Look(rng.RandiRange(0, 3), rng.RandiRange(0, 7), rng.RandiRange(0, 6), rng.RandiRange(0, 3), rng.RandiRange(0, 4), rng.RandiRange(0, 7)).Valid();
+            var look = new Look(rng.RandiRange(0, Look.SpeciesNames.Length - 1), rng.RandiRange(0, 7), rng.RandiRange(0, Look.HatNames.Length - 1), rng.RandiRange(0, 3), rng.RandiRange(0, Look.OutfitNames.Length - 1), rng.RandiRange(0, 7),
+                Eyes: rng.RandiRange(0, Look.EyeNames.Length - 1), Marks: rng.RandiRange(0, Look.MarkNames.Length - 1), Accessory: rng.RandiRange(0, Look.AccessoryNames.Length - 1)).Valid();
             var c = new Chibi(look) { Walking = true };
             AddChild(c);
             _walkers.Add((c, i * Mathf.Tau / 7, 3.2f + i % 3 * 0.7f, rng.RandfRange(0.35f, 0.6f)));

@@ -11,6 +11,16 @@ Needs Godot 4.8 with .NET (`godot-mono`) and the .NET 10 SDK.
 
 Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join** (host's IP, UDP port 7777).
 
+## Steam
+
+With Steam running, **Host** opens a friends-only Steam lobby and the game traffic goes over Steam's relay network, so nobody forwards ports. Friends join with **Join Game** in the Steam friends list, or from an invite (**Invite friends** in the settings, Esc).
+
+    tools/get_steam_api.sh   # once: downloads Valve's steam_api library into steam/ (not committed)
+
+- Without that library, or without Steam running, the game works as before: Host and Join use IP.
+- ByteRPG has no App ID of its own yet, so it uses Valve's test app **480 (Spacewar)**: friends see "Spacewar" in Steam, and Join Game only works while ByteRPG is already running (otherwise Steam starts Spacewar). Change `Steam.AppId` in `scripts/net/Steam.cs` once there is a real one.
+- Code: `scripts/net/Steam.cs` (lobby, invites, join requests), `RelayPeer.cs` (a Godot multiplayer peer over Steam messages, host in the middle), `Transport.cs` (Steam, and plain UDP for tests).
+
 ## Controls & how to play
 
 See **[CONTROLS.md](CONTROLS.md)**: all keys and gamepad buttons, classes, fishing, cooking, crafting, trading, duels, the world and the story.
@@ -21,6 +31,7 @@ See **[CONTROLS.md](CONTROLS.md)**: all keys and gamepad buttons, classes, fishi
     tests/story_test.sh   # story links, reachable endings, dead ends
     tests/life_test.sh    # host + client bots: shop, farm, sleep, sell crate, collection, gifts
     tests/lang_test.sh    # every language has every string, item name and story line
+    tests/steam_test.sh   # the Steam co-op path without Steam (--fake-steam, UDP on this machine)
 
 The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another build.
 
@@ -29,7 +40,7 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
     scenes/Main.tscn     game entry: menu, sessions
     levels/              one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield
     scripts/core/        Main, Game (session + network), input, palette, effects, audio, translations (L)
-    scripts/player/      Player, Chibi model, Look, Pet, camera
+    scripts/player/      Player, Chibi model, Look, Pet, Pets (befriending), camera
     scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
     scripts/enemies/     slimes
     scripts/items/       items, loot, bag UI, fishing, crafting, trading

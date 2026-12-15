@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
 
-/// Title screen and character creator: name, species, color, hat, class, then Solo / Host / Join.
+/// Character creator: name, then a Body tab (species, color, eyes, face) and a Clothes tab (hat, outfit,
+/// accessory, pet), the class, then Solo / Host / Join. Pets show only once befriended in play (Pets).
 public partial class Menu : Control
 {
     public Action<string, string, Look, string>? Start; // mode, name, look, ip
@@ -19,6 +22,9 @@ public partial class Menu : Control
     Node3D _stage = null!;
     Chibi? _preview;
     Pet? _petPreview;
+    readonly CharacterSave? _save = Save.LoadCharacter();
+    HashSet<int> _pets = new();
+    bool Locked(int pet) => pet != 0 && !_pets.Contains(pet);
 
     public override void _Ready()
     {
@@ -47,10 +53,28 @@ public partial class Menu : Control
 
         _name = new LineEdit { PlaceholderText = L.T("Menu_NamePlaceholder"), MaxLength = Game.MaxName, Text = LastName };
         box.AddChild(_name);
-        box.AddChild(Cycler(L.T("Menu_Look"), Look.SpeciesNames, () => _look.Species, v => _look = _look with { Species = v }));
+        _pets = Pets.Owned(_save);
+
+        // two tabs share the middle of the panel
+        var tabs = new HBoxContainer();
+        tabs.AddThemeConstantOverride("separation", 4);
+        box.AddChild(tabs);
+        var bodyPage = new VBoxContainer();
+        var clothesPage = new VBoxContainer { Visible = false };
+        foreach (var page in new[] { bodyPage, clothesPage }) { page.AddThemeConstantOverride("separation", 2); box.AddChild(page); }
+        var bodyTab = new Button { Text = L.T("Menu_TabBody"), ToggleMode = true, ButtonPressed = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var clothesTab = new Button { Text = L.T("Menu_TabClothes"), ToggleMode = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var group = new ButtonGroup();
+        bodyTab.ButtonGroup = clothesTab.ButtonGroup = group;
+        bodyTab.Pressed += () => (bodyPage.Visible, clothesPage.Visible) = (true, false);
+        clothesTab.Pressed += () => (bodyPage.Visible, clothesPage.Visible) = (false, true);
+        tabs.AddChild(bodyTab);
+        tabs.AddChild(clothesTab);
+
+        bodyPage.AddChild(Cycler(L.T("Menu_Look"), Look.SpeciesNames, () => _look.Species, v => _look = _look with { Species = v }));
         var colors = new HBoxContainer();
         colors.AddThemeConstantOverride("separation", 4);
-        box.AddChild(colors);
+        bodyPage.AddChild(colors);
         for (var i = 0; i < _swatches.Length; i++)
         {
             var idx = i;
@@ -58,11 +82,13 @@ public partial class Menu : Control
             b.Pressed += () => { _look = _look with { Color = idx }; Changed(); };
             colors.AddChild(b);
         }
-        box.AddChild(Cycler(L.T("Menu_Hat"), Look.HatNames, () => _look.Hat, v => _look = _look with { Hat = v }));
-        box.AddChild(Cycler(L.T("Menu_Outfit"), Look.OutfitNames, () => _look.Outfit, v => _look = _look with { Outfit = v }));
+        bodyPage.AddChild(Cycler(L.T("Menu_Eyes"), Look.EyeNames, () => _look.Eyes, v => _look = _look with { Eyes = v }));
+        bodyPage.AddChild(Cycler(L.T("Menu_Face"), Look.MarkNames, () => _look.Marks, v => _look = _look with { Marks = v }));
+        clothesPage.AddChild(Cycler(L.T("Menu_Hat"), Look.HatNames, () => _look.Hat, v => _look = _look with { Hat = v }));
+        clothesPage.AddChild(Cycler(L.T("Menu_Outfit"), Look.OutfitNames, () => _look.Outfit, v => _look = _look with { Outfit = v }));
         var outfitColors = new HBoxContainer();
         outfitColors.AddThemeConstantOverride("separation", 4);
-        box.AddChild(outfitColors);
+        clothesPage.AddChild(outfitColors);
         for (var i = 0; i < _outfitSwatches.Length; i++)
         {
             var idx = i;
@@ -70,7 +96,10 @@ public partial class Menu : Control
             b.Pressed += () => { _look = _look with { OutfitColor = idx }; Changed(); };
             outfitColors.AddChild(b);
         }
-        box.AddChild(Cycler(L.T("Menu_Pet"), Pet.Names, () => _look.Pet, v => _look = _look with { Pet = v }));
+        clothesPage.AddChild(Cycler(L.T("Menu_Extra"), Look.AccessoryNames, () => _look.Accessory, v => _look = _look with { Accessory = v }));
+        // not-yet-befriended pets show as ??? with how to befriend them below the preview
+        var petNames = Pet.Names.Select((n, i) => Locked(i) ? "? ? ?" : n).ToArray();
+        clothesPage.AddChild(Cycler(L.T("Menu_Pet"), petNames, () => _look.Pet, v => _look = _look with { Pet = v }));
         var classNames = Array.ConvertAll(ClassDef.All, c => c.Name);
         box.AddChild(Cycler(L.T("Menu_Class"), classNames, () => _look.Class, v => _look = _look with { Class = v }));
         // class blurb sits under the preview so the left column fits in 270px
@@ -82,7 +111,7 @@ public partial class Menu : Control
         var row = new HBoxContainer();
         box.AddChild(row);
         row.AddChild(Btn(L.T("Menu_Solo"), () => Go("solo")));
-        row.AddChild(Btn(L.T("Menu_Host"), () => Go("host")));
+        row.AddChild(Btn(L.T("Menu_Host"), () => Go(Steam.Ready ? "steam-host" : "host")));
         var join = new HBoxContainer();
         box.AddChild(join);
         _ip = new LineEdit { Text = "127.0.0.1", SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -136,16 +165,16 @@ public partial class Menu : Control
     void Changed()
     {
         Refresh?.Invoke();
-        _classDesc.Text = L.T("Menu_ClassDesc", _look.ClassDef.Desc, _look.ClassDef.MaxHp);
+        _classDesc.Text = Locked(_look.Pet) ? Pets.Hint(_look.Pet, _save?.Stats ?? new()) : L.T("Menu_ClassDesc", _look.ClassDef.Desc, _look.ClassDef.MaxHp);
         Swatches(_swatches, _look.Color, c => c);
         Swatches(_outfitSwatches, _look.OutfitColor, c => c.Darkened(0.15f));
-        _outfitSwatches[0].GetParent<Control>().Visible = _look.Outfit != 0 || _look.Hat == 5;
+        _outfitSwatches[0].GetParent<Control>().Visible = _look.Outfit != 0 || _look.Hat is 5 or 7 or 8 || _look.Accessory == 4;
         _preview?.QueueFree();
         _preview = new Chibi(_look) { RotationDegrees = new Vector3(0, 180, 0) };
         _stage.AddChild(_preview);
         _petPreview?.QueueFree();
         _petPreview = null;
-        if (_look.Pet != 0)
+        if (_look.Pet != 0 && !Locked(_look.Pet))
         {
             _petPreview = new Pet { Look = _look };
             _stage.AddChild(_petPreview);
@@ -173,7 +202,7 @@ public partial class Menu : Control
     void Go(string mode)
     {
         LastName = _name.Text;
-        LastLook = _look;
-        Start?.Invoke(mode, _name.Text, _look, _ip.Text.Trim());
+        LastLook = Locked(_look.Pet) ? _look with { Pet = 0 } : _look;
+        Start?.Invoke(mode, _name.Text, LastLook, _ip.Text.Trim());
     }
 }

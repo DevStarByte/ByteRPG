@@ -21,9 +21,10 @@ public partial class InventoryUi : CanvasLayer
         _rows.AddThemeConstantOverride("separation", 0);
         _panel.AddChild(_rows);
         Loot.Changed += Refresh;
+        G.Pets.Changed += Refresh;
     }
 
-    public override void _ExitTree() => Loot.Changed -= Refresh;
+    public override void _ExitTree() { Loot.Changed -= Refresh; G.Pets.Changed -= Refresh; }
 
     Game G => Loot.GetParent<Game>();
     string? _npcNear;
@@ -62,6 +63,17 @@ public partial class InventoryUi : CanvasLayer
         if (bag == null || bag.All(b => b.Key == "coin")) Line(L.T("Bag_Empty"), Toon.Ink.Lightened(0.4f));
         else foreach (var (id, n) in bag.Where(b => b.Key != "coin").OrderBy(b => b.Key))
             if (ItemDef.Get(id) is { } def) Button($"{def.Name} x{n}{(_npcNear != null ? "" : Hint(def))}", id, def.Color.Darkened(0.45f));
+        // pets: click to switch between the ones befriended; the closest one still to win over
+        var pets = G.Pets;
+        var myPet = G.Roster.TryGetValue(me, out var r) ? r.Look.Pet : 0;
+        if (pets.MyPets.Count > 0)
+        {
+            var b = new Button { Text = L.T("Bag_Pet", Pet.Names[myPet]), Flat = true, Alignment = HorizontalAlignment.Left };
+            b.AddThemeColorOverride("font_color", Toon.Pink.Darkened(0.35f));
+            b.Pressed += pets.Cycle;
+            _rows.AddChild(b);
+        }
+        if (pets.NextGoal() is { } next) Line(L.T("Bag_NextPet", Pets.Hint(next, pets.MyStats)), Toon.Ink.Lightened(0.3f));
         // friendship with the villagers
         Line(L.T("Bag_Hearts", string.Join("  ", Story.Data.Npcs.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
         // shrink to fit, and keep it on screen: long names grow it to the left, a full bag upwards

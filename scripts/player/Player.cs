@@ -25,7 +25,20 @@ public partial class Player : CharacterBody3D
         Chibi = new Chibi(Look);
         AddChild(Chibi);
         AddChild(_tag = Tag(PlayerName, 1.75f, Look.BodyColor.Lightened(0.4f)));
-        if (Look.Pet != 0) GetParent().GetParent().CallDeferred(Node.MethodName.AddChild, new Pet { Owner_ = this }); // lives beside, not under, the player so it can lag behind
+        RefreshPet();
+    }
+
+    Pet? _pet;
+
+    /// (Re)make my pet after the look's pet changed. It lives beside, not under, the player so it can lag behind.
+    public void RefreshPet(bool sparkle = false)
+    {
+        if (_pet != null && IsInstanceValid(_pet)) _pet.QueueFree();
+        _pet = null;
+        if (Look.Pet == 0) return;
+        _pet = new Pet { Owner_ = this };
+        GetParent().GetParent().CallDeferred(Node.MethodName.AddChild, _pet);
+        if (sparkle) Fx.Stars(this, Vector3.Up * 0.5f, Toon.Pink);
     }
 
     public override void _PhysicsProcess(double delta)

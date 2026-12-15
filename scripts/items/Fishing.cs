@@ -73,7 +73,7 @@ public partial class Fishing : Node
         var id = Sender();
         var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + Window && P(id) is { } p && NearestSpot(GetTree(), p.GlobalPosition) != null;
         var item = ok ? Catch(G.Sky.Season, G.Sky.Time) : "";
-        if (item != "") G.Loot.AddItem(id, item, 1);
+        if (item != "") { G.Loot.AddItem(id, item, 1); G.Pets.Count(id, "fish"); }
         RpcId(id, nameof(Result), item);
     }
 

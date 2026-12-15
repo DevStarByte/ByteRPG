@@ -52,6 +52,7 @@ public partial class Villagers : Node
             Rpc(nameof(Thanked), npcId, thanks);
         }
         G.Story.PushVars();
+        if (tier > 0) G.Pets.Count(id, "gift"); // a disliked gift doesn't win anyone over
         Rpc(nameof(Gifted), npcId, name, item, tier, bday, hearts);
         GD.Print($"gift {item} to {npcId} by {name}: tier {tier}, hearts {hearts}");
         return true;

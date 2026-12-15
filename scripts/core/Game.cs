@@ -8,6 +8,8 @@ namespace ByteRPG;
 public partial class Game : Node3D
 {
     public const int Port = 7777, MaxPlayers = 8, MaxName = 16;
+    /// Tests: "steam-host"/"steam-join" use UDP on this machine instead of Steam (--fake-steam port).
+    public static int? FakeSteamPort;
     public readonly Dictionary<long, (string Name, Look Look)> Roster = new();
     public Node3D Players = new() { Name = "Players" };
     readonly FollowCam _cam = new();
@@ -30,6 +32,7 @@ public partial class Game : Node3D
     public readonly Farm Farm = new() { Name = "Farm" };
     public readonly Shop Shop = new() { Name = "Shop" };
     public readonly Villagers Villagers = new() { Name = "Villagers" };
+    public readonly Pets Pets = new() { Name = "Pets" };
     public StoreUi Store = null!;
     public MuseumUi MuseumUi = null!;
     public readonly World World = new();
@@ -64,7 +67,17 @@ public partial class Game : Node3D
         _myName = name;
         _myLook = look;
         MultiplayerPeer peer = new OfflineMultiplayerPeer();
-        if (mode != "solo")
+        if (mode is "steam-host" or "steam-join")
+        {
+            // ip is the host's Steam ID when joining
+            INetTransport net;
+            try { net = FakeSteamPort is { } port ? new UdpTransport(mode == "steam-host" ? port : 0) : Steam.Ready ? new SteamTransport() : throw new System.InvalidOperationException(L.T("Steam_NotRunning")); }
+            catch (System.Exception e) when (e is System.Net.Sockets.SocketException or System.InvalidOperationException) { return L.T("Steam_Failed", e.Message); }
+            if (mode == "steam-join" && !ulong.TryParse(ip, out _)) return L.T("Steam_Failed", ip);
+            peer = mode == "steam-host" ? RelayPeer.Host(net, MaxPlayers) : RelayPeer.Join(net, ulong.Parse(ip));
+            if (mode == "steam-host" && net is SteamTransport) Steam.HostLobby(() => Chat.Add(L.T("Steam_LobbyReady"), Toon.Butter));
+        }
+        else if (mode != "solo")
         {
             var enet = new ENetMultiplayerPeer();
             var err = mode == "host" ? enet.CreateServer(Port, MaxPlayers - 1) : enet.CreateClient(ip, Port);
@@ -96,6 +109,7 @@ public partial class Game : Node3D
         AddChild(Farm);
         AddChild(Shop);
         AddChild(Villagers);
+        AddChild(Pets);
         AddChild(Store = new StoreUi { G = this });
         AddChild(MuseumUi = new MuseumUi { G = this });
         AddChild(new InventoryUi { Loot = Loot });
@@ -136,7 +150,8 @@ public partial class Game : Node3D
         var me = _me;
         if (Roster.TryGetValue(me, out var r) && Levels.TryGetValue(me, out var lv))
             Save.SaveCharacter(new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
-                new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new())));
+                new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new()),
+                new Dictionary<string, int>(Pets.MyStats), Pets.MyPets.OrderBy(p => p).ToArray()));
         if (_isHost) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current,
             Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor, h.Value.Tier)).ToList(),
             new Dictionary<string, string>(Marriage.Spouses), new Dictionary<string, string>(Marriage.Sweethearts),
@@ -179,6 +194,7 @@ public partial class Game : Node3D
         Arena.PeerLeft(id);
         Story.PeerLeft(id);
         Sky.PeerLeft(id);
+        Pets.PeerLeft(id);
         // short delay: when several players quit together, don't send to peers that are mid-disconnect
         GetTree().CreateTimer(0.3).Timeout += () => { if (IsInstanceValid(this)) PushRoster(catchUp: false); };
     }
@@ -192,10 +208,10 @@ public partial class Game : Node3D
         name = name.StripEdges();
         if (name.Length > MaxName) name = name[..MaxName];
         if (name == "") name = "Bun";
-        Roster[id] = (name, Look.Unpack(look));
         if (World.Current != World.LevelPath && id != 1) RpcId(id, nameof(Travel), World.Current); // late joiner: load the party's level first
         CharacterSave? saved = null;
         try { saved = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(progress); } catch (System.Text.Json.JsonException) { }
+        Roster[id] = (name, Pets.Restore(id, saved, Look.Unpack(look))); // a pet comes along only once befriended
         var (lvl, xp, bag, gear) = Save.Sanitize(saved);
         Levels[id] = (lvl, xp);
         Loot.Restore(id, bag, gear);
@@ -414,6 +430,22 @@ public partial class Game : Node3D
             Sky.Push();
         }
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());
+    }
+
+    /// Host: a player's pet changed (befriended, or switched in the bag).
+    public void SetPet(long id, int pet)
+    {
+        if (!Roster.TryGetValue(id, out var r) || r.Look.Pet == pet) return;
+        Rpc(nameof(LookChanged), id, (r.Look with { Pet = pet }).Pack());
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void LookChanged(long id, int[] look)
+    {
+        if (!Roster.TryGetValue(id, out var r)) return;
+        Roster[id] = (r.Name, Look.Unpack(look));
+        if (Players.GetNodeOrNull<Player>(id.ToString()) is { } p) { p.Look = Roster[id].Look; p.RefreshPet(sparkle: true); }
+        GD.Print($"look: {r.Name} pet {Roster[id].Look.Pet}");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

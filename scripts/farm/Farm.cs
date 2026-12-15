@@ -94,6 +94,7 @@ public partial class Farm : Node
             else _plants.Remove(key);
             Rpc(nameof(Did), key, "harvest");
             G.GiveXp(me.GlobalPosition, 3);
+            G.Pets.Count(id, "harvest");
             GD.Print($"harvested {c.Id} x{n}");
         }
         else if (!p.Watered)

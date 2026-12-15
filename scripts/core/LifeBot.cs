@@ -74,6 +74,9 @@ public partial class LifeBot : Node
         G.Loot.RequestUse("berry"); // second gift the same day: refused
         await Wait(0.5);
         GD.Print($"bot: hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}");
+        // with --easy-pets the harvest befriended the chick (it came along) and the gift the puff: switch to it
+        GD.Print($"bot: pets {string.Join(",", G.Pets.MyPets.OrderBy(p => p))}");
+        if (G.Pets.MyPets.Count > 1) { G.Pets.Cycle(); await Wait(0.5); }
         GD.Print("bot: life done");
     }
 

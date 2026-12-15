@@ -237,16 +237,16 @@ schlacht!</value>
     <value>{0} ({1} LP)</value>
   </data>
   <data name="Look_Species" xml:space="preserve">
-    <value>Bär|Häschen|Katze|Hündchen</value>
+    <value>Bär|Häschen|Katze|Hündchen|Fuchs|Maus</value>
   </data>
   <data name="Look_Hats" xml:space="preserve">
-    <value>Keiner|Schleife|Blume|Krone|Sprössling|Mütze|Hexenhut</value>
+    <value>Keiner|Schleife|Blume|Krone|Sprössling|Mütze|Hexenhut|Strohhut|Partyhut</value>
   </data>
   <data name="Look_Outfits" xml:space="preserve">
-    <value>Keins|Schal|Latzhose|Umhang|Kleid</value>
+    <value>Keins|Schal|Latzhose|Umhang|Kleid|Schürze|Kapuzenpulli</value>
   </data>
   <data name="Look_Pets" xml:space="preserve">
-    <value>Keins|Küken|Mini-Schleim|Puschel</value>
+    <value>Keins|Küken|Mini-Schleim|Puschel|Frosch|Biene</value>
   </data>
   <data name="Class_Guardian" xml:space="preserve">
     <value>Wächter</value>
@@ -799,6 +799,80 @@ schlacht!</value>
   </data>
   <data name="Chat_Placeholder" xml:space="preserve">
     <value>Sag etwas...</value>
+  </data>
+  <!-- Steam -->
+  <data name="Steam_NotRunning" xml:space="preserve">
+    <value>Steam läuft nicht.</value>
+  </data>
+  <data name="Steam_Failed" xml:space="preserve">
+    <value>Steam-Spiel konnte nicht gestartet werden ({0})</value>
+  </data>
+  <data name="Steam_JoinFailed" xml:space="preserve">
+    <value>Beitritt zum Spiel über Steam fehlgeschlagen.</value>
+  </data>
+  <data name="Steam_NotByteRpg" xml:space="preserve">
+    <value>Diese Steam-Lobby ist kein ByteRPG-Spiel.</value>
+  </data>
+  <data name="Steam_LobbyReady" xml:space="preserve">
+    <value>Gehostet über Steam: Freunde treten über die Steam-Freundesliste bei, oder lade sie in den Einstellungen ein (Esc).</value>
+  </data>
+  <data name="Settings_Invite" xml:space="preserve">
+    <value>Freunde einladen</value>
+  </data>
+  <!-- character looks and pets -->
+  <data name="Look_Eyes" xml:space="preserve">
+    <value>Rund|Fröhlich|Verschlafen|Funkelnd</value>
+  </data>
+  <data name="Look_Marks" xml:space="preserve">
+    <value>Bäckchen|Keine|Sommersprossen|Schnurrhaare</value>
+  </data>
+  <data name="Look_Accessories" xml:space="preserve">
+    <value>Keins|Brille|Sonnenbrille|Glöckchen|Rucksack</value>
+  </data>
+  <data name="Menu_Eyes" xml:space="preserve">
+    <value>Augen</value>
+  </data>
+  <data name="Menu_Face" xml:space="preserve">
+    <value>Gesicht</value>
+  </data>
+  <data name="Menu_Extra" xml:space="preserve">
+    <value>Extra</value>
+  </data>
+  <data name="Menu_TabBody" xml:space="preserve">
+    <value>Körper</value>
+  </data>
+  <data name="Menu_TabClothes" xml:space="preserve">
+    <value>Kleidung</value>
+  </data>
+  <data name="Pet_Hint" xml:space="preserve">
+    <value>{0} wird dein Freund, wenn du {1} ({2}/{3})</value>
+  </data>
+  <data name="Pet_Goal_harvest" xml:space="preserve">
+    <value>Pflanzen erntest</value>
+  </data>
+  <data name="Pet_Goal_slime" xml:space="preserve">
+    <value>Schleime platzen lässt</value>
+  </data>
+  <data name="Pet_Goal_gift" xml:space="preserve">
+    <value>Dorfbewohnern Geschenke machst</value>
+  </data>
+  <data name="Pet_Goal_fish" xml:space="preserve">
+    <value>Fische fängst</value>
+  </data>
+  <data name="Pet_Goal_gather" xml:space="preserve">
+    <value>an Bäumen, Felsen und Blumen sammelst</value>
+  </data>
+  <data name="Pet_Befriended" xml:space="preserve">
+    <value>{0} hat einen neuen Freund: {1}!</value>
+  </data>
+  <data name="Pet_BefriendedYou" xml:space="preserve">
+    <value>{0} möchte mit dir kommen! Haustiere wechselst du in der Tasche (I).</value>
+  </data>
+  <data name="Bag_Pet" xml:space="preserve">
+    <value>Haustier: {0} (klicken zum Wechseln)</value>
+  </data>
+  <data name="Bag_NextPet" xml:space="preserve">
+    <value>Nächster Freund: {0}</value>
   </data>
   <!-- items -->
   <data name="Item_goo" xml:space="preserve">
