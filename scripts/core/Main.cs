@@ -63,7 +63,6 @@ public partial class Main : Node3D
             : Has("--steam-host") ? "steam-host"
             : Has("--steam-join") ? "steam-join"
             : Has("--solo") || StartLevel != null ? "solo" : null;
-        // shortcut: every peer loads the same level path; sync it from the host once there is more than one level (#32)
         World.LevelPath = StartLevel ?? Arg("--level", World.LevelPath);
         if (mode != null)
             StartGame(mode,

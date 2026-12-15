@@ -151,20 +151,32 @@ public partial class Menu : Control
         Changed();
     }
 
+    SubViewportContainer _holder = null!;
+    SubViewport _vp = null!;
+
+    public override void _ExitTree() => GetTree().Root.SizeChanged -= FitPreview;
+
+    /// UI is laid out at 480x270 and scaled up; render the preview at real window pixels so it stays sharp.
+    void FitPreview()
+    {
+        var s = Mathf.Max(1f, DisplayServer.WindowGetSize().Y / 270f);
+        _holder.Scale = Vector2.One / s;
+        _vp.Size = (Vector2I)(new Vector2(240, 270) * s);
+    }
+
     /// Right half: a small 3D stage in its own world showing the chibi turning slowly.
     void AddPreview()
     {
-        // UI is laid out at 480x270 and scaled up; render the preview at real window pixels so it stays sharp.
-        // shortcut: size is fixed when the menu opens, resizing the window while in the menu leaves it soft
-        var s = Mathf.Max(1f, DisplayServer.WindowGetSize().Y / 270f);
-        var holder = new SubViewportContainer { Position = new Vector2(240, 0), Scale = Vector2.One / s };
-        AddChild(holder);
-        var vp = new SubViewport
+        _holder = new SubViewportContainer { Position = new Vector2(240, 0) };
+        AddChild(_holder);
+        var vp = _vp = new SubViewport
         {
-            OwnWorld3D = true, TransparentBg = true, Size = (Vector2I)(new Vector2(240, 270) * s),
+            OwnWorld3D = true, TransparentBg = true,
             Msaa3D = Viewport.Msaa.Msaa2X
         };
-        holder.AddChild(vp);
+        _holder.AddChild(vp);
+        FitPreview();
+        GetTree().Root.SizeChanged += FitPreview;
         _stage = new Node3D();
         vp.AddChild(_stage);
         var env = new Godot.Environment

@@ -120,11 +120,10 @@ public partial class Slimes : Node3D
             s.Goal = s.Pos + new Vector3(_rng.RandfRange(-4, 4), 0, _rng.RandfRange(-4, 4));
         }
 
-        // shortcut: slimes ignore houses and trees (no physics); give them navigation if that looks bad
         var to = s.Goal - s.Pos;
         var speed = s.Boss ? 1.3f : Speed;
         if (to.Length() > 0.8f * s.Size)
-            s.Pos += to.Normalized() * speed * (dist < Sight * s.Size ? 1 : 0.5f) * (float)delta;
+            Move(s, to.Normalized() * speed * (dist < Sight * s.Size ? 1 : 0.5f) * (float)delta);
         s.Pos = new Vector3(Mathf.Clamp(s.Pos.X, -World.Edge + 1, World.Edge - 1), 0,
             Mathf.Clamp(s.Pos.Z, -World.Edge + 1, World.Edge - 1));
         if (near != null && dist < 0.95f * s.Size && s.Cd <= 0)
@@ -140,6 +139,39 @@ public partial class Slimes : Node3D
             foreach (var p in players.Where(p => p.GlobalPosition.DistanceTo(s.Pos) < 4 && !G.Downed.Contains(p.PeerId)))
                 G.HurtPlayer(p.PeerId, Mathf.RoundToInt(14 * DmgMult(Party) * Difficulty));
         }
+    }
+
+    readonly SphereShape3D _probe = new();
+
+    /// Slimes walk around houses, trees and rocks (the world layer): full step, else slide along one axis.
+    void Move(S s, Vector3 step)
+    {
+        if (Blocked(s.Pos, s.Size)) // spawned inside something: let it walk out
+        {
+            s.Pos += step;
+            return;
+        }
+
+        foreach (var t in new[] { step, new Vector3(step.X, 0, 0), new Vector3(0, 0, step.Z) })
+            if (!Blocked(s.Pos + t, s.Size))
+            {
+                s.Pos += t;
+                return;
+            }
+
+        s.Think = 0; // stuck on a wander goal: pick a new one
+    }
+
+    bool Blocked(Vector3 at, float size)
+    {
+        _probe.Radius = 0.4f * size;
+        var q = new PhysicsShapeQueryParameters3D
+        {
+            Shape = _probe,
+            Transform = new Transform3D(Basis.Identity, at + Vector3.Up * (_probe.Radius + 0.1f)), // clear of the floor
+            CollisionMask = FollowCam.WorldLayer
+        };
+        return GetWorld3D().DirectSpaceState.IntersectShape(q, 1).Count > 0;
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]

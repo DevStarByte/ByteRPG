@@ -10,8 +10,7 @@ public partial class Trade : CanvasLayer
 {
     public const float Range = 3.5f;
     class Deal { public long A, B; public Dictionary<string, int> OfferA = new(), OfferB = new(); public bool OkA, OkB; }
-    // shortcut: one trade at a time for the whole party; make this a per-pair dictionary if groups trade a lot
-    Deal? _deal;
+    readonly Dictionary<long, Deal> _deals = new(); // host: each trading player -> their deal (both players point to it)
     readonly Dictionary<long, long> _invites = new(); // host: target -> asker
     long _partner;
     StickerTab _tab = null!;                                 // local: who I'm trading with (0 = none)
@@ -51,15 +50,15 @@ public partial class Trade : CanvasLayer
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Ask(long target)
     {
-        if (!Multiplayer.IsServer() || _deal != null) return;
+        if (!Multiplayer.IsServer()) return;
         var from = Sender();
-        if (from == target || !G.Roster.ContainsKey(target) || !Near(from, target)) return;
+        if (from == target || !G.Roster.ContainsKey(target) || !Near(from, target) || _deals.ContainsKey(from) || _deals.ContainsKey(target)) return;
         if (_invites.TryGetValue(from, out var asker) && asker == target) // they asked me first: accept
         {
             _invites.Remove(from);
-            _deal = new Deal { A = target, B = from };
+            var deal = _deals[target] = _deals[from] = new Deal { A = target, B = from };
             GD.Print($"trade open {target} <-> {from}");
-            Push();
+            Push(deal);
             return;
         }
         _invites[target] = from;
@@ -76,55 +75,55 @@ public partial class Trade : CanvasLayer
     void Change(string item, int delta)
     {
         var id = Sender();
-        if (!Multiplayer.IsServer() || _deal is not { } d || (id != d.A && id != d.B) || ItemDef.Get(item) == null) return;
+        if (!Multiplayer.IsServer() || !_deals.TryGetValue(id, out var d) || ItemDef.Get(item) == null) return;
         var offer = id == d.A ? d.OfferA : d.OfferB;
         var n = Mathf.Clamp(offer.GetValueOrDefault(item) + delta, 0, G.Loot.Count(id, item));
         if (n == 0) offer.Remove(item); else offer[item] = n;
         d.OkA = d.OkB = false; // any change: both must look again
-        Push();
+        Push(d);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Confirm()
     {
         var id = Sender();
-        if (!Multiplayer.IsServer() || _deal is not { } d || (id != d.A && id != d.B)) return;
+        if (!Multiplayer.IsServer() || !_deals.TryGetValue(id, out var d)) return;
         if (id == d.A) d.OkA = true; else d.OkB = true;
-        if (!(d.OkA && d.OkB)) { Push(); return; }
+        if (!(d.OkA && d.OkB)) { Push(d); return; }
         // re-check both bags, then swap in one go
         bool Has(long who, Dictionary<string, int> o) => o.All(x => G.Loot.Count(who, x.Key) >= x.Value);
-        if (!Near(d.A, d.B) || !Has(d.A, d.OfferA) || !Has(d.B, d.OfferB)) { End(L.Msg("Trade_Failed")); return; }
+        if (!Near(d.A, d.B) || !Has(d.A, d.OfferA) || !Has(d.B, d.OfferB)) { End(d, L.Msg("Trade_Failed")); return; }
         foreach (var (item, n) in d.OfferA) { G.Loot.AddItem(d.A, item, -n); G.Loot.AddItem(d.B, item, n); }
         foreach (var (item, n) in d.OfferB) { G.Loot.AddItem(d.B, item, -n); G.Loot.AddItem(d.A, item, n); }
         GD.Print($"trade done {d.A} gave [{string.Join(",", d.OfferA.Select(x => $"{x.Key}:{x.Value}"))}] {d.B} gave [{string.Join(",", d.OfferB.Select(x => $"{x.Key}:{x.Value}"))}]");
-        End(L.Msg("Trade_Complete"));
+        End(d, L.Msg("Trade_Complete"));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Cancel()
     {
         var id = Sender();
-        if (Multiplayer.IsServer() && _deal is { } d && (id == d.A || id == d.B)) End(L.Msg("Trade_Cancelled"));
+        if (Multiplayer.IsServer() && _deals.TryGetValue(id, out var d)) End(d, L.Msg("Trade_Cancelled"));
     }
 
     /// Host: a player left or walked away.
-    public void PeerLeft(long id) { _invites.Remove(id); if (_deal is { } d && (d.A == id || d.B == id)) End(L.Msg("Trade_Cancelled")); }
+    public void PeerLeft(long id) { _invites.Remove(id); if (_deals.TryGetValue(id, out var d)) End(d, L.Msg("Trade_Cancelled")); }
 
     public override void _Process(double delta)
     {
-        if (Multiplayer.IsServer() && _deal is { } d && !Near(d.A, d.B)) End(L.Msg("Trade_TooFar"));
+        if (!Multiplayer.IsServer()) return;
+        foreach (var d in _deals.Values.Distinct().Where(d => !Near(d.A, d.B)).ToList()) End(d, L.Msg("Trade_TooFar"));
     }
 
-    void End(string msg)
+    void End(Deal d, string msg)
     {
-        if (_deal is not { } d) return;
-        _deal = null;
+        _deals.Remove(d.A);
+        _deals.Remove(d.B);
         foreach (var id in new[] { d.A, d.B }.Where(G.Roster.ContainsKey)) RpcId(id, nameof(Closed), msg);
     }
 
-    void Push()
+    void Push(Deal d)
     {
-        var d = _deal!;
         foreach (var (me, other) in new[] { (d.A, d.B), (d.B, d.A) })
         {
             var (mine, theirs) = me == d.A ? (d.OfferA, d.OfferB) : (d.OfferB, d.OfferA);
