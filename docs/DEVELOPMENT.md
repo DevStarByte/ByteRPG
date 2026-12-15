@@ -44,13 +44,17 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
     scripts/farm/        crops and the shared farm
     scripts/shop/        coins, the shop and the sell crate
     scripts/story/       dialogue runtime, story data + validator, dialogue UI, villager life (gifts, collection)
-    scripts/ui/          menu, HUD, chat
+    scripts/life/        farm animals, festivals, request board, mail, bugs and digging, merchant, lost items, shooting stars
+    scripts/rpg/         quests, the Mine, skills
+    scripts/ui/          menu, HUD, chat, list windows
     shaders/             toon + outline shaders
     data/story/          story JSON
     Resources/           translations: Strings.resx (English), Strings.de.resx (German)
     assets/              models, textures, audio overrides (for artists, see assets/README.md)
     tests/               test scripts
     docs/                how to play, and this file
+    packaging/           installer icons
+    .github/             release workflow and its package script
 
 ## Editing levels
 
@@ -85,6 +89,17 @@ The README's logo, headings, buttons and screenshot frames are drawn in the game
        godot-mono --path . -- --solo --no-save --level res://levels/Farm.tscn --farm-demo --at 0,12 --shot raw/farm.png --shot-delay 6
 
 2. Render: `godot-mono --path . --script tools/render_readme_art.gd -- raw`. It writes `docs/readme/` (logo, headings, buttons) and frames every shot in `raw/` into `docs/screenshots/`. To change a heading or button text, edit the lists at the top of the script.
+
+## Releases
+
+`.github/workflows/release.yml` builds the installers on GitHub with Godot (the `Windows Desktop` and `Linux` presets in `export_presets.cfg`) and [Velopack](https://velopack.io):
+
+- **Push a tag** like `v1.2.0`: it runs every self-check, builds Windows and Linux, and publishes a GitHub release with `ByteRPG-win-x64-Setup.exe`, a portable zip and `ByteRPG-linux-x64.AppImage`. `v1.3.0-beta.1` tags become pre-releases.
+- **Run it by hand** (Actions → Release → Run workflow): builds only; the downloads appear as artifacts of the run.
+
+Installed copies update themselves (`scripts/core/Updater.cs`, [Velopack](https://docs.velopack.io)): a few seconds after the game starts it looks at the latest GitHub release, downloads a newer version in the background, and installs it the next time the game starts, or right away with "Restart to update" in the settings. Copies run from the editor or `dotnet build` never update. To try an update without GitHub, package two versions into one folder and start the older one with `BYTERPG_UPDATE_SOURCE=<that folder>` and `-- --check-update`.
+
+To build one locally: install Godot's export templates (Editor → Manage Export Templates), `dotnet tool install -g vpk`, then `GODOT=/path/to/godot bash .github/scripts/package.sh win-x64 0.0.1 dist`.
 
 ## Roadmap
 

@@ -17,6 +17,7 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        Updater.Startup(); // first: may install a downloaded update and restart
         GD.Print("ByteRPG ready");
         Inputs.Setup();
         Ui.InstallFonts();
@@ -157,7 +158,7 @@ public partial class Main : Node3D
             return;
         }
 
-        _settings = new SettingsUi { Closed = () => OpenSettings(inGame), LanguageChanged = () => Relocalize(inGame) };
+        _settings = new SettingsUi { Closed = () => OpenSettings(inGame), LanguageChanged = () => Relocalize(inGame), RestartToUpdate = RestartToUpdate };
         if (inGame)
             _settings.Leave = () =>
             {
@@ -197,6 +198,15 @@ public partial class Main : Node3D
             BackToMenu("");
         GD.Print($"steam: joining lobby {lobby}");
         Steam.JoinLobby(lobby, host => StartGame("steam-join", Menu.LastName, Menu.LastLook, host.ToString()), why => BackToMenu(L.T(why)));
+    }
+
+    bool _updateAnnounced;
+
+    /// Settings button: save, close, and let Velopack install the downloaded version and start it again.
+    void RestartToUpdate()
+    {
+        _game?.SaveNow();
+        if (Updater.ApplyOnExit()) GetTree().Quit();
     }
 
     public override void _ExitTree()
@@ -601,6 +611,22 @@ public partial class Main : Node3D
             }
         }
 
+        // look for a new version in the background; a ready one is announced in-game and waits in the settings
+        Updater.Changed += () =>
+        {
+            if (Updater.ReadyVersion is { } v && _game != null && !_updateAnnounced)
+            {
+                _updateAnnounced = true;
+                _game.Chat.Add(L.T("Update_ReadyChat", v), Toon.Mint);
+            }
+        };
+        GetTree().CreateTimer(3).Timeout += () => _ = Updater.CheckAsync();
+        if (Has("--check-update")) // tests: check, download, then install and restart
+            Updater.Changed += () =>
+            {
+                GD.Print($"update: version {Updater.CurrentVersion}, {Updater.Status}");
+                if (Updater.ReadyVersion != null) RestartToUpdate();
+            };
         if (Has("--quit-in"))
             GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () =>
             {

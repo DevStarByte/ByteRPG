@@ -1,0 +1,138 @@
+# Builds ByteRPG installers for Windows and Linux with Godot and Velopack.
+#
+#   Push a tag like v1.2.0  ->  runs the self-checks, builds every platform and publishes a GitHub release.
+#                               Installed copies of the game find it there and update themselves (scripts/core/Updater.cs).
+#                               v1.3.0-beta.1 tags become pre-releases.
+#   Run it by hand (Actions tab -> Release -> Run workflow)  ->  builds only; downloads appear as artifacts.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  VPK_VERSION: "1.2.161"
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    name: Build ${{ matrix.rid }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Godot exports Windows builds from Linux too.
+        rid: [win-x64, linux-x64]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          # the game (Godot 4.8 needs net10.0) and the Velopack CLI
+          dotnet-version: 10.0.x
+
+      # Godot itself and its export templates (1.2 GB, so cached; only the x86_64 desktop ones are kept).
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-mono-desktop
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable"
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSfL -o godot.zip "$base/Godot_v$GODOT_VERSION-stable_mono_linux_x86_64.zip"
+          unzip -q godot.zip && rm godot.zip
+          curl -sSfL -o templates.tpz "$base/Godot_v$GODOT_VERSION-stable_mono_export_templates.tpz"
+          unzip -q templates.tpz 'templates/version.txt' 'templates/icudt_godot.dat' 'templates/windows_*x86_64*' 'templates/linux_*x86_64' && rm templates.tpz
+
+      - name: Install tools
+        run: |
+          dotnet tool install -g vpk --version "$VPK_VERSION"
+          sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools
+          # the templates go where Godot looks for them
+          dir="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable.mono"
+          mkdir -p "$dir" && cp ~/godot/templates/* "$dir/"
+          echo "GODOT=$(find ~/godot -name 'Godot_v*_mono_linux.x86_64' -type f)" >> "$GITHUB_ENV"
+
+      # Co-op, farm and village life, the cozy loop, story links and translations must all still work;
+      # a broken check stops the release here.
+      - name: Run the self-checks
+        if: matrix.rid == 'linux-x64'
+        run: |
+          "$GODOT" --headless --path . --import
+          for t in lang story coop life cozy steam; do
+            echo "::group::$t"
+            bash "tests/${t}_test.sh"
+            echo "::endgroup::"
+          done
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=0.0.1-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build installer
+        env:
+          RID: ${{ matrix.rid }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: bash .github/scripts/package.sh "$RID" "$VERSION" dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ByteRPG-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # vX.Y.Z-beta.N tags are pre-releases
+          pre=""
+          [[ "$GITHUB_REF_NAME" == *-* ]] && pre="--prerelease"
+
+          # Only what players or the updater use: Velopack reads releases.<rid>.json and the .nupkg files.
+          rm -f dist/assets.*.json dist/RELEASES-*
+
+          # Download links on top; GitHub's generated changelog goes below them
+          dl="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          cat > notes.md <<EOF
+          ## Downloads
+
+          | | Installer | No install |
+          |---|---|---|
+          | **Windows** | [ByteRPG-win-x64-Setup.exe]($dl/ByteRPG-win-x64-Setup.exe) | [Portable.zip]($dl/ByteRPG-win-x64-Portable.zip) |
+          | **Linux** | [ByteRPG-linux-x64.AppImage]($dl/ByteRPG-linux-x64.AppImage) | |
+
+          Installed copies update themselves. The .nupkg and releases.*.json files are for the updater.
+
+          EOF
+
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "ByteRPG $GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --generate-notes $pre

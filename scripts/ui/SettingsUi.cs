@@ -7,7 +7,7 @@ namespace ByteRPG;
 /// Settings panel, used from the title screen and in-game (Esc). In-game it also offers "Leave game".
 public partial class SettingsUi : Control
 {
-    public Action? Closed, Leave, LanguageChanged, Invite;
+    public Action? Closed, Leave, LanguageChanged, Invite, RestartToUpdate;
     Label? _fps;
 
     public override void _Ready()
@@ -54,6 +54,8 @@ public partial class SettingsUi : Control
             col.AddChild(invite);
         }
 
+        Update(col);
+
         var row = new HBoxContainer();
         col.AddChild(row);
         var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -85,6 +87,33 @@ public partial class SettingsUi : Control
         }
 
         back.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    /// The version, the update state, and a button: check now, or restart into a downloaded update.
+    void Update(VBoxContainer col)
+    {
+        var row = new HBoxContainer();
+        col.AddChild(row);
+        var status = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center };
+        status.AddThemeFontSizeOverride("font_size", 8);
+        var button = new Button { Visible = Updater.IsInstalled };
+        row.AddChild(status);
+        row.AddChild(button);
+
+        void Show()
+        {
+            status.Text = L.T("Update_Version", Updater.CurrentVersion) + (Updater.Status == "" ? "" : "  " + Updater.Status);
+            button.Text = L.T(Updater.ReadyVersion != null ? "Update_Restart" : "Update_Check");
+        }
+
+        button.Pressed += () =>
+        {
+            if (Updater.ReadyVersion != null) RestartToUpdate?.Invoke();
+            else _ = Updater.CheckAsync();
+        };
+        Show();
+        Updater.Changed += Show;
+        TreeExiting += () => Updater.Changed -= Show;
     }
 
     void Changed()

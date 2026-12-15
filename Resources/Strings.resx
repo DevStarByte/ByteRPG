@@ -1280,4 +1280,34 @@ fight!</value>
   <data name="Loot_ToolHint" xml:space="preserve">
     <value>Tools work on their own while you carry them.</value>
   </data>
+  <data name="Update_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>(updates work in installed copies)</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Looking for updates…</value>
+  </data>
+  <data name="Update_Latest" xml:space="preserve">
+    <value>You have the newest version.</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Downloading version {0}…</value>
+  </data>
+  <data name="Update_Ready" xml:space="preserve">
+    <value>Version {0} is ready!</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Couldn't look for updates ({0}).</value>
+  </data>
+  <data name="Update_Check" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Update_Restart" xml:space="preserve">
+    <value>Restart to update</value>
+  </data>
+  <data name="Update_ReadyChat" xml:space="preserve">
+    <value>A new version ({0}) is ready! It installs the next time you start ByteRPG, or right away from the settings (Esc).</value>
+  </data>
 </root>

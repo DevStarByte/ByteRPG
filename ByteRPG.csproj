@@ -21,5 +21,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Steamworks.NET" Version="2024.8.0" />
+    <!-- auto-update from GitHub Releases (scripts/core/Updater.cs); same version as vpk in the release workflow -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 </Project>

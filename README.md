@@ -96,7 +96,7 @@ You can also fish, cook, craft, gather, fill the town's collection board, and ea
 
 <h2><img src="docs/readme/h-install.png" width="164" alt="Install"></h2>
 
-1. Download **ByteRPG-Setup.exe** from the [latest release](https://github.com/DevStarByte/ByteRPG/releases/latest).
+1. Download **ByteRPG-win-x64-Setup.exe** from the [latest release](https://github.com/DevStarByte/ByteRPG/releases/latest).
 2. Run it. ByteRPG gets a Start menu and desktop shortcut.
 3. Play.
 

@@ -2091,4 +2091,34 @@ schlacht!</value>
   <data name="Item_lost_locket" xml:space="preserve">
     <value>Willows Medaillon</value>
   </data>
+  <data name="Update_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>(Updates gibt es in installierten Kopien)</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Suche nach Updates …</value>
+  </data>
+  <data name="Update_Latest" xml:space="preserve">
+    <value>Du hast die neueste Version.</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Lade Version {0} herunter …</value>
+  </data>
+  <data name="Update_Ready" xml:space="preserve">
+    <value>Version {0} ist bereit!</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Konnte nicht nach Updates suchen ({0}).</value>
+  </data>
+  <data name="Update_Check" xml:space="preserve">
+    <value>Nach Updates suchen</value>
+  </data>
+  <data name="Update_Restart" xml:space="preserve">
+    <value>Neu starten und updaten</value>
+  </data>
+  <data name="Update_ReadyChat" xml:space="preserve">
+    <value>Eine neue Version ({0}) ist bereit! Sie wird beim nächsten Start installiert, oder sofort über die Einstellungen (Esc).</value>
+  </data>
 </root>
