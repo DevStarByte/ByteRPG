@@ -6,3 +6,5 @@ export/
 *.user
 # Valve's steam_api library: fetched by tools/get_steam_api.sh, not ours to commit
 steam/
+# git worktrees made by Claude Code
+.claude/worktrees/
