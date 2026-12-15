@@ -33,6 +33,7 @@ public partial class Sky : Node
     public System.Action? WeatherChanged;
 
     public readonly HashSet<long> Sleepers = new(); // host
+    public readonly HashSet<long> InBed = new(); // everyone: who the host counts as in bed tonight
     readonly RandomNumberGenerator _rng = new();
     double _syncT, _weatherT = 120;
     int _shownSeason = -1;
@@ -202,6 +203,8 @@ public partial class Sky : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Sleeping(long id, bool asleep, int sleeping, int total)
     {
+        if (asleep) InBed.Add(id);
+        else InBed.Remove(id);
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (asleep) p?.Say("zzz");
         var name = p?.PlayerName ?? "?";
@@ -214,6 +217,7 @@ public partial class Sky : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Night()
     {
+        InBed.Clear();
         Audio.Play("sleep");
         G.Fade(2.4);
     }

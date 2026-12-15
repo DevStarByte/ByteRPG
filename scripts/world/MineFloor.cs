@@ -41,13 +41,17 @@ public partial class MineFloor : Prop
             ore.AddToGroup("ore");
             g.AddChild(ore);
             var size = rng.RandfRange(0.8f, 1.1f);
-            var rock = Toon.Add(ore, new SphereMesh { Radius = 0.6f * size, Height = 1.1f * size, RadialSegments = 6, Rings = 3 },
-                new Color("#8f86a8"), Vector3.Up * 0.35f * size);
-            rock.Scale = new Vector3(1.2f, 0.8f, 1);
-            if (item != "stone") // ore flecks in the ore's color
+            var stone = new Color("#8f86a8");
+            Toon.Add(ore, new SphereMesh { Radius = 0.6f * size, Height = 1.1f * size, RadialSegments = 14, Rings = 7 },
+                stone, Vector3.Up * 0.35f * size).Scale = new Vector3(1.2f, 0.8f, 1);
+            Toon.Add(ore, new SphereMesh { Radius = 0.28f * size, Height = 0.45f * size, RadialSegments = 10, Rings = 5 },
+                stone.Lightened(0.06f), new Vector3(0.62f * size, 0.14f * size, 0.2f * size)); // a pebble leaning on it
+            if (item != "stone") // round gem chips in the ore's color
                 for (var k = 0; k < 4; k++)
-                    Toon.Add(ore, new BoxMesh { Size = new Vector3(0.16f, 0.12f, 0.16f) }, ItemDef.Get(item)!.Color,
-                        new Vector3(Mathf.Cos(k * 1.6f) * 0.5f * size, 0.45f * size + k % 2 * 0.15f, Mathf.Sin(k * 1.6f) * 0.4f * size), false);
+                    Toon.Add(ore, new SphereMesh { Radius = 0.1f, Height = 0.16f, RadialSegments = 8, Rings = 4 },
+                        ItemDef.Get(item)!.Color,
+                        new Vector3(Mathf.Cos(k * 1.6f) * 0.55f * size, 0.42f * size + k % 2 * 0.15f,
+                            Mathf.Sin(k * 1.6f) * 0.42f * size), false);
             Solid(ore, new SphereShape3D { Radius = 0.55f * size }, Vector3.Up * 0.35f * size);
         }
 
@@ -55,7 +59,11 @@ public partial class MineFloor : Prop
         {
             var at = Spot();
             var c = new[] { Toon.Lilac, Toon.Sky, Toon.Mint }[i % 3];
-            Toon.Add(g, new PrismMesh { Size = new Vector3(0.4f, 0.9f, 0.4f) }, c, at + Vector3.Up * 0.45f);
+            Toon.Add(g, new SphereMesh { Radius = 0.45f, Height = 0.4f, RadialSegments = 12, Rings = 6 },
+                new Color("#8f86a8"), at + Vector3.Up * 0.1f); // rock it grows from
+            foreach (var (x, h, tilt) in new[] { (0f, 0.9f, 0f), (0.22f, 0.55f, -0.4f), (-0.2f, 0.6f, 0.35f) })
+                Toon.Add(g, new PrismMesh { Size = new Vector3(0.3f, h, 0.3f) }, c, at + new Vector3(x, 0.2f + h / 2, 0))
+                    .Rotation = new Vector3(0, 0, tilt);
             g.AddChild(new OmniLight3D { Position = at + Vector3.Up * 1.2f, LightColor = c, LightEnergy = 1.2f, OmniRange = 7 });
         }
 
@@ -64,11 +72,20 @@ public partial class MineFloor : Prop
         ladder.AddToGroup("ladder");
         g.AddChild(ladder);
         var wood = new Color("#c9a27e");
-        Toon.Add(ladder, new CylinderMesh { TopRadius = 0.9f, BottomRadius = 0.9f, Height = 0.05f, RadialSegments = 12 }, Toon.Ink, Vector3.Up * 0.03f, false);
+        Toon.Add(ladder, new CylinderMesh { TopRadius = 0.9f, BottomRadius = 0.9f, Height = 0.05f, RadialSegments = 24 },
+            Toon.Ink, Vector3.Up * 0.03f, false);
+        for (var k = 0; k < 10; k++) // stones around the hole
+        {
+            var a = k * Mathf.Tau / 10;
+            Toon.Add(ladder, new SphereMesh { Radius = 0.18f, Height = 0.22f, RadialSegments = 10, Rings = 5 },
+                new Color("#8f86a8").Darkened(k % 2 * 0.08f), new Vector3(Mathf.Cos(a) * 1.0f, 0.08f, Mathf.Sin(a) * 1.0f));
+        }
+
         foreach (var x in new[] { -0.35f, 0.35f })
-            Toon.Add(ladder, new BoxMesh { Size = new Vector3(0.08f, 1.6f, 0.08f) }, wood, new Vector3(x, 0.8f, 0));
+            Post(ladder, 0.05f, 1.6f, new Vector3(x, 0, 0), wood);
         for (var k = 0; k < 4; k++)
-            Toon.Add(ladder, new BoxMesh { Size = new Vector3(0.7f, 0.06f, 0.06f) }, wood.Darkened(0.15f), new Vector3(0, 0.3f + k * 0.38f, 0), false);
+            Toon.Add(ladder, new CylinderMesh { TopRadius = 0.035f, BottomRadius = 0.035f, Height = 0.7f, RadialSegments = 8 },
+                wood.Darkened(0.15f), new Vector3(0, 0.3f + k * 0.38f, 0)).Rotation = new Vector3(0, 0, Mathf.Pi / 2);
         ladder.AddChild(new Label3D
         {
             Text = L.T("Sign_Ladder"), Position = Vector3.Up * 2.1f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,

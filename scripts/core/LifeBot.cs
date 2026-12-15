@@ -100,7 +100,7 @@ public partial class LifeBot : Node
     /// then reports what reached it from the host: date, collection, hearts.
     async Task ClientPart()
     {
-        var (slept, said) = (-1, "");
+        var (slept, said, asked) = (-1, "", -10.0);
         while (true) // until --quit-in: the host may be slow, so report whenever something changes
         {
             await Wait(0.3);
@@ -108,7 +108,16 @@ public partial class LifeBot : Node
             if (report != said) GD.Print(said = report);
             if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount ||
                 G.World.Current != "res://levels/Farm.tscn") continue;
-            slept = G.Sky.DayCount;
+            if (G.Sky.InBed.Contains(Multiplayer.GetUniqueId()))
+            {
+                slept = G.Sky.DayCount; // the host counted us
+                continue;
+            }
+
+            // ask again if the host refused (it may not have seen us reach the bed yet); asking twice would toggle
+            var now = Time.GetTicksMsec() / 1000.0;
+            if (now - asked < 1.5) continue;
+            asked = now;
             await GoTo("bed");
             G.Sky.RequestSleep();
         }
