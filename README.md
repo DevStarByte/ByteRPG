@@ -77,12 +77,16 @@ Fight side by side, trade, duel, have a snowball fight, or become sweethearts an
 
 <h2><img src="docs/readme/h-seasons.png" width="286" alt="Four seasons"></h2>
 
-Days pass, seasons turn, and the world changes with them: blossom wind in spring, falling leaves in autumn, snow in winter. Each season has its own crops and fish.
+Days pass, seasons turn, and the world changes with them. Here's the same corner of town all year round. Each season has its own weather, crops and fish.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/meadow.png" alt="Blossom Meadow in spring, with pink trees, a pond and a slime"></td>
-    <td width="50%"><img src="docs/screenshots/winter.png" alt="The town plaza covered in snow on a winter evening"></td>
+    <td width="50%"><img src="docs/screenshots/spring.png" alt="Spring: green and blossom-pink trees beside a pink-roofed house, with blossom wind"><p align="center"><b>Spring</b>, blossom wind</p></td>
+    <td width="50%"><img src="docs/screenshots/summer.png" alt="Summer: deep green trees and long midday shadows beside the same house"><p align="center"><b>Summer</b>, long sunny days</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/autumn.png" alt="Autumn: orange and red trees beside the same house, with falling leaves"><p align="center"><b>Autumn</b>, falling leaves</p></td>
+    <td width="50%"><img src="docs/screenshots/winter.png" alt="Winter: snow-covered trees and ground around the same house in the evening"><p align="center"><b>Winter</b>, snow</p></td>
   </tr>
 </table>
 
