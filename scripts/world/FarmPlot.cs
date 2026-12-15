@@ -31,6 +31,9 @@ public partial class FarmPlot : Prop
             (new Vector3(-w / 2, 0.08f, 0), new Vector3(0.12f, 0.16f, d)), (new Vector3(w / 2, 0.08f, 0), new Vector3(0.12f, 0.16f, d)),
         })
             Toon.Add(g, new BoxMesh { Size = size }, wood, pos, false);
+        foreach (var x in new[] { -w / 2, w / 2 }) // round corner posts
+        foreach (var z in new[] { -d / 2, d / 2 })
+            Post(g, 0.09f, 0.22f, new Vector3(x, 0, z), wood.Darkened(0.1f));
         // the tiles themselves are drawn by Farm (they change color when watered)
         if (Engine.IsEditorHint())
             for (var i = 0; i < Count; i++)

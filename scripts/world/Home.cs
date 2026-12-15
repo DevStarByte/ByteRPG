@@ -124,18 +124,18 @@ public partial class Home : Node3D
         switch (item)
         {
             case "lamp":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.12f, Height = 1.1f, RadialSegments = 6 }, wood, Vector3.Up * 0.55f);
-                Toon.Add(n, new SphereMesh { Radius = 0.2f, Height = 0.4f, RadialSegments = 8, Rings = 4 }, Toon.Butter, Vector3.Up * 1.2f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.12f, Height = 1.1f, RadialSegments = 12 }, wood, Vector3.Up * 0.55f);
+                Toon.Add(n, new SphereMesh { Radius = 0.2f, Height = 0.4f, RadialSegments = 16, Rings = 8 }, Toon.Butter, Vector3.Up * 1.2f);
                 break;
             case "rug":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.9f, BottomRadius = 0.9f, Height = 0.03f, RadialSegments = 14 }, Toon.Pink, Vector3.Up * 0.07f, false);
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.035f, RadialSegments = 14 }, Toon.Cream, Vector3.Up * 0.08f, false);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.9f, BottomRadius = 0.9f, Height = 0.03f, RadialSegments = 28 }, Toon.Pink, Vector3.Up * 0.07f, false);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.035f, RadialSegments = 28 }, Toon.Cream, Vector3.Up * 0.08f, false);
                 break;
             case "planter":
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.3f, 0.35f, 0.5f) }, Toon.Ink.Lightened(0.3f), Vector3.Up * 0.18f);
                 foreach (var (x, z) in new[] { (0f, -0.1f), (0.08f, 0.1f), (-0.08f, 0.05f) })
-                    Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 6, Rings = 3 }, Toon.Grass.Darkened(0.2f), new Vector3(x, 0.45f, z));
-                Toon.Add(n, new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Toon.Pink, new Vector3(0, 0.6f, 0));
+                    Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 12, Rings = 6 }, Toon.Grass.Darkened(0.2f), new Vector3(x, 0.45f, z));
+                Toon.Add(n, new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 12, Rings = 6 }, Toon.Pink, new Vector3(0, 0.6f, 0));
                 break;
             case var b when b.StartsWith("bed_"):
                 Toon.Add(n, new BoxMesh { Size = new Vector3(1.3f, 0.35f, 2.1f) }, wood, Vector3.Up * 0.25f);
@@ -150,7 +150,7 @@ public partial class Home : Node3D
                     Toon.Add(n, new BoxMesh { Size = new Vector3(0.06f, 0.42f, 0.06f) }, wood, new Vector3(x, 0.21f, z));
                 break;
             case var cu when cu.StartsWith("cushion_"):
-                Toon.Add(n, new SphereMesh { Radius = 0.35f, Height = 0.3f, RadialSegments = 10, Rings = 4 }, ItemDef.Get(item)!.Color, Vector3.Up * 0.15f);
+                Toon.Add(n, new SphereMesh { Radius = 0.35f, Height = 0.3f, RadialSegments = 20, Rings = 8 }, ItemDef.Get(item)!.Color, Vector3.Up * 0.15f);
                 break;
             case "shelf":
                 Toon.Add(n, new BoxMesh { Size = new Vector3(1.2f, 1.6f, 0.4f) }, wood, Vector3.Up * 0.8f);
@@ -159,26 +159,26 @@ public partial class Home : Node3D
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.15f, 0.25f, 0.25f) }, Toon.Sky, new Vector3(-0.12f, 0.6f, 0.05f), false);
                 break;
             case "stool":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.25f, BottomRadius = 0.22f, Height = 0.45f, RadialSegments = 8 }, wood, Vector3.Up * 0.22f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.25f, BottomRadius = 0.22f, Height = 0.45f, RadialSegments = 16 }, wood, Vector3.Up * 0.22f);
                 break;
             case "crystal_lamp":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.25f, Height = 0.3f, RadialSegments = 8 }, new Color("#b8b0c8"), Vector3.Up * 0.15f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.25f, Height = 0.3f, RadialSegments = 16 }, new Color("#b8b0c8"), Vector3.Up * 0.15f);
                 Toon.Add(n, new PrismMesh { Size = new Vector3(0.3f, 0.6f, 0.3f) }, Toon.Lilac, Vector3.Up * 0.6f);
                 break;
             case "fruit_basket":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.35f, BottomRadius = 0.25f, Height = 0.25f, RadialSegments = 10 }, wood, Vector3.Up * 0.12f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.35f, BottomRadius = 0.25f, Height = 0.25f, RadialSegments = 20 }, wood, Vector3.Up * 0.12f);
                 foreach (var (x, z) in new[] { (-0.12f, 0f), (0.12f, 0.05f), (0f, -0.12f) })
-                    Toon.Add(n, new SphereMesh { Radius = 0.11f, Height = 0.22f, RadialSegments = 8, Rings = 4 }, new Color("#ff8a8a"), new Vector3(x, 0.3f, z));
+                    Toon.Add(n, new SphereMesh { Radius = 0.11f, Height = 0.22f, RadialSegments = 16, Rings = 8 }, new Color("#ff8a8a"), new Vector3(x, 0.3f, z));
                 break;
             case "flower_pot":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.15f, Height = 0.3f, RadialSegments = 8 }, new Color("#e0a07a"), Vector3.Up * 0.15f);
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.02f, Height = 0.4f, RadialSegments = 4 }, Toon.Grass.Darkened(0.2f), Vector3.Up * 0.5f, false);
-                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.2f, RadialSegments = 8, Rings = 4 }, Toon.Pink, Vector3.Up * 0.75f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.15f, Height = 0.3f, RadialSegments = 16 }, new Color("#e0a07a"), Vector3.Up * 0.15f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.02f, Height = 0.4f, RadialSegments = 8 }, Toon.Grass.Darkened(0.2f), Vector3.Up * 0.5f, false);
+                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.2f, RadialSegments = 16, Rings = 8 }, Toon.Pink, Vector3.Up * 0.75f);
                 break;
             case "picture":
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.8f, 0.6f, 0.06f) }, wood, Vector3.Up * 0.9f);
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.65f, 0.45f, 0.07f) }, Toon.Sky, Vector3.Up * 0.9f, false);
-                Toon.Add(n, new SphereMesh { Radius = 0.09f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Toon.Butter, new Vector3(0.15f, 1f, 0.04f), false);
+                Toon.Add(n, new SphereMesh { Radius = 0.09f, Height = 0.12f, RadialSegments = 12, Rings = 6 }, Toon.Butter, new Vector3(0.15f, 1f, 0.04f), false);
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.05f, 0.9f, 0.05f) }, wood.Darkened(0.2f), new Vector3(0, 0.45f, -0.15f)).Rotation = new Vector3(0.3f, 0, 0);
                 break;
             case "wool_blanket":
@@ -186,39 +186,39 @@ public partial class Home : Node3D
                 Toon.Add(n, new BoxMesh { Size = new Vector3(1.2f, 0.09f, 0.18f) }, Toon.Pink.Lightened(0.2f), new Vector3(0, 0.06f, 0.2f), false);
                 break;
             case "egg_basket":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.32f, BottomRadius = 0.24f, Height = 0.25f, RadialSegments = 10 }, wood, Vector3.Up * 0.12f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.32f, BottomRadius = 0.24f, Height = 0.25f, RadialSegments = 20 }, wood, Vector3.Up * 0.12f);
                 foreach (var (x, z, c) in new[] { (-0.1f, 0f, Toon.Mint), (0.12f, 0.05f, Toon.Pink), (0f, -0.12f, Toon.Butter) })
-                    Toon.Add(n, new SphereMesh { Radius = 0.09f, Height = 0.24f, RadialSegments = 8, Rings = 4 }, c, new Vector3(x, 0.32f, z));
+                    Toon.Add(n, new SphereMesh { Radius = 0.09f, Height = 0.24f, RadialSegments = 16, Rings = 8 }, c, new Vector3(x, 0.32f, z));
                 break;
             case "fish_trophy" or "blue_ribbon":
                 var gold = item == "fish_trophy" ? Toon.Butter : Toon.Sky;
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.4f, 0.15f, 0.3f) }, wood.Darkened(0.2f), Vector3.Up * 0.08f);
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.06f, Height = 0.35f, RadialSegments = 8 }, gold, Vector3.Up * 0.33f);
-                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 8, Rings = 4 }, gold.Lightened(0.2f), Vector3.Up * 0.6f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.06f, Height = 0.35f, RadialSegments = 16 }, gold, Vector3.Up * 0.33f);
+                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 16, Rings = 8 }, gold.Lightened(0.2f), Vector3.Up * 0.6f);
                 break;
             case "star_lantern":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.1f, Height = 1.2f, RadialSegments = 6 }, wood, Vector3.Up * 0.6f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.1f, Height = 1.2f, RadialSegments = 12 }, wood, Vector3.Up * 0.6f);
                 Toon.Add(n, new PrismMesh { Size = new Vector3(0.4f, 0.4f, 0.12f) }, Toon.Butter.Lightened(0.2f), Vector3.Up * 1.35f);
                 break;
             case "teapot":
-                Toon.Add(n, new SphereMesh { Radius = 0.22f, Height = 0.36f, RadialSegments = 10, Rings = 5 }, Toon.Mint.Lightened(0.1f), Vector3.Up * 0.2f);
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.05f, Height = 0.25f, RadialSegments = 6 }, Toon.Mint, new Vector3(0.25f, 0.25f, 0)).Rotation = new Vector3(0, 0, -0.8f);
-                Toon.Add(n, new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 6, Rings = 3 }, Toon.Pink, Vector3.Up * 0.4f);
+                Toon.Add(n, new SphereMesh { Radius = 0.22f, Height = 0.36f, RadialSegments = 20, Rings = 10 }, Toon.Mint.Lightened(0.1f), Vector3.Up * 0.2f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.05f, Height = 0.25f, RadialSegments = 12 }, Toon.Mint, new Vector3(0.25f, 0.25f, 0)).Rotation = new Vector3(0, 0, -0.8f);
+                Toon.Add(n, new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 12, Rings = 6 }, Toon.Pink, Vector3.Up * 0.4f);
                 break;
             case "music_box":
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.5f, 0.3f, 0.35f) }, Toon.Pink, Vector3.Up * 0.15f);
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.52f, 0.06f, 0.37f) }, Toon.Butter, Vector3.Up * 0.32f);
-                Toon.Add(n, new SphereMesh { Radius = 0.07f, Height = 0.14f, RadialSegments = 6, Rings = 3 }, Toon.Cream, Vector3.Up * 0.42f);
+                Toon.Add(n, new SphereMesh { Radius = 0.07f, Height = 0.14f, RadialSegments = 12, Rings = 6 }, Toon.Cream, Vector3.Up * 0.42f);
                 break;
             case "globe":
-                Toon.Add(n, new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.18f, Height = 0.2f, RadialSegments = 8 }, wood, Vector3.Up * 0.1f);
-                Toon.Add(n, new SphereMesh { Radius = 0.25f, Height = 0.5f, RadialSegments = 10, Rings = 6 }, Toon.Sky, Vector3.Up * 0.45f);
-                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.15f, RadialSegments = 6, Rings = 3 }, Toon.Mint, new Vector3(0.12f, 0.52f, 0.12f), false);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.18f, Height = 0.2f, RadialSegments = 16 }, wood, Vector3.Up * 0.1f);
+                Toon.Add(n, new SphereMesh { Radius = 0.25f, Height = 0.5f, RadialSegments = 20, Rings = 12 }, Toon.Sky, Vector3.Up * 0.45f);
+                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.15f, RadialSegments = 12, Rings = 6 }, Toon.Mint, new Vector3(0.12f, 0.52f, 0.12f), false);
                 break;
             case "slime_plush":
-                Toon.Add(n, new SphereMesh { Radius = 0.3f, Height = 0.4f, RadialSegments = 10, Rings = 5 }, Toon.Mint, Vector3.Up * 0.2f);
+                Toon.Add(n, new SphereMesh { Radius = 0.3f, Height = 0.4f, RadialSegments = 20, Rings = 10 }, Toon.Mint, Vector3.Up * 0.2f);
                 foreach (var x in new[] { -0.1f, 0.1f })
-                    Toon.Add(n, new SphereMesh { Radius = 0.035f, Height = 0.07f, RadialSegments = 6, Rings = 3 }, Toon.Ink, new Vector3(x, 0.26f, 0.27f), false);
+                    Toon.Add(n, new SphereMesh { Radius = 0.035f, Height = 0.07f, RadialSegments = 12, Rings = 6 }, Toon.Ink, new Vector3(x, 0.26f, 0.27f), false);
                 break;
             default: // table
                 Toon.Add(n, new BoxMesh { Size = new Vector3(1.1f, 0.08f, 0.7f) }, wood, Vector3.Up * 0.6f);

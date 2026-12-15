@@ -35,9 +35,12 @@ public partial class Portal : Prop
 
     protected override void Build(Node3D g)
     {
-        _ring = Toon.Add(g, new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1.05f, Rings = 16, RingSegments = 6 },
+        _ring = Toon.Add(g, new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1.05f, Rings = 32, RingSegments = 12 },
             Toon.Lilac, Vector3.Up * 1.1f);
         _ring.Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+        foreach (var x in new[] { -0.75f, 0.75f }) // two stones the ring rests on
+            Toon.Add(g, new SphereMesh { Radius = 0.3f, Height = 0.4f, RadialSegments = 12, Rings = 6 },
+                new Color("#c8bfd6"), new Vector3(x, 0.12f, 0));
         g.AddChild(new CpuParticles3D
         {
             Amount = 16, Lifetime = 1.6, Position = Vector3.Up * 0.3f,
@@ -55,7 +58,7 @@ public partial class Portal : Prop
         {
             Mesh = new CylinderMesh
             {
-                TopRadius = 0.86f, BottomRadius = 0.86f, Height = 0.02f, RadialSegments = 16,
+                TopRadius = 0.86f, BottomRadius = 0.86f, Height = 0.02f, RadialSegments = 32,
                 Material = new StandardMaterial3D
                 {
                     AlbedoColor = Toon.Sky with { A = 0.55f }, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,

@@ -32,11 +32,12 @@ public partial class HousePlot : Prop
         AddToGroup("house_plot");
         Toon.Add(g, new BoxMesh { Size = new Vector3(7, 0.04f, 7) }, Toon.Grass.Lightened(0.15f), Vector3.Up * 0.02f,
             false);
-        Toon.Add(g, new BoxMesh { Size = new Vector3(1.2f, 0.05f, 2.6f) }, Toon.Path, new Vector3(0, 0.03f, 3),
-            false); // little front path
+        for (var i = 0; i < 4; i++) // stepping stones up to the door
+            Toon.Add(g, new CylinderMesh { TopRadius = 0.32f, BottomRadius = 0.34f, Height = 0.06f, RadialSegments = 14 },
+                Toon.Path.Darkened(0.05f), new Vector3(i % 2 == 0 ? -0.12f : 0.12f, 0.04f, 2.0f + i * 0.65f));
         // mailbox / sign post
-        Toon.Add(g, new BoxMesh { Size = new Vector3(0.08f, 1, 0.08f) }, new Color("#c9a27e"),
-            new Vector3(-2.6f, 0.5f, 3.2f));
-        Toon.Add(g, new BoxMesh { Size = new Vector3(0.45f, 0.32f, 0.3f) }, Toon.Sky, new Vector3(-2.6f, 1.1f, 3.2f));
+        Post(g, 0.05f, 1, new Vector3(-2.6f, 0, 3.2f));
+        Toon.Add(g, new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.16f, Height = 0.45f, RadialSegments = 16 },
+            Toon.Sky, new Vector3(-2.6f, 1.12f, 3.2f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
     }
 }
