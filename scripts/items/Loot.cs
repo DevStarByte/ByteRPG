@@ -69,6 +69,7 @@ public partial class Loot : Node3D
         var bag = Bags.TryGetValue(id, out var b) ? b : Bags[id] = new();
         bag[item] = bag.GetValueOrDefault(item) + n;
         if (bag[item] <= 0) bag.Remove(item);
+        if (n > 0 && id == Multiplayer.GetUniqueId()) Audio.Play("pickup", -3);
         SendBag(id);
         if (n > 0) GD.Print($"picked up {item} by {id}");
     }
@@ -120,8 +121,10 @@ public partial class Loot : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void SetBag(string[] items, int[] counts)
     {
+        var old = Bags.GetValueOrDefault(Multiplayer.GetUniqueId());
         var bag = Bags[Multiplayer.GetUniqueId()] = new();
         for (var i = 0; i < items.Length; i++) bag[items[i]] = counts[i];
+        if (old != null && bag.Any(x => x.Value > old.GetValueOrDefault(x.Key))) Audio.Play("pickup", -3); // not on the first bag after joining
         Changed?.Invoke();
     }
 
@@ -137,6 +140,7 @@ public partial class Loot : Node3D
     void SetBuff(long id, float dmg, float speed, float secs)
     {
         Buffs[id] = (dmg, speed, Now + secs);
+        if (id == Multiplayer.GetUniqueId()) Audio.Play("eat");
         if (id == Multiplayer.GetUniqueId()) G.Chat.Add($"Yum! {(dmg > 0 ? $"+{dmg:P0} damage " : "")}{(speed > 0 ? $"+{speed:P0} speed " : "")}for {secs}s", Toon.Peach);
     }
 
@@ -159,8 +163,12 @@ public partial class Loot : Node3D
         if (!atStation || r.Needs.Any(n => Count(id, n.Key) < n.Value)) return;
         foreach (var (item, n) in r.Needs) AddItem(id, item, -n);
         AddItem(id, r.Output, 1);
+        RpcId(id, nameof(Crafted));
         GD.Print($"crafted {r.Output} by {id}");
     }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Crafted() => Audio.Play("craft");
 
     /// Local player clicked an item in the bag: equip it, unequip it, or eat it.
     public void RequestUse(string item) => RpcId(1, nameof(Use), item);

@@ -8,7 +8,7 @@ public static class Settings
 {
     const string Path = "user://settings.cfg";
     public static bool Fullscreen, VSync = true, Shadows = true, ShowFps, InvertCamera;
-    public static float RenderScale = 1, CameraSpeed = 1;
+    public static float RenderScale = 1, CameraSpeed = 1, MusicVolume = 0.7f, SfxVolume = 0.8f;
 
     public static void Load()
     {
@@ -22,6 +22,8 @@ public static class Settings
             ShowFps = (bool)c.GetValue("video", "show_fps", ShowFps);
             CameraSpeed = Mathf.Clamp((float)c.GetValue("controls", "camera_speed", CameraSpeed), 0.25f, 3);
             InvertCamera = (bool)c.GetValue("controls", "invert_camera", InvertCamera);
+            MusicVolume = Mathf.Clamp((float)c.GetValue("audio", "music", MusicVolume), 0, 1);
+            SfxVolume = Mathf.Clamp((float)c.GetValue("audio", "sfx", SfxVolume), 0, 1);
         }
     }
 
@@ -35,11 +37,14 @@ public static class Settings
         c.SetValue("video", "show_fps", ShowFps);
         c.SetValue("controls", "camera_speed", CameraSpeed);
         c.SetValue("controls", "invert_camera", InvertCamera);
+        c.SetValue("audio", "music", MusicVolume);
+        c.SetValue("audio", "sfx", SfxVolume);
         c.Save(Path);
     }
 
     public static void Apply(SceneTree tree)
     {
+        Audio.ApplyVolumes();
         if (DisplayServer.GetName() == "headless") return;
         DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
         DisplayServer.WindowSetVsyncMode(VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);

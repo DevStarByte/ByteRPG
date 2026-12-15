@@ -62,6 +62,7 @@ public partial class Arena : CanvasLayer
         foreach (var (id, t) in Teams) Mark(id, t);
         var mine = Teams.GetValueOrDefault(Multiplayer.GetUniqueId());
         G.Chat.Add($"Snowball fight! You're on team {TeamNames[mine]}. Throw with your attack button!", TeamColors[mine]);
+        Audio.Play("whistle");
         GD.Print("arena: start");
     }
 
@@ -122,6 +123,7 @@ public partial class Arena : CanvasLayer
         G.Chat.Add(msg, winner == -1 ? Toon.Butter : TeamColors[winner]);
         GD.Print($"arena: {msg}");
         foreach (var id in Teams.Keys) Mark(id, -1);
+        Audio.Play("fanfare");
         if (winner >= 0)
             foreach (var p in G.Players.GetChildren().OfType<Player>().Where(p => Teams.GetValueOrDefault(p.PeerId, -1) == winner))
                 Fx.Stars(G, p.GlobalPosition + Vector3.Up * 1.5f, Toon.Butter);

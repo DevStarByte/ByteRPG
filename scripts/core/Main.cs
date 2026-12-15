@@ -22,6 +22,7 @@ public partial class Main : Node3D
         Save.Enabled = !Has("--no-save");
         if (Save.LoadCharacter() is { } c) { Menu.LastName = c.Name; Menu.LastLook = Look.Unpack(c.Look); }
         Settings.Load();
+        AddChild(new Audio { Name = "Audio" });
         Settings.Apply(GetTree());
         AddChild(new FpsLabel());
         if (Has("--check-story"))
@@ -63,6 +64,7 @@ public partial class Main : Node3D
         _game?.QueueFree();
         _game = null;
         if (_backdrop == null) AddChild(_backdrop = new MenuBackdrop());
+        Audio.Music("menu");
         if (status == "" && !Has("--creator")) ShowTitle(); else ShowCreator(status); // errors go straight to the creator
     }
 

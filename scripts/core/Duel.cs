@@ -58,6 +58,7 @@ public partial class Duel : Node
         (_a, _b) = (a, b);
         if (a == 0) return;
         G.Chat.Add($"Duel: {G.Roster.GetValueOrDefault(a).Name} vs {G.Roster.GetValueOrDefault(b).Name}! Fight~", Toon.Peach);
+        Audio.Play("whistle");
         GD.Print("duel start");
     }
 

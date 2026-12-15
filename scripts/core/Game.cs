@@ -224,6 +224,7 @@ public partial class Game : Node3D
         }
         Story.CallDeferred(Story.MethodName.RefreshNpcs);
         Chat.Add($"~ {World.Level?.Title ?? path} ~", Toon.Lilac.Lightened(0.3f));
+        Audio.Play("portal");
     }
 
     /// Local player only: move instantly (doors, interiors) and snap the camera along.
@@ -270,7 +271,7 @@ public partial class Game : Node3D
         if (p == null) return;
         p.Chibi.Rotation = p.Chibi.Rotation with { X = down ? -Mathf.Pi / 2 : 0 }; // lie down / stand up
         p.Chibi.Position = down ? new Vector3(0, 0.3f, 0) : Vector3.Zero;
-        if (down) { Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Pink); Chat.Add($"{p.PlayerName} is down! Stand next to them and press F", Toon.Peach); }
+        if (down) { Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Pink); Audio.PlayAt(p.GlobalPosition, "down"); Chat.Add($"{p.PlayerName} is down! Stand next to them and press F", Toon.Peach); }
         GD.Print(down ? $"downed: {p.PlayerName}" : $"up: {p.PlayerName}");
     }
 
@@ -299,7 +300,7 @@ public partial class Game : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Reviving(long who, long target)
     {
-        if (Players.GetNodeOrNull<Player>(target.ToString()) is { } p) Fx.Ring(this, p.GlobalPosition, Toon.Mint, 1.5f);
+        if (Players.GetNodeOrNull<Player>(target.ToString()) is { } p) { Fx.Ring(this, p.GlobalPosition, Toon.Mint, 1.5f); Audio.PlayAt(p.GlobalPosition, "revive"); }
     }
 
     static readonly string[] EmoteText = { "hi~", "<3", "!!", "zzz" };
@@ -315,6 +316,7 @@ public partial class Game : Node3D
         if (n < 0 || n >= EmoteText.Length || Players.GetNodeOrNull<Player>(id.ToString()) is not { } p) return;
         p.Say(EmoteText[n]);
         p.Chibi.Bump();
+        Audio.PlayAt(p.GlobalPosition, "emote");
     }
 
     /// Host only.
@@ -354,6 +356,7 @@ public partial class Game : Node3D
             Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Butter);
             Fx.Number(this, p.GlobalPosition + Vector3.Up * 2f, "Level up!", Toon.Butter);
             Chat.Add($"{p.PlayerName} reached level {lv}!", Toon.Butter);
+            if (id == Multiplayer.GetUniqueId()) Audio.Play("levelup"); else Audio.PlayAt(p.GlobalPosition, "levelup", -6);
             GD.Print($"level up: {p.PlayerName} -> {lv}");
         }
         _hud.Refresh(this);
@@ -365,8 +368,8 @@ public partial class Game : Node3D
     {
         Hp[id] = hp;
         var p = Players.GetNodeOrNull<Player>(id.ToString());
-        if (p != null && change < 0) { p.Chibi.Bump(); Fx.Number(this, p.GlobalPosition + Vector3.Up * 1.6f, change.ToString(), new Color("#ff6f9f")); }
-        if (p != null && change > 0) Fx.Number(this, p.GlobalPosition + Vector3.Up * 1.6f, $"+{change}", Toon.Mint);
+        if (p != null && change < 0) { p.Chibi.Bump(); Audio.PlayAt(p.GlobalPosition, "hurt"); Fx.Number(this, p.GlobalPosition + Vector3.Up * 1.6f, change.ToString(), new Color("#ff6f9f")); }
+        if (p != null && change > 0) { Fx.Number(this, p.GlobalPosition + Vector3.Up * 1.6f, $"+{change}", Toon.Mint); Audio.PlayAt(p.GlobalPosition, "sparkle"); }
         _hud.Refresh(this);
     }
 

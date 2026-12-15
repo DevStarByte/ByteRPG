@@ -1,0 +1,380 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Godot;
+
+namespace ByteRPG;
+
+/// Music and sound effects. Everything is synthesized in code (soft bells, plucks, pads), so the game is never
+/// silent and needs no files. Drop `assets/audio/sfx/<name>.ogg` or `assets/audio/music/<song>.ogg` in to replace
+/// any of them; the names are the keys of Sfx and Songs below. Lives under Main; local only, no network cost.
+public partial class Audio : Node
+{
+    static Audio? _i;
+    const int Rate = 22050;
+    static readonly Dictionary<string, AudioStream?> Cache = new();
+    AudioStreamPlayer _music = null!;
+    string _song = "", _pending = "";
+    Task<byte[]>? _render;
+    Tween? _fade;
+    bool _silent;
+
+    public override void _Ready()
+    {
+        _i = this;
+        _silent = DisplayServer.GetName() == "headless"; // tests and dedicated runs: no sound, no synth work
+        Bus("Music");
+        Bus("Sfx");
+        ApplyVolumes();
+        _music = new AudioStreamPlayer { Bus = "Music" };
+        AddChild(_music);
+        GetTree().NodeAdded += OnNodeAdded;
+    }
+
+    public override void _ExitTree()
+    {
+        GetTree().NodeAdded -= OnNodeAdded;
+        if (_i == this) _i = null;
+    }
+
+    static void Bus(string name)
+    {
+        if (AudioServer.GetBusIndex(name) >= 0) return;
+        AudioServer.AddBus();
+        var i = AudioServer.BusCount - 1;
+        AudioServer.SetBusName(i, name);
+        AudioServer.SetBusSend(i, "Master");
+    }
+
+    /// Called at start and whenever the volume sliders move.
+    public static void ApplyVolumes()
+    {
+        foreach (var (name, v) in new[] { ("Music", Settings.MusicVolume), ("Sfx", Settings.SfxVolume) })
+        {
+            var i = AudioServer.GetBusIndex(name);
+            if (i < 0) continue;
+            AudioServer.SetBusMute(i, v <= 0.001f);
+            AudioServer.SetBusVolumeDb(i, Mathf.LinearToDb(Mathf.Max(v, 0.001f)));
+        }
+    }
+
+    /// Every button in every menu clicks softly.
+    void OnNodeAdded(Node n)
+    {
+        if (n is not BaseButton b || b.HasMeta("audio")) return;
+        b.SetMeta("audio", true);
+        b.Pressed += () => Play("click");
+    }
+
+    // ---------- sound effects ----------
+
+    /// A sound everyone at this computer hears equally (UI, your own events).
+    public static void Play(string name, float volumeDb = 0)
+    {
+        if (_i == null || _i._silent || Get(name) is not { } s) return;
+        var p = new AudioStreamPlayer { Stream = s, Bus = "Sfx", VolumeDb = volumeDb, PitchScale = (float)GD.RandRange(0.95, 1.05) };
+        _i.AddChild(p);
+        p.Play();
+        p.Finished += p.QueueFree;
+    }
+
+    /// A sound from a place in the world: quieter the further it is from the camera.
+    public static void PlayAt(Vector3 pos, string name, float volumeDb = 0)
+    {
+        if (_i == null || _i._silent || Get(name) is not { } s) return;
+        var p = new AudioStreamPlayer3D
+        {
+            Stream = s, Bus = "Sfx", VolumeDb = volumeDb, PitchScale = (float)GD.RandRange(0.94, 1.06),
+            UnitSize = 6, MaxDistance = 45, AttenuationFilterCutoffHz = 20500,
+        };
+        _i.AddChild(p);
+        p.GlobalPosition = pos;
+        p.Play();
+        p.Finished += p.QueueFree;
+    }
+
+    static AudioStream? Get(string name)
+    {
+        if (Cache.TryGetValue(name, out var s)) return s;
+        var file = $"res://assets/audio/sfx/{name}.ogg";
+        if (ResourceLoader.Exists(file)) s = GD.Load<AudioStream>(file);
+        else if (Sfx.TryGetValue(name, out var make)) s = Wav(make(), false);
+        else GD.PushWarning($"audio: no sound named {name}");
+        return Cache[name] = s;
+    }
+
+    // ---------- music ----------
+
+    /// Fades over to a song. Same song again: keeps playing. "" = silence.
+    public static void Music(string song)
+    {
+        if (_i == null || _i._silent || song == _i._song) return;
+        _i._song = song;
+        _i._pending = song;
+        _i._render = null;
+        if (song == "") { _i.FadeTo(null); return; }
+        var file = $"res://assets/audio/music/{song}.ogg";
+        if (ResourceLoader.Exists(file))
+        {
+            var ogg = GD.Load<AudioStream>(file);
+            if (ogg is AudioStreamOggVorbis o) o.Loop = true;
+            _i.FadeTo(ogg);
+            return;
+        }
+        if (Cache.TryGetValue("music:" + song, out var cached)) { _i.FadeTo(cached); return; }
+        var spec = Songs.GetValueOrDefault(song, Songs["town"]);
+        _i._render = Task.Run(() => Pcm(Compose(spec))); // a few tens of ms: keep it off the frame
+    }
+
+    /// Music for a level: its Music field, or else its file name (Town.tscn -> "town").
+    public static void MusicFor(Level? level, string path)
+    {
+        var song = level?.Music is { Length: > 0 } m ? m : path.GetFile().GetBaseName().ToLowerInvariant();
+        Music(LevelSongs.GetValueOrDefault(song, song));
+    }
+
+    static readonly Dictionary<string, string> LevelSongs = new() { ["lane"] = "home", ["snowfield"] = "arena" };
+
+    public override void _Process(double delta)
+    {
+        if (_render is not { IsCompleted: true } r) return;
+        _render = null;
+        if (r.IsFaulted) { GD.PushError($"audio: {r.Exception?.GetBaseException().Message}"); return; }
+        var s = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Data = r.Result };
+        s.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+        s.LoopEnd = r.Result.Length / 2;
+        Cache["music:" + _pending] = s;
+        FadeTo(s);
+    }
+
+    void FadeTo(AudioStream? next)
+    {
+        _fade?.Kill();
+        _fade = CreateTween();
+        if (_music.Playing) _fade.TweenProperty(_music, "volume_db", -40f, 0.8);
+        _fade.TweenCallback(Callable.From(() =>
+        {
+            _music.Stop();
+            _music.Stream = next;
+            if (next == null) return;
+            _music.VolumeDb = -40;
+            _music.Play();
+        }));
+        if (next != null) _fade.TweenProperty(_music, "volume_db", -6f, 1.5);
+    }
+
+    // ---------- synthesis ----------
+
+    enum Wave { Sine, Triangle, Bell, Pluck, Noise }
+
+    /// Adds one note into buf. Frequencies glide from f0 to f1; attack/release in seconds; exponential decay with `decay`.
+    static void Note(float[] buf, double at, double dur, double f0, double f1, Wave wave, float amp, double attack = 0.005, double decay = 0, double vibrato = 0)
+    {
+        var start = (int)(at * Rate);
+        var n = (int)(dur * Rate);
+        double phase = 0;
+        var rng = new Random(start ^ (int)f0);
+        float low = 0;
+        for (var i = 0; i < n && start + i < buf.Length; i++)
+        {
+            if (start + i < 0) continue;
+            var t = (double)i / Rate;
+            var k = (double)i / n;
+            var f = f0 + (f1 - f0) * k;
+            if (vibrato > 0) f *= 1 + 0.006 * Math.Sin(2 * Math.PI * vibrato * t);
+            phase += f / Rate;
+            var x = phase % 1;
+            double v = wave switch
+            {
+                Wave.Sine => Math.Sin(2 * Math.PI * x),
+                Wave.Triangle => 1 - 4 * Math.Abs(x - 0.5),
+                Wave.Bell => Math.Sin(2 * Math.PI * x) + 0.35 * Math.Sin(2 * Math.PI * phase * 2.01) * Math.Exp(-t * 9) + 0.15 * Math.Sin(2 * Math.PI * phase * 3.98) * Math.Exp(-t * 14),
+                Wave.Pluck => Math.Sin(2 * Math.PI * x) + 0.4 * Math.Sin(4 * Math.PI * x) * Math.Exp(-t * 18),
+                _ => low += (float)((rng.NextDouble() * 2 - 1 - low) * Math.Min(1, f / 4000)), // noise through a simple low-pass at ~f
+            };
+            var env = Math.Min(1, t / attack) * Math.Min(1, (dur - t) / Math.Min(0.04, dur * 0.3));
+            if (decay > 0) env *= Math.Exp(-t * decay);
+            buf[start + i] += (float)(v * env * amp);
+        }
+    }
+
+    static float[] Buf(double secs) => new float[(int)(secs * Rate)];
+    static double Hz(int midi) => 440 * Math.Pow(2, (midi - 69) / 12.0);
+
+    static float[] Arp(int[] notes, double step, float amp, double ring = 0.5)
+    {
+        var b = Buf(step * notes.Length + ring);
+        for (var i = 0; i < notes.Length; i++) Note(b, i * step, ring, Hz(notes[i]), Hz(notes[i]), Wave.Bell, amp, 0.004, 6);
+        return b;
+    }
+
+    static float[] Mix(params float[][] parts)
+    {
+        var len = 0;
+        foreach (var p in parts) len = Math.Max(len, p.Length);
+        var b = new float[len];
+        foreach (var p in parts) for (var i = 0; i < p.Length; i++) b[i] += p[i];
+        return b;
+    }
+
+    static float[] One(double secs, Action<float[]> fill) { var b = Buf(secs); fill(b); return b; }
+
+    /// Every built-in sound. Soft attacks, round tones, nothing harsh: cozy first.
+    static readonly Dictionary<string, Func<float[]>> Sfx = new()
+    {
+        ["click"] = () => One(0.05, b => Note(b, 0, 0.05, 1400, 1250, Wave.Sine, 0.25f, 0.002, 60)),
+        ["blip"] = () => One(0.06, b => Note(b, 0, 0.06, 740, 820, Wave.Triangle, 0.22f, 0.003, 40)),
+        ["chat"] = () => Mix(Arp(new[] { 81, 88 }, 0.06, 0.18f, 0.25)),
+        ["swing"] = () => One(0.18, b => Note(b, 0, 0.18, 900, 2600, Wave.Noise, 0.5f, 0.03, 14)),
+        ["zap"] = () => One(0.22, b => { Note(b, 0, 0.22, 1100, 520, Wave.Triangle, 0.25f, 0.004, 12); Note(b, 0.02, 0.15, 1650, 900, Wave.Sine, 0.12f, 0.004, 18); }),
+        ["bow"] = () => One(0.2, b => { Note(b, 0, 0.2, 330, 300, Wave.Pluck, 0.35f, 0.002, 20); Note(b, 0.01, 0.1, 3000, 1500, Wave.Noise, 0.25f, 0.005, 30); }),
+        ["throw"] = () => One(0.15, b => Note(b, 0, 0.15, 500, 2200, Wave.Noise, 0.45f, 0.02, 16)),
+        ["heal"] = () => Arp(new[] { 72, 76, 79, 84 }, 0.07, 0.22f, 0.6),
+        ["sparkle"] = () => Arp(new[] { 88, 91 }, 0.05, 0.14f, 0.35),
+        ["hit"] = () => One(0.16, b => { Note(b, 0, 0.14, 260, 120, Wave.Sine, 0.6f, 0.002, 18); Note(b, 0, 0.05, 2500, 1200, Wave.Noise, 0.3f, 0.001, 50); }),
+        ["pop"] = () => One(0.35, b => { Note(b, 0, 0.12, 380, 980, Wave.Sine, 0.45f, 0.003, 10); Note(b, 0.08, 0.27, Hz(96), Hz(96), Wave.Bell, 0.12f, 0.003, 10); }),
+        ["hurt"] = () => One(0.22, b => Note(b, 0, 0.22, 420, 230, Wave.Triangle, 0.35f, 0.005, 9)),
+        ["down"] = () => One(0.7, b => { Note(b, 0, 0.3, Hz(72), Hz(71), Wave.Bell, 0.25f, 0.005, 5); Note(b, 0.25, 0.45, Hz(67), Hz(64), Wave.Bell, 0.25f, 0.005, 4); }),
+        ["revive"] = () => Arp(new[] { 67, 72, 76, 79, 84 }, 0.09, 0.22f, 0.7),
+        ["levelup"] = () => Mix(Arp(new[] { 72, 76, 79, 84, 88 }, 0.08, 0.25f, 0.9), One(1.3, b => Note(b, 0.4, 0.9, Hz(60), Hz(60), Wave.Sine, 0.2f, 0.02, 3))),
+        ["fanfare"] = () => Mix(Arp(new[] { 67, 72, 76, 79, 76, 79, 84 }, 0.11, 0.25f, 1.0),
+            One(2.0, b => { foreach (var m in new[] { 60, 64, 67 }) Note(b, 0.66, 1.3, Hz(m), Hz(m), Wave.Triangle, 0.1f, 0.03, 2); })),
+        ["pickup"] = () => Arp(new[] { 88, 93 }, 0.06, 0.2f, 0.3),
+        ["craft"] = () => Mix(One(0.4, b => { Note(b, 0, 0.08, 1800, 900, Wave.Noise, 0.3f, 0.001, 30); Note(b, 0.12, 0.08, 1800, 900, Wave.Noise, 0.3f, 0.001, 30); }),
+            One(0.9, b => Note(b, 0.25, 0.65, Hz(84), Hz(84), Wave.Bell, 0.22f, 0.003, 5))),
+        ["eat"] = () => One(0.3, b => { Note(b, 0, 0.07, 1200, 600, Wave.Noise, 0.3f, 0.002, 30); Note(b, 0.13, 0.07, 1200, 600, Wave.Noise, 0.3f, 0.002, 30); Note(b, 0.2, 0.1, 600, 900, Wave.Sine, 0.18f, 0.005, 20); }),
+        ["splash"] = () => One(0.45, b => { Note(b, 0, 0.45, 1800, 500, Wave.Noise, 0.45f, 0.005, 8); Note(b, 0, 0.12, 300, 700, Wave.Sine, 0.25f, 0.004, 20); }),
+        ["bite"] = () => One(0.3, b => { Note(b, 0, 0.09, 900, 1500, Wave.Sine, 0.3f, 0.003, 15); Note(b, 0.12, 0.12, 900, 1500, Wave.Sine, 0.3f, 0.003, 15); }),
+        ["catch"] = () => Mix(One(0.4, b => Note(b, 0, 0.35, 1500, 400, Wave.Noise, 0.35f, 0.004, 10)), Arp(new[] { 79, 84, 88 }, 0.07, 0.22f, 0.5)),
+        ["gather"] = () => One(0.2, b => { Note(b, 0, 0.14, 180, 140, Wave.Pluck, 0.4f, 0.002, 22); Note(b, 0, 0.04, 2200, 1800, Wave.Noise, 0.25f, 0.001, 60); }),
+        ["portal"] = () => One(1.1, b => { Note(b, 0, 1.1, 220, 880, Wave.Sine, 0.22f, 0.25, 1.5, 6); Note(b, 0.1, 1.0, 330, 1320, Wave.Sine, 0.12f, 0.25, 1.5, 7); Note(b, 0.4, 0.7, Hz(96), Hz(96), Wave.Bell, 0.08f, 0.01, 5); }),
+        ["slam"] = () => One(0.6, b => { Note(b, 0, 0.5, 110, 45, Wave.Sine, 0.8f, 0.003, 6); Note(b, 0, 0.4, 700, 200, Wave.Noise, 0.45f, 0.003, 8); }),
+        ["emote"] = () => One(0.15, b => { Note(b, 0, 0.07, 600, 900, Wave.Triangle, 0.2f, 0.004, 25); Note(b, 0.07, 0.08, 900, 1200, Wave.Triangle, 0.2f, 0.004, 25); }),
+        ["whistle"] = () => One(0.6, b => { Note(b, 0, 0.18, 2100, 2100, Wave.Sine, 0.2f, 0.01, 0, 30); Note(b, 0.25, 0.35, 2100, 2100, Wave.Sine, 0.2f, 0.01, 0, 30); }),
+        ["sleep"] = () => Mix(Arp(new[] { 79, 76, 72, 67, 64 }, 0.28, 0.2f, 1.4)),
+        ["morning"] = () => Mix(Arp(new[] { 67, 71, 74, 79 }, 0.16, 0.18f, 0.9),
+            One(1.2, b => { Note(b, 0.75, 0.09, 2100, 2700, Wave.Sine, 0.08f, 0.005, 20); Note(b, 0.9, 0.09, 2200, 2800, Wave.Sine, 0.08f, 0.005, 20); })),
+        ["buy"] = () => Mix(One(0.1, b => Note(b, 0, 0.06, 3000, 2000, Wave.Noise, 0.25f, 0.001, 40)), Arp(new[] { 88, 93 }, 0.07, 0.22f, 0.45)),
+        ["drop"] = () => One(0.3, b => { Note(b, 0, 0.25, 210, 170, Wave.Pluck, 0.4f, 0.002, 14); Note(b, 0, 0.06, 1500, 800, Wave.Noise, 0.25f, 0.001, 40); }),
+        ["coins"] = () => Arp(new[] { 84, 88, 91, 96, 100 }, 0.05, 0.18f, 0.5),
+        ["gift"] = () => Mix(Arp(new[] { 76, 79, 84 }, 0.08, 0.22f, 0.6), One(0.9, b => Note(b, 0.3, 0.5, Hz(96), Hz(96), Wave.Bell, 0.08f, 0.003, 6))),
+        ["donate"] = () => Arp(new[] { 72, 79, 84, 88 }, 0.09, 0.2f, 0.7),
+        ["wedding"] = () => Mix(Arp(new[] { 79, 84, 88, 91, 88, 84, 91, 96 }, 0.13, 0.2f, 1.2)),
+        ["ending"] = () => Mix(Arp(new[] { 60, 67, 72, 76, 79, 84 }, 0.16, 0.22f, 1.6),
+            One(3.0, b => { foreach (var m in new[] { 48, 55, 64 }) Note(b, 0, 2.8, Hz(m), Hz(m), Wave.Triangle, 0.09f, 0.4, 1); })),
+    };
+
+    /// A looping song: tempo, key (MIDI root), a chord loop in scale degrees, the lead instrument, mood.
+    record SongSpec(int Seed, double Bpm, int Root, bool Minor, int[] Chords, Wave Lead, float Density, double Echo);
+
+    /// Every built-in song. Unknown names play "town". Add one here, or drop assets/audio/music/<name>.ogg.
+    static readonly Dictionary<string, SongSpec> Songs = new()
+    {
+        ["menu"] = new(11, 76, 65, false, new[] { 0, 5, 3, 4 }, Wave.Bell, 0.45f, 0.35),     // F major, music box
+        ["town"] = new(23, 92, 60, false, new[] { 0, 5, 3, 4 }, Wave.Pluck, 0.6f, 0.25),    // C major, marimba
+        ["home"] = new(31, 70, 58, false, new[] { 0, 3, 5, 4 }, Wave.Bell, 0.4f, 0.4),      // Bb major, lullaby
+        ["meadow"] = new(47, 104, 67, false, new[] { 0, 3, 0, 4 }, Wave.Sine, 0.65f, 0.25), // G major, flute
+        ["forest"] = new(53, 84, 62, true, new[] { 0, 5, 3, 6 }, Wave.Pluck, 0.5f, 0.35),   // D minor, harp
+        ["cave"] = new(61, 66, 64, true, new[] { 0, 5, 0, 6 }, Wave.Bell, 0.3f, 0.5),       // E minor, sparse drips
+        ["arena"] = new(79, 126, 62, false, new[] { 0, 4, 5, 3 }, Wave.Pluck, 0.75f, 0.2),  // D major, bouncy
+        ["farm"] = new(89, 96, 67, false, new[] { 0, 3, 4, 0 }, Wave.Pluck, 0.55f, 0.3),    // G major, sunny banjo-ish
+    };
+
+    static readonly int[] MajorScale = { 0, 2, 4, 5, 7, 9, 11 }, MinorScale = { 0, 2, 3, 5, 7, 8, 10 };
+
+    /// 16 bars (A A' B A) over a 4-chord loop: soft pad, bass on 1 and 3, a pentatonic-leaning melody,
+    /// and an echo whose tail wraps to the start so the loop has no seam.
+    static float[] Compose(SongSpec s)
+    {
+        var rng = new Random(s.Seed);
+        var beat = 60 / s.Bpm;
+        const int Bars = 16;
+        var len = (int)(Bars * 4 * beat * Rate);
+        var buf = new float[len + (int)(4 * beat * Rate)];
+        var scale = s.Minor ? MinorScale : MajorScale;
+        int Deg(int d) => s.Root + 12 * (int)Math.Floor(d / 7.0) + scale[((d % 7) + 7) % 7];
+
+        // a 4-bar phrase of melody degrees (null = rest), on an eighth-note grid
+        int?[] Phrase()
+        {
+            var p = new int?[32];
+            var d = 4 + rng.Next(3);
+            for (var i = 0; i < 32; i++)
+            {
+                var strong = i % 4 == 0;
+                if (!strong && rng.NextDouble() > s.Density) continue;
+                if (i % 8 == 7 && rng.NextDouble() < 0.6) continue; // breathe before the bar line
+                d += rng.Next(-2, 3);
+                d = Math.Clamp(d, 2, 11);
+                if (!s.Minor && (d % 7 == 3 || d % 7 == 6) && !strong) d += 1; // skip the 4th and 7th off the beat: pentatonic feel
+                p[i] = d;
+            }
+            p[31] = null;
+            p[28] = 7; // land on the octave
+            return p;
+        }
+        var a = Phrase();
+        var b = Phrase();
+        var a2 = (int?[])a.Clone();
+        for (var i = 16; i < 32; i++) a2[i] = a2[i] is { } x && rng.NextDouble() < 0.4 ? x + rng.Next(-1, 2) : a2[i];
+        a2[28] = 4;
+        var melody = new[] { a, a2, b, a };
+
+        for (var bar = 0; bar < Bars; bar++)
+        {
+            var t0 = bar * 4 * beat;
+            var chord = s.Chords[bar % s.Chords.Length];
+            // pad: the chord's three notes, slow attack, held the whole bar
+            foreach (var step in new[] { 0, 2, 4 })
+                Note(buf, t0, 4 * beat + 0.05, Hz(Deg(chord + step)), Hz(Deg(chord + step)), Wave.Triangle, 0.045f, 0.35, 0.3);
+            // bass: root on 1, fifth on 3
+            Note(buf, t0, beat * 1.8, Hz(Deg(chord) - 24), Hz(Deg(chord) - 24), Wave.Pluck, 0.22f, 0.01, 2.5);
+            Note(buf, t0 + 2 * beat, beat * 1.8, Hz(Deg(chord + 4) - 24), Hz(Deg(chord + 4) - 24), Wave.Pluck, 0.16f, 0.01, 2.5);
+            // melody
+            var phrase = melody[bar / 4];
+            for (var e = 0; e < 8; e++)
+            {
+                if (phrase[(bar % 4) * 8 + e] is not { } d) continue;
+                var at = t0 + e * beat / 2;
+                var f = Hz(Deg(d) + 12);
+                var dur = s.Lead == Wave.Sine ? beat * 0.9 : beat * 1.6;
+                Note(buf, at, dur, f, f, s.Lead, s.Lead == Wave.Sine ? 0.13f : 0.16f, s.Lead == Wave.Sine ? 0.03 : 0.004, s.Lead == Wave.Sine ? 1.5 : 4, s.Lead == Wave.Sine ? 5 : 0);
+            }
+            // a soft shaker on the off-beats keeps the faster songs moving
+            if (s.Bpm >= 90)
+                for (var e = 1; e < 8; e += 2) Note(buf, t0 + e * beat / 2, 0.05, 6000, 5000, Wave.Noise, 0.035f, 0.004, 40);
+        }
+
+        // echo: 3/4 of a beat, repeats fading by Echo each time
+        var delay = (int)(beat * 0.75 * Rate);
+        for (var i = delay; i < buf.Length; i++) buf[i] += buf[i - delay] * (float)s.Echo;
+        // wrap the tail past the loop end back onto the start
+        var loop = new float[len];
+        Array.Copy(buf, loop, len);
+        for (var i = len; i < buf.Length; i++) loop[i - len] += buf[i];
+        return loop;
+    }
+
+    /// float -> 16-bit PCM with a gentle limiter.
+    static byte[] Pcm(float[] buf)
+    {
+        var peak = 0f;
+        foreach (var v in buf) peak = Math.Max(peak, Math.Abs(v));
+        var gain = peak > 0.9f ? 0.9f / peak : 1f;
+        var data = new byte[buf.Length * 2];
+        for (var i = 0; i < buf.Length; i++)
+        {
+            var v = (short)Math.Clamp(buf[i] * gain * 32767, -32768, 32767);
+            data[2 * i] = (byte)v;
+            data[2 * i + 1] = (byte)(v >> 8);
+        }
+        return data;
+    }
+
+    static AudioStreamWav Wav(float[] buf, bool loop)
+    {
+        var s = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Data = Pcm(buf) };
+        if (loop) { s.LoopMode = AudioStreamWav.LoopModeEnum.Forward; s.LoopEnd = buf.Length; }
+        return s;
+    }
+}

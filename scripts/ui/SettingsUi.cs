@@ -17,7 +17,7 @@ public partial class SettingsUi : Control
         var dim = new ColorRect { Color = Toon.Ink with { A = 0.35f } };
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = new PanelContainer { Position = new Vector2(130, 20), Size = new Vector2(220, 230) };
+        var panel = new PanelContainer { Position = new Vector2(130, 5), Size = new Vector2(220, 260) };
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
         StickerTab.For(panel, "Settings", Ui.Bubblegum);
@@ -33,6 +33,8 @@ public partial class SettingsUi : Control
         Slider(col, "Camera speed", Settings.CameraSpeed, 0.25f, 3, 0.05f, v => Settings.CameraSpeed = v, v => $"{v:0.00}x");
         Toggle(col, "Invert camera", Settings.InvertCamera, v => Settings.InvertCamera = v);
         Toggle(col, "Show FPS", Settings.ShowFps, v => Settings.ShowFps = v);
+        Slider(col, "Music", Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v, v => $"{v:P0}");
+        Slider(col, "Sounds", Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v, v => $"{v:P0}");
 
         var row = new HBoxContainer();
         col.AddChild(row);

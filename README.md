@@ -24,7 +24,7 @@ See **[CONTROLS.md](CONTROLS.md)**: all keys and gamepad buttons, classes, fishi
 
     scenes/Main.tscn     game entry: menu, sessions
     levels/              one .tscn per level: Town → Meadow → Forest → Cave (boss)
-    scripts/core/        Main, Game (session + network), input, palette, effects
+    scripts/core/        Main, Game (session + network), input, palette, effects, audio
     scripts/player/      Player, Chibi model, Look, Pet, camera
     scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
     scripts/enemies/     slimes
@@ -33,7 +33,7 @@ See **[CONTROLS.md](CONTROLS.md)**: all keys and gamepad buttons, classes, fishi
     scripts/ui/          menu, HUD, chat
     shaders/             toon + outline shaders
     data/story/          story JSON
-    assets/              models, textures, audio (for artists)
+    assets/              models, textures, audio overrides (for artists, see assets/README.md)
     tests/               test scripts
 
 ## Editing levels

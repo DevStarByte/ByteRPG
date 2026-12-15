@@ -135,6 +135,7 @@ public partial class Marriage : CanvasLayer
     void Celebrate(long a, long b, string text, int bursts)
     {
         G.Chat.Add(text, Ui.Bubblegum);
+        Audio.Play(bursts > 1 ? "wedding" : "revive");
         GD.Print(text);
         foreach (var p in new[] { P(a), P(b) }.OfType<Player>())
         {

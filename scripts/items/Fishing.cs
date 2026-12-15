@@ -21,7 +21,7 @@ public partial class Fishing : Node
     public void Press()
     {
         if (Biting) RpcId(1, nameof(Reel));
-        else if (!Waiting) { Waiting = true; RpcId(1, nameof(Cast)); }
+        else if (!Waiting) { Waiting = true; Audio.Play("splash", -4); RpcId(1, nameof(Cast)); }
     }
 
     long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
@@ -43,6 +43,7 @@ public partial class Fishing : Node
     {
         Biting = true;
         if (P(Multiplayer.GetUniqueId()) is { } p) Fx.Number(G, p.GlobalPosition + Vector3.Up * 2, "!", Toon.Butter);
+        Audio.Play("bite");
         GetTree().CreateTimer(Window + 0.3).Timeout += () => { if (Biting) { Biting = Waiting = false; G.Chat.Add("It got away...", Toon.Ink.Lightened(0.5f)); } };
     }
 
@@ -64,6 +65,7 @@ public partial class Fishing : Node
         Waiting = Biting = false;
         if (item == "") return;
         G.Chat.Add($"You caught: {ItemDef.Get(item)?.Name}!", Toon.Sky);
+        Audio.Play("catch");
         GD.Print($"caught {item}");
     }
 }

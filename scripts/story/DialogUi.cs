@@ -87,6 +87,7 @@ public partial class DialogUi : CanvasLayer
     public void Show(string name, string text, string[] choices, bool canPick, string speakerName)
     {
         _canPick = canPick;
+        Audio.Play("blip");
         _nameTab.Text = name;
         _name.Text = canPick ? "" : $"{speakerName} is choosing...";
         _name.Visible = !canPick;
@@ -115,6 +116,7 @@ public partial class DialogUi : CanvasLayer
     {
         (_endTitle.Text, _endText.Text, _endCount.Text) = (title, text, count);
         _ending.Visible = true;
+        Audio.Play("ending");
     }
 
     public override void _UnhandledInput(InputEvent e)

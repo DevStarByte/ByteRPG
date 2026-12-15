@@ -29,6 +29,7 @@ public partial class World : Node3D
         Spawn = _scene.GetNodeOrNull<Node3D>("Spawn")?.GlobalPosition ?? Vector3.Zero;
         BossSpawn = _scene.GetNodeOrNull<Node3D>("BossSpawn")?.GlobalPosition;
         Settings.ApplyShadows(GetTree());
+        Audio.MusicFor(Level, path);
         GD.Print($"level: {path}");
     }
 }

@@ -224,20 +224,23 @@ public partial class Slimes : Node3D
     void HitFx(int id, Vector3 pos, int dmg, bool popped)
     {
         Fx.Number(this, pos + Vector3.Up * 0.9f, dmg.ToString(), Colors.White);
+        Audio.PlayAt(pos, "hit");
         if (_views.TryGetValue(id, out var v)) v.Hit();
         if (!popped) return;
         Fx.Stars(this, pos + Vector3.Up * 0.4f, Toon.Butter);
+        Audio.PlayAt(pos, "pop");
         if (_views.Remove(id, out var dead)) dead.QueueFree();
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void SlamFx(Vector3 pos) => Fx.Ring(this, pos, Toon.Pink, 4);
+    void SlamFx(Vector3 pos) { Fx.Ring(this, pos, Toon.Pink, 4); Audio.PlayAt(pos, "slam"); }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void BossDown(Vector3 pos)
     {
         for (var i = 0; i < 4; i++) Fx.Stars(this, pos + new Vector3(i - 1.5f, 1, 0), Toon.Butter);
         G.Chat.Add("The King Slime is defeated!", Toon.Butter);
+        Audio.Play("fanfare");
         GD.Print("boss defeated");
     }
 
@@ -247,7 +250,8 @@ public partial class Slimes : Node3D
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (p == null) return;
         p.Chibi.Swing();
-        if (G.Arena.InRound(id)) { Fx.Shot(this, from, to, Colors.White, 0.13f); return; }
+        if (G.Arena.InRound(id)) { Fx.Shot(this, from, to, Colors.White, 0.13f); Audio.PlayAt(from, "throw"); return; }
+        Audio.PlayAt(from, p.Look.Class switch { 1 => "zap", 2 => "bow", 3 => "heal", _ => "swing" });
         switch (p.Look.Class)
         {
             case 1: Fx.Shot(this, from, to, Toon.Lilac.Darkened(0.1f), 0.14f); break;

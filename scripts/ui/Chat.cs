@@ -58,6 +58,7 @@ public partial class Chat : CanvasLayer
         var name = game.Roster.TryGetValue(id, out var r) ? r.Name : "?";
         Add($"{name}: {text}", game.Roster.TryGetValue(id, out var rr) ? rr.Look.BodyColor : Colors.White);
         game.Players.GetNodeOrNull<Player>(id.ToString())?.Say(text);
+        if (id != Multiplayer.GetUniqueId()) Audio.Play("chat", -4);
         GD.Print($"chat {name}: {text}");
     }
 

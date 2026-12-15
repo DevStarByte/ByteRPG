@@ -68,6 +68,7 @@ public partial class Gathering : Node
         var at = GetNodeOrNull<Node3D>(path)?.GlobalPosition ?? Vector3.Zero;
         if (item == "") { Fx.Number(G, at + Vector3.Up * 2, "...", Toon.Ink.Lightened(0.4f)); return; }
         Fx.Number(G, at + Vector3.Up * 2, $"+{ItemDef.Get(item)?.Name}", Toon.Butter);
+        Audio.PlayAt(at, "gather");
         GD.Print($"gathered {item}");
     }
 }
