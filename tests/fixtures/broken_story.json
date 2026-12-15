@@ -1,14 +1,72 @@
 {
-  "endings": [ { "id": "good", "title": "Good", "text": "." }, { "id": "lost", "title": "Lost", "text": "." } ],
-  "trackers": [ { "if": ["typo_var"], "text": "{goo}" } ],
+  "endings": [
+    {
+      "id": "good",
+      "title": "Good",
+      "text": "."
+    },
+    {
+      "id": "lost",
+      "title": "Lost",
+      "text": "."
+    }
+  ],
+  "trackers": [
+    {
+      "if": [
+        "typo_var"
+      ],
+      "text": "{goo}"
+    }
+  ],
   "onPop": [],
   "npcs": [
     {
-      "id": "bob", "name": "Bob", "look": [0, 0, 0, 0], "pos": [0, 0],
-      "entry": [ { "goto": "start" } ],
+      "id": "bob",
+      "name": "Bob",
+      "look": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pos": [
+        0,
+        0
+      ],
+      "entry": [
+        {
+          "goto": "start"
+        }
+      ],
       "nodes": {
-        "start": { "text": "Hi", "choices": [ { "text": "Go", "goto": "nowhere" }, { "text": "Win", "ending": "good", "set": { "goo": 1 } } ] },
-        "hidden": { "text": "Never shown", "choices": [ { "text": "a", "if": ["goo"] } ] }
+        "start": {
+          "text": "Hi",
+          "choices": [
+            {
+              "text": "Go",
+              "goto": "nowhere"
+            },
+            {
+              "text": "Win",
+              "ending": "good",
+              "set": {
+                "goo": 1
+              }
+            }
+          ]
+        },
+        "hidden": {
+          "text": "Never shown",
+          "choices": [
+            {
+              "text": "a",
+              "if": [
+                "goo"
+              ]
+            }
+          ]
+        }
       }
     }
   ]

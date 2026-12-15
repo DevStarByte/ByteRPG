@@ -8,9 +8,14 @@ public static class Settings
 {
     const string Path = "user://settings.cfg";
     public static bool Fullscreen, VSync = true, Shadows = true, ShowFps, InvertCamera;
+
     /// "" = the system language; otherwise a code from L.Languages.
     public static string Language = "";
-    public static float RenderScale = 1, CameraSpeed = 1, MusicVolume = 0.7f, SfxVolume = 0.8f;
+
+    public static float RenderScale = 1;
+    public static float CameraSpeed = 1;
+    public static float MusicVolume = 0.7f;
+    public static float SfxVolume = 0.8f;
 
     public static void Load()
     {

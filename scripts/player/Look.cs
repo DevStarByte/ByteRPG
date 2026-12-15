@@ -4,7 +4,17 @@ namespace ByteRPG;
 
 /// A character's appearance and class, sent over the network as Size ints.
 /// Eyes, Marks and Accessory came later: older saves and story NPCs that leave them out get the defaults.
-public record struct Look(int Species, int Color, int Hat, int Class, int Outfit = 0, int OutfitColor = 4, int Pet = 0, int Eyes = 0, int Marks = 0, int Accessory = 0)
+public record struct Look(
+    int Species,
+    int Color,
+    int Hat,
+    int Class,
+    int Outfit = 0,
+    int OutfitColor = 4,
+    int Pet = 0,
+    int Eyes = 0,
+    int Marks = 0,
+    int Accessory = 0)
 {
     public const int Size = 10;
     public static string[] SpeciesNames => L.T("Look_Species").Split('|');

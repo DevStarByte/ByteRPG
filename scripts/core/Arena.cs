@@ -35,7 +35,9 @@ public partial class Arena : CanvasLayer
     }
 
     public static Node3D? SignNear(SceneTree tree, Vector3 at) =>
-        tree.GetNodesInGroup("arena_sign").OfType<Node3D>().FirstOrDefault(s => s.IsInsideTree() && s.GlobalPosition.DistanceTo(at) < ArenaSign.Range);
+        tree.GetNodesInGroup("arena_sign").OfType<Node3D>().FirstOrDefault(s =>
+            s.IsInsideTree() && s.GlobalPosition.DistanceTo(at) < ArenaSign.Range
+        );
 
     public void RequestStart() => RpcId(1, nameof(StartReq));
 
@@ -46,7 +48,12 @@ public partial class Arena : CanvasLayer
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
         var ids = G.Roster.Keys.ToArray(); // the whole party plays (everyone travels together)
-        if (ids.Length < 2) { RpcId(id, nameof(Say), L.Msg("Arena_NeedTwo")); return; }
+        if (ids.Length < 2)
+        {
+            RpcId(id, nameof(Say), L.Msg("Arena_NeedTwo"));
+            return;
+        }
+
         var shuffled = ids.OrderBy(_ => GD.Randi()).ToArray();
         Rpc(nameof(Begin), shuffled, shuffled.Select((_, i) => i % 2).ToArray());
         _endsAt = Now + Length;
@@ -111,15 +118,22 @@ public partial class Arena : CanvasLayer
         foreach (var (id, t) in Teams.Where(x => G.Roster.ContainsKey(x.Key)))
         {
             if (winner == -1) G.Loot.AddItem(id, "berry", 1);
-            else if (t == winner) { G.Loot.AddItem(id, "berry", 3); G.Loot.AddItem(id, "goo", 2); }
+            else if (t == winner)
+            {
+                G.Loot.AddItem(id, "berry", 3);
+                G.Loot.AddItem(id, "goo", 2);
+            }
         }
+
         Rpc(nameof(End), winner, _score[0], _score[1]);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void End(int winner, int pink, int blue)
     {
-        var msg = winner == -1 ? L.T("Arena_Draw", pink, blue) : L.T("Arena_Win", TeamNames[winner], Mathf.Max(pink, blue), Mathf.Min(pink, blue));
+        var msg = winner == -1
+            ? L.T("Arena_Draw", pink, blue)
+            : L.T("Arena_Win", TeamNames[winner], Mathf.Max(pink, blue), Mathf.Min(pink, blue));
         G.Chat.Add(msg, winner == -1 ? Toon.Butter : TeamColors[winner]);
         GD.Print($"arena: {msg}");
         foreach (var id in Teams.Keys) Mark(id, -1);
@@ -138,8 +152,20 @@ public partial class Arena : CanvasLayer
         if (team < 0) return;
         var m = new MeshInstance3D
         {
-            Name = "TeamMark", Position = Vector3.Up * 2.35f,
-            Mesh = new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 8, Rings = 4, Material = new StandardMaterial3D { AlbedoColor = TeamColors[team], ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } },
+            Name = "TeamMark",
+            Position = Vector3.Up * 2.35f,
+            Mesh = new SphereMesh
+            {
+                Radius = 0.12f,
+                Height = 0.24f,
+                RadialSegments = 8,
+                Rings = 4,
+                Material = new StandardMaterial3D
+                { 
+                    AlbedoColor = TeamColors[team],
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+                }
+            },
         };
         p.AddChild(m);
     }
@@ -148,5 +174,8 @@ public partial class Arena : CanvasLayer
     void Say(string text) => G.Chat.Add(text, Toon.Ink.Lightened(0.5f));
 
     /// Host: someone left; their team just plays on without them.
-    public void PeerLeft(long id) { if (Teams.Remove(id) && Teams.Count < 2 && Multiplayer.IsServer()) Finish(); }
+    public void PeerLeft(long id)
+    {
+        if (Teams.Remove(id) && Teams.Count < 2 && Multiplayer.IsServer()) Finish();
+    }
 }

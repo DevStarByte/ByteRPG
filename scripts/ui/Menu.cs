@@ -51,7 +51,8 @@ public partial class Menu : Control
             box.AddChild(status);
         }
 
-        _name = new LineEdit { PlaceholderText = L.T("Menu_NamePlaceholder"), MaxLength = Game.MaxName, Text = LastName };
+        _name = new LineEdit
+            { PlaceholderText = L.T("Menu_NamePlaceholder"), MaxLength = Game.MaxName, Text = LastName };
         box.AddChild(_name);
         _pets = Pets.Owned(_save);
 
@@ -61,9 +62,19 @@ public partial class Menu : Control
         box.AddChild(tabs);
         var bodyPage = new VBoxContainer();
         var clothesPage = new VBoxContainer { Visible = false };
-        foreach (var page in new[] { bodyPage, clothesPage }) { page.AddThemeConstantOverride("separation", 2); box.AddChild(page); }
-        var bodyTab = new Button { Text = L.T("Menu_TabBody"), ToggleMode = true, ButtonPressed = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var clothesTab = new Button { Text = L.T("Menu_TabClothes"), ToggleMode = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var page in new[] { bodyPage, clothesPage })
+        {
+            page.AddThemeConstantOverride("separation", 2);
+            box.AddChild(page);
+        }
+
+        var bodyTab = new Button
+        {
+            Text = L.T("Menu_TabBody"), ToggleMode = true, ButtonPressed = true,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill
+        };
+        var clothesTab = new Button
+            { Text = L.T("Menu_TabClothes"), ToggleMode = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var group = new ButtonGroup();
         bodyTab.ButtonGroup = clothesTab.ButtonGroup = group;
         bodyTab.Pressed += () => (bodyPage.Visible, clothesPage.Visible) = (true, false);
@@ -71,7 +82,8 @@ public partial class Menu : Control
         tabs.AddChild(bodyTab);
         tabs.AddChild(clothesTab);
 
-        bodyPage.AddChild(Cycler(L.T("Menu_Look"), Look.SpeciesNames, () => _look.Species, v => _look = _look with { Species = v }));
+        bodyPage.AddChild(Cycler(L.T("Menu_Look"), Look.SpeciesNames, () => _look.Species,
+            v => _look = _look with { Species = v }));
         var colors = new HBoxContainer();
         colors.AddThemeConstantOverride("separation", 4);
         bodyPage.AddChild(colors);
@@ -79,13 +91,22 @@ public partial class Menu : Control
         {
             var idx = i;
             var b = _swatches[i] = new Button { CustomMinimumSize = new Vector2(19, 14) };
-            b.Pressed += () => { _look = _look with { Color = idx }; Changed(); };
+            b.Pressed += () =>
+            {
+                _look = _look with { Color = idx };
+                Changed();
+            };
             colors.AddChild(b);
         }
-        bodyPage.AddChild(Cycler(L.T("Menu_Eyes"), Look.EyeNames, () => _look.Eyes, v => _look = _look with { Eyes = v }));
-        bodyPage.AddChild(Cycler(L.T("Menu_Face"), Look.MarkNames, () => _look.Marks, v => _look = _look with { Marks = v }));
-        clothesPage.AddChild(Cycler(L.T("Menu_Hat"), Look.HatNames, () => _look.Hat, v => _look = _look with { Hat = v }));
-        clothesPage.AddChild(Cycler(L.T("Menu_Outfit"), Look.OutfitNames, () => _look.Outfit, v => _look = _look with { Outfit = v }));
+
+        bodyPage.AddChild(Cycler(L.T("Menu_Eyes"), Look.EyeNames, () => _look.Eyes,
+            v => _look = _look with { Eyes = v }));
+        bodyPage.AddChild(Cycler(L.T("Menu_Face"), Look.MarkNames, () => _look.Marks,
+            v => _look = _look with { Marks = v }));
+        clothesPage.AddChild(Cycler(L.T("Menu_Hat"), Look.HatNames, () => _look.Hat,
+            v => _look = _look with { Hat = v }));
+        clothesPage.AddChild(Cycler(L.T("Menu_Outfit"), Look.OutfitNames, () => _look.Outfit,
+            v => _look = _look with { Outfit = v }));
         var outfitColors = new HBoxContainer();
         outfitColors.AddThemeConstantOverride("separation", 4);
         clothesPage.AddChild(outfitColors);
@@ -93,17 +114,27 @@ public partial class Menu : Control
         {
             var idx = i;
             var b = _outfitSwatches[i] = new Button { CustomMinimumSize = new Vector2(19, 9) };
-            b.Pressed += () => { _look = _look with { OutfitColor = idx }; Changed(); };
+            b.Pressed += () =>
+            {
+                _look = _look with { OutfitColor = idx };
+                Changed();
+            };
             outfitColors.AddChild(b);
         }
-        clothesPage.AddChild(Cycler(L.T("Menu_Extra"), Look.AccessoryNames, () => _look.Accessory, v => _look = _look with { Accessory = v }));
+
+        clothesPage.AddChild(Cycler(L.T("Menu_Extra"), Look.AccessoryNames, () => _look.Accessory,
+            v => _look = _look with { Accessory = v }));
         // not-yet-befriended pets show as ??? with how to befriend them below the preview
         var petNames = Pet.Names.Select((n, i) => Locked(i) ? "? ? ?" : n).ToArray();
         clothesPage.AddChild(Cycler(L.T("Menu_Pet"), petNames, () => _look.Pet, v => _look = _look with { Pet = v }));
         var classNames = Array.ConvertAll(ClassDef.All, c => c.Name);
         box.AddChild(Cycler(L.T("Menu_Class"), classNames, () => _look.Class, v => _look = _look with { Class = v }));
         // class blurb sits under the preview so the left column fits in 270px
-        _classDesc = new Label { Position = new Vector2(250, 230), Size = new Vector2(220, 34), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
+        _classDesc = new Label
+        {
+            Position = new Vector2(250, 230), Size = new Vector2(220, 34),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center
+        };
         _classDesc.AddThemeColorOverride("font_color", Toon.Ink);
         _classDesc.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Paper with { A = 0.94f }, 10, 3, 8, 3));
         AddChild(_classDesc);
@@ -128,18 +159,29 @@ public partial class Menu : Control
         var s = Mathf.Max(1f, DisplayServer.WindowGetSize().Y / 270f);
         var holder = new SubViewportContainer { Position = new Vector2(240, 0), Scale = Vector2.One / s };
         AddChild(holder);
-        var vp = new SubViewport { OwnWorld3D = true, TransparentBg = true, Size = (Vector2I)(new Vector2(240, 270) * s), Msaa3D = Viewport.Msaa.Msaa2X };
+        var vp = new SubViewport
+        {
+            OwnWorld3D = true, TransparentBg = true, Size = (Vector2I)(new Vector2(240, 270) * s),
+            Msaa3D = Viewport.Msaa.Msaa2X
+        };
         holder.AddChild(vp);
         _stage = new Node3D();
         vp.AddChild(_stage);
-        var env = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("#b9a8e0"), AmbientLightEnergy = 0.55f };
+        var env = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.ClearColor,
+            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("#b9a8e0"),
+            AmbientLightEnergy = 0.55f
+        };
         var cam = new Camera3D { Position = new Vector3(0, 1.2f, 3.9f), Fov = 40, Environment = env };
         vp.AddChild(cam);
         cam.LookAt(new Vector3(0, 0.75f, 0));
         var sun = new DirectionalLight3D { LightColor = new Color("#fff4e0"), LightEnergy = 1.1f };
         vp.AddChild(sun);
         sun.RotationDegrees = new Vector3(-40, -30, 0);
-        Toon.Add(vp.GetChild<Node3D>(0), new CylinderMesh { TopRadius = 0.8f, BottomRadius = 0.8f, Height = 0.08f, RadialSegments = 14 }, Toon.Grass, new Vector3(0, -0.04f, 0), false);
+        Toon.Add(vp.GetChild<Node3D>(0),
+            new CylinderMesh { TopRadius = 0.8f, BottomRadius = 0.8f, Height = 0.08f, RadialSegments = 14 }, Toon.Grass,
+            new Vector3(0, -0.04f, 0), false);
     }
 
     public override void _Process(double delta) => _stage.RotateY((float)delta * 0.6f);
@@ -150,9 +192,16 @@ public partial class Menu : Control
         var name = new Label { Text = label, CustomMinimumSize = new Vector2(44, 0) };
         name.AddThemeColorOverride("font_color", Toon.Ink);
         row.AddChild(name);
-        var value = new Label { HorizontalAlignment = HorizontalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var value = new Label
+            { HorizontalAlignment = HorizontalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         value.AddThemeColorOverride("font_color", Toon.Ink);
-        void Step(int d) { set((get() + d + options.Length) % options.Length); Changed(); }
+
+        void Step(int d)
+        {
+            set((get() + d + options.Length) % options.Length);
+            Changed();
+        }
+
         row.AddChild(Btn("<", () => Step(-1), false));
         row.AddChild(value);
         row.AddChild(Btn(">", () => Step(1), false));
@@ -165,10 +214,13 @@ public partial class Menu : Control
     void Changed()
     {
         Refresh?.Invoke();
-        _classDesc.Text = Locked(_look.Pet) ? Pets.Hint(_look.Pet, _save?.Stats ?? new()) : L.T("Menu_ClassDesc", _look.ClassDef.Desc, _look.ClassDef.MaxHp);
+        _classDesc.Text = Locked(_look.Pet)
+            ? Pets.Hint(_look.Pet, _save?.Stats ?? new())
+            : L.T("Menu_ClassDesc", _look.ClassDef.Desc, _look.ClassDef.MaxHp);
         Swatches(_swatches, _look.Color, c => c);
         Swatches(_outfitSwatches, _look.OutfitColor, c => c.Darkened(0.15f));
-        _outfitSwatches[0].GetParent<Control>().Visible = _look.Outfit != 0 || _look.Hat is 5 or 7 or 8 || _look.Accessory == 4;
+        _outfitSwatches[0].GetParent<Control>().Visible =
+            _look.Outfit != 0 || _look.Hat is 5 or 7 or 8 || _look.Accessory == 4;
         _preview?.QueueFree();
         _preview = new Chibi(_look) { RotationDegrees = new Vector3(0, 180, 0) };
         _stage.AddChild(_preview);
@@ -188,7 +240,8 @@ public partial class Menu : Control
             var sb = new StyleBoxFlat { BgColor = tint(Toon.PlayerColors[j]), BorderColor = Toon.Ink };
             sb.SetBorderWidthAll(j == selected ? 2 : 0);
             sb.SetCornerRadiusAll(3);
-            foreach (var s in new[] { "normal", "hover", "pressed", "focus" }) buttons[j].AddThemeStyleboxOverride(s, sb);
+            foreach (var s in new[] { "normal", "hover", "pressed", "focus" })
+                buttons[j].AddThemeStyleboxOverride(s, sb);
         }
     }
 

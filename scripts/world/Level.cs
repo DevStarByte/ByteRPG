@@ -8,10 +8,13 @@ namespace ByteRPG;
 public partial class Level : Node3D
 {
     [Export] public string Title = "";
-    [Export(PropertyHint.Range, "0.5,5,0.1")] public float Difficulty = 1;  // slime HP, damage and XP multiplier
+
+    [Export(PropertyHint.Range, "0.5,5,0.1")]
+    public float Difficulty = 1; // slime HP, damage and XP multiplier
+
     [Export(PropertyHint.Range, "0,30,1")] public int SlimeCount = 10;
-    [Export] public bool Indoor;                                             // no day/night or weather
-    [Export] public string Music = "";                                       // song name (see Audio); empty = from the file name
+    [Export] public bool Indoor; // no day/night or weather
+    [Export] public string Music = ""; // song name (see Audio); empty = from the file name
 
     public override void _Ready()
     {

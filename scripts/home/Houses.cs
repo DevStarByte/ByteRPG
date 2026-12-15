@@ -5,7 +5,15 @@ using Godot;
 namespace ByteRPG;
 
 /// How a player's house looks. Colors are indices into Toon.PlayerColors; Round = round windows.
-public record HouseStyle(string Owner, int Wall, int Roof, int Door, bool Round, string Wallpaper = "", string Floor = "", int Tier = 0);
+public record HouseStyle(
+    string Owner,
+    int Wall,
+    int Roof,
+    int Door,
+    bool Round,
+    string Wallpaper = "",
+    string Floor = "",
+    int Tier = 0);
 
 /// One walkable room of a house: the main room, or the upstairs room (tier 2).
 public record Area(int Plot, Vector3 Center, float W, float D, bool Upstairs);
@@ -21,54 +29,86 @@ public partial class Houses : Node3D
 
     /// Each house's room sits far outside the level (diorama: no front wall, camera looks in from +Z).
     public static Vector3 RoomOrigin(int plot) => new(120 + plot % 4 * 16, 0, 120 + plot / 4 * 14);
+
     public static Vector3 UpOrigin(int plot) => RoomOrigin(plot) + new Vector3(0, 0, 60);
+
     /// Tier 0: 8x6 room. Tier 1: 12x8. Tier 2: 12x8 plus an 8x6 upstairs room.
     public static (float W, float D) MainSize(int tier) => tier >= 1 ? (12f, 8f) : (RoomW, RoomD);
+
     public static readonly (string Label, Dictionary<string, int> Cost)[] Expansions =
     {
         ("House_ExpandRoom", new() { ["wood"] = 10, ["stone"] = 6 }),
         ("House_ExpandFloor", new() { ["wood"] = 15, ["stone"] = 10, ["crystal"] = 2 }),
     };
+
     int Tier(int plot) => Styles.TryGetValue(plot, out var s) ? s.Tier : 0;
     public Vector3 RoomEntry(int plot) => RoomOrigin(plot) + new Vector3(0, 0, MainSize(Tier(plot)).D / 2 - 1.2f);
-    Vector3 StairsUp(int plot) { var (w, d) = MainSize(Tier(plot)); return RoomOrigin(plot) + new Vector3(w / 2 - 1.3f, 0, -d / 2 + 1.3f); }
+
+    Vector3 StairsUp(int plot)
+    {
+        var (w, d) = MainSize(Tier(plot));
+        return RoomOrigin(plot) + new Vector3(w / 2 - 1.3f, 0, -d / 2 + 1.3f);
+    }
+
     static Vector3 StairsDown(int plot) => UpOrigin(plot) + new Vector3(RoomW / 2 - 1.3f, 0, RoomD / 2 - 1.3f);
 
     public IEnumerable<Area> Areas => Styles.Where(s => _rooms.ContainsKey(s.Key)).SelectMany(s =>
     {
         var (w, d) = MainSize(s.Value.Tier);
         var main = new Area(s.Key, RoomOrigin(s.Key), w, d, false);
-        return s.Value.Tier >= 2 ? new[] { main, new Area(s.Key, UpOrigin(s.Key), RoomW, RoomD, true) } : new[] { main };
+        return s.Value.Tier >= 2
+            ? new[] { main, new Area(s.Key, UpOrigin(s.Key), RoomW, RoomD, true) }
+            : new[] { main };
     });
-    public Area? AreaAt(Vector3 at) => Areas.FirstOrDefault(a => Mathf.Abs(at.X - a.Center.X) < a.W / 2 + 1 && Mathf.Abs(at.Z - a.Center.Z) < a.D / 2 + 1);
+
+    public Area? AreaAt(Vector3 at) => Areas.FirstOrDefault(a =>
+        Mathf.Abs(at.X - a.Center.X) < a.W / 2 + 1 && Mathf.Abs(at.Z - a.Center.Z) < a.D / 2 + 1);
 
     /// Stairs next to the position: (plot, true) = going up, (plot, false) = going down.
-    public (int Plot, bool Up)? StairsNear(Vector3 at) => Styles.Where(s => s.Value.Tier >= 2 && _rooms.ContainsKey(s.Key))
-        .Select(s => StairsUp(s.Key).DistanceTo(at) < DoorRange ? (s.Key, true) : StairsDown(s.Key).DistanceTo(at) < DoorRange ? (s.Key, false) : ((int, bool)?)null)
+    public (int Plot, bool Up)? StairsNear(Vector3 at) => Styles
+        .Where(s => s.Value.Tier >= 2 && _rooms.ContainsKey(s.Key))
+        .Select(s => StairsUp(s.Key).DistanceTo(at) < DoorRange ? (s.Key, true) :
+            StairsDown(s.Key).DistanceTo(at) < DoorRange ? (s.Key, false) : ((int, bool)?)null)
         .FirstOrDefault(x => x != null);
-    public void Climb(int plot, bool up) => G.Teleport(up ? StairsDown(plot) + new Vector3(-1.4f, 0, -0.6f) : StairsUp(plot) + new Vector3(-1.4f, 0, 0.6f));
+
+    public void Climb(int plot, bool up) =>
+        G.Teleport(up ? StairsDown(plot) + new Vector3(-1.4f, 0, -0.6f) : StairsUp(plot) + new Vector3(-1.4f, 0, 0.6f));
 
     /// The plot whose house door (outside) or exit mat (inside) the position is next to.
-    public int? DoorNear(Vector3 at) => Styles.Keys.Where(p => Plot(p) is { } pl && pl.DoorPos.DistanceTo(at) < DoorRange).Select(p => (int?)p).FirstOrDefault();
-    public int? ExitNear(Vector3 at) => Styles.Keys.Where(p => _rooms.ContainsKey(p) && (RoomEntry(p) + new Vector3(0, 0, 0.6f)).DistanceTo(at) < DoorRange).Select(p => (int?)p).FirstOrDefault();
+    public int? DoorNear(Vector3 at) => Styles.Keys
+        .Where(p => Plot(p) is { } pl && pl.DoorPos.DistanceTo(at) < DoorRange).Select(p => (int?)p).FirstOrDefault();
+
+    public int? ExitNear(Vector3 at) => Styles.Keys
+        .Where(p => _rooms.ContainsKey(p) && (RoomEntry(p) + new Vector3(0, 0, 0.6f)).DistanceTo(at) < DoorRange)
+        .Select(p => (int?)p).FirstOrDefault();
+
     public int? InsideRoom(Vector3 at) => AreaAt(at)?.Plot;
 
     /// Local: walk through a door (teleports only yourself; position sync shows it to everyone).
     public void Enter(int plot) => G.Teleport(RoomEntry(plot));
-    public void Leave(int plot) { if (Plot(plot) is { } p) G.Teleport(p.DoorPos + p.GlobalBasis.Z * 1.2f); }
+
+    public void Leave(int plot)
+    {
+        if (Plot(plot) is { } p) G.Teleport(p.DoorPos + p.GlobalBasis.Z * 1.2f);
+    }
+
     Game G => GetParent<Game>();
 
-    public static IEnumerable<HousePlot> Plots(SceneTree tree) => tree.GetNodesInGroup("house_plot").OfType<HousePlot>().Where(p => p.IsInsideTree());
+    public static IEnumerable<HousePlot> Plots(SceneTree tree) =>
+        tree.GetNodesInGroup("house_plot").OfType<HousePlot>().Where(p => p.IsInsideTree());
+
     public HousePlot? Plot(int index) => Plots(GetTree()).FirstOrDefault(p => p.Index == index);
 
     /// Your house, or your spouse's: married partners share one home.
-    public int? OwnedBy(string name) => Styles.Where(s => s.Value.Owner == name || (G.Marriage.SpouseOf(name) is { } sp && s.Value.Owner == sp))
+    public int? OwnedBy(string name) => Styles.Where(s =>
+            s.Value.Owner == name || (G.Marriage.SpouseOf(name) is { } sp && s.Value.Owner == sp))
         .OrderBy(s => s.Value.Owner != name).Select(s => (int?)s.Key).FirstOrDefault();
 
     /// Host: at the wedding, if both had a house, the accepter's house is given up and its furniture goes back to them.
     public void MergeForWedding(string proposer, string accepter, long accepterPeer)
     {
-        if (Styles.Any(s => s.Value.Owner == proposer) && Styles.FirstOrDefault(s => s.Value.Owner == accepter) is { Value: not null } theirs)
+        if (Styles.Any(s => s.Value.Owner == proposer) && Styles.FirstOrDefault(s => s.Value.Owner == accepter) is
+                { Value: not null } theirs)
         {
             G.Home.ReturnFromHouse(theirs.Key, accepterPeer, null);
             Rpc(nameof(Remove), theirs.Key);
@@ -92,17 +132,23 @@ public partial class Houses : Node3D
         if (_views.Remove(plot, out var v)) v.QueueFree();
         if (_rooms.Remove(plot, out var r)) r.QueueFree();
     }
+
     string MyName => G.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var r) ? r.Name : "";
     public int? Mine => OwnedBy(MyName);
 
     /// The plot sign the local player stands at, if any.
-    public HousePlot? SignNear(Vector3 at) => Plots(GetTree()).FirstOrDefault(p => p.SignPos.DistanceTo(at) < HousePlot.SignRange);
+    public HousePlot? SignNear(Vector3 at) =>
+        Plots(GetTree()).FirstOrDefault(p => p.SignPos.DistanceTo(at) < HousePlot.SignRange);
 
     public string Prompt(HousePlot plot) =>
         !Styles.TryGetValue(plot.Index, out var s) ? (Mine == null ? L.T("House_Claim") : L.T("House_Free")) :
         plot.Index == Mine ? L.T("House_Yours") : L.T("House_Of", s.Owner);
 
-    long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
+    long Sender()
+    {
+        var id = Multiplayer.GetRemoteSenderId();
+        return id == 0 ? 1 : id;
+    }
 
     public void RequestClaim(int plot) => RpcId(1, nameof(Claim), plot);
 
@@ -111,8 +157,10 @@ public partial class Houses : Node3D
     {
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
-        if (!G.Roster.TryGetValue(id, out var r) || Styles.ContainsKey(plot) || OwnedBy(r.Name) != null || Plot(plot) is not { } p) return;
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } pl || pl.GlobalPosition.DistanceTo(p.SignPos) > HousePlot.SignRange + 1) return;
+        if (!G.Roster.TryGetValue(id, out var r) || Styles.ContainsKey(plot) || OwnedBy(r.Name) != null ||
+            Plot(plot) is not { } p) return;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } pl ||
+            pl.GlobalPosition.DistanceTo(p.SignPos) > HousePlot.SignRange + 1) return;
         // start in the player's own colors
         var style = new HouseStyle(r.Name, 6, r.Look.Color, r.Look.OutfitColor, false);
         Send(plot, style);
@@ -124,12 +172,14 @@ public partial class Houses : Node3D
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Paint(int wall, int roof, int door, bool round)
     {
-        if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(Sender(), out var r) || OwnedBy(r.Name) is not { } plot) return;
+        if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(Sender(), out var r) ||
+            OwnedBy(r.Name) is not { } plot) return;
         int C(int i) => Mathf.Clamp(i, 0, Toon.PlayerColors.Length - 1);
         Send(plot, Styles[plot] with { Wall = C(wall), Roof = C(roof), Door = C(door), Round = round });
     }
 
-    void Send(int plot, HouseStyle s) => Rpc(nameof(SetStyle), plot, s.Owner, s.Wall, s.Roof, s.Door, s.Round, s.Wallpaper, s.Floor, s.Tier);
+    void Send(int plot, HouseStyle s) => Rpc(nameof(SetStyle), plot, s.Owner, s.Wall, s.Roof, s.Door, s.Round,
+        s.Wallpaper, s.Floor, s.Tier);
 
     public void RequestExpand() => RpcId(1, nameof(Expand));
 
@@ -152,7 +202,8 @@ public partial class Houses : Node3D
     void UseRoomItem(string item)
     {
         var id = Sender();
-        if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(id, out var r) || OwnedBy(r.Name) is not { } plot || G.Loot.Count(id, item) <= 0) return;
+        if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(id, out var r) || OwnedBy(r.Name) is not { } plot ||
+            G.Loot.Count(id, item) <= 0) return;
         if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || InsideRoom(p.GlobalPosition) != plot) return;
         var s = Styles[plot];
         var slot = ItemDef.Get(item)?.Slot;
@@ -164,11 +215,13 @@ public partial class Houses : Node3D
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void SetStyle(int plot, string owner, int wall, int roof, int door, bool round, string wallpaper, string floor, int tier)
+    void SetStyle(int plot, string owner, int wall, int roof, int door, bool round, string wallpaper, string floor,
+        int tier)
     {
         // unknown item ids (old or edited saves) fall back to the plain look
         Styles[plot] = new HouseStyle(owner, wall, roof, door, round,
-            ItemDef.Get(wallpaper)?.Slot == "wallpaper" ? wallpaper : "", ItemDef.Get(floor)?.Slot == "floor" ? floor : "", Mathf.Clamp(tier, 0, Expansions.Length));
+            ItemDef.Get(wallpaper)?.Slot == "wallpaper" ? wallpaper : "",
+            ItemDef.Get(floor)?.Slot == "floor" ? floor : "", Mathf.Clamp(tier, 0, Expansions.Length));
         Build(plot);
         GD.Print($"house {plot}: {owner}");
     }
@@ -177,7 +230,10 @@ public partial class Houses : Node3D
     void Announce(string text) => G.Chat.Add(text, Toon.Mint);
 
     /// Host: send every house to everyone (new joiner, or after loading the world).
-    public void SyncAll() { foreach (var (plot, s) in Styles) Send(plot, s); }
+    public void SyncAll()
+    {
+        foreach (var (plot, s) in Styles) Send(plot, s);
+    }
 
     /// Everyone: the level changed; rebuild houses for whatever plots the new level has.
     public void Rebuild()
@@ -202,6 +258,7 @@ public partial class Houses : Node3D
             up.Position = UpOrigin(plot) - RoomOrigin(plot); // child of the main room so both go away together
             room.AddChild(up);
         }
+
         AddChild(room);
         _rooms[plot] = room;
         var house = PlayerHouse.Build(s);
@@ -210,8 +267,16 @@ public partial class Houses : Node3D
         _views[plot] = house;
     }
 
-    public List<HouseStyle> Export(out List<int> plots) { plots = Styles.Keys.ToList(); return Styles.Values.ToList(); }
-    public void Import(IEnumerable<(int Plot, HouseStyle Style)> houses) { foreach (var (p, s) in houses) Styles[p] = s; }
+    public List<HouseStyle> Export(out List<int> plots)
+    {
+        plots = Styles.Keys.ToList();
+        return Styles.Values.ToList();
+    }
+
+    public void Import(IEnumerable<(int Plot, HouseStyle Style)> houses)
+    {
+        foreach (var (p, s) in houses) Styles[p] = s;
+    }
 }
 
 /// Builds a player's house from primitives (placeholder art like the rest of the town). Faces +Z.
@@ -226,19 +291,28 @@ public static class PlayerHouse
         Toon.Add(h, new BoxMesh { Size = new Vector3(4, 2.6f, 3.4f) }, wall, new Vector3(0, 1.3f, -0.6f));
         Toon.Add(h, new PrismMesh { Size = new Vector3(4.6f, 1.7f, 4) }, roof, new Vector3(0, 3.45f, -0.6f));
         Toon.Add(h, new BoxMesh { Size = new Vector3(1, 1.5f, 0.1f) }, door, new Vector3(0, 0.75f, 1.16f));
-        Toon.Add(h, new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Toon.Butter, new Vector3(0.3f, 0.75f, 1.23f), false);
+        Toon.Add(h, new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Toon.Butter,
+            new Vector3(0.3f, 0.75f, 1.23f), false);
         foreach (var x in new[] { -1.3f, 1.3f })
         {
-            if (s.Round) Toon.Add(h, new CylinderMesh { TopRadius = 0.36f, BottomRadius = 0.36f, Height = 0.1f, RadialSegments = 12 }, Toon.Sky, new Vector3(x, 1.6f, 1.16f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
-            else Toon.Add(h, new BoxMesh { Size = new Vector3(0.75f, 0.65f, 0.1f) }, Toon.Sky, new Vector3(x, 1.6f, 1.16f));
+            if (s.Round)
+                Toon.Add(h,
+                    new CylinderMesh { TopRadius = 0.36f, BottomRadius = 0.36f, Height = 0.1f, RadialSegments = 12 },
+                    Toon.Sky, new Vector3(x, 1.6f, 1.16f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+            else
+                Toon.Add(h, new BoxMesh { Size = new Vector3(0.75f, 0.65f, 0.1f) }, Toon.Sky,
+                    new Vector3(x, 1.6f, 1.16f));
         }
+
         h.AddChild(new Label3D
         {
-            Text = L.T("House_Of", s.Owner), Position = new Vector3(0, 4.6f, -0.6f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Text = L.T("House_Of", s.Owner), Position = new Vector3(0, 4.6f, -0.6f),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 26, OutlineSize = 8, PixelSize = 0.01f, Modulate = Toon.Cream, OutlineModulate = Toon.Ink,
         });
         var body = new StaticBody3D { CollisionLayer = FollowCam.WorldLayer, CollisionMask = 0 };
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(4, 4, 3.4f) }, Position = new Vector3(0, 2, -0.6f) });
+        body.AddChild(new CollisionShape3D
+            { Shape = new BoxShape3D { Size = new Vector3(4, 4, 3.4f) }, Position = new Vector3(0, 2, -0.6f) });
         h.AddChild(body);
         return h;
     }
@@ -251,26 +325,45 @@ public static class PlayerHouse
         var wall = ItemDef.Get(s.Wallpaper)?.Color ?? Toon.PlayerColors[s.Wall].Lightened(0.25f);
         var floor = ItemDef.Get(s.Floor)?.Color ?? new Color("#e8c9a0");
         Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.2f, d) }, floor, new Vector3(0, -0.1f, 0), false);
-        Toon.Add(r, new BoxMesh { Size = new Vector3(w + 6, 0.1f, d + 6) }, Toon.Ink.Lightened(0.55f), new Vector3(0, -0.3f, 0), false); // soft "outside" around the room
+        Toon.Add(r, new BoxMesh { Size = new Vector3(w + 6, 0.1f, d + 6) }, Toon.Ink.Lightened(0.55f),
+            new Vector3(0, -0.3f, 0), false); // soft "outside" around the room
         Toon.Add(r, new BoxMesh { Size = new Vector3(w, hgt, 0.2f) }, wall, new Vector3(0, hgt / 2, -d / 2));
-        foreach (var x in new[] { -w / 2, w / 2 }) Toon.Add(r, new BoxMesh { Size = new Vector3(0.2f, hgt, d) }, wall.Darkened(0.05f), new Vector3(x, hgt / 2, 0));
-        Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.25f, 0.25f) }, Toon.PlayerColors[s.Roof].Darkened(0.1f), new Vector3(0, hgt, -d / 2)); // trim in roof color
-        if (s.Round) Toon.Add(r, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 0.1f, RadialSegments = 14 }, Toon.Sky, new Vector3(0, 1.8f, -d / 2 + 0.12f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
-        else Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 1, 0.1f) }, Toon.Sky, new Vector3(0, 1.8f, -d / 2 + 0.12f));
-        if (!upstairs) Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 0.03f, 0.8f) }, Toon.PlayerColors[s.Door], new Vector3(0, 0.02f, d / 2 - 0.6f), false); // door mat
+        foreach (var x in new[] { -w / 2, w / 2 })
+            Toon.Add(r, new BoxMesh { Size = new Vector3(0.2f, hgt, d) }, wall.Darkened(0.05f),
+                new Vector3(x, hgt / 2, 0));
+        Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.25f, 0.25f) }, Toon.PlayerColors[s.Roof].Darkened(0.1f),
+            new Vector3(0, hgt, -d / 2)); // trim in roof color
+        if (s.Round)
+            Toon.Add(r, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 0.1f, RadialSegments = 14 },
+                Toon.Sky, new Vector3(0, 1.8f, -d / 2 + 0.12f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+        else
+            Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 1, 0.1f) }, Toon.Sky,
+                new Vector3(0, 1.8f, -d / 2 + 0.12f));
+        if (!upstairs)
+            Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 0.03f, 0.8f) }, Toon.PlayerColors[s.Door],
+                new Vector3(0, 0.02f, d / 2 - 0.6f), false); // door mat
         if (s.Tier >= 2) // little staircase: up in the main room's back corner, down in the upstairs front corner
         {
-            var at = upstairs ? new Vector3(w / 2 - 1.3f, 0, d / 2 - 1.3f) : new Vector3(w / 2 - 1.3f, 0, -d / 2 + 1.3f);
+            var at = upstairs
+                ? new Vector3(w / 2 - 1.3f, 0, d / 2 - 1.3f)
+                : new Vector3(w / 2 - 1.3f, 0, -d / 2 + 1.3f);
             for (var i = 0; i < 3; i++)
-                Toon.Add(r, new BoxMesh { Size = new Vector3(1, 0.2f, 0.35f) }, new Color("#c9a27e").Darkened(i * 0.08f), at + new Vector3(0, 0.1f + i * 0.2f, (upstairs ? 1 : -1) * (i * 0.3f - 0.3f)));
+                Toon.Add(r, new BoxMesh { Size = new Vector3(1, 0.2f, 0.35f) },
+                    new Color("#c9a27e").Darkened(i * 0.08f),
+                    at + new Vector3(0, 0.1f + i * 0.2f, (upstairs ? 1 : -1) * (i * 0.3f - 0.3f)));
         }
+
         r.AddChild(new Label3D
         {
-            Text = upstairs ? L.T("House_Upstairs", s.Owner) : L.T("House_Of", s.Owner), Position = new Vector3(0, hgt + 0.6f, -d / 2), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Text = upstairs ? L.T("House_Upstairs", s.Owner) : L.T("House_Of", s.Owner),
+            Position = new Vector3(0, hgt + 0.6f, -d / 2), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 26, OutlineSize = 8, PixelSize = 0.01f, Modulate = Toon.Cream, OutlineModulate = Toon.Ink,
         });
         var body = new StaticBody3D { CollisionLayer = FollowCam.WorldLayer, CollisionMask = 0 };
-        void Box(Vector3 size, Vector3 pos) => body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Position = pos });
+
+        void Box(Vector3 size, Vector3 pos) => body.AddChild(new CollisionShape3D
+            { Shape = new BoxShape3D { Size = size }, Position = pos });
+
         Box(new Vector3(w, 0.2f, d), new Vector3(0, -0.1f, 0));
         Box(new Vector3(w, 4, 0.2f), new Vector3(0, 2, -d / 2));
         Box(new Vector3(0.2f, 4, d), new Vector3(-w / 2, 2, 0));
@@ -278,7 +371,8 @@ public static class PlayerHouse
         r.AddChild(body);
         // invisible front edge so you leave by the mat; on the player layer so the camera's spring arm ignores it
         var edge = new StaticBody3D { CollisionLayer = FollowCam.PlayerLayer, CollisionMask = 0 };
-        edge.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(w, 4, 0.2f) }, Position = new Vector3(0, 2, d / 2 + 0.3f) });
+        edge.AddChild(new CollisionShape3D
+            { Shape = new BoxShape3D { Size = new Vector3(w, 4, 0.2f) }, Position = new Vector3(0, 2, d / 2 + 0.3f) });
         r.AddChild(edge);
         return r;
     }

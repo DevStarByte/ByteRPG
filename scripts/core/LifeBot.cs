@@ -18,7 +18,11 @@ public partial class LifeBot : Node
         await Wait(1.5);
         if (Multiplayer.IsServer()) G.Loot.AddItem(1, "coin", 500);
         await Wait(0.5);
-        if (!Multiplayer.IsServer()) { await ClientPart(); return; }
+        if (!Multiplayer.IsServer())
+        {
+            await ClientPart();
+            return;
+        }
 
         // town: buy this season's seeds at the shop
         await GoTo("shop");
@@ -30,10 +34,17 @@ public partial class LifeBot : Node
         // farm: plant two tiles (F and bag click), water one
         G.RequestTravel("res://levels/Farm.tscn");
         await Wait(2);
-        var tiles = G.GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>().SelectMany(p => Enumerable.Range(0, 2).Select(i => p.ToGlobal(p.TileCenter(i)))).Take(2).ToList();
+        var tiles = G.GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>()
+            .SelectMany(p => Enumerable.Range(0, 2).Select(i => p.ToGlobal(p.TileCenter(i)))).Take(2).ToList();
         Teleport(tiles[0]);
         await Wait(0.3);
-        if (G.Farm.TileNear(Me!.GlobalPosition) is { } t0) { G.Farm.Request(t0.Key); await Wait(0.3); G.Farm.Request(t0.Key); }
+        if (G.Farm.TileNear(Me!.GlobalPosition) is { } t0)
+        {
+            G.Farm.Request(t0.Key);
+            await Wait(0.3);
+            G.Farm.Request(t0.Key);
+        }
+
         Teleport(tiles[1]);
         await Wait(0.3);
         G.Loot.RequestUse(seeds);
@@ -76,7 +87,12 @@ public partial class LifeBot : Node
         GD.Print($"bot: hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}");
         // with --easy-pets the harvest befriended the chick (it came along) and the gift the puff: switch to it
         GD.Print($"bot: pets {string.Join(",", G.Pets.MyPets.OrderBy(p => p))}");
-        if (G.Pets.MyPets.Count > 1) { G.Pets.Cycle(); await Wait(0.5); }
+        if (G.Pets.MyPets.Count > 1)
+        {
+            G.Pets.Cycle();
+            await Wait(0.5);
+        }
+
         GD.Print("bot: life done");
     }
 
@@ -88,19 +104,27 @@ public partial class LifeBot : Node
         for (var t = 0.0; t < 22; t += 0.3)
         {
             await Wait(0.3);
-            if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount || G.World.Current != "res://levels/Farm.tscn") continue;
+            if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount ||
+                G.World.Current != "res://levels/Farm.tscn") continue;
             slept = G.Sky.DayCount;
             await GoTo("bed");
             G.Sky.RequestSleep();
         }
-        GD.Print($"bot client: date {Calendar.Date(G.Sky.DayCount)}, collection {G.Villagers.Museum.Count}, hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}");
+
+        GD.Print(
+            $"bot client: date {Calendar.Date(G.Sky.DayCount)}, collection {G.Villagers.Museum.Count}, hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}");
     }
 
     async Task Sleep()
     {
         G.Sky.Time = 0.8;
         G.Sky.Push();
-        if (G.World.Current != "res://levels/Farm.tscn") { G.RequestTravel("res://levels/Farm.tscn"); await Wait(2); }
+        if (G.World.Current != "res://levels/Farm.tscn")
+        {
+            G.RequestTravel("res://levels/Farm.tscn");
+            await Wait(2);
+        }
+
         await GoTo("bed");
         var day = G.Sky.DayCount;
         G.Sky.RequestSleep();

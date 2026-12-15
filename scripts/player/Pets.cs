@@ -15,6 +15,7 @@ public partial class Pets : Node
 
     /// --easy-pets (tests): every goal needs just 1.
     public static bool Easy;
+
     public static int Need(int pet) => Easy ? 1 : Pet.Goals[pet].Need;
 
     // host: everyone's progress
@@ -23,6 +24,7 @@ public partial class Pets : Node
 
     /// Mine, on every peer: what the bag shows and what my character save keeps.
     public Dictionary<string, int> MyStats { get; private set; } = new();
+
     public HashSet<int> MyPets { get; private set; } = new();
     public event Action? Changed;
 
@@ -34,23 +36,27 @@ public partial class Pets : Node
     public static HashSet<int> Owned(CharacterSave? saved)
     {
         var owned = new HashSet<int>((saved?.Pets ?? Array.Empty<int>()).Where(p => p > 0 && p < Pet.Goals.Length));
-        if (saved != null && saved.Pets == null && saved.Look != null && Look.Unpack(saved.Look).Pet is > 0 and var old) owned.Add(old);
+        if (saved != null && saved.Pets == null && saved.Look != null &&
+            Look.Unpack(saved.Look).Pet is > 0 and var old) owned.Add(old);
         foreach (var p in Reached(saved?.Stats ?? new())) owned.Add(p);
         return owned;
     }
 
     /// "Frog: catch fish (3/8)": how to befriend a pet, with progress.
     public static string Hint(int pet, IReadOnlyDictionary<string, int> stats) =>
-        L.T("Pet_Hint", Pet.Names[pet], L.T("Pet_Goal_" + Pet.Goals[pet].Stat), Mathf.Min(stats.GetValueOrDefault(Pet.Goals[pet].Stat), Need(pet)), Need(pet));
+        L.T("Pet_Hint", Pet.Names[pet], L.T("Pet_Goal_" + Pet.Goals[pet].Stat),
+            Mathf.Min(stats.GetValueOrDefault(Pet.Goals[pet].Stat), Need(pet)), Need(pet));
 
     /// The not-yet-befriended pet I'm closest to, if any.
     public int? NextGoal() => Enumerable.Range(1, Pet.Goals.Length - 1).Where(p => !MyPets.Contains(p))
-        .OrderByDescending(p => (float)MyStats.GetValueOrDefault(Pet.Goals[p].Stat) / Need(p)).Cast<int?>().FirstOrDefault();
+        .OrderByDescending(p => (float)MyStats.GetValueOrDefault(Pet.Goals[p].Stat) / Need(p)).Cast<int?>()
+        .FirstOrDefault();
 
     /// Host: a player joined with this save. Returns their look, minus a pet they haven't befriended.
     public Look Restore(long id, CharacterSave? saved, Look look)
     {
-        _stats[id] = (saved?.Stats ?? new()).Where(s => Pet.Goals.Any(g => g.Stat == s.Key)).ToDictionary(s => s.Key, s => Mathf.Clamp(s.Value, 0, 1_000_000));
+        _stats[id] = (saved?.Stats ?? new()).Where(s => Pet.Goals.Any(g => g.Stat == s.Key))
+            .ToDictionary(s => s.Key, s => Mathf.Clamp(s.Value, 0, 1_000_000));
         _owned[id] = Owned(saved);
         Sync(id);
         return _owned[id].Contains(look.Pet) ? look : look with { Pet = 0 };
@@ -74,6 +80,7 @@ public partial class Pets : Node
             Rpc(nameof(Befriended), G.Roster[id].Name, pet);
             if (G.Roster[id].Look.Pet == 0) G.SetPet(id, pet); // a first friend tags along at once
         }
+
         Sync(id);
     }
 
@@ -95,7 +102,8 @@ public partial class Pets : Node
     void Befriended(string name, int pet)
     {
         var me = G.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var r) && r.Name == name;
-        G.Chat.Add(me ? L.T("Pet_BefriendedYou", Pet.Names[pet]) : L.T("Pet_Befriended", name, Pet.Names[pet]), Toon.Pink.Darkened(0.2f));
+        G.Chat.Add(me ? L.T("Pet_BefriendedYou", Pet.Names[pet]) : L.T("Pet_Befriended", name, Pet.Names[pet]),
+            Toon.Pink.Darkened(0.2f));
         if (me) Audio.Play("levelup");
     }
 

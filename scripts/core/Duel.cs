@@ -9,8 +9,8 @@ namespace ByteRPG;
 public partial class Duel : Node
 {
     public const float AskRange = 3.5f, MaxApart = 25, TimeLimit = 60;
-    long _a, _b;          // everyone: current duelists (0 = none)
-    double _until;        // host: time limit
+    long _a, _b; // everyone: current duelists (0 = none)
+    double _until; // host: time limit
     readonly System.Collections.Generic.Dictionary<long, long> _invites = new(); // host: target -> challenger
     Game G => GetParent<Game>();
     static double Now => Time.GetTicksMsec() / 1000.0;
@@ -22,9 +22,18 @@ public partial class Duel : Node
     {
         if (!e.IsActionPressed("duel") || Chat.Typing) return;
         var me = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-        var other = me == null ? null : G.Players.GetChildren().OfType<Player>()
-            .Where(p => p != me && p.GlobalPosition.DistanceTo(me.GlobalPosition) < AskRange).OrderBy(p => p.GlobalPosition.DistanceTo(me.GlobalPosition)).FirstOrDefault();
-        if (other == null) { G.Chat.Add(L.T("Duel_NoFriend"), Toon.Ink.Lightened(0.5f)); return; }
+        var other = me == null
+            ? null
+            : G.Players.GetChildren().OfType<Player>()
+                .Where(p => p != me && p.GlobalPosition.DistanceTo(me.GlobalPosition) < AskRange)
+                .OrderBy(p => p.GlobalPosition.DistanceTo(me.GlobalPosition))
+                .FirstOrDefault();
+        if (other == null)
+        {
+            G.Chat.Add(L.T("Duel_NoFriend"), Toon.Ink.Lightened(0.5f));
+            return;
+        }
+
         RequestDuel(other.PeerId);
         GetViewport().SetInputAsHandled();
     }
@@ -37,7 +46,8 @@ public partial class Duel : Node
         if (!Multiplayer.IsServer() || _a != 0) return;
         long from = Multiplayer.GetRemoteSenderId();
         if (from == 0) from = 1;
-        if (from == target || !G.Roster.ContainsKey(target) || G.Downed.Contains(from) || G.Downed.Contains(target)) return;
+        if (from == target || !G.Roster.ContainsKey(target) || G.Downed.Contains(from) || G.Downed.Contains(target))
+            return;
         if (_invites.TryGetValue(from, out var c) && c == target) // they challenged me first: accept
         {
             _invites.Remove(from);
@@ -45,6 +55,7 @@ public partial class Duel : Node
             Rpc(nameof(SetDuel), target, from);
             return;
         }
+
         _invites[target] = from;
         Rpc(nameof(Say), L.Msg("Duel_Challenge", G.Roster[from].Name, G.Roster[target].Name));
     }
@@ -70,8 +81,9 @@ public partial class Duel : Node
         var d = t.GlobalPosition - at;
         d.Y = 0;
         var along = d.Dot(dir);
-        var hit = melee ? d.Length() < cls.Range && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)
-                        : along > 0 && along < cls.Range && (d - dir * along).Length() < 0.8f;
+        var hit = melee
+            ? d.Length() < cls.Range && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)
+            : along > 0 && along < cls.Range && (d - dir * along).Length() < 0.8f;
         if (!hit) return false;
         var hp = G.Hp.GetValueOrDefault(target);
         var amount = Mathf.Min(Mathf.RoundToInt(dmg), hp - 1);
@@ -99,5 +111,10 @@ public partial class Duel : Node
         GD.Print(winner == 0 ? "duel draw" : $"duel won by {name}");
     }
 
-    public void PeerLeft(long id) { _invites.Remove(id); if (InDuel(id)) End(Opponent(id)); }
+    public void PeerLeft(long id)
+    {
+        _invites.Remove(id);
+        if (InDuel(id))
+            End(Opponent(id));
+    }
 }

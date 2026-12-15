@@ -21,7 +21,8 @@ public partial class Player : CharacterBody3D
         AddToGroup("players");
         CollisionLayer = FollowCam.PlayerLayer;
         CollisionMask = FollowCam.WorldLayer | FollowCam.PlayerLayer;
-        AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.4f }, Position = Vector3.Up * 0.7f });
+        AddChild(new CollisionShape3D
+            { Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.4f }, Position = Vector3.Up * 0.7f });
         Chibi = new Chibi(Look);
         AddChild(Chibi);
         AddChild(_tag = Tag(PlayerName, 1.75f, Look.BodyColor.Lightened(0.4f)));
@@ -43,11 +44,18 @@ public partial class Player : CharacterBody3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Cam == null) { FollowSync(delta); return; } // remote players are moved by sync, not physics
+        if (Cam == null)
+        {
+            FollowSync(delta);
+            return;
+        } // remote players are moved by sync, not physics
+
         var game = GetParent().GetParent<Game>();
         // downed, decorating (clicks place furniture) or bonked by a snowball: stand still
         var down = game.Downed.Contains(PeerId) || game.Decorator.Active || game.Arena.Bonked(PeerId);
-        var input = Chat.Typing || game.Story.IAmSpeaking || down ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        var input = Chat.Typing || game.Story.IAmSpeaking || down
+            ? Vector2.Zero
+            : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var dir = down ? Vector3.Zero : AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
         var v = dir * Look.ClassDef.Speed * game.Loot.SpeedMult(PeerId);
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
@@ -60,6 +68,7 @@ public partial class Player : CharacterBody3D
             _attackCd = Look.ClassDef.Cooldown;
             game.Slimes.RequestAttack(-Chibi.GlobalBasis.Z);
         }
+
         Chibi.Walking = dir.LengthSquared() > 0.01f;
         if ((_sendT += delta) >= 0.05) // 20 Hz
         {
@@ -71,7 +80,8 @@ public partial class Player : CharacterBody3D
     static Label3D Tag(string text, float y, Color color) => new()
     {
         Font = Ui.Display, // the pop font also has the ♡/♥ used for sweethearts and spouses
-        Text = text, Position = Vector3.Up * y, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 18, OutlineSize = 6,
+        Text = text, Position = Vector3.Up * y, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 18,
+        OutlineSize = 6,
         PixelSize = 0.01f, Modulate = color, OutlineModulate = Toon.Ink, NoDepthTest = true,
     };
 
@@ -84,11 +94,15 @@ public partial class Player : CharacterBody3D
     /// Speech bubble above the head for a few seconds.
     public void Say(string text)
     {
-        if (_bubble != null && IsInstanceValid(_bubble)) _bubble.QueueFree(); // the timer below may have freed it already
+        if (_bubble != null && IsInstanceValid(_bubble))
+            _bubble.QueueFree(); // the timer below may have freed it already
         _bubble = Tag(text.Length > 40 ? text[..40] + "…" : text, 2.2f, Colors.White);
         AddChild(_bubble);
         var b = _bubble;
-        GetTree().CreateTimer(4).Timeout += () => { if (IsInstanceValid(b)) b.QueueFree(); };
+        GetTree().CreateTimer(4).Timeout += () =>
+        {
+            if (IsInstanceValid(b)) b.QueueFree();
+        };
     }
 
     /// Pose from the owning peer, routed through Game.Pose.
@@ -114,6 +128,7 @@ public partial class Player : CharacterBody3D
     {
         if (dir.LengthSquared() < 0.01f) return;
         var target = Mathf.Atan2(-dir.X, -dir.Z);
-        Chibi.Rotation = new Vector3(0, Mathf.LerpAngle(Chibi.Rotation.Y, target, 1 - Mathf.Exp(-14 * (float)delta)), 0);
+        Chibi.Rotation = new Vector3(0, Mathf.LerpAngle(Chibi.Rotation.Y, target, 1 - Mathf.Exp(-14 * (float)delta)),
+            0);
     }
 }

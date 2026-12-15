@@ -41,6 +41,7 @@ public partial class TitleScreen : Control
             logo.AddChild(holder);
             _letters.Add(l);
         }
+
         var sub = new Label { Text = L.T("Title_Tagline"), HorizontalAlignment = HorizontalAlignment.Center };
         sub.AddThemeColorOverride("font_color", Colors.White);
         sub.AddThemeColorOverride("font_outline_color", Toon.Ink);
@@ -48,15 +49,22 @@ public partial class TitleScreen : Control
         col.AddChild(sub);
         col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 18) });
 
-        foreach (var (text, action) in new (string, Action)[] { (L.T("Title_Play"), () => Play?.Invoke()), (L.T("Title_Endings"), () => OpenEndings?.Invoke()), (L.T("Title_Settings"), () => OpenSettings?.Invoke()), (L.T("Title_Quit"), () => Quit?.Invoke()) })
+        foreach (var (text, action) in new (string, Action)[]
+                 {
+                     (L.T("Title_Play"), () => Play?.Invoke()), (L.T("Title_Endings"), () => OpenEndings?.Invoke()),
+                     (L.T("Title_Settings"), () => OpenSettings?.Invoke()), (L.T("Title_Quit"), () => Quit?.Invoke())
+                 })
         {
-            var b = new Button { Text = text, CustomMinimumSize = new Vector2(120, 24), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+            var b = new Button
+                { Text = text, CustomMinimumSize = new Vector2(120, 24), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
             b.Pressed += action;
             col.AddChild(b);
-            if (text == L.T("Title_Play")) b.CallDeferred(Control.MethodName.GrabFocus); // Enter / gamepad A starts right away
+            if (text == L.T("Title_Play"))
+                b.CallDeferred(Control.MethodName.GrabFocus); // Enter / gamepad A starts right away
         }
 
-        var foot = new Label { Text = L.T("Title_Footer"), Position = new Vector2(8, 254), Size = new Vector2(300, 12) };
+        var foot = new Label
+            { Text = L.T("Title_Footer"), Position = new Vector2(8, 254), Size = new Vector2(300, 12) };
         foot.AddThemeFontSizeOverride("font_size", 8);
         foot.AddThemeColorOverride("font_color", Colors.White);
         foot.AddThemeColorOverride("font_outline_color", Toon.Ink);

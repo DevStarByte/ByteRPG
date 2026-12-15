@@ -13,7 +13,8 @@ public partial class MuseumUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(70, 22), Size = new Vector2(340, 150), Visible = false, Theme = Ui.Cute(9) };
+        _panel = new PanelContainer
+            { Position = new Vector2(70, 22), Size = new Vector2(340, 150), Visible = false, Theme = Ui.Cute(9) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         StickerTab.For(_panel, L.T("Museum_Title"), Toon.Lilac);
@@ -37,13 +38,24 @@ public partial class MuseumUi : CanvasLayer
     }
 
     public bool IsOpen => _panel.Visible;
-    public void Open() { _panel.Visible = true; Refresh(); }
+
+    public void Open()
+    {
+        _panel.Visible = true;
+        Refresh();
+    }
+
     public void Close() => _panel.Visible = false;
 
     void Refresh()
     {
         if (!_panel.Visible) return;
-        foreach (var c in _grid.GetChildren()) { _grid.RemoveChild(c); c.QueueFree(); }
+        foreach (var c in _grid.GetChildren())
+        {
+            _grid.RemoveChild(c);
+            c.QueueFree();
+        }
+
         var me = Multiplayer.GetUniqueId();
         var museum = G.Villagers.Museum;
         _progress.Text = L.T("Museum_Progress", museum.Count, Villagers.Collectibles.Length, Villagers.DonationReward);
@@ -52,13 +64,15 @@ public partial class MuseumUi : CanvasLayer
             var def = ItemDef.Get(item)!;
             if (museum.TryGetValue(item, out var by))
             {
-                var l = new Label { Text = $"{def.Name} ({by})", CustomMinimumSize = new Vector2(108, 0), ClipText = true };
+                var l = new Label
+                    { Text = $"{def.Name} ({by})", CustomMinimumSize = new Vector2(108, 0), ClipText = true };
                 l.AddThemeColorOverride("font_color", def.Color.Darkened(0.45f));
                 _grid.AddChild(l);
             }
             else if (G.Loot.Count(me, item) > 0)
             {
-                var b = new Button { Text = L.T("Museum_Donate", def.Name), CustomMinimumSize = new Vector2(108, 0), ClipText = true };
+                var b = new Button
+                    { Text = L.T("Museum_Donate", def.Name), CustomMinimumSize = new Vector2(108, 0), ClipText = true };
                 var it = item;
                 b.Pressed += () => G.Villagers.RequestDonate(it);
                 _grid.AddChild(b);
@@ -70,6 +84,7 @@ public partial class MuseumUi : CanvasLayer
                 _grid.AddChild(l);
             }
         }
+
         _panel.ResetSize();
     }
 }

@@ -19,7 +19,12 @@ public partial class World : Node3D
 
     public void Load(string path)
     {
-        if (_scene != null) { RemoveChild(_scene); _scene.QueueFree(); }
+        if (_scene != null)
+        {
+            RemoveChild(_scene);
+            _scene.QueueFree();
+        }
+
         _scene = GD.Load<PackedScene>(path).Instantiate<Node3D>();
         AddChild(_scene);
         Current = path;

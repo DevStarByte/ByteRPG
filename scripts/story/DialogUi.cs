@@ -18,7 +18,8 @@ public partial class DialogUi : CanvasLayer
     public override void _Ready()
     {
         var theme = new Theme { DefaultFontSize = 10 };
-        _box = new PanelContainer { Position = new Vector2(70, 168), Size = new Vector2(340, 96), Visible = false, Theme = theme };
+        _box = new PanelContainer
+            { Position = new Vector2(70, 168), Size = new Vector2(340, 96), Visible = false, Theme = theme };
         _box.Theme = Ui.Cute(10);
         _box.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_box);
@@ -34,14 +35,23 @@ public partial class DialogUi : CanvasLayer
         _choices.AddThemeConstantOverride("separation", 1);
         col.AddChild(_choices);
 
-        _prompt = new Label { Position = new Vector2(0, 172), Size = new Vector2(480, 14), HorizontalAlignment = HorizontalAlignment.Center, Theme = theme };
+        _prompt = new Label
+        {
+            Position = new Vector2(0, 172), Size = new Vector2(480, 14),
+            HorizontalAlignment = HorizontalAlignment.Center, Theme = theme
+        };
         Outline(_prompt, Colors.White);
         AddChild(_prompt);
-        _tracker = new Label { Position = new Vector2(280, 6), Size = new Vector2(194, 30), HorizontalAlignment = HorizontalAlignment.Right, Theme = theme };
+        _tracker = new Label
+        {
+            Position = new Vector2(280, 6), Size = new Vector2(194, 30),
+            HorizontalAlignment = HorizontalAlignment.Right, Theme = theme
+        };
         Outline(_tracker, Toon.Butter);
         AddChild(_tracker);
 
-        _ending = new PanelContainer { Position = new Vector2(90, 50), Size = new Vector2(300, 170), Visible = false, Theme = theme };
+        _ending = new PanelContainer
+            { Position = new Vector2(90, 50), Size = new Vector2(300, 170), Visible = false, Theme = theme };
         _ending.AddThemeStyleboxOverride("panel", Ui.Panel(Toon.Lilac.Lightened(0.55f)));
         _ending.Theme = Ui.Cute(10);
         AddChild(_ending);
@@ -92,17 +102,24 @@ public partial class DialogUi : CanvasLayer
         _name.Text = canPick ? "" : L.T("Dialog_Choosing", speakerName);
         _name.Visible = !canPick;
         _text.Text = text;
-        foreach (var c in _choices.GetChildren()) { _choices.RemoveChild(c); c.QueueFree(); } // remove now so ResetSize below ignores them
+        foreach (var c in _choices.GetChildren())
+        {
+            _choices.RemoveChild(c);
+            c.QueueFree();
+        } // remove now so ResetSize below ignores them
+
         for (var i = 0; i < choices.Length; i++)
         {
             var idx = i;
-            var b = new Button { Text = $"{i + 1}  {choices[i]}", Alignment = HorizontalAlignment.Left, Disabled = !canPick };
+            var b = new Button
+                { Text = $"{i + 1}  {choices[i]}", Alignment = HorizontalAlignment.Left, Disabled = !canPick };
             b.AddThemeColorOverride("font_color", Toon.Ink);
             b.AddThemeColorOverride("font_hover_color", Toon.Pink.Darkened(0.4f));
             b.AddThemeColorOverride("font_disabled_color", Toon.Ink.Lightened(0.4f));
             b.Pressed += () => Picked?.Invoke(idx);
             _choices.AddChild(b);
         }
+
         _box.Visible = true;
         _box.Modulate = Colors.Transparent; // shown by Fit next frame, once the layout has settled
         Fit();
@@ -135,6 +152,10 @@ public partial class DialogUi : CanvasLayer
         // number keys pick choices
         if (!_box.Visible || !_canPick || e is not InputEventKey { Pressed: true } k) return;
         var n = (int)k.PhysicalKeycode - (int)Key.Key1;
-        if (n >= 0 && n < _choices.GetChildCount()) { Picked?.Invoke(n); GetViewport().SetInputAsHandled(); }
+        if (n >= 0 && n < _choices.GetChildCount())
+        {
+            Picked?.Invoke(n);
+            GetViewport().SetInputAsHandled();
+        }
     }
 }

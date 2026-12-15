@@ -27,7 +27,10 @@ public partial class Shop : Node
         var season = Calendar.Season(dayCount);
         var list = Crop.All.Where(c => c.Season == season).Select(c => (c.Seeds, c.SeedPrice)).ToList();
         var rng = new RandomNumberGenerator { Seed = (ulong)(dayCount * 7919 + 17) };
-        IEnumerable<ItemDef> Pick(string slot, int n) => ItemDef.All.Where(i => i.Slot == slot && i.Value > 0).OrderBy(_ => rng.Randi()).Take(n);
+
+        IEnumerable<ItemDef> Pick(string slot, int n) =>
+            ItemDef.All.Where(i => i.Slot == slot && i.Value > 0).OrderBy(_ => rng.Randi()).Take(n);
+
         foreach (var d in Pick("furniture", 4).Concat(Pick("wallpaper", 1)).Concat(Pick("floor", 1)))
             list.Add((d.Id, Mathf.CeilToInt(d.Value * 3 / 10f) * 10));
         return list;
@@ -42,10 +45,16 @@ public partial class Shop : Node
     {
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Near(GetTree(), "shop", p.GlobalPosition) == null) return;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
+            Near(GetTree(), "shop", p.GlobalPosition) == null) return;
         var offer = Stock(G.Sky.DayCount).FirstOrDefault(s => s.Item == item);
         if (offer.Item == null) return;
-        if (G.Loot.Count(id, "coin") < offer.Price) { RpcId(id, nameof(Note), L.Msg("Shop_NotEnough")); return; }
+        if (G.Loot.Count(id, "coin") < offer.Price)
+        {
+            RpcId(id, nameof(Note), L.Msg("Shop_NotEnough"));
+            return;
+        }
+
         G.Loot.AddItem(id, "coin", -offer.Price);
         G.Loot.AddItem(id, item, 1);
         RpcId(id, nameof(Bought), item, offer.Price);
@@ -68,8 +77,10 @@ public partial class Shop : Node
     {
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Near(GetTree(), "sell_crate", p.GlobalPosition) == null) return;
-        if (ItemDef.Get(item) is not { Value: > 0 } def || item == "coin" || n <= 0 || G.Loot.Count(id, item) < n) return;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
+            Near(GetTree(), "sell_crate", p.GlobalPosition) == null) return;
+        if (ItemDef.Get(item) is not { Value: > 0 } def || item == "coin" || n <= 0 ||
+            G.Loot.Count(id, item) < n) return;
         G.Loot.AddItem(id, item, -n);
         var name = G.Roster[id].Name;
         _crate[name] = _crate.GetValueOrDefault(name) + def.Value * n;
@@ -113,8 +124,16 @@ public partial class Shop : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Note(string text) => G.Chat.Add(text, Toon.Ink.Lightened(0.5f));
 
-    long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
+    long Sender()
+    {
+        var id = Multiplayer.GetRemoteSenderId();
+        return id == 0 ? 1 : id;
+    }
 
     public Dictionary<string, int> Export() => new(_crate);
-    public void Import(Dictionary<string, int> crate) { foreach (var (k, v) in crate.Where(c => c.Value > 0)) _crate[k] = Mathf.Min(v, Save.MaxCoins); }
+
+    public void Import(Dictionary<string, int> crate)
+    {
+        foreach (var (k, v) in crate.Where(c => c.Value > 0)) _crate[k] = Mathf.Min(v, Save.MaxCoins);
+    }
 }

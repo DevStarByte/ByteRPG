@@ -15,6 +15,7 @@ public static class Steam
     /// Valve's public test app "Spacewar" until ByteRPG has its own App ID: friends see "Spacewar" in Steam,
     /// and "Join Game" only works while ByteRPG is already running (Steam would start Spacewar otherwise).
     public const uint AppId = 480;
+
     const string GameKey = "byterpg"; // lobby data that marks our lobbies (480 is shared by many test games)
 
     public static bool Ready { get; private set; }
@@ -37,7 +38,12 @@ public static class Steam
         if (Ready || DisplayServer.GetName() == "headless") return; // tests and bots never use Steam
         try
         {
-            if (!_resolver) { NativeLibrary.SetDllImportResolver(typeof(SteamAPI).Assembly, Resolve); _resolver = true; }
+            if (!_resolver)
+            {
+                NativeLibrary.SetDllImportResolver(typeof(SteamAPI).Assembly, Resolve);
+                _resolver = true;
+            }
+
             System.Environment.SetEnvironmentVariable("SteamAppId", AppId.ToString());
             System.Environment.SetEnvironmentVariable("SteamGameId", AppId.ToString());
             var result = SteamAPI.InitEx(out var why);
@@ -48,17 +54,28 @@ public static class Steam
         {
             GD.Print("steam: not available (no steam_api library, see tools/get_steam_api.sh)");
         }
+
         if (!Ready) return;
         _lobbyJoin = Callback<GameLobbyJoinRequested_t>.Create(r => JoinRequested?.Invoke(r.m_steamIDLobby.m_SteamID));
-        _presenceJoin = Callback<GameRichPresenceJoinRequested_t>.Create(r => { if (LobbyIn(r.m_rgchConnect) is { } l) JoinRequested?.Invoke(l); });
+        _presenceJoin = Callback<GameRichPresenceJoinRequested_t>.Create(r =>
+        {
+            if (LobbyIn(r.m_rgchConnect) is { } l) JoinRequested?.Invoke(l);
+        });
         // anyone who can message us found us through the lobby; RelayPeer decides who gets in
-        _session = Callback<SteamNetworkingMessagesSessionRequest_t>.Create(r => { var who = r.m_identityRemote; SteamNetworkingMessages.AcceptSessionWithUser(ref who); });
+        _session = Callback<SteamNetworkingMessagesSessionRequest_t>.Create(r =>
+        {
+            var who = r.m_identityRemote;
+            SteamNetworkingMessages.AcceptSessionWithUser(ref who);
+        });
         _created = CallResult<LobbyCreated_t>.Create();
         _entered = CallResult<LobbyEnter_t>.Create();
     }
 
     /// Every frame: Steam delivers callbacks (join requests, lobby results) from here.
-    public static void Tick() { if (Ready) SteamAPI.RunCallbacks(); }
+    public static void Tick()
+    {
+        if (Ready) SteamAPI.RunCallbacks();
+    }
 
     public static void Shutdown()
     {
@@ -82,32 +99,50 @@ public static class Steam
     public static void HostLobby(Action ready)
     {
         if (!Ready) return;
-        _created!.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, Game.MaxPlayers), (r, ioFailure) =>
-        {
-            if (ioFailure || r.m_eResult != EResult.k_EResultOK) { GD.Print($"steam: couldn't open a lobby ({r.m_eResult})"); return; }
-            Lobby = new CSteamID(r.m_ulSteamIDLobby);
-            SteamMatchmaking.SetLobbyData(Lobby, GameKey, "1");
-            SteamMatchmaking.SetLobbyData(Lobby, "host", Me.ToString());
-            SteamFriends.SetRichPresence("connect", $"+connect_lobby {Lobby.m_SteamID}");
-            GD.Print($"steam: lobby {Lobby.m_SteamID}");
-            ready();
-        });
+        _created!.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, Game.MaxPlayers),
+            (r, ioFailure) =>
+            {
+                if (ioFailure || r.m_eResult != EResult.k_EResultOK)
+                {
+                    GD.Print($"steam: couldn't open a lobby ({r.m_eResult})");
+                    return;
+                }
+
+                Lobby = new CSteamID(r.m_ulSteamIDLobby);
+                SteamMatchmaking.SetLobbyData(Lobby, GameKey, "1");
+                SteamMatchmaking.SetLobbyData(Lobby, "host", Me.ToString());
+                SteamFriends.SetRichPresence("connect", $"+connect_lobby {Lobby.m_SteamID}");
+                GD.Print($"steam: lobby {Lobby.m_SteamID}");
+                ready();
+            });
     }
 
     /// Client: enter a friend's lobby. joined gets the host's Steam ID; failed gets a text key.
     public static void JoinLobby(ulong lobby, Action<ulong> joined, Action<string> failed)
     {
-        if (!Ready) { failed("Steam_NotRunning"); return; }
+        if (!Ready)
+        {
+            failed("Steam_NotRunning");
+            return;
+        }
+
         _entered!.Set(SteamMatchmaking.JoinLobby(new CSteamID(lobby)), (r, ioFailure) =>
         {
             var id = new CSteamID(r.m_ulSteamIDLobby);
-            if (ioFailure || r.m_EChatRoomEnterResponse != (uint)EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess) { failed("Steam_JoinFailed"); return; }
-            if (SteamMatchmaking.GetLobbyData(id, GameKey) != "1" || !ulong.TryParse(SteamMatchmaking.GetLobbyData(id, "host"), out var host))
+            if (ioFailure || r.m_EChatRoomEnterResponse != (uint)EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
+            {
+                failed("Steam_JoinFailed");
+                return;
+            }
+
+            if (SteamMatchmaking.GetLobbyData(id, GameKey) != "1" ||
+                !ulong.TryParse(SteamMatchmaking.GetLobbyData(id, "host"), out var host))
             {
                 SteamMatchmaking.LeaveLobby(id);
                 failed("Steam_NotByteRpg");
                 return;
             }
+
             Lobby = id;
             SteamFriends.SetRichPresence("connect", $"+connect_lobby {id.m_SteamID}"); // their friends can follow
             joined(host);
@@ -115,7 +150,10 @@ public static class Steam
     }
 
     /// The Steam overlay's invite dialog for my lobby.
-    public static void Invite() { if (Ready && InLobby) SteamFriends.ActivateGameOverlayInviteDialog(Lobby); }
+    public static void Invite()
+    {
+        if (Ready && InLobby) SteamFriends.ActivateGameOverlayInviteDialog(Lobby);
+    }
 
     public static void LeaveLobby()
     {
@@ -130,9 +168,15 @@ public static class Steam
     static IntPtr Resolve(string name, Assembly asm, DllImportSearchPath? path)
     {
         if (!name.Contains("steam_api")) return IntPtr.Zero;
-        var file = OperatingSystem.IsWindows() ? "steam_api64.dll" : OperatingSystem.IsMacOS() ? "libsteam_api.dylib" : "libsteam_api.so";
-        foreach (var dir in new[] { Path.GetDirectoryName(typeof(Steam).Assembly.Location), ProjectSettings.GlobalizePath("res://steam"), Path.GetDirectoryName(OS.GetExecutablePath()) })
-            if (!string.IsNullOrEmpty(dir) && NativeLibrary.TryLoad(Path.Combine(dir, file), out var handle)) return handle;
+        var file = OperatingSystem.IsWindows() ? "steam_api64.dll" :
+            OperatingSystem.IsMacOS() ? "libsteam_api.dylib" : "libsteam_api.so";
+        foreach (var dir in new[]
+                 {
+                     Path.GetDirectoryName(typeof(Steam).Assembly.Location),
+                     ProjectSettings.GlobalizePath("res://steam"), Path.GetDirectoryName(OS.GetExecutablePath())
+                 })
+            if (!string.IsNullOrEmpty(dir) && NativeLibrary.TryLoad(Path.Combine(dir, file), out var handle))
+                return handle;
         return IntPtr.Zero; // the default search, then DllNotFoundException
     }
 }

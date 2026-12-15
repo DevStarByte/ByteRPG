@@ -33,21 +33,31 @@ public partial class Story : Node
     public void RefreshNpcs()
     {
         Npcs.Clear();
-        foreach (var spot in GetTree().GetNodesInGroup("npc_spot").OfType<NpcSpot>().Where(s => s.IsInsideTree() && !s.IsQueuedForDeletion()))
+        foreach (var spot in GetTree().GetNodesInGroup("npc_spot").OfType<NpcSpot>()
+                     .Where(s => s.IsInsideTree() && !s.IsQueuedForDeletion()))
             Npcs[spot.NpcId] = spot;
         if (_npc != null && !Npcs.ContainsKey(_npc)) Closed();
     }
 
     /// Host: set one story variable from game events (e.g. the boss going down).
-    public void Set(string key, int value) { Vars[key] = value; PushVars(); }
+    public void Set(string key, int value)
+    {
+        Vars[key] = value;
+        PushVars();
+    }
 
     public void SetPrompt(string text) => _ui.SetPrompt(text);
     public void RequestTalk(string npcId) => RpcId(1, nameof(Talk), npcId);
 
     public string? NearestNpc(Vector3 from) =>
-        Npcs.Where(n => n.Value.GlobalPosition.DistanceTo(from) < TalkRange).OrderBy(n => n.Value.GlobalPosition.DistanceTo(from)).Select(n => n.Key).FirstOrDefault();
+        Npcs.Where(n => n.Value.GlobalPosition.DistanceTo(from) < TalkRange)
+            .OrderBy(n => n.Value.GlobalPosition.DistanceTo(from)).Select(n => n.Key).FirstOrDefault();
 
-    long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
+    long Sender()
+    {
+        var id = Multiplayer.GetRemoteSenderId();
+        return id == 0 ? 1 : id;
+    }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Talk(string npcId)
@@ -76,9 +86,12 @@ public partial class Story : Node
         var npc = Data.Npc(npcId);
         var d = npc.Nodes[node];
         var choices = d.Choices ?? System.Array.Empty<Choice>();
-        var texts = visible.Length > 0 ? visible.Select(i => StoryFile.Fill(L.Or($"Story_{npcId}_{node}_{i}", choices[i].Text), Vars)).ToArray() : new[] { L.T("Story_Bye") };
+        var texts = visible.Length > 0
+            ? visible.Select(i => StoryFile.Fill(L.Or($"Story_{npcId}_{node}_{i}", choices[i].Text), Vars)).ToArray()
+            : new[] { L.T("Story_Bye") };
         var who = G.Roster.TryGetValue(speaker, out var r) ? r.Name : "?";
-        _ui.Show(npc.Name, StoryFile.Fill(L.Or($"Story_{npcId}_{node}", d.Text), Vars), texts, speaker == Multiplayer.GetUniqueId(), who);
+        _ui.Show(npc.Name, StoryFile.Fill(L.Or($"Story_{npcId}_{node}", d.Text), Vars), texts,
+            speaker == Multiplayer.GetUniqueId(), who);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -87,7 +100,12 @@ public partial class Story : Node
         if (!Multiplayer.IsServer() || _npc == null || Sender() != _speaker) return;
         var npcId = _npc;
         var choices = Data.Npc(npcId).Nodes[_node!].Choices ?? System.Array.Empty<Choice>();
-        if (_visible.Length == 0) { Rpc(nameof(Closed)); return; } // only the implicit "Bye!"
+        if (_visible.Length == 0)
+        {
+            Rpc(nameof(Closed));
+            return;
+        } // only the implicit "Bye!"
+
         if (pick < 0 || pick >= _visible.Length) return;
         var c = choices[_visible[pick]];
         StoryFile.Apply(c, Vars);
@@ -112,7 +130,8 @@ public partial class Story : Node
         var e = Data.Endings.First(x => x.Id == id);
         var n = System.Array.IndexOf(Data.Endings, e) + 1;
         GD.Print($"ending {id}");
-        _ui.ShowEnding(L.Or($"Ending_{id}_Title", e.Title), L.Or($"Ending_{id}_Text", e.Text), L.T("Story_EndingN", n, Data.Endings.Length));
+        _ui.ShowEnding(L.Or($"Ending_{id}_Title", e.Title), L.Or($"Ending_{id}_Text", e.Text),
+            L.T("Story_EndingN", n, Data.Endings.Length));
     }
 
     /// Host: a slime popped somewhere.
@@ -123,7 +142,10 @@ public partial class Story : Node
     }
 
     /// Host: a player left; drop the conversation if they were the speaker.
-    public void PeerLeft(long id) { if (_npc != null && id == _speaker) Rpc(nameof(Closed)); }
+    public void PeerLeft(long id)
+    {
+        if (_npc != null && id == _speaker) Rpc(nameof(Closed));
+    }
 
     /// Host: send all story variables to everyone (also used to catch up late joiners).
     public void PushVars() => Rpc(nameof(SetVars), Vars.Keys.ToArray(), Vars.Values.ToArray());
@@ -136,10 +158,13 @@ public partial class Story : Node
             Vars.Clear();
             for (var i = 0; i < keys.Length; i++) Vars[keys[i]] = values[i];
         }
+
         _ui.SetTracker(Tracker());
     }
 
-    string Tracker() => string.Join("\n", Data.Trackers.Select((t, i) => (t, i)).Where(x => StoryFile.Ok(x.t.If, Vars)).Select(x => StoryFile.Fill(L.Or($"Tracker_{x.i}", x.t.Text), Vars)));
+    string Tracker() => string.Join("\n",
+        Data.Trackers.Select((t, i) => (t, i)).Where(x => StoryFile.Ok(x.t.If, Vars))
+            .Select(x => StoryFile.Fill(L.Or($"Tracker_{x.i}", x.t.Text), Vars)));
 
     /// Debug: walk up to an NPC, talk, and pick the given choice numbers one by one.
     public async void DebugTalk(string npcId, int[] picks)

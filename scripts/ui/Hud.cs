@@ -6,10 +6,14 @@ namespace ByteRPG;
 public partial class Hud : CanvasLayer
 {
     VBoxContainer _list = null!;
+
     // UI is laid out for a fixed 480x270 canvas (stretch aspect "keep" letterboxes other window shapes).
     // shortcut: anchor HUD pieces to screen edges instead if letterboxing ever bothers players
-    readonly ColorRect _xpBack = new() { Position = new Vector2(0, 268), Size = new Vector2(480, 2), Color = Toon.Ink with { A = 0.5f } };
+    readonly ColorRect _xpBack = new()
+        { Position = new Vector2(0, 268), Size = new Vector2(480, 2), Color = Toon.Ink with { A = 0.5f } };
+
     readonly ColorRect _xp = new() { Position = new Vector2(0, 268), Size = new Vector2(0, 2), Color = Toon.Butter };
+
     // top right: date, clock, weather and coins
     Label _date = null!, _clock = null!, _coins = null!;
     readonly ColorRect _fade = new() { Color = Toon.Ink with { A = 0 }, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -22,7 +26,8 @@ public partial class Hud : CanvasLayer
         AddChild(_list);
         AddChild(_xpBack);
         AddChild(_xp);
-        var box = new VBoxContainer { Position = new Vector2(330, 4), Size = new Vector2(146, 0), Theme = new Theme { DefaultFontSize = 10 } };
+        var box = new VBoxContainer
+            { Position = new Vector2(330, 4), Size = new Vector2(146, 0), Theme = new Theme { DefaultFontSize = 10 } };
         box.AddThemeConstantOverride("separation", -2);
         AddChild(box);
         _date = Corner(box);
@@ -47,7 +52,8 @@ public partial class Hud : CanvasLayer
     {
         if (_game == null || !IsInstanceValid(_game)) return;
         var sky = _game.Sky;
-        _clock.Text = $"{Calendar.Clock(sky.Time)}  {(sky.Weather == 0 ? (sky.Time is > 0.25 and < 0.78 ? L.T("Weather_Sunny") : L.T("Weather_ClearNight")) : Sky.WeatherNames[sky.Weather])}";
+        _clock.Text =
+            $"{Calendar.Clock(sky.Time)}  {(sky.Weather == 0 ? (sky.Time is > 0.25 and < 0.78 ? L.T("Weather_Sunny") : L.T("Weather_ClearNight")) : Sky.WeatherNames[sky.Weather])}";
     }
 
     /// Fades the screen to night and back (sleeping).
@@ -76,11 +82,16 @@ public partial class Hud : CanvasLayer
             name.AddThemeColorOverride("font_outline_color", Toon.Ink);
             name.AddThemeConstantOverride("outline_size", 3);
             row.AddChild(name);
-            var bar = new ProgressBar { MaxValue = max, Value = hp, ShowPercentage = false, CustomMinimumSize = new Vector2(60, 6), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+            var bar = new ProgressBar
+            {
+                MaxValue = max, Value = hp, ShowPercentage = false, CustomMinimumSize = new Vector2(60, 6),
+                SizeFlagsVertical = Control.SizeFlags.ShrinkCenter
+            };
             Ui.StyleBar(bar, hp * 3 < max ? Ui.Bubblegum.Darkened(0.15f) : Ui.Mint);
             row.AddChild(bar);
             _list.AddChild(row);
         }
+
         // own XP bar along the bottom edge
         var me = Multiplayer.GetUniqueId();
         if (g.Levels.TryGetValue(me, out var l))

@@ -12,9 +12,9 @@ public partial class Villagers : Node
 {
     public const int MaxHearts = 10, DonationReward = 25;
     public const float ChatRange = 4.5f;
-    readonly HashSet<string> _gifted = new();                  // host: "player|npc" gifted today
+    readonly HashSet<string> _gifted = new(); // host: "player|npc" gifted today
     public readonly Dictionary<string, string> Museum = new(); // everyone: item -> donor
-    readonly HashSet<string> _greeted = new();                 // local: "day|npc" small talk shown
+    readonly HashSet<string> _greeted = new(); // local: "day|npc" small talk shown
     double _greetT;
     Game G => GetParent<Game>();
 
@@ -27,30 +27,43 @@ public partial class Villagers : Node
         if (Multiplayer.IsServer()) G.Sky.DayStarted += _ => Morning();
     }
 
-    public static int Hearts(IReadOnlyDictionary<string, int> vars, string npc) => vars.TryGetValue($"hearts_{npc}", out var h) ? h : 0;
-    static bool Birthday(NpcDef n, int dayCount) => n.Birthday is { Length: 2 } b && b[0] == Calendar.Season(dayCount) && b[1] == Calendar.Day(dayCount);
+    public static int Hearts(IReadOnlyDictionary<string, int> vars, string npc) =>
+        vars.TryGetValue($"hearts_{npc}", out var h) ? h : 0;
+
+    static bool Birthday(NpcDef n, int dayCount) => n.Birthday is { Length: 2 } b &&
+                                                    b[0] == Calendar.Season(dayCount) && b[1] == Calendar.Day(dayCount);
 
     // ---------- gifts ----------
 
     /// Host: called when a player clicks an item in their bag. Returns false if no villager is close enough.
     public bool TryGift(long id, string item)
     {
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || G.Story.NearestNpc(p.GlobalPosition) is not { } npcId) return false;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
+            G.Story.NearestNpc(p.GlobalPosition) is not { } npcId) return false;
         var npc = Story.Data.Npc(npcId);
         var name = G.Roster[id].Name;
-        if (!_gifted.Add($"{name}|{npcId}")) { RpcId(id, nameof(Note), L.Msg("Gift_Already", npc.Name)); return true; }
+        if (!_gifted.Add($"{name}|{npcId}"))
+        {
+            RpcId(id, nameof(Note), L.Msg("Gift_Already", npc.Name));
+            return true;
+        }
+
         G.Loot.AddItem(id, item, -1);
-        var tier = npc.Loves?.Contains(item) == true ? 3 : npc.Likes?.Contains(item) == true ? 2 : npc.Dislikes?.Contains(item) == true ? -1 : 1;
+        var tier = npc.Loves?.Contains(item) == true ? 3 :
+            npc.Likes?.Contains(item) == true ? 2 :
+            npc.Dislikes?.Contains(item) == true ? -1 : 1;
         var bday = Birthday(npc, G.Sky.DayCount);
         var change = bday && tier > 0 ? tier * 2 : tier;
         var hearts = Mathf.Clamp(Hearts(G.Story.Vars, npcId) + change, 0, MaxHearts);
         G.Story.Vars[$"hearts_{npcId}"] = hearts;
-        if (hearts >= MaxHearts && npc.Thanks is { } thanks && ItemDef.Get(thanks) != null && !G.Story.Vars.ContainsKey($"thanked_{npcId}"))
+        if (hearts >= MaxHearts && npc.Thanks is { } thanks && ItemDef.Get(thanks) != null &&
+            !G.Story.Vars.ContainsKey($"thanked_{npcId}"))
         {
             G.Story.Vars[$"thanked_{npcId}"] = 1;
             G.Loot.AddItem(id, thanks, 1);
             Rpc(nameof(Thanked), npcId, thanks);
         }
+
         G.Story.PushVars();
         if (tier > 0) G.Pets.Count(id, "gift"); // a disliked gift doesn't win anyone over
         Rpc(nameof(Gifted), npcId, name, item, tier, bday, hearts);
@@ -71,7 +84,8 @@ public partial class Villagers : Node
         };
         if (birthday && tier > 0) line = L.T("Gift_Birthday") + line;
         Bubble(npcId, line);
-        G.Chat.Add(L.T("Gift_Chat", from, npc.Name, ItemDef.Get(item)?.Name, line, hearts, MaxHearts), tier > 0 ? Toon.Pink : Toon.Ink.Lightened(0.5f));
+        G.Chat.Add(L.T("Gift_Chat", from, npc.Name, ItemDef.Get(item)?.Name, line, hearts, MaxHearts),
+            tier > 0 ? Toon.Pink : Toon.Ink.Lightened(0.5f));
         if (G.Story.Npcs.TryGetValue(npcId, out var spot))
         {
             if (tier > 0) Fx.Number(G, spot.GlobalPosition + Vector3.Up * 2.2f, tier >= 3 ? "<3 <3" : "<3", Toon.Pink);
@@ -96,13 +110,18 @@ public partial class Villagers : Node
         if (!G.Story.Npcs.TryGetValue(npcId, out var spot)) return;
         var l = new Label3D
         {
-            Text = text.Length > 48 ? text[..48] + "..." : text, Position = Vector3.Up * 2.1f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 18,
-            OutlineSize = 6, PixelSize = 0.01f, Modulate = Colors.White, OutlineModulate = Toon.Ink, NoDepthTest = true, Width = 420, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            Text = text.Length > 48 ? text[..48] + "..." : text, Position = Vector3.Up * 2.1f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 18,
+            OutlineSize = 6, PixelSize = 0.01f, Modulate = Colors.White, OutlineModulate = Toon.Ink, NoDepthTest = true,
+            Width = 420, AutowrapMode = TextServer.AutowrapMode.WordSmart,
         };
         foreach (var old in spot.GetChildren().Where(c => c.HasMeta("bubble"))) old.QueueFree();
         l.SetMeta("bubble", true);
         spot.AddChild(l);
-        GetTree().CreateTimer(5).Timeout += () => { if (IsInstanceValid(l)) l.QueueFree(); };
+        GetTree().CreateTimer(5).Timeout += () =>
+        {
+            if (IsInstanceValid(l)) l.QueueFree();
+        };
     }
 
     /// Today's small-talk line (Daily_<npc>_<n> in the .resx, else the English line from the story file).
@@ -126,8 +145,13 @@ public partial class Villagers : Node
     void GoodMorning(int dayCount, int weather, string[] birthdays)
     {
         var newSeason = Calendar.Day(dayCount) == 1;
-        G.Chat.Add(L.T("Villager_Morning", Calendar.Date(dayCount), weather == 0 ? L.T("Weather_Sunny") : Sky.WeatherNames[weather]), Calendar.SeasonColors[Calendar.Season(dayCount)].Lightened(0.2f));
-        if (newSeason) G.Chat.Add(L.T("Villager_NewSeason", L.Season(Calendar.Season(dayCount))), Calendar.SeasonColors[Calendar.Season(dayCount)]);
+        G.Chat.Add(
+            L.T("Villager_Morning", Calendar.Date(dayCount),
+                weather == 0 ? L.T("Weather_Sunny") : Sky.WeatherNames[weather]),
+            Calendar.SeasonColors[Calendar.Season(dayCount)].Lightened(0.2f));
+        if (newSeason)
+            G.Chat.Add(L.T("Villager_NewSeason", L.Season(Calendar.Season(dayCount))),
+                Calendar.SeasonColors[Calendar.Season(dayCount)]);
         foreach (var b in birthdays) G.Chat.Add(L.T("Villager_Birthday", b), Toon.Pink);
         Audio.Play("morning");
     }
@@ -141,7 +165,8 @@ public partial class Villagers : Node
         foreach (var (id, spot) in G.Story.Npcs)
         {
             if (spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
-            if (Story.Data.Npc(id).Daily is not { Length: > 0 } lines || !_greeted.Add($"{G.Sky.DayCount}|{id}")) continue;
+            if (Story.Data.Npc(id).Daily is not { Length: > 0 } lines ||
+                !_greeted.Add($"{G.Sky.DayCount}|{id}")) continue;
             var npc = Story.Data.Npc(id);
             var line = Birthday(npc, G.Sky.DayCount) ? L.T("Villager_MyBirthday") : DailyLine(id, lines);
             Bubble(id, line);
@@ -159,7 +184,8 @@ public partial class Villagers : Node
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Shop.Near(GetTree(), "museum", p.GlobalPosition) == null) return;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
+            Shop.Near(GetTree(), "museum", p.GlobalPosition) == null) return;
         if (!Collectibles.Contains(item) || Museum.ContainsKey(item) || G.Loot.Count(id, item) <= 0) return;
         G.Loot.AddItem(id, item, -1);
         G.Loot.AddItem(id, "coin", DonationReward);
@@ -173,7 +199,9 @@ public partial class Villagers : Node
     void Donated(string item, string by)
     {
         Museum[item] = by;
-        G.Chat.Add(L.T("Museum_Donated", by, ItemDef.Get(item)?.Name, Museum.Count, Collectibles.Length, DonationReward), Toon.Lilac.Lightened(0.3f));
+        G.Chat.Add(
+            L.T("Museum_Donated", by, ItemDef.Get(item)?.Name, Museum.Count, Collectibles.Length, DonationReward),
+            Toon.Lilac.Lightened(0.3f));
         if (Museum.Count == Collectibles.Length) G.Chat.Add(L.T("Museum_Complete"), Toon.Butter);
         Audio.Play(Museum.Count == Collectibles.Length ? "fanfare" : "donate");
         MuseumChanged?.Invoke();

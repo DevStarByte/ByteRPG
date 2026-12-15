@@ -10,10 +10,12 @@ namespace ByteRPG;
 public partial class Farm : Node
 {
     public const float Reach = 0.9f;
+
     record Plant(string Crop, int Age, bool Watered);
-    readonly Dictionary<string, Plant> _plants = new();      // host: every level
-    readonly Dictionary<string, Plant> _here = new();        // everyone: plants in the current level
-    readonly Dictionary<string, Node3D> _views = new();      // everyone: one per tile in the current level
+
+    readonly Dictionary<string, Plant> _plants = new(); // host: every level
+    readonly Dictionary<string, Plant> _here = new(); // everyone: plants in the current level
+    readonly Dictionary<string, Node3D> _views = new(); // everyone: one per tile in the current level
     readonly RandomNumberGenerator _rng = new();
     Game G => GetParent<Game>();
     long Me => Multiplayer.GetUniqueId();
@@ -23,13 +25,17 @@ public partial class Farm : Node
         if (!Multiplayer.IsServer()) return;
         CallDeferred(MethodName.Push); // draw the soil of the first level
         G.Sky.DayStarted += NewDay;
-        G.Sky.WeatherChanged += () => { if (G.Sky.Raining && WaterAll()) Push(); };
+        G.Sky.WeatherChanged += () =>
+        {
+            if (G.Sky.Raining && WaterAll()) Push();
+        };
     }
 
     // ---------- tiles ----------
 
     IEnumerable<(FarmPlot Plot, int I, string Key)> Tiles() =>
-        GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>().Where(p => p.IsInsideTree() && !p.IsQueuedForDeletion())
+        GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>()
+            .Where(p => p.IsInsideTree() && !p.IsQueuedForDeletion())
             .SelectMany(p => Enumerable.Range(0, p.Count).Select(i => (p, i, Key(p, i))));
 
     string Key(FarmPlot p, int i) => $"{G.World.Current}|{p.Name}|{i}";
@@ -44,6 +50,7 @@ public partial class Farm : Node
             var d = (t.Plot.ToGlobal(t.Plot.TileCenter(t.I)) with { Y = at.Y }).DistanceTo(at);
             if (d < bestD) (best, bestD) = (t, d);
         }
+
         return best;
     }
 
@@ -54,9 +61,13 @@ public partial class Farm : Node
     public string Prompt(string key)
     {
         if (!_here.TryGetValue(key, out var p) || Crop.Get(p.Crop) is not { } c)
-            return SeedToPlant(Me) is { } s ? L.T("Farm_Plant", ItemDef.Get(s)?.Name) :
-                (G.Loot.Bags.GetValueOrDefault(Me) ?? new()).Keys.Any(k => Crop.FromSeeds(k) != null) ? L.T("Farm_WrongSeason") : L.T("Farm_BuySeeds");
-        if (p.Age >= c.Days) return L.T("Farm_Harvest", c.Name);
+            return SeedToPlant(Me) is { } s
+                ? L.T("Farm_Plant", ItemDef.Get(s)?.Name)
+                : (G.Loot.Bags.GetValueOrDefault(Me) ?? new()).Keys.Any(k => Crop.FromSeeds(k) != null)
+                ? L.T("Farm_WrongSeason")
+                : L.T("Farm_BuySeeds");
+        if (p.Age >= c.Days)
+            return L.T("Farm_Harvest", c.Name);
         return p.Watered ? L.T("Farm_Growing", c.Name, p.Age + 1, c.Days) : L.T("Farm_Water", c.Name);
     }
 
@@ -67,7 +78,8 @@ public partial class Farm : Node
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Act(string key, string seeds)
     {
-        if (!Multiplayer.IsServer()) return;
+        if (!Multiplayer.IsServer())
+            return;
         long id = Multiplayer.GetRemoteSenderId();
         Do(id == 0 ? 1 : id, key, seeds);
     }
@@ -75,12 +87,19 @@ public partial class Farm : Node
     /// Host: plant, harvest or water, whichever the tile needs.
     void Do(long id, string key, string seeds)
     {
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t || t.Key != key) return;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t ||
+            t.Key != key) return;
         if (!_plants.TryGetValue(key, out var p))
         {
             seeds = seeds == "" ? SeedToPlant(id) ?? "" : seeds;
-            if (Crop.FromSeeds(seeds) is not { } crop || G.Loot.Count(id, seeds) <= 0) return;
-            if (crop.Season != G.Sky.Season) { RpcId(id, nameof(Note), L.Msg("Farm_OnlyIn", L.ItemRef(crop.Id), L.Ref("Season_" + Calendar.Seasons[crop.Season]))); return; }
+            if (Crop.FromSeeds(seeds) is not { } crop || G.Loot.Count(id, seeds) <= 0)
+                return;
+            if (crop.Season != G.Sky.Season)
+            {
+                RpcId(id, nameof(Note), L.Msg("Farm_OnlyIn", L.ItemRef(crop.Id), L.Ref("Season_" + Calendar.Seasons[crop.Season])));
+                return;
+            }
+
             G.Loot.AddItem(id, seeds, -1);
             _plants[key] = new Plant(crop.Id, 0, G.Sky.Raining);
             Rpc(nameof(Did), key, "plant");
@@ -90,8 +109,10 @@ public partial class Farm : Node
         {
             var n = _rng.Randf() < 0.2f ? 2 : 1;
             G.Loot.AddItem(id, c.Id, n);
-            if (c.Regrow > 0) _plants[key] = p with { Age = c.Days - c.Regrow };
-            else _plants.Remove(key);
+            if (c.Regrow > 0)
+                _plants[key] = p with { Age = c.Days - c.Regrow };
+            else
+                _plants.Remove(key);
             Rpc(nameof(Did), key, "harvest");
             G.GiveXp(me.GlobalPosition, 3);
             G.Pets.Count(id, "harvest");
@@ -103,14 +124,17 @@ public partial class Farm : Node
             Rpc(nameof(Did), key, "water");
             GD.Print($"watered {key}");
         }
-        else return;
+        else
+            return;
+
         Push();
     }
 
     /// Host: seeds clicked in the bag; plant on the tile the player stands at.
     public bool PlantFromBag(long id, string seeds)
     {
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t || _plants.ContainsKey(t.Key)) return false;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t || _plants.ContainsKey(t.Key))
+            return false;
         Do(id, t.Key, seeds);
         return true;
     }
@@ -118,10 +142,14 @@ public partial class Farm : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Did(string key, string what)
     {
-        if (!_views.TryGetValue(key, out var v)) return;
-        Audio.PlayAt(v.GlobalPosition, what switch { "plant" => "gather", "water" => "splash", _ => "pickup" }, what == "water" ? -6 : 0);
-        if (what == "water") Fx.Ring(v, Vector3.Zero, Toon.Sky, 0.6f);
-        if (what == "harvest") Fx.Stars(v, Vector3.Up * 0.4f, Toon.Butter);
+        if (!_views.TryGetValue(key, out var v))
+            return;
+        Audio.PlayAt(v.GlobalPosition, what switch { "plant" => "gather", "water" => "splash", _ => "pickup" },
+            what == "water" ? -6 : 0);
+        if (what == "water")
+            Fx.Ring(v, Vector3.Zero, Toon.Sky, 0.6f);
+        if (what == "harvest")
+            Fx.Stars(v, Vector3.Up * 0.4f, Toon.Butter);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -135,21 +163,41 @@ public partial class Farm : Node
         var (withered, grew) = (0, 0);
         foreach (var (key, p) in _plants.ToList())
         {
-            if (Crop.Get(p.Crop) is not { } c) { _plants.Remove(key); continue; }
-            if (newSeason && c.Season != G.Sky.Season) { _plants.Remove(key); withered++; continue; }
+            if (Crop.Get(p.Crop) is not { } c)
+            {
+                _plants.Remove(key);
+                continue;
+            }
+
+            if (newSeason && c.Season != G.Sky.Season)
+            {
+                _plants.Remove(key);
+                withered++;
+                continue;
+            }
+
             _plants[key] = new Plant(p.Crop, p.Watered ? Mathf.Min(p.Age + 1, c.Days) : p.Age, false);
-            if (p.Watered) grew++;
+            if (p.Watered)
+                grew++;
         }
+
         GD.Print($"farm: {grew} of {_plants.Count} crops grew, {withered} withered");
-        if (G.Sky.Raining) WaterAll();
-        if (withered > 0) Rpc(nameof(Note), withered == 1 ? L.Msg("Farm_Withered1") : L.Msg("Farm_WitheredN", withered));
+        if (G.Sky.Raining)
+            WaterAll();
+        if (withered > 0)
+            Rpc(nameof(Note), withered == 1 ? L.Msg("Farm_Withered1") : L.Msg("Farm_WitheredN", withered));
         Push();
     }
 
     bool WaterAll()
     {
         var any = false;
-        foreach (var (key, p) in _plants.ToList().Where(p => !p.Value.Watered)) { _plants[key] = p with { Watered = true }; any = true; }
+        foreach (var (key, p) in _plants.ToList().Where(p => !p.Value.Watered))
+        {
+            _plants[key] = p with { Watered = true };
+            any = true;
+        }
+
         return any;
     }
 
@@ -160,22 +208,24 @@ public partial class Farm : Node
     {
         var prefix = G.World.Current + "|";
         var here = _plants.Where(p => p.Key.StartsWith(prefix)).ToList();
-        Rpc(nameof(SetPlants), here.Select(p => p.Key).ToArray(), here.Select(p => p.Value.Crop).ToArray(),
-            here.Select(p => p.Value.Age).ToArray(), here.Select(p => p.Value.Watered ? 1 : 0).ToArray());
+        Rpc(nameof(SetPlants), here.Select(p => p.Key).ToArray(), here.Select(p => p.Value.Crop).ToArray(), here.Select(p => p.Value.Age).ToArray(), here.Select(p => p.Value.Watered ? 1 : 0).ToArray());
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void SetPlants(string[] keys, string[] crops, int[] ages, int[] watered)
     {
         _here.Clear();
-        for (var i = 0; i < keys.Length; i++) _here[keys[i]] = new Plant(crops[i], ages[i], watered[i] != 0);
+        for (var i = 0; i < keys.Length; i++)
+            _here[keys[i]] = new Plant(crops[i], ages[i], watered[i] != 0);
         Redraw();
     }
 
     /// Level changed: drop the old level's views (the host pushes the new level's plants next).
     public void ClearViews()
     {
-        foreach (var v in _views.Values) if (IsInstanceValid(v)) v.QueueFree();
+        foreach (var v in _views.Values)
+            if (IsInstanceValid(v))
+                v.QueueFree();
         _views.Clear();
         _here.Clear();
     }
@@ -190,12 +240,14 @@ public partial class Farm : Node
                 plot.AddChild(v);
                 _views[key] = v;
             }
+
             var state = _here.GetValueOrDefault(key);
             var look = state == null ? "" : $"{state.Crop}:{state.Age}:{state.Watered}";
             if (v.HasMeta("look") && (string)v.GetMeta("look") == look) continue;
             v.SetMeta("look", look);
             foreach (var c in v.GetChildren()) c.QueueFree();
-            Toon.Add(v, new BoxMesh { Size = new Vector3(FarmPlot.Tile * 0.9f, 0.08f, FarmPlot.Tile * 0.9f) }, state?.Watered == true ? FarmPlot.WetSoil : FarmPlot.Soil, Vector3.Up * 0.04f, false);
+            Toon.Add(v, new BoxMesh { Size = new Vector3(FarmPlot.Tile * 0.9f, 0.08f, FarmPlot.Tile * 0.9f) },
+                state?.Watered == true ? FarmPlot.WetSoil : FarmPlot.Soil, Vector3.Up * 0.04f, false);
             if (state != null && Crop.Get(state.Crop) is { } crop) DrawCrop(v, crop, state.Age);
         }
     }
@@ -209,27 +261,37 @@ public partial class Farm : Node
         {
             foreach (var s in new[] { -1, 1 })
             {
-                var m = Toon.Add(v, new BoxMesh { Size = new Vector3(0.16f, 0.03f, 0.08f) }, leaf, new Vector3(s * 0.07f, 0.16f, 0), false);
+                var m = Toon.Add(v, new BoxMesh { Size = new Vector3(0.16f, 0.03f, 0.08f) }, leaf,
+                    new Vector3(s * 0.07f, 0.16f, 0), false);
                 m.Rotation = new Vector3(0, 0, s * 0.5f);
             }
-            Toon.Add(v, new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.015f, Height = 0.12f, RadialSegments = 4 }, leaf.Darkened(0.2f), Vector3.Up * 0.1f, false);
+
+            Toon.Add(v,
+                new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.015f, Height = 0.12f, RadialSegments = 4 },
+                leaf.Darkened(0.2f), Vector3.Up * 0.1f, false);
             return;
         }
+
         var ripe = k >= 1;
         // a ripe big crop (melon, pumpkin) sits on low leaves; other ripe crops show their fruit on top of the bush
         var size = ripe && c.Big ? 0.2f : Mathf.Lerp(0.18f, 0.32f, k);
         var top = 0.08f + size * 1.3f;
-        Toon.Add(v, new SphereMesh { Radius = size, Height = size * 1.4f, RadialSegments = 7, Rings = 4 }, leaf, Vector3.Up * (0.08f + size * 0.6f));
+        Toon.Add(v, new SphereMesh { Radius = size, Height = size * 1.4f, RadialSegments = 7, Rings = 4 }, leaf,
+            Vector3.Up * (0.08f + size * 0.6f));
         if (!ripe) return;
-        if (c.Big) Toon.Add(v, new SphereMesh { Radius = 0.34f, Height = 0.56f, RadialSegments = 10, Rings = 5 }, c.Color, new Vector3(0.05f, 0.3f, 0.12f));
+        if (c.Big)
+            Toon.Add(v, new SphereMesh { Radius = 0.34f, Height = 0.56f, RadialSegments = 10, Rings = 5 }, c.Color,
+                new Vector3(0.05f, 0.3f, 0.12f));
         else
             for (var i = 0; i < 3; i++)
-                Toon.Add(v, new SphereMesh { Radius = 0.11f, Height = 0.19f, RadialSegments = 6, Rings = 3 }, c.Color, new Vector3(Mathf.Cos(i * 2.1f) * 0.15f, top - 0.04f, Mathf.Sin(i * 2.1f) * 0.15f));
+                Toon.Add(v, new SphereMesh { Radius = 0.11f, Height = 0.19f, RadialSegments = 6, Rings = 3 }, c.Color,
+                    new Vector3(Mathf.Cos(i * 2.1f) * 0.15f, top - 0.04f, Mathf.Sin(i * 2.1f) * 0.15f));
     }
 
     // ---------- save ----------
 
-    public List<CropSave> Export() => _plants.Select(p => new CropSave(p.Key, p.Value.Crop, p.Value.Age, p.Value.Watered)).ToList();
+    public List<CropSave> Export() =>
+        _plants.Select(p => new CropSave(p.Key, p.Value.Crop, p.Value.Age, p.Value.Watered)).ToList();
 
     public void Import(List<CropSave> list)
     {
@@ -247,6 +309,7 @@ public partial class Farm : Node
             _plants[key] = new Plant(c.Id, (n % 3) switch { 0 => 0, 1 => c.Days / 2, _ => c.Days }, n % 2 == 0);
             n++;
         }
+
         Push();
     }
 

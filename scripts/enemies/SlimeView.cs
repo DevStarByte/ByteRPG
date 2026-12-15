@@ -16,7 +16,13 @@ public partial class SlimeView : Node3D
     double _t;
 
     readonly float _size = 1;
-    public SlimeView(int id, float size) { _t = id; _size = size; }
+
+    public SlimeView(int id, float size)
+    {
+        _t = id;
+        _size = size;
+    }
+
     public SlimeView() { }
 
     public override void _Ready()
@@ -38,6 +44,7 @@ public partial class SlimeView : Node3D
                 Toon.Add(_blob, new SphereMesh { Radius = 0.035f, Height = 0.07f, RadialSegments = 6, Rings = 3 }, new Color("#ffd76a"), new Vector3(Mathf.Cos(a) * 0.16f, 0.71f, Mathf.Sin(a) * 0.16f), false);
             }
         }
+
         _barRoot = new Node3D { Position = Vector3.Up * 0.95f, Visible = false };
         AddChild(_barRoot);
         _barRoot.AddChild(Quad(new Color("#4a3a5c"), 0.62f, 0.1f, 0));
@@ -53,8 +60,14 @@ public partial class SlimeView : Node3D
         {
             Size = new Vector2(w, h),
             // alpha mode so RenderPriority orders fill over background (priority does nothing for opaque materials)
-            Material = new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
-                NoDepthTest = true, RenderPriority = priority, Transparency = BaseMaterial3D.TransparencyEnum.Alpha },
+            Material = new StandardMaterial3D
+            {
+                AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
+                NoDepthTest = true,
+                RenderPriority = priority,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha
+            },
         },
     };
 
@@ -63,7 +76,8 @@ public partial class SlimeView : Node3D
         var step = Target - Position;
         var moving = step.LengthSquared() > 0.0004f;
         Position = Position.Lerp(Target, 1 - Mathf.Exp(-10 * (float)delta));
-        if (moving) _blob.Rotation = new Vector3(0, Mathf.LerpAngle(_blob.Rotation.Y, Mathf.Atan2(-step.X, -step.Z), 0.2f), 0);
+        if (moving)
+            _blob.Rotation = new Vector3(0, Mathf.LerpAngle(_blob.Rotation.Y, Mathf.Atan2(-step.X, -step.Z), 0.2f), 0);
         _t += delta * (moving ? 9 : 3);
         var hop = Mathf.Abs(Mathf.Sin((float)_t));
         _blob.Position = new Vector3(0, moving ? hop * 0.3f : 0, 0);

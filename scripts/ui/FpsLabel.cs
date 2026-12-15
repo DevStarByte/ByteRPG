@@ -5,7 +5,10 @@ namespace ByteRPG;
 /// Small FPS counter in the top-right corner, shown when the setting is on.
 public partial class FpsLabel : CanvasLayer
 {
-    readonly Label _l = new() { Position = new Vector2(420, 258), Size = new Vector2(56, 10), HorizontalAlignment = HorizontalAlignment.Right };
+    readonly Label _l = new()
+    {
+        Position = new Vector2(420, 258), Size = new Vector2(56, 10), HorizontalAlignment = HorizontalAlignment.Right
+    };
 
     public override void _Ready()
     {

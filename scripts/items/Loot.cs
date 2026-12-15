@@ -8,10 +8,15 @@ namespace ByteRPG;
 public partial class Loot : Node3D
 {
     public const float PickupRange = 1.0f, Lifetime = 60;
+
     record Drop(int Id, string Item, Vector3 Pos, double Expires);
-    readonly Dictionary<int, Drop> _drops = new();                       // host
-    readonly Dictionary<int, Node3D> _views = new();                     // everyone
-    public readonly Dictionary<long, Dictionary<string, int>> Bags = new(); // host: everyone's bag; clients: only their own
+
+    readonly Dictionary<int, Drop> _drops = new(); // host
+    readonly Dictionary<int, Node3D> _views = new(); // everyone
+
+    public readonly Dictionary<long, Dictionary<string, int>>
+        Bags = new(); // host: everyone's bag; clients: only their own
+
     public readonly Dictionary<long, Dictionary<string, string>> Gear = new(); // everyone: slot -> item id
     readonly RandomNumberGenerator _rng = new();
     int _next;
@@ -20,11 +25,17 @@ public partial class Loot : Node3D
     static double Now => Time.GetTicksMsec() / 1000.0;
 
     public readonly Dictionary<long, (float Dmg, float Speed, double Until)> Buffs = new(); // everyone, local clock
-    (float Dmg, float Speed) Buff(long id) => Buffs.TryGetValue(id, out var b) && Now < b.Until ? (b.Dmg, b.Speed) : (0, 0);
+
+    (float Dmg, float Speed) Buff(long id) =>
+        Buffs.TryGetValue(id, out var b) && Now < b.Until ? (b.Dmg, b.Speed) : (0, 0);
+
     public float DamageMult(long id) => 1 + Equipped(id).Sum(i => i.DmgPct) + Buff(id).Dmg;
     public int BonusHp(long id) => Equipped(id).Sum(i => i.Hp);
     public float SpeedMult(long id) => 1 + Equipped(id).Sum(i => i.SpeedPct) + Buff(id).Speed;
-    IEnumerable<ItemDef> Equipped(long id) => Gear.TryGetValue(id, out var g) ? g.Values.Select(ItemDef.Get).OfType<ItemDef>() : Enumerable.Empty<ItemDef>();
+
+    IEnumerable<ItemDef> Equipped(long id) => Gear.TryGetValue(id, out var g)
+        ? g.Values.Select(ItemDef.Get).OfType<ItemDef>()
+        : Enumerable.Empty<ItemDef>();
 
     /// Host: a slime popped; roll each item's drop chance.
     public void RollDrops(Vector3 pos)
@@ -99,14 +110,20 @@ public partial class Loot : Node3D
         foreach (var (id, g) in Gear) Rpc(nameof(SetGear), id, g.Keys.ToArray(), g.Values.ToArray());
     }
 
-    public void PeerLeft(long id) { Bags.Remove(id); Gear.Remove(id); }
+    public void PeerLeft(long id)
+    {
+        Bags.Remove(id);
+        Gear.Remove(id);
+    }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Spawned(int id, string item, Vector3 pos)
     {
         if (_views.ContainsKey(id) || ItemDef.Get(item) is not { } def) return;
         var v = new Node3D { Position = pos + Vector3.Up * 0.35f };
-        var mesh = def.Slot == "" ? (PrimitiveMesh)new SphereMesh { Radius = 0.16f, Height = 0.32f, RadialSegments = 8, Rings = 4 } : new PrismMesh { Size = new Vector3(0.3f, 0.36f, 0.12f) };
+        var mesh = def.Slot == ""
+            ? (PrimitiveMesh)new SphereMesh { Radius = 0.16f, Height = 0.32f, RadialSegments = 8, Rings = 4 }
+            : new PrismMesh { Size = new Vector3(0.3f, 0.36f, 0.12f) };
         Toon.Add(v, mesh, def.Color, Vector3.Zero);
         AddChild(v);
         _views[id] = v;
@@ -124,7 +141,8 @@ public partial class Loot : Node3D
         var old = Bags.GetValueOrDefault(Multiplayer.GetUniqueId());
         var bag = Bags[Multiplayer.GetUniqueId()] = new();
         for (var i = 0; i < items.Length; i++) bag[items[i]] = counts[i];
-        if (old != null && bag.Any(x => x.Value > old.GetValueOrDefault(x.Key))) Audio.Play("pickup", -3); // not on the first bag after joining
+        if (old != null && bag.Any(x => x.Value > old.GetValueOrDefault(x.Key)))
+            Audio.Play("pickup", -3); // not on the first bag after joining
         Changed?.Invoke();
     }
 
@@ -141,7 +159,10 @@ public partial class Loot : Node3D
     {
         Buffs[id] = (dmg, speed, Now + secs);
         if (id == Multiplayer.GetUniqueId()) Audio.Play("eat");
-        if (id == Multiplayer.GetUniqueId()) G.Chat.Add(L.T("Loot_Yum", (dmg > 0 ? L.T("Loot_Dmg", dmg) : "") + (speed > 0 ? L.T("Loot_Speed", speed) : ""), secs), Toon.Peach);
+        if (id == Multiplayer.GetUniqueId())
+            G.Chat.Add(
+                L.T("Loot_Yum", (dmg > 0 ? L.T("Loot_Dmg", dmg) : "") + (speed > 0 ? L.T("Loot_Speed", speed) : ""),
+                    secs), Toon.Peach);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -159,7 +180,8 @@ public partial class Loot : Node3D
         var r = Recipe.Get(recipeId);
         if (p == null || r == null) return;
         var atStation = GetTree().GetNodesInGroup("station").OfType<CraftStation>()
-            .Any(s => s.Kind == r.Station && s.IsInsideTree() && s.GlobalPosition.DistanceTo(p.GlobalPosition) < CraftStation.Range + 0.5f);
+            .Any(s => s.Kind == r.Station && s.IsInsideTree() &&
+                      s.GlobalPosition.DistanceTo(p.GlobalPosition) < CraftStation.Range + 0.5f);
         if (!atStation || r.Needs.Any(n => Count(id, n.Key) < n.Value)) return;
         foreach (var (item, n) in r.Needs) AddItem(id, item, -n);
         AddItem(id, r.Output, 1);
@@ -195,7 +217,11 @@ public partial class Loot : Node3D
         else if (item == "coin") return;
         else if (Crop.FromSeeds(item) != null && G.Farm.PlantFromBag(id, item)) return;
         else if (G.Villagers.TryGift(id, item)) return; // next to a villager: any item from the bag is a gift
-        else if (Crop.FromSeeds(item) != null) { RpcId(id, nameof(Hint), L.Msg("Loot_SeedsHint")); return; }
+        else if (Crop.FromSeeds(item) != null)
+        {
+            RpcId(id, nameof(Hint), L.Msg("Loot_SeedsHint"));
+            return;
+        }
         else if (def.Slot is "wallpaper" or "floor")
         {
             RpcId(id, nameof(Hint), L.Msg("Loot_DecorHint"));
@@ -221,6 +247,7 @@ public partial class Loot : Node3D
             return;
         }
         else return; // materials do nothing on their own (crafting comes later)
+
         Rpc(nameof(SetGear), id, gear.Keys.ToArray(), gear.Values.ToArray());
         G.ClampHp(id);
     }

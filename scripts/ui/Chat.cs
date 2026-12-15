@@ -14,10 +14,15 @@ public partial class Chat : CanvasLayer
     public override void _Ready()
     {
         var theme = new Theme { DefaultFontSize = 10 };
-        _log = new VBoxContainer { Position = new Vector2(6, 150), CustomMinimumSize = new Vector2(230, 0), Theme = theme };
+        _log = new VBoxContainer
+            { Position = new Vector2(6, 150), CustomMinimumSize = new Vector2(230, 0), Theme = theme };
         _log.AddThemeConstantOverride("separation", 0);
         AddChild(_log);
-        _input = new LineEdit { Position = new Vector2(6, 252), Size = new Vector2(230, 14), MaxLength = MaxLen, Visible = false, Theme = theme, PlaceholderText = L.T("Chat_Placeholder") };
+        _input = new LineEdit
+        {
+            Position = new Vector2(6, 252), Size = new Vector2(230, 14), MaxLength = MaxLen, Visible = false,
+            Theme = theme, PlaceholderText = L.T("Chat_Placeholder")
+        };
         _input.TextSubmitted += Submit;
         AddChild(_input);
     }
@@ -65,7 +70,11 @@ public partial class Chat : CanvasLayer
     /// Adds a local line (also used for join/leave notices). Keeps the last 7 lines.
     public void Add(string line, Color color)
     {
-        var l = new Label { Text = L.Show(line), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(230, 0) };
+        var l = new Label
+        {
+            Text = L.Show(line), AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = new Vector2(230, 0)
+        };
         l.AddThemeColorOverride("font_color", color.Lightened(0.3f));
         l.AddThemeColorOverride("font_outline_color", Toon.Ink);
         l.AddThemeConstantOverride("outline_size", 3);
@@ -73,6 +82,9 @@ public partial class Chat : CanvasLayer
         foreach (var old in _log.GetChildren().SkipLast(7)) old.QueueFree();
         // keep the log growing upward from just above the input line
         _log.Position = new Vector2(6, 250 - _log.GetCombinedMinimumSize().Y);
-        GetTree().CreateTimer(20).Timeout += () => { if (IsInstanceValid(l)) l.QueueFree(); };
+        GetTree().CreateTimer(20).Timeout += () =>
+        {
+            if (IsInstanceValid(l)) l.QueueFree();
+        };
     }
 }

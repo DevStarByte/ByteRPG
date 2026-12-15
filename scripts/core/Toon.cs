@@ -41,6 +41,7 @@ public static class Toon
             o.SetShaderParameter("color", c.Darkened(0.55f));
             m.NextPass = o;
         }
+
         return Cache[(c, outline)] = m;
     }
 

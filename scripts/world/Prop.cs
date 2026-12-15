@@ -22,7 +22,9 @@ public partial class Prop : Node3D
         Build(_gen);
     }
 
-    protected virtual void Build(Node3D g) { }
+    protected virtual void Build(Node3D g)
+    {
+    }
 
     /// Seasonal props (group "seasonal") rebuild with the new season's colors.
     public void Reseason() => Rebuild();

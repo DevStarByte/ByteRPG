@@ -22,7 +22,9 @@ public partial class EndingsUi : Control
         var seen = Save.SeenEndings();
         var endings = Story.Data.Endings;
         var found = 0;
-        foreach (var e in endings) if (seen.Contains(e.Id)) found++;
+        foreach (var e in endings)
+            if (seen.Contains(e.Id))
+                found++;
         StickerTab.For(panel, L.T("Endings_Title", found, endings.Length), Ui.Butter);
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 4);
@@ -50,6 +52,7 @@ public partial class EndingsUi : Control
             text.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.15f));
             col.AddChild(text);
         }
+
         var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
         back.Pressed += () => Closed?.Invoke();
         col.AddChild(back);

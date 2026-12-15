@@ -37,10 +37,14 @@ public partial class SettingsUi : Control
         Toggle(toggles, L.T("Settings_Shadows"), Settings.Shadows, v => Settings.Shadows = v);
         Toggle(toggles, L.T("Settings_InvertCamera"), Settings.InvertCamera, v => Settings.InvertCamera = v);
         Toggle(toggles, L.T("Settings_ShowFps"), Settings.ShowFps, v => Settings.ShowFps = v);
-        Slider(col, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v, v => $"{v:P0}");
-        Slider(col, L.T("Settings_CameraSpeed"), Settings.CameraSpeed, 0.25f, 3, 0.05f, v => Settings.CameraSpeed = v, v => $"{v:0.00}x");
-        Slider(col, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v, v => $"{v:P0}");
-        Slider(col, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v, v => $"{v:P0}");
+        Slider(col, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v,
+            v => $"{v:P0}");
+        Slider(col, L.T("Settings_CameraSpeed"), Settings.CameraSpeed, 0.25f, 3, 0.05f, v => Settings.CameraSpeed = v,
+            v => $"{v:0.00}x");
+        Slider(col, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v,
+            v => $"{v:P0}");
+        Slider(col, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v,
+            v => $"{v:P0}");
         Language(col);
 
         if (Invite != null) // in a Steam game: the overlay's invite dialog
@@ -49,6 +53,7 @@ public partial class SettingsUi : Control
             invite.Pressed += () => Invite();
             col.AddChild(invite);
         }
+
         var row = new HBoxContainer();
         col.AddChild(row);
         var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -59,19 +64,26 @@ public partial class SettingsUi : Control
             var reset = new Button { Text = L.T("Settings_ResetWorld"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             reset.Pressed += () =>
             {
-                if (reset.Text != L.T("Settings_ReallyReset")) { reset.Text = L.T("Settings_ReallyReset"); return; }
+                if (reset.Text != L.T("Settings_ReallyReset"))
+                {
+                    reset.Text = L.T("Settings_ReallyReset");
+                    return;
+                }
+
                 Save.DeleteWorld();
                 reset.Text = L.T("Settings_WorldReset");
                 reset.Disabled = true;
             };
             row.AddChild(reset);
         }
+
         if (Leave != null)
         {
             var leave = new Button { Text = L.T("Settings_LeaveGame"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             leave.Pressed += () => Leave();
             row.AddChild(leave);
         }
+
         back.CallDeferred(Control.MethodName.GrabFocus);
     }
 
@@ -85,7 +97,11 @@ public partial class SettingsUi : Control
     void Language(VBoxContainer col)
     {
         var codes = new[] { "" }.Concat(L.Languages.Select(l => l.Code)).ToArray();
-        string Name(string code) => code == "" ? L.T("Settings_LanguageSystem", L.Languages.First(l => l.Code == L.Code).Name) : L.Languages.First(l => l.Code == code).Name;
+
+        string Name(string code) => code == ""
+            ? L.T("Settings_LanguageSystem", L.Languages.First(l => l.Code == L.Code).Name)
+            : L.Languages.First(l => l.Code == code).Name;
+
         var row = new HBoxContainer();
         col.AddChild(row);
         row.AddChild(new Label { Text = L.T("Settings_Language"), CustomMinimumSize = new Vector2(80, 0) });
@@ -109,18 +125,35 @@ public partial class SettingsUi : Control
         c.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
         c.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
         c.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
-        c.Toggled += v => { set(v); Changed(); };
+        c.Toggled += v =>
+        {
+            set(v);
+            Changed();
+        };
         col.AddChild(c);
     }
 
-    void Slider(VBoxContainer col, string label, float value, float min, float max, float step, Action<float> set, Func<float, string> fmt)
+    void Slider(VBoxContainer col, string label, float value, float min, float max, float step, Action<float> set,
+        Func<float, string> fmt)
     {
         var row = new HBoxContainer();
         col.AddChild(row);
         row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(80, 0) });
-        var s = new HSlider { MinValue = min, MaxValue = max, Step = step, Value = value, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        var v = new Label { Text = fmt(value), CustomMinimumSize = new Vector2(38, 0), HorizontalAlignment = HorizontalAlignment.Right };
-        s.ValueChanged += x => { set((float)x); v.Text = fmt((float)x); Changed(); };
+        var s = new HSlider
+        {
+            MinValue = min, MaxValue = max, Step = step, Value = value, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter
+        };
+        var v = new Label
+        {
+            Text = fmt(value), CustomMinimumSize = new Vector2(38, 0), HorizontalAlignment = HorizontalAlignment.Right
+        };
+        s.ValueChanged += x =>
+        {
+            set((float)x);
+            v.Text = fmt((float)x);
+            Changed();
+        };
         row.AddChild(s);
         row.AddChild(v);
     }

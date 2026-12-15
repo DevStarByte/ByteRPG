@@ -9,6 +9,7 @@ public partial class Main : Node3D
 {
     /// Set when a level was started directly with F6 in the editor; skips the menu and plays it solo.
     public static string? StartLevel;
+
     Menu? _menu;
     TitleScreen? _title;
     MenuBackdrop? _backdrop;
@@ -20,7 +21,12 @@ public partial class Main : Node3D
         Inputs.Setup();
         Ui.InstallFonts();
         Save.Enabled = !Has("--no-save");
-        if (Save.LoadCharacter() is { } c) { Menu.LastName = c.Name; Menu.LastLook = Look.Unpack(c.Look); }
+        if (Save.LoadCharacter() is { } c)
+        {
+            Menu.LastName = c.Name;
+            Menu.LastLook = Look.Unpack(c.Look);
+        }
+
         Settings.Load();
         L.Use(Arg("--lang", Settings.Language)); // --lang en|de overrides the setting (tests use en)
         AddChild(new Audio { Name = "Audio" });
@@ -34,6 +40,7 @@ public partial class Main : Node3D
             GetTree().Quit(errors.Count == 0 ? 0 : 1);
             return;
         }
+
         if (Has("--check-lang"))
         {
             var errors = L.Check(StoryFile.Load("res://data/story/slice.json"));
@@ -45,19 +52,42 @@ public partial class Main : Node3D
             GetTree().Quit(errors.Count == 0 ? 0 : 1);
             return;
         }
+
         // --fake-steam 24680: --steam-host / --steam-join 24680 run over UDP on this machine (tests/steam_test.sh)
         Pets.Easy = Has("--easy-pets"); // tests: every pet befriended after one try
         if (Has("--fake-steam")) Game.FakeSteamPort = Arg("--fake-steam", "24680").ToInt();
         Steam.Init();
         Steam.JoinRequested += JoinSteamLobby;
-        var mode = Has("--host") ? "host" : Has("--join") ? "join" : Has("--steam-host") ? "steam-host" : Has("--steam-join") ? "steam-join"
+        var mode = Has("--host") ? "host"
+            : Has("--join") ? "join"
+            : Has("--steam-host") ? "steam-host"
+            : Has("--steam-join") ? "steam-join"
             : Has("--solo") || StartLevel != null ? "solo" : null;
         // shortcut: every peer loads the same level path; sync it from the host once there is more than one level (#32)
         World.LevelPath = StartLevel ?? Arg("--level", World.LevelPath);
-        if (mode != null) StartGame(mode, Arg("--name", "Bun"), new Look(Arg("--species", "0").ToInt(), Arg("--color", "0").ToInt(), Arg("--hat", "0").ToInt(), Arg("--class", "0").ToInt(), Arg("--outfit", "0").ToInt(), Arg("--outfit-color", "4").ToInt(), Arg("--pet", "0").ToInt(),
-            Arg("--eyes", "0").ToInt(), Arg("--marks", "0").ToInt(), Arg("--accessory", "0").ToInt()).Valid(), mode == "steam-join" ? Arg("--steam-join", "") : Arg("--join", "127.0.0.1"));
-        else if (Steam.LaunchLobby() is { } lobby) { BackToMenu(""); JoinSteamLobby(lobby); } // started by Steam to join a friend
-        else BackToMenu("");
+        if (mode != null)
+            StartGame(mode,
+                    Arg("--name", "Bun"), new Look(
+                        Arg("--species", "0").ToInt(),
+                        Arg("--color", "0").ToInt(),
+                        Arg("--hat", "0").ToInt(),
+                        Arg("--class", "0").ToInt(),
+                        Arg("--outfit", "0").ToInt(),
+                        Arg("--outfit-color", "4").ToInt(),
+                        Arg("--pet", "0").ToInt(),
+                        Arg("--eyes", "0").ToInt(),
+                        Arg("--marks", "0").ToInt(),
+                        Arg("--accessory", "0").ToInt()
+                    ).Valid(),
+                mode == "steam-join" ? Arg("--steam-join", "") : Arg("--join", "127.0.0.1"));
+        else if (Steam.LaunchLobby() is { } lobby)
+        {
+            BackToMenu("");
+            JoinSteamLobby(lobby);
+        } // started by Steam to join a friend
+        else
+            BackToMenu("");
+
         DebugArgs();
     }
 
@@ -72,7 +102,8 @@ public partial class Main : Node3D
         _game = new Game { Name = "Game" };
         AddChild(_game);
         var err = _game.Begin(mode, name, look, ip);
-        if (err != null) BackToMenu(err);
+        if (err != null)
+            BackToMenu(err);
     }
 
     public void BackToMenu(string status)
@@ -86,7 +117,10 @@ public partial class Main : Node3D
         _game = null;
         if (_backdrop == null) AddChild(_backdrop = new MenuBackdrop());
         Audio.Music("menu");
-        if (status == "" && !Has("--creator")) ShowTitle(); else ShowCreator(status); // errors go straight to the creator
+        if (status == "" && !Has("--creator"))
+            ShowTitle();
+        else
+            ShowCreator(status); // errors go straight to the creator
     }
 
     void ShowTitle()
@@ -94,7 +128,11 @@ public partial class Main : Node3D
         _title?.QueueFree();
         _menu?.QueueFree();
         _menu = null;
-        _title = new TitleScreen { Play = () => ShowCreator(""), Quit = () => GetTree().Quit(), OpenSettings = () => OpenSettings(false), OpenEndings = OpenEndings };
+        _title = new TitleScreen
+        {
+            Play = () => ShowCreator(""), Quit = () => GetTree().Quit(), OpenSettings = () => OpenSettings(false),
+            OpenEndings = OpenEndings
+        };
         AddChild(_title);
         _title.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
@@ -113,10 +151,23 @@ public partial class Main : Node3D
     /// inGame adds "Leave game". Esc in a session toggles it.
     void OpenSettings(bool inGame)
     {
-        if (_settings != null) { _settings.QueueFree(); _settings = null; return; }
+        if (_settings != null)
+        {
+            _settings.QueueFree();
+            _settings = null;
+            return;
+        }
+
         _settings = new SettingsUi { Closed = () => OpenSettings(inGame), LanguageChanged = () => Relocalize(inGame) };
-        if (inGame) _settings.Leave = () => { _settings?.QueueFree(); _settings = null; BackToMenu(""); };
-        if (inGame && Steam.InLobby) _settings.Invite = Steam.Invite;
+        if (inGame)
+            _settings.Leave = () =>
+            {
+                _settings?.QueueFree();
+                _settings = null;
+                BackToMenu("");
+            };
+        if (inGame && Steam.InLobby)
+            _settings.Invite = Steam.Invite;
         var layer = new CanvasLayer { Layer = 50 };
         layer.AddChild(_settings);
         _settings.TreeExited += () => layer.QueueFree();
@@ -128,9 +179,11 @@ public partial class Main : Node3D
     void Relocalize(bool inGame)
     {
         OpenSettings(inGame); // closes it
-        if (_title != null) ShowTitle();
+        if (_title != null)
+            ShowTitle();
         OpenSettings(inGame);
-        if (inGame) _game?.Chat.Add(L.T("Settings_LanguageInGame"), Toon.Ink.Lightened(0.5f));
+        if (inGame)
+            _game?.Chat.Add(L.T("Settings_LanguageInGame"), Toon.Ink.Lightened(0.5f));
     }
 
     public override void _Process(double delta) => Steam.Tick();
@@ -139,8 +192,10 @@ public partial class Main : Node3D
     /// then join its host over Steam as the character from the menu.
     void JoinSteamLobby(ulong lobby)
     {
-        if (_game != null && Steam.Lobby.m_SteamID == lobby) return; // already there
-        if (_game != null) BackToMenu("");
+        if (_game != null && Steam.Lobby.m_SteamID == lobby) // already there
+            return; 
+        if (_game != null)
+            BackToMenu("");
         GD.Print($"steam: joining lobby {lobby}");
         Steam.JoinLobby(lobby, host => StartGame("steam-join", Menu.LastName, Menu.LastLook, host.ToString()), why => BackToMenu(L.T(why)));
     }
@@ -160,7 +215,11 @@ public partial class Main : Node3D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e.IsActionPressed("ui_cancel") && _game != null && !Chat.Typing) { OpenSettings(true); GetViewport().SetInputAsHandled(); }
+        if (e.IsActionPressed("ui_cancel") && _game != null && !Chat.Typing)
+        {
+            OpenSettings(true);
+            GetViewport().SetInputAsHandled();
+        }
     }
 
     void ShowCreator(string status)
@@ -183,7 +242,8 @@ public partial class Main : Node3D
             // the whole party goes for the slime nearest the host, like friends fighting together (shared XP range)
             var leader = _game?.Players.GetNodeOrNull<Player>("1") ?? me;
             var target = me == null ? null : _game!.Slimes.NearestSlime(leader!.GlobalPosition);
-            if (me == null || target == null) continue;
+            if (me == null || target == null)
+                continue;
             var d = target.Value - me.GlobalPosition;
             d.Y = 0;
             me.AutoMove = d.Length() > me.Look.ClassDef.Range * 0.7f ? d.Normalized() : Vector3.Zero;
@@ -198,12 +258,15 @@ public partial class Main : Node3D
         while (IsInstanceValid(this))
         {
             await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
-            if (_game == null) continue;
+            if (_game == null)
+                continue;
             var me = Multiplayer.GetUniqueId();
             foreach (var item in (_game.Loot.Bags.GetValueOrDefault(me) ?? new()).Keys.ToList())
-                if (ItemDef.Get(item) is { } d && (d.Slot is "weapon" or "charm" || d.IsFood)) _game.Loot.RequestUse(item);
+                if (ItemDef.Get(item) is { } d && (d.Slot is "weapon" or "charm" || d.IsFood))
+                    _game.Loot.RequestUse(item);
             if (_game.Roster.ContainsKey(me))
-                GD.Print($"stats: maxhp {_game.MaxHp(me)} dmg x{_game.DamageMult(me):0.00} speed x{_game.Loot.SpeedMult(me):0.00} gear [{string.Join(",", (_game.Loot.Gear.GetValueOrDefault(me) ?? new()).Values)}] bag [{string.Join(",", (_game.Loot.Bags.GetValueOrDefault(me) ?? new()).Select(b => $"{b.Key}:{b.Value}"))}]");
+                GD.Print(
+                    $"stats: maxhp {_game.MaxHp(me)} dmg x{_game.DamageMult(me):0.00} speed x{_game.Loot.SpeedMult(me):0.00} gear [{string.Join(",", (_game.Loot.Gear.GetValueOrDefault(me) ?? new()).Values)}] bag [{string.Join(",", (_game.Loot.Bags.GetValueOrDefault(me) ?? new()).Select(b => $"{b.Key}:{b.Value}"))}]");
         }
     }
 
@@ -213,14 +276,17 @@ public partial class Main : Node3D
         await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
         var pond = GetTree().GetNodesInGroup("fishing_spot").OfType<Node3D>().FirstOrDefault();
-        if (me == null || pond == null) return;
+        if (me == null || pond == null)
+            return;
         me.GlobalPosition = pond.GlobalPosition + new Vector3(0, 0, 2.4f);
         for (var i = 0; i < n && IsInstanceValid(this); i++)
         {
             _game!.Fishing.Press();
-            while (!_game.Fishing.Biting && _game.Fishing.Waiting) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            while (!_game.Fishing.Biting && _game.Fishing.Waiting)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
-            if (_game.Fishing.Biting) _game.Fishing.Press();
+            if (_game.Fishing.Biting)
+                _game.Fishing.Press();
             await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
         }
     }
@@ -237,201 +303,274 @@ public partial class Main : Node3D
     /// `--walk` holds forward, `--fight` runs a slime-hunting bot, `--say text` chats after 2s (or --say-at N), `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
     async void DebugArgs()
     {
-        if (Has("--walk")) Input.ActionPress("move_forward");
-        if (Has("--say")) GetTree().CreateTimer(Arg("--say-at", "2").ToFloat()).Timeout += () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
-        if (Has("--fight")) FightBot();
-        if (Has("--use-all")) UseAllBot();
+        if (Has("--walk"))
+            Input.ActionPress("move_forward");
+        if (Has("--say"))
+            GetTree().CreateTimer(Arg("--say-at", "2").ToFloat()).Timeout +=
+                () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
+        if (Has("--fight"))
+            FightBot();
+        if (Has("--use-all"))
+            UseAllBot();
         // --time 0.75 --weather 1 --day 45: host-only sky override for screenshots (needs --time or --weather)
-        if (Has("--time") || Has("--weather")) GetTree().CreateTimer(0.5).Timeout += () =>
-        {
-            if (_game == null || !Multiplayer.IsServer()) return;
-            if (Has("--day")) _game.Sky.DayCount = Arg("--day", "0").ToInt();
-            _game.Sky.Time = Arg("--time", "0.3").ToFloat();
-            _game.Sky.Weather = Arg("--weather", "0").ToInt();
-            _game.Sky.Push();
-        };
+        if (Has("--time") || Has("--weather"))
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                if (_game == null || !Multiplayer.IsServer()) return;
+                if (Has("--day")) _game.Sky.DayCount = Arg("--day", "0").ToInt();
+                _game.Sky.Time = Arg("--time", "0.3").ToFloat();
+                _game.Sky.Weather = Arg("--weather", "0").ToInt();
+                _game.Sky.Push();
+            };
         // --travel "res://levels/A.tscn@3;res://levels/B.tscn@6": portal trips at given seconds (default 1.5)
         if (Has("--travel"))
             foreach (var trip in Arg("--travel", "").Split(';'))
             {
                 var parts = trip.Split('@');
-                GetTree().CreateTimer(parts.Length > 1 ? parts[1].ToFloat() : 1.5).Timeout += () => _game?.RequestTravel(parts[0]);
+                GetTree().CreateTimer(parts.Length > 1 ? parts[1].ToFloat() : 1.5).Timeout +=
+                    () => _game?.RequestTravel(parts[0]);
             }
-        if (Has("--kill-boss")) GetTree().CreateTimer(Arg("--kill-boss", "4").ToFloat()).Timeout += () => { if (Multiplayer.IsServer()) _game?.Slimes.DebugKillBoss(); };
+
+        if (Has("--kill-boss"))
+            GetTree().CreateTimer(Arg("--kill-boss", "4").ToFloat()).Timeout += () =>
+            {
+                if (Multiplayer.IsServer()) _game?.Slimes.DebugKillBoss();
+            };
         if (Has("--fish")) FishBot(Arg("--fish", "3").ToInt());
         // --at x,z: stand there (screenshots); --farm-demo: fill the farm plots with crops (host)
-        if (Has("--at")) GetTree().CreateTimer(Arg("--at-time", "1").ToFloat()).Timeout += () =>
-        {
-            var xz = Arg("--at", "0,0").Split(',');
-            _game?.Teleport(new Vector3(xz[0].ToFloat(), 0, xz[1].ToFloat()));
-        };
-        if (Has("--farm-demo")) GetTree().CreateTimer(3.5).Timeout += () => { if (Multiplayer.IsServer()) _game?.Farm.DebugDemo(); };
-        if (Has("--life-bot")) GetTree().CreateTimer(0.5).Timeout += () => { if (_game != null) _game.AddChild(new LifeBot { G = _game }); };
-        if (Has("--craft")) GetTree().CreateTimer(3).Timeout += async () =>
-        {
-            foreach (var rid in Arg("--craft", "").Split(','))
+        if (Has("--at"))
+            GetTree().CreateTimer(Arg("--at-time", "1").ToFloat()).Timeout += () =>
             {
-                var r = Recipe.Get(rid);
-                var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-                var st = GetTree().GetNodesInGroup("station").OfType<CraftStation>().FirstOrDefault(s => s.Kind == r?.Station);
-                if (r == null || me == null || st == null) continue;
-                me.GlobalPosition = st.GlobalPosition + new Vector3(0, 0, 1.5f);
-                await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
-                _game!.Loot.RequestCraft(rid);
-            }
-        };
-        if (Has("--trade-bot")) GetTree().CreateTimer(3).Timeout += async () =>
-        {
-            if (_game == null) return;
-            var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-            var other = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
-            if (me == null || other == null) return;
-            me.GlobalPosition = Multiplayer.IsServer() ? new Vector3(0, 0, 8) : new Vector3(1.5f, 0, 8);
-            await ToSignal(GetTree().CreateTimer(Multiplayer.IsServer() ? 0.5 : 1.2), SceneTreeTimer.SignalName.Timeout);
-            _game.Trade.DebugAsk(other.PeerId); // host asks first, client's ask accepts
-            for (var i = 0; i < 100 && !_game.Trade.IsOpen; i++) await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
-            var first = (_game.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new()).Keys.FirstOrDefault();
-            if (first != null) _game.Trade.Offer(first, 1);
-            await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
-            _game.Trade.DebugConfirm();
-        };
-        if (Has("--down-me")) GetTree().CreateTimer(3).Timeout += () => { if (Multiplayer.IsServer()) _game?.HurtPlayer(1, 9999); };
-        if (Has("--revive-host")) GetTree().CreateTimer(4.5).Timeout += () =>
-        {
-            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-            var host = _game?.Players.GetNodeOrNull<Player>("1");
-            if (me == null || host == null) return;
-            me.GlobalPosition = host.GlobalPosition + new Vector3(1, 0, 0);
-            GetTree().CreateTimer(0.3).Timeout += () => _game!.RequestRevive(1);
-        };
-        if (Has("--emote")) GetTree().CreateTimer(2.5).Timeout += () => _game?.SendEmote(1);
-        if (Has("--furnish")) GetTree().CreateTimer(2).Timeout += () => { if (Multiplayer.IsServer()) _game?.Home.DebugFurnish(); };
-        if (Has("--duel-bot")) GetTree().CreateTimer(3).Timeout += async () =>
-        {
-            if (_game == null) return;
-            var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-            var other = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
-            if (me == null || other == null) return;
-            me.GlobalPosition = Multiplayer.IsServer() ? new Vector3(0, 0, 8) : new Vector3(1.2f, 0, 8);
-            await ToSignal(GetTree().CreateTimer(Multiplayer.IsServer() ? 0.5 : 1.2), SceneTreeTimer.SignalName.Timeout);
-            _game.Duel.RequestDuel(other.PeerId);
-            for (var i = 0; i < 80 && IsInstanceValid(this); i++)
+                var xz = Arg("--at", "0,0").Split(',');
+                _game?.Teleport(new Vector3(xz[0].ToFloat(), 0, xz[1].ToFloat()));
+            };
+        if (Has("--farm-demo"))
+            GetTree().CreateTimer(3.5).Timeout += () =>
             {
-                await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
-                if (!_game.Duel.InDuel(Multiplayer.GetUniqueId())) continue;
-                var d = other.GlobalPosition - me.GlobalPosition;
-                d.Y = 0;
-                _game.Slimes.RequestAttack(d.Normalized());
-            }
-        };
-        if (Has("--settings")) GetTree().CreateTimer(1).Timeout += () => OpenSettings(_game != null);
-        if (Has("--endings")) GetTree().CreateTimer(1).Timeout += OpenEndings;
-        if (Has("--claim")) GetTree().CreateTimer(Arg("--claim-at", "3").ToFloat()).Timeout += () =>
-        {
-            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-            if (me == null || _game!.Houses.Plot(Arg("--claim", "0").ToInt()) is not { } plot) return;
-            me.GlobalPosition = plot.SignPos + new Vector3(0, 0, 0.5f);
-            GetTree().CreateTimer(0.3).Timeout += () =>
+                if (Multiplayer.IsServer()) _game?.Farm.DebugDemo();
+            };
+        if (Has("--life-bot"))
+            GetTree().CreateTimer(0.5).Timeout += () =>
             {
-                _game.Houses.RequestClaim(plot.Index);
-                if (Has("--paint")) GetTree().CreateTimer(0.5).Timeout += () =>
+                if (_game != null) _game.AddChild(new LifeBot { G = _game });
+            };
+        if (Has("--craft"))
+            GetTree().CreateTimer(3).Timeout += async () =>
+            {
+                foreach (var rid in Arg("--craft", "").Split(','))
                 {
-                    var c = System.Array.ConvertAll(Arg("--paint", "6,0,4,0").Split(','), int.Parse);
-                    _game.Houses.RequestPaint(new HouseStyle("", c[0], c[1], c[2], c[3] == 1));
+                    var r = Recipe.Get(rid);
+                    var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                    var st = GetTree().GetNodesInGroup("station").OfType<CraftStation>()
+                        .FirstOrDefault(s => s.Kind == r?.Station);
+                    if (r == null || me == null || st == null) continue;
+                    me.GlobalPosition = st.GlobalPosition + new Vector3(0, 0, 1.5f);
+                    await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
+                    _game!.Loot.RequestCraft(rid);
+                }
+            };
+        if (Has("--trade-bot"))
+            GetTree().CreateTimer(3).Timeout += async () =>
+            {
+                if (_game == null) return;
+                var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                var other = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
+                if (me == null || other == null) return;
+                me.GlobalPosition = Multiplayer.IsServer() ? new Vector3(0, 0, 8) : new Vector3(1.5f, 0, 8);
+                await ToSignal(GetTree().CreateTimer(Multiplayer.IsServer() ? 0.5 : 1.2),
+                    SceneTreeTimer.SignalName.Timeout);
+                _game.Trade.DebugAsk(other.PeerId); // host asks first, client's ask accepts
+                for (var i = 0; i < 100 && !_game.Trade.IsOpen; i++)
+                    await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+                var first =
+                    (_game.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new()).Keys.FirstOrDefault();
+                if (first != null) _game.Trade.Offer(first, 1);
+                await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+                _game.Trade.DebugConfirm();
+            };
+        if (Has("--down-me"))
+            GetTree().CreateTimer(3).Timeout += () =>
+            {
+                if (Multiplayer.IsServer()) _game?.HurtPlayer(1, 9999);
+            };
+        if (Has("--revive-host"))
+            GetTree().CreateTimer(4.5).Timeout += () =>
+            {
+                var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                var host = _game?.Players.GetNodeOrNull<Player>("1");
+                if (me == null || host == null) return;
+                me.GlobalPosition = host.GlobalPosition + new Vector3(1, 0, 0);
+                GetTree().CreateTimer(0.3).Timeout += () => _game!.RequestRevive(1);
+            };
+        if (Has("--emote"))
+            GetTree().CreateTimer(2.5).Timeout += () => _game?.SendEmote(1);
+        if (Has("--furnish"))
+            GetTree().CreateTimer(2).Timeout += () =>
+            {
+                if (Multiplayer.IsServer()) _game?.Home.DebugFurnish();
+            };
+        if (Has("--duel-bot"))
+            GetTree().CreateTimer(3).Timeout += async () =>
+            {
+                if (_game == null) return;
+                var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                var other = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
+                if (me == null || other == null) return;
+                me.GlobalPosition = Multiplayer.IsServer() ? new Vector3(0, 0, 8) : new Vector3(1.2f, 0, 8);
+                await ToSignal(GetTree().CreateTimer(Multiplayer.IsServer() ? 0.5 : 1.2),
+                    SceneTreeTimer.SignalName.Timeout);
+                _game.Duel.RequestDuel(other.PeerId);
+                for (var i = 0; i < 80 && IsInstanceValid(this); i++)
+                {
+                    await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+                    if (!_game.Duel.InDuel(Multiplayer.GetUniqueId())) continue;
+                    var d = other.GlobalPosition - me.GlobalPosition;
+                    d.Y = 0;
+                    _game.Slimes.RequestAttack(d.Normalized());
+                }
+            };
+        if (Has("--settings"))
+            GetTree().CreateTimer(1).Timeout += () => OpenSettings(_game != null);
+        if (Has("--endings"))
+            GetTree().CreateTimer(1).Timeout += OpenEndings;
+        if (Has("--claim"))
+            GetTree().CreateTimer(Arg("--claim-at", "3").ToFloat()).Timeout += () =>
+            {
+                var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                if (me == null || _game!.Houses.Plot(Arg("--claim", "0").ToInt()) is not { } plot)
+                    return;
+                me.GlobalPosition = plot.SignPos + new Vector3(0, 0, 0.5f);
+                GetTree().CreateTimer(0.3).Timeout += () =>
+                {
+                    _game.Houses.RequestClaim(plot.Index);
+                    if (Has("--paint"))
+                        GetTree().CreateTimer(0.5).Timeout += () =>
+                        {
+                            var c = System.Array.ConvertAll(Arg("--paint", "6,0,4,0").Split(','), int.Parse);
+                            _game.Houses.RequestPaint(new HouseStyle("", c[0], c[1], c[2], c[3] == 1));
+                        };
                 };
             };
-        };
-        if (Has("--enter")) GetTree().CreateTimer(Arg("--enter-at", "5").ToFloat()).Timeout += () =>
-        {
-            if (_game?.Houses.Mine is not { } mine) return;
-            for (var i = 0; i < Arg("--expand", "0").ToInt(); i++) _game.Houses.RequestExpand();
-            GetTree().CreateTimer(0.5).Timeout += () =>
+        if (Has("--enter"))
+            GetTree().CreateTimer(Arg("--enter-at", "5").ToFloat()).Timeout += () =>
             {
-                _game.Houses.Enter(mine);
-                if (Has("--upstairs")) GetTree().CreateTimer(0.5).Timeout += () => _game.Houses.Climb(mine, true);
-            };
-        };
-        if (Has("--decorate")) GetTree().CreateTimer(Arg("--decorate-at", "6").ToFloat()).Timeout += async () =>
-        {
-            if (_game == null) return;
-            _game.Decorator.Toggle();
-            foreach (var off in new[] { new Vector3(-2.5f, 0, -1.5f), new Vector3(2.5f, 0, -1.5f), new Vector3(0, 0, -1), new Vector3(-2, 0, 1) })
-            {
-                _game.Decorator.DebugPlace(off);
-                await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
-            }
-        };
-        if (Has("--gather")) GetTree().CreateTimer(2.5).Timeout += async () =>
-        {
-            // debug bot: visit the nearest trees/rocks/crystals one by one and gather each twice (second time is on cooldown)
-            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-            if (me == null) return;
-            var spots = new[] { "tree", "rock", "crystal" }.SelectMany(g => GetTree().GetNodesInGroup(g).OfType<Node3D>().Take(3)).ToList();
-            foreach (var s in spots)
-                for (var k = 0; k < 2; k++)
+                if (_game?.Houses.Mine is not { } mine)
+                    return;
+                for (var i = 0; i < Arg("--expand", "0").ToInt(); i++)
+                    _game.Houses.RequestExpand();
+                GetTree().CreateTimer(0.5).Timeout += () =>
                 {
-                    me.GlobalPosition = s.GlobalPosition + new Vector3(1.2f, 0, 0);
-                    await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
-                    _game!.Gathering.Request(s);
-                }
-        };
-        // --visit: walk into someone else's house and try to take a piece of their furniture (should be refused)
-        if (Has("--visit")) GetTree().CreateTimer(Arg("--visit-at", "8").ToFloat()).Timeout += () =>
-        {
-            if (_game == null) return;
-            var other = _game.Houses.Styles.Keys.FirstOrDefault(k => k != _game.Houses.Mine, -1);
-            if (other < 0) return;
-            _game.Houses.Enter(other);
-            GetTree().CreateTimer(0.5).Timeout += () =>
-            {
-                var at = Houses.RoomOrigin(other) + new Vector3(-2.5f, 0, -1.5f);
-                GD.Print($"visit: trying to take {(_game.Home.NearestPiece(at) is { } p ? _game.Home.NameOf(p) : "nothing")}");
-                if (_game.Home.NearestPiece(at) is { } piece) _game.Home.RequestPickUp(piece);
-                _game.Decorator.Toggle(); // not my house: must refuse
+                    _game.Houses.Enter(mine);
+                    if (Has("--upstairs")) GetTree().CreateTimer(0.5).Timeout += () => _game.Houses.Climb(mine, true);
+                };
             };
-        };
-        if (Has("--propose")) GetTree().CreateTimer(Arg("--propose-at", "6").ToFloat()).Timeout += () =>
-        {
-            var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-            var other = _game?.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
-            if (me == null || other == null) return;
-            me.GlobalPosition = other.GlobalPosition + new Vector3(1.2f, 0, 0);
-            GetTree().CreateTimer(0.4).Timeout += () => _game!.Loot.RequestUse("bouquet");
-            GetTree().CreateTimer(1.4).Timeout += () => _game!.Loot.RequestUse("pendant");
-        };
-        if (Has("--accept")) GetTree().CreateTimer(1).Timeout += async () =>
-        {
-            for (var i = 0; i < 100 && IsInstanceValid(this); i++)
+        if (Has("--decorate"))
+            GetTree().CreateTimer(Arg("--decorate-at", "6").ToFloat()).Timeout += async () =>
             {
-                await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
-                _game?.Marriage.Answer(true);
-            }
-        };
+                if (_game == null)
+                    return;
+                _game.Decorator.Toggle();
+                foreach (var off in new[]
+                         {
+                             new Vector3(-2.5f, 0, -1.5f), new Vector3(2.5f, 0, -1.5f), new Vector3(0, 0, -1),
+                             new Vector3(-2, 0, 1)
+                         })
+                {
+                    _game.Decorator.DebugPlace(off);
+                    await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+                }
+            };
+        if (Has("--gather"))
+            GetTree().CreateTimer(2.5).Timeout += async () =>
+            {
+                // debug bot: visit the nearest trees/rocks/crystals one by one and gather each twice (second time is on cooldown)
+                var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                if (me == null)
+                    return;
+                var spots = new[] { "tree", "rock", "crystal" }
+                    .SelectMany(g => GetTree().GetNodesInGroup(g).OfType<Node3D>().Take(3)).ToList();
+                foreach (var s in spots)
+                    for (var k = 0; k < 2; k++)
+                    {
+                        me.GlobalPosition = s.GlobalPosition + new Vector3(1.2f, 0, 0);
+                        await ToSignal(GetTree().CreateTimer(0.3),
+                        SceneTreeTimer.SignalName.Timeout);
+                        _game!.Gathering.Request(s);
+                    }
+            };
+        // --visit: walk into someone else's house and try to take a piece of their furniture (should be refused)
+        if (Has("--visit"))
+            GetTree().CreateTimer(Arg("--visit-at", "8").ToFloat()).Timeout += () =>
+            {
+                if (_game == null)
+                    return;
+                var other = _game.Houses.Styles.Keys.FirstOrDefault(k => k != _game.Houses.Mine, -1);
+                if (other < 0)
+                    return;
+                _game.Houses.Enter(other);
+                GetTree().CreateTimer(0.5).Timeout += () =>
+                {
+                    var at = Houses.RoomOrigin(other) + new Vector3(-2.5f, 0, -1.5f);
+                    GD.Print(
+                        $"visit: trying to take {(_game.Home.NearestPiece(at) is { } p ? _game.Home.NameOf(p) : "nothing")}");
+                    if (_game.Home.NearestPiece(at) is { } piece)
+                        _game.Home.RequestPickUp(piece);
+                    _game.Decorator.Toggle(); // not my house: must refuse
+                };
+            };
+        if (Has("--propose"))
+            GetTree().CreateTimer(Arg("--propose-at", "6").ToFloat()).Timeout += () =>
+            {
+                var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                var other = _game?.Players.GetChildren().OfType<Player>().FirstOrDefault(p => p != me);
+                if (me == null || other == null) return;
+                me.GlobalPosition = other.GlobalPosition + new Vector3(1.2f, 0, 0);
+                GetTree().CreateTimer(0.4).Timeout += () => _game!.Loot.RequestUse("bouquet");
+                GetTree().CreateTimer(1.4).Timeout += () => _game!.Loot.RequestUse("pendant");
+            };
+        if (Has("--accept"))
+            GetTree().CreateTimer(1).Timeout += async () =>
+            {
+                for (var i = 0; i < 100 && IsInstanceValid(this); i++)
+                {
+                    await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
+                    _game?.Marriage.Answer(true);
+                }
+            };
         if (Has("--arena-length")) Arena.Length = Arg("--arena-length", "90").ToFloat();
-        if (Has("--snowball")) GetTree().CreateTimer(Arg("--snowball-at", "4").ToFloat()).Timeout += async () =>
-        {
-            // debug bot: start a round (host), then keep throwing at the nearest opponent
-            if (_game == null) return;
-            if (Multiplayer.IsServer()) _game.Arena.RequestStart();
-            for (var i = 0; i < 200 && IsInstanceValid(this); i++)
+        if (Has("--snowball"))
+            GetTree().CreateTimer(Arg("--snowball-at", "4").ToFloat()).Timeout += async () =>
             {
-                await ToSignal(GetTree().CreateTimer(0.45), SceneTreeTimer.SignalName.Timeout);
-                var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
-                if (me == null || !_game.Arena.InRound(me.PeerId)) continue;
-                var foe = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p => _game.Arena.Teams.GetValueOrDefault(p.PeerId, -1) is var t && t >= 0 && t != _game.Arena.Teams[me.PeerId]);
-                if (foe == null) continue;
-                var d = foe.GlobalPosition - me.GlobalPosition;
-                d.Y = 0;
-                if (d.Length() > 6) me.AutoMove = d.Normalized(); else me.AutoMove = Vector3.Zero;
-                _game.Slimes.RequestAttack(d.Normalized());
-            }
-        };
-        if (Has("--bag")) GetTree().CreateTimer(2).Timeout += () => Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
+                // debug bot: start a round (host), then keep throwing at the nearest opponent
+                if (_game == null) return;
+                if (Multiplayer.IsServer()) _game.Arena.RequestStart();
+                for (var i = 0; i < 200 && IsInstanceValid(this); i++)
+                {
+                    await ToSignal(GetTree().CreateTimer(0.45), SceneTreeTimer.SignalName.Timeout);
+                    var me = _game.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+                    if (me == null || !_game.Arena.InRound(me.PeerId)) continue;
+                    var foe = _game.Players.GetChildren().OfType<Player>().FirstOrDefault(p =>
+                        _game.Arena.Teams.GetValueOrDefault(p.PeerId, -1) is var t && t >= 0 &&
+                        t != _game.Arena.Teams[me.PeerId]);
+                    if (foe == null) continue;
+                    var d = foe.GlobalPosition - me.GlobalPosition;
+                    d.Y = 0;
+                    if (d.Length() > 6) me.AutoMove = d.Normalized();
+                    else me.AutoMove = Vector3.Zero;
+                    _game.Slimes.RequestAttack(d.Normalized());
+                }
+            };
+        if (Has("--bag"))
+            GetTree().CreateTimer(2).Timeout += () =>
+                Input.ParseInputEvent(new InputEventAction { Action = "inventory", Pressed = true });
         // --give a,b,c: host-only test items for the host's own bag (clients can't use it)
-        if (Has("--give")) GetTree().CreateTimer(1).Timeout += () =>
-        {
-            if (_game != null && Multiplayer.IsServer()) foreach (var it in Arg("--give", "").Split(',')) _game.Loot.AddItem(1, it, 1);
-        };
+        if (Has("--give"))
+            GetTree().CreateTimer(1).Timeout += () =>
+            {
+                if (_game != null && Multiplayer.IsServer())
+                    foreach (var it in Arg("--give", "").Split(','))
+                        _game.Loot.AddItem(1, it, 1);
+            };
         if (Has("--talk"))
         {
             // --talk "npc:0,1;npc:0" --talk-at "2;15": conversations (choice numbers from 0) and when to start each
@@ -440,15 +579,26 @@ public partial class Main : Node3D
             for (var t = 0; t < talks.Length; t++)
             {
                 var spec = talks[t].Split(':');
-                var picks = spec.Length > 1 && spec[1] != "" ? System.Array.ConvertAll(spec[1].Split(','), int.Parse) : System.Array.Empty<int>();
-                GetTree().CreateTimer(times[Mathf.Min(t, times.Length - 1)].ToFloat()).Timeout += () => _game?.Story.DebugTalk(spec[0], picks);
+                var picks = spec.Length > 1 && spec[1] != ""
+                    ? System.Array.ConvertAll(spec[1].Split(','), int.Parse)
+                    : System.Array.Empty<int>();
+                GetTree().CreateTimer(times[Mathf.Min(t, times.Length - 1)].ToFloat()).Timeout +=
+                    () => _game?.Story.DebugTalk(spec[0], picks);
             }
         }
-        if (Has("--quit-in")) GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () => { _game?.SaveNow(); GetTree().Quit(); };
-        if (!Has("--shot")) return;
+
+        if (Has("--quit-in"))
+            GetTree().CreateTimer(Arg("--quit-in", "5").ToFloat()).Timeout += () =>
+            {
+                _game?.SaveNow();
+                GetTree().Quit();
+            };
+        if (!Has("--shot"))
+            return;
         await ToSignal(GetTree().CreateTimer(Arg("--shot-delay", "1.5").ToFloat()), SceneTreeTimer.SignalName.Timeout);
         foreach (var n in GetTree().GetNodesInGroup("players"))
-            if (n is Player p) GD.Print($"pos {p.PlayerName}: {p.GlobalPosition.Snapped(Vector3.One * 0.1f)} rot {p.Chibi.RotationDegrees.Y:0}");
+            if (n is Player p)
+                GD.Print($"pos {p.PlayerName}: {p.GlobalPosition.Snapped(Vector3.One * 0.1f)} rot {p.Chibi.RotationDegrees.Y:0}");
         GetViewport().GetTexture().GetImage().SavePng(Arg("--shot", "shot.png"));
         GetTree().Quit();
     }

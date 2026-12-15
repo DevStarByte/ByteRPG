@@ -10,6 +10,7 @@ public partial class Sky : Node
 {
     public const double DayLength = 480; // seconds for a full day
     public static string[] WeatherNames => L.T("Weather_Names").Split('|');
+
     /// Weather each season can roll, with weights.
     static readonly (int Weather, float Weight)[][] SeasonWeather =
     {
@@ -18,15 +19,19 @@ public partial class Sky : Node
         new[] { (0, 0.45f), (1, 0.25f), (3, 0.3f) },
         new[] { (0, 0.5f), (4, 0.5f) },
     };
-    public double Time = 0.3;            // 0..1, 0.25 = morning, 0.5 = noon, 0.75 = sunset, 0 = midnight
+
+    public double Time = 0.3; // 0..1, 0.25 = morning, 0.5 = noon, 0.75 = sunset, 0 = midnight
     public int Weather;
-    public int DayCount;                 // days since Spring 1, year 1
+    public int DayCount; // days since Spring 1, year 1
     public int Season => Calendar.Season(DayCount);
     public bool Raining => Weather == 1;
+
     /// Host: a new day began (after DayCount changed). Bool: the season changed too.
     public System.Action<bool>? DayStarted;
+
     /// Host: the weather changed during the day.
     public System.Action? WeatherChanged;
+
     public readonly HashSet<long> Sleepers = new(); // host
     readonly RandomNumberGenerator _rng = new();
     double _syncT, _weatherT = 120;
@@ -48,20 +53,31 @@ public partial class Sky : Node
 
     public override void _Ready()
     {
-        _rain = Particles(new BoxMesh { Size = new Vector3(0.02f, 0.35f, 0.02f) }, new Color("#a9c9ff"), 400, new Vector3(0, -14, 0), 0.9);
-        _petals = Particles(new BoxMesh { Size = new Vector3(0.16f, 0.03f, 0.12f) }, new Color("#ffc0db"), 160, new Vector3(1.5f, -1.2f, 0.6f), 4);
-        _leaves = Particles(new BoxMesh { Size = new Vector3(0.2f, 0.03f, 0.14f) }, new Color("#ffa86b"), 110, new Vector3(1.2f, -1.6f, 0.4f), 4);
-        _snow = Particles(new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 4, Rings = 2 }, Colors.White, 300, new Vector3(0.3f, -1.4f, 0), 5);
-        foreach (var p in new[] { _petals, _leaves }) { p.AngularVelocityMin = -180; p.AngularVelocityMax = 180; }
+        _rain = Particles(new BoxMesh { Size = new Vector3(0.02f, 0.35f, 0.02f) }, new Color("#a9c9ff"), 400,
+            new Vector3(0, -14, 0), 0.9);
+        _petals = Particles(new BoxMesh { Size = new Vector3(0.16f, 0.03f, 0.12f) }, new Color("#ffc0db"), 160,
+            new Vector3(1.5f, -1.2f, 0.6f), 4);
+        _leaves = Particles(new BoxMesh { Size = new Vector3(0.2f, 0.03f, 0.14f) }, new Color("#ffa86b"), 110,
+            new Vector3(1.2f, -1.6f, 0.4f), 4);
+        _snow = Particles(new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 4, Rings = 2 }, Colors.White,
+            300, new Vector3(0.3f, -1.4f, 0), 5);
+        foreach (var p in new[] { _petals, _leaves })
+        {
+            p.AngularVelocityMin = -180;
+            p.AngularVelocityMax = 180;
+        }
     }
 
     CpuParticles3D Particles(Mesh mesh, Color c, int amount, Vector3 gravity, double life)
     {
-        mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded });
+        mesh.SurfaceSetMaterial(0,
+            new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded });
         var p = new CpuParticles3D
         {
-            Mesh = mesh, Amount = amount, Lifetime = life, EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(14, 0.5f, 14),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Gravity = gravity, Direction = Vector3.Down, InitialVelocityMin = 0.5f, InitialVelocityMax = 1.5f, Emitting = false, Position = Vector3.Up * 9,
+            Mesh = mesh, Amount = amount, Lifetime = life, EmissionShape = CpuParticles3D.EmissionShapeEnum.Box,
+            EmissionBoxExtents = new Vector3(14, 0.5f, 14),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Gravity = gravity, Direction = Vector3.Down,
+            InitialVelocityMin = 0.5f, InitialVelocityMax = 1.5f, Emitting = false, Position = Vector3.Up * 9,
         };
         G.Cam.AddChild(p); // follows the local camera so weather is always around you
         return p;
@@ -82,8 +98,14 @@ public partial class Sky : Node
                 Push();
                 if (was != Weather) WeatherChanged?.Invoke();
             }
-            if ((_syncT += delta) > 5) { _syncT = 0; Push(); }
+
+            if ((_syncT += delta) > 5)
+            {
+                _syncT = 0;
+                Push();
+            }
         }
+
         Apply();
     }
 
@@ -91,7 +113,11 @@ public partial class Sky : Node
     {
         var table = SeasonWeather[Season];
         var r = _rng.Randf() * table.Sum(t => t.Weight);
-        foreach (var (w, weight) in table) { if ((r -= weight) <= 0) return w; }
+        foreach (var (w, weight) in table)
+        {
+            if ((r -= weight) <= 0) return w;
+        }
+
         return table[0].Weather;
     }
 
@@ -141,8 +167,15 @@ public partial class Sky : Node
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        if (!G.Roster.ContainsKey(id) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Beds.Near(GetTree(), p.GlobalPosition) == null || !Beds.Bedtime(Time)) return;
-        if (!Sleepers.Add(id)) { Sleepers.Remove(id); Rpc(nameof(Sleeping), id, false, Sleepers.Count, G.Roster.Count); return; }
+        if (!G.Roster.ContainsKey(id) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
+            Beds.Near(GetTree(), p.GlobalPosition) == null || !Beds.Bedtime(Time)) return;
+        if (!Sleepers.Add(id))
+        {
+            Sleepers.Remove(id);
+            Rpc(nameof(Sleeping), id, false, Sleepers.Count, G.Roster.Count);
+            return;
+        }
+
         Rpc(nameof(Sleeping), id, true, Sleepers.Count, G.Roster.Count);
         if (!G.Roster.Keys.All(Sleepers.Contains)) return;
         // everyone is in bed: skip to the next morning
@@ -159,7 +192,11 @@ public partial class Sky : Node
     public void PeerLeft(long id)
     {
         Sleepers.Remove(id);
-        if (Sleepers.Count > 0 && G.Roster.Keys.All(Sleepers.Contains)) { Time = Calendar.Morning; NewDay(); }
+        if (Sleepers.Count > 0 && G.Roster.Keys.All(Sleepers.Contains))
+        {
+            Time = Calendar.Morning;
+            NewDay();
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -168,7 +205,9 @@ public partial class Sky : Node
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (asleep) p?.Say("zzz");
         var name = p?.PlayerName ?? "?";
-        if (total > 1) G.Chat.Add(asleep ? L.T("Sky_WentToBed", name, sleeping, total) : L.T("Sky_GotUp", name), Toon.Lilac.Lightened(0.3f));
+        if (total > 1)
+            G.Chat.Add(asleep ? L.T("Sky_WentToBed", name, sleeping, total) : L.T("Sky_GotUp", name),
+                Toon.Lilac.Lightened(0.3f));
         GD.Print($"sleep: {name} {asleep} {sleeping}/{total}");
     }
 

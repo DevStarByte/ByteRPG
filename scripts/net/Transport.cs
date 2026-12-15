@@ -14,8 +14,10 @@ public interface INetTransport
     ulong Me { get; }
     void Send(ulong to, byte[] data, bool reliable);
     bool TryReceive(out ulong from, out byte[] data);
+
     /// That player is gone: drop anything kept for them.
     void Forget(ulong who);
+
     void Close();
 }
 
@@ -32,10 +34,16 @@ public sealed class SteamTransport : INetTransport
         var id = new SteamNetworkingIdentity();
         id.SetSteamID64(to);
         var flags = (reliable ? Constants.k_nSteamNetworkingSend_Reliable : Constants.k_nSteamNetworkingSend_Unreliable)
-            | Constants.k_nSteamNetworkingSend_AutoRestartBrokenSession;
+                    | Constants.k_nSteamNetworkingSend_AutoRestartBrokenSession;
         var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
-        try { SteamNetworkingMessages.SendMessageToUser(ref id, pin.AddrOfPinnedObject(), (uint)data.Length, flags, 0); }
-        finally { pin.Free(); }
+        try
+        {
+            SteamNetworkingMessages.SendMessageToUser(ref id, pin.AddrOfPinnedObject(), (uint)data.Length, flags, 0);
+        }
+        finally
+        {
+            pin.Free();
+        }
     }
 
     public bool TryReceive(out ulong from, out byte[] data)
@@ -52,7 +60,13 @@ public sealed class SteamTransport : INetTransport
                 SteamNetworkingMessage_t.Release(_buf[i]);
             }
         }
-        if (_in.TryDequeue(out var p)) { (from, data) = p; return true; }
+
+        if (_in.TryDequeue(out var p))
+        {
+            (from, data) = p;
+            return true;
+        }
+
         (from, data) = (0, Array.Empty<byte>());
         return false;
     }
@@ -64,7 +78,9 @@ public sealed class SteamTransport : INetTransport
         SteamNetworkingMessages.CloseSessionWithUser(ref id);
     }
 
-    public void Close() { }
+    public void Close()
+    {
+    }
 }
 
 /// Stand-in for Steam in tests (--fake-steam): every game is a UDP port on this machine, and that port is
@@ -84,8 +100,13 @@ public sealed class UdpTransport : INetTransport
 
     public void Send(ulong to, byte[] data, bool reliable)
     {
-        try { _udp.Send(data, data.Length, new IPEndPoint(IPAddress.Loopback, (int)to)); }
-        catch (SocketException) { } // like Steam: a send to someone who left just goes nowhere
+        try
+        {
+            _udp.Send(data, data.Length, new IPEndPoint(IPAddress.Loopback, (int)to));
+        }
+        catch (SocketException)
+        {
+        } // like Steam: a send to someone who left just goes nowhere
     }
 
     public bool TryReceive(out ulong from, out byte[] data)
@@ -99,12 +120,18 @@ public sealed class UdpTransport : INetTransport
                 from = (ulong)ep.Port;
                 return true;
             }
-            catch (SocketException) { }
+            catch (SocketException)
+            {
+            }
         }
+
         (from, data) = (0, Array.Empty<byte>());
         return false;
     }
 
-    public void Forget(ulong who) { }
+    public void Forget(ulong who)
+    {
+    }
+
     public void Close() => _udp.Dispose();
 }

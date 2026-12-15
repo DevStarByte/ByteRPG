@@ -8,8 +8,10 @@ public static class Calendar
 {
     public const int DaysPerSeason = 14;
     public const double Morning = 0.25; // Sky.Time when a new day begins (6:00)
+
     /// English season names, used in data files and resx keys; L.Season(i) is the name to show.
     public static readonly string[] Seasons = { "Spring", "Summer", "Autumn", "Winter" };
+
     public static readonly Color[] SeasonColors = { Toon.Pink, Toon.Butter, Toon.Peach, Toon.Sky };
 
     public static int Season(int dayCount) => dayCount / DaysPerSeason % 4;
@@ -26,5 +28,6 @@ public static class Calendar
     }
 
     /// Which "season": data value means; -1 or "any" = all year.
-    public static int ParseSeason(string s) => System.Array.IndexOf(Seasons, s.Length > 0 ? char.ToUpper(s[0]) + s[1..].ToLower() : s);
+    public static int ParseSeason(string s) =>
+        System.Array.IndexOf(Seasons, s.Length > 0 ? char.ToUpper(s[0]) + s[1..].ToLower() : s);
 }

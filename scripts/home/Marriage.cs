@@ -11,7 +11,7 @@ namespace ByteRPG;
 public partial class Marriage : CanvasLayer
 {
     public const float Range = 3.5f;
-    public readonly Dictionary<string, string> Spouses = new();     // everyone: name -> partner (both directions)
+    public readonly Dictionary<string, string> Spouses = new(); // everyone: name -> partner (both directions)
     public readonly Dictionary<string, string> Sweethearts = new(); // everyone: name -> sweetheart (both directions)
     readonly Dictionary<long, (long From, string Item)> _offers = new(); // host: target peer -> offer
     long _from;
@@ -27,7 +27,8 @@ public partial class Marriage : CanvasLayer
 
     public override void _Ready()
     {
-        _popup = new PanelContainer { Position = new Vector2(130, 70), Size = new Vector2(220, 80), Visible = false, Theme = Ui.Cute(10) };
+        _popup = new PanelContainer
+            { Position = new Vector2(130, 70), Size = new Vector2(220, 80), Visible = false, Theme = Ui.Cute(10) };
         _popup.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_popup);
         _tab = StickerTab.For(_popup, "", Ui.Bubblegum);
@@ -35,7 +36,8 @@ public partial class Marriage : CanvasLayer
         col.AddThemeConstantOverride("separation", 4);
         _popup.AddChild(col);
         col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
-        _question = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(200, 0) };
+        _question = new Label
+            { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(200, 0) };
         col.AddChild(_question);
         var row = new HBoxContainer();
         col.AddChild(row);
@@ -47,33 +49,66 @@ public partial class Marriage : CanvasLayer
         row.AddChild(no);
     }
 
-    long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
+    long Sender()
+    {
+        var id = Multiplayer.GetRemoteSenderId();
+        return id == 0 ? 1 : id;
+    }
+
     Player? P(long id) => G.Players.GetNodeOrNull<Player>(id.ToString());
 
     /// Host: someone used a Bouquet or Promise Pendant from their bag.
     public void Offer(long from, string item)
     {
         if (!G.Roster.TryGetValue(from, out var me) || P(from) is not { } p) return;
-        var target = G.Players.GetChildren().OfType<Player>().Where(o => o != p && o.GlobalPosition.DistanceTo(p.GlobalPosition) < Range)
+        var target = G.Players.GetChildren().OfType<Player>()
+            .Where(o => o != p && o.GlobalPosition.DistanceTo(p.GlobalPosition) < Range)
             .OrderBy(o => o.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault();
         var why =
-            SpouseOf(me.Name) != null ? L.Msg("Marry_AlreadyMarried") :
-            target == null ? L.Msg("Marry_StandNext") :
-            SpouseOf(target.PlayerName) != null ? L.Msg("Marry_TargetMarried", target.PlayerName) :
-            item == "bouquet" && SweetheartOf(me.Name) is { } s1 ? (s1 == target.PlayerName ? L.Msg("Marry_AlreadySweethearts") : L.Msg("Marry_AlreadySweetheartsWith", s1)) :
-            item == "bouquet" && SweetheartOf(target.PlayerName) != null ? L.Msg("Marry_TargetHasSweetheart", target.PlayerName) :
-            item == "pendant" && SweetheartOf(me.Name) != target.PlayerName ? L.Msg("Marry_BouquetFirst", target.PlayerName) :
-            null;
-        if (why != null) { Tell(from, why); return; }
+            SpouseOf(me.Name) != null
+                ? L.Msg("Marry_AlreadyMarried")
+                :
+                target == null
+                    ? L.Msg("Marry_StandNext")
+                    :
+                    SpouseOf(target.PlayerName) != null
+                        ? L.Msg("Marry_TargetMarried", target.PlayerName)
+                        :
+                        item == "bouquet" && SweetheartOf(me.Name) is { } s1
+                            ? (s1 == target.PlayerName
+                                ? L.Msg("Marry_AlreadySweethearts")
+                                : L.Msg("Marry_AlreadySweetheartsWith", s1))
+                            :
+                            item == "bouquet" && SweetheartOf(target.PlayerName) != null
+                                ?
+                                L.Msg("Marry_TargetHasSweetheart", target.PlayerName)
+                                :
+                                item == "pendant" && SweetheartOf(me.Name) != target.PlayerName
+                                    ? L.Msg("Marry_BouquetFirst", target.PlayerName)
+                                    :
+                                    null;
+        if (why != null)
+        {
+            Tell(from, why);
+            return;
+        }
+
         _offers[target!.PeerId] = (from, item);
         RpcId(target.PeerId, nameof(Ask), from, me.Name, item);
-        Tell(from, item == "bouquet" ? L.Msg("Marry_GaveBouquet", target.PlayerName) : L.Msg("Marry_OfferedPendant", target.PlayerName));
+        Tell(from,
+            item == "bouquet"
+                ? L.Msg("Marry_GaveBouquet", target.PlayerName)
+                : L.Msg("Marry_OfferedPendant", target.PlayerName));
     }
 
     void Tell(long id, string text) => RpcId(id, nameof(Note), text);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Note(string text) { G.Chat.Add(text, Ui.Bubblegum.Lightened(0.2f)); GD.Print($"note: {L.Show(text)}"); }
+    void Note(string text)
+    {
+        G.Chat.Add(text, Ui.Bubblegum.Lightened(0.2f));
+        GD.Print($"note: {L.Show(text)}");
+    }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Ask(long from, string name, string item)
@@ -99,9 +134,16 @@ public partial class Marriage : CanvasLayer
     void Reply(long from, string item, bool yes)
     {
         var me = Sender();
-        if (!Multiplayer.IsServer() || !_offers.Remove(me, out var offer) || offer.From != from || offer.Item != item) return;
-        if (!G.Roster.TryGetValue(from, out var a) || !G.Roster.TryGetValue(me, out var b) || G.Loot.Count(from, item) <= 0) return;
-        if (!yes) { Tell(from, L.Msg("Marry_SaidNotNow", b.Name)); return; }
+        if (!Multiplayer.IsServer() || !_offers.Remove(me, out var offer) || offer.From != from ||
+            offer.Item != item) return;
+        if (!G.Roster.TryGetValue(from, out var a) || !G.Roster.TryGetValue(me, out var b) ||
+            G.Loot.Count(from, item) <= 0) return;
+        if (!yes)
+        {
+            Tell(from, L.Msg("Marry_SaidNotNow", b.Name));
+            return;
+        }
+
         G.Loot.AddItem(from, item, -1);
         if (item == "bouquet")
         {
@@ -110,6 +152,7 @@ public partial class Marriage : CanvasLayer
             Rpc(nameof(Celebrate), from, me, L.Msg("Marry_Sweethearts", a.Name, b.Name), 1);
             return;
         }
+
         if (SpouseOf(a.Name) != null || SpouseOf(b.Name) != null || SweetheartOf(a.Name) != b.Name) return;
         G.Houses.MergeForWedding(a.Name, b.Name, me);
         Rpc(nameof(SetPair), "sweet", a.Name, "");
@@ -123,13 +166,23 @@ public partial class Marriage : CanvasLayer
     void SetPair(string kind, string a, string b)
     {
         var d = kind == "spouse" ? Spouses : Sweethearts;
-        if (b == "") { if (d.Remove(a, out var old)) d.Remove(old); }
-        else { d[a] = b; d[b] = a; }
+        if (b == "")
+        {
+            if (d.Remove(a, out var old)) d.Remove(old);
+        }
+        else
+        {
+            d[a] = b;
+            d[b] = a;
+        }
+
         foreach (var p in G.Players.GetChildren().OfType<Player>()) RefreshTag(p);
-        GD.Print($"{kind}: {string.Join(", ", d.Select(x => $"{x.Key}->{x.Value}"))}; my house: {G.Houses.Mine?.ToString() ?? "none"}");
+        GD.Print(
+            $"{kind}: {string.Join(", ", d.Select(x => $"{x.Key}->{x.Value}"))}; my house: {G.Houses.Mine?.ToString() ?? "none"}");
     }
 
-    public void RefreshTag(Player p) => p.RefreshTag(SpouseOf(p.PlayerName) != null ? "♥" : SweetheartOf(p.PlayerName) != null ? "♡" : "");
+    public void RefreshTag(Player p) =>
+        p.RefreshTag(SpouseOf(p.PlayerName) != null ? "♥" : SweetheartOf(p.PlayerName) != null ? "♡" : "");
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Celebrate(long a, long b, string text, int bursts)
@@ -140,7 +193,8 @@ public partial class Marriage : CanvasLayer
         foreach (var p in new[] { P(a), P(b) }.OfType<Player>())
         {
             for (var i = 0; i < bursts; i++)
-                Fx.Stars(G, p.GlobalPosition + new Vector3(Mathf.Cos(i * 1.6f), 1.2f, Mathf.Sin(i * 1.6f)), i % 2 == 0 ? Toon.Pink : Toon.Butter);
+                Fx.Stars(G, p.GlobalPosition + new Vector3(Mathf.Cos(i * 1.6f), 1.2f, Mathf.Sin(i * 1.6f)),
+                    i % 2 == 0 ? Toon.Pink : Toon.Butter);
             p.Say("<3");
         }
     }
@@ -164,7 +218,8 @@ public partial class Marriage : CanvasLayer
     public void SyncAll()
     {
         foreach (var (kind, d) in new[] { ("spouse", Spouses), ("sweet", Sweethearts) })
-            foreach (var (a, b) in d.Where(x => string.CompareOrdinal(x.Key, x.Value) < 0)) Rpc(nameof(SetPair), kind, a, b);
+        foreach (var (a, b) in d.Where(x => string.CompareOrdinal(x.Key, x.Value) < 0))
+            Rpc(nameof(SetPair), kind, a, b);
     }
 
     public void Import(Dictionary<string, string> spouses, Dictionary<string, string> sweethearts)

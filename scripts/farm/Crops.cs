@@ -6,7 +6,18 @@ namespace ByteRPG;
 /// What grows on the farm. Each crop is also an item (Id) and has a seed item (Seeds) sold at the shop in its season.
 /// Days: watered days until ripe. Regrow: after harvest it ripens again this many days later (0 = gone after harvest).
 /// Crops not in season when a new season starts wither.
-public record Crop(string Id, string En, int Season, int Days, int Regrow, int SeedPrice, int Value, Color Color, int Heal = 10, bool Big = false)
+public record Crop(
+    string Id,
+    string En,
+    int Season,
+    int Days,
+    int Regrow,
+    int SeedPrice,
+    int Value,
+    Color Color,
+    int Heal = 10,
+    bool Big = false
+)
 {
     public string Name => L.Or("Item_" + Id, En);
 
