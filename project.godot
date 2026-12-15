@@ -8,6 +8,9 @@ config/description="Cute low-poly 3D chibi co-op RPG"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.7019608, 0.8627451, 1, 1)
+boot_splash/image="res://assets/ui/splash.png"
+boot_splash/stretch_mode=0
 
 [dotnet]
 
