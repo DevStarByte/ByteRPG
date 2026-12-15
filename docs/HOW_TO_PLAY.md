@@ -94,6 +94,10 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Coins:** shown in the top right and in your bag. New characters start with 200. Coins are saved with your character and can be traded (in tens).
 - **Shop (town plaza, east):** this season's seeds, plus a few pieces of furniture, wallpaper and flooring that change every day.
 - **Sell crate (town plaza, and on the farm):** put things in and you're paid the next morning. Fish, crops, food, furniture, materials: almost everything sells.
+- **Preserves jars and cheese presses (on the farm):** put in up to 5 crops, berries or apples (jar) or milk (press) with F. The next morning they're preserves or cheese, worth much more than they were.
+- **Sprinklers:** make one at the anvil, stand on an empty farm tile and click it in your bag. Every morning it waters the crops around it. Press F on it to pick it back up.
+- **Every morning** the chat tells you what's new today: a festival, the traveling merchant, machines that are ready, ripe crops.
+- **Villagers keep their own day:** in the morning they're at home, then they head to the plaza, meet a neighbor for a chat after lunch, and go home in the evening. On rainy days and festival days they stay home.
 - **Farming (Sunny Farm, portal on the town's south path):** stand on a soil tile and press F to plant seeds from your bag (or click the seeds in your bag). Water each crop with F once a day; rain waters everything for you. Every watered day it grows a step; when it's ripe, press F to harvest. Strawberries and tomatoes keep growing back. Crops wither when their season ends, and the farm is shared, so anyone can water and harvest anything.
 
 | Crop | Season | Days | Seed | Sells for |

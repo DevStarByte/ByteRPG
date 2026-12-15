@@ -2272,4 +2272,79 @@ schlacht!</value>
   <data name="Villager_MovedIn" xml:space="preserve">
     <value>{0} ist nach Puffwell gezogen! Sag mal Hallo.</value>
   </data>
+  <data name="Maker_Jar" xml:space="preserve">
+    <value>Einmachglas</value>
+  </data>
+  <data name="Maker_Press" xml:space="preserve">
+    <value>Käsepresse</value>
+  </data>
+  <data name="Maker_Collect" xml:space="preserve">
+    <value>[F] {0}x {1} nehmen</value>
+  </data>
+  <data name="Maker_Working" xml:space="preserve">
+    <value>{0}: morgen früh fertig</value>
+  </data>
+  <data name="Maker_Fill" xml:space="preserve">
+    <value>[F] {1} ins {0} tun (bis zu 5)</value>
+  </data>
+  <data name="Maker_NeedJar" xml:space="preserve">
+    <value>{0}: nimmt Gemüse, Obst, Beeren oder Äpfel</value>
+  </data>
+  <data name="Maker_NeedPress" xml:space="preserve">
+    <value>{0}: nimmt Milch</value>
+  </data>
+  <data name="Farm_Sprinkler" xml:space="preserve">
+    <value>[F] Sprinkler aufheben (er gießt jeden Morgen die Felder drumherum)</value>
+  </data>
+  <data name="Loot_SprinklerHint" xml:space="preserve">
+    <value>Stell dich auf ein leeres Feld, um den Sprinkler abzustellen.</value>
+  </data>
+  <data name="Today_Line" xml:space="preserve">
+    <value>Heute: {0}</value>
+  </data>
+  <data name="Today_Festival" xml:space="preserve">
+    <value>{0} findet statt</value>
+  </data>
+  <data name="Today_Merchant" xml:space="preserve">
+    <value>der fahrende Händler ist in der Stadt</value>
+  </data>
+  <data name="Today_Makers" xml:space="preserve">
+    <value>{0} Hofmaschinen sind fertig</value>
+  </data>
+  <data name="Today_Ripe" xml:space="preserve">
+    <value>{0} Pflanzen sind reif</value>
+  </data>
+  <data name="Today_Requests" xml:space="preserve">
+    <value>neue Bitten am Brett</value>
+  </data>
+  <data name="Item_sprinkler" xml:space="preserve">
+    <value>Sprinkler</value>
+  </data>
+  <data name="Item_jar_berry" xml:space="preserve">
+    <value>Eingemachte Beeren</value>
+  </data>
+  <data name="Item_jar_apple" xml:space="preserve">
+    <value>Apfelmus</value>
+  </data>
+  <data name="Item_jar_turnip" xml:space="preserve">
+    <value>Eingemacht: Rübe</value>
+  </data>
+  <data name="Item_jar_strawberry" xml:space="preserve">
+    <value>Eingemacht: Erdbeere</value>
+  </data>
+  <data name="Item_jar_tomato" xml:space="preserve">
+    <value>Eingemacht: Tomate</value>
+  </data>
+  <data name="Item_jar_melon" xml:space="preserve">
+    <value>Eingemacht: Melone</value>
+  </data>
+  <data name="Item_jar_carrot" xml:space="preserve">
+    <value>Eingemacht: Karotte</value>
+  </data>
+  <data name="Item_jar_pumpkin" xml:space="preserve">
+    <value>Eingemacht: Kürbis</value>
+  </data>
+  <data name="Item_jar_snow_radish" xml:space="preserve">
+    <value>Eingemacht: Schneeradieschen</value>
+  </data>
 </root>

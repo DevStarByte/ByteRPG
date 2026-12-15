@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/world/SleepSpot.cs" id="SleepSpot"]
 [ext_resource type="Script" path="res://scripts/world/AnimalPen.cs" id="AnimalPen"]
 
+[ext_resource type="Script" path="res://scripts/world/Maker.cs" id="Maker"]
+
 [sub_resource type="Environment" id="env"]
 background_mode = 1
 background_color = Color(0.8392, 0.9255, 1.0000, 1)
@@ -306,3 +308,28 @@ transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -11.4, 0
 script = ExtResource("TownTree")
 Blossom = false
 Size = 1.11
+
+[node name="Jar1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -3)
+script = ExtResource("Maker")
+Kind = "jar"
+
+[node name="Jar2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -3)
+script = ExtResource("Maker")
+Kind = "jar"
+
+[node name="Jar3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 0, -3)
+script = ExtResource("Maker")
+Kind = "jar"
+
+[node name="Press1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0, -3)
+script = ExtResource("Maker")
+Kind = "press"
+
+[node name="Press2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.1, 0, -3)
+script = ExtResource("Maker")
+Kind = "press"

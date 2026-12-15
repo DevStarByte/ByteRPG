@@ -221,6 +221,11 @@ public partial class Loot : Node3D
             return;
         }
         else if (Crop.FromSeeds(item) != null && G.Farm.PlantFromBag(id, item)) return;
+        else if (item == "sprinkler")
+        {
+            if (!G.Farm.PlaceSprinkler(id)) RpcId(id, nameof(Hint), L.Msg("Loot_SprinklerHint"));
+            return;
+        }
         else if (G.Villagers.TryGift(id, item)) return; // next to a villager: any item from the bag is a gift
         else if (Crop.FromSeeds(item) != null)
         {

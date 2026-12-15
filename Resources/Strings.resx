@@ -1380,4 +1380,49 @@ fight!</value>
   <data name="Villager_MovedIn" xml:space="preserve">
     <value>{0} moved to Puffwell! Go say hi.</value>
   </data>
+  <data name="Maker_Jar" xml:space="preserve">
+    <value>Preserves Jar</value>
+  </data>
+  <data name="Maker_Press" xml:space="preserve">
+    <value>Cheese Press</value>
+  </data>
+  <data name="Maker_Collect" xml:space="preserve">
+    <value>[F] Take {0}x {1}</value>
+  </data>
+  <data name="Maker_Working" xml:space="preserve">
+    <value>{0}: ready tomorrow morning</value>
+  </data>
+  <data name="Maker_Fill" xml:space="preserve">
+    <value>[F] Put {1} in the {0} (up to 5)</value>
+  </data>
+  <data name="Maker_NeedJar" xml:space="preserve">
+    <value>{0}: takes crops, berries or apples</value>
+  </data>
+  <data name="Maker_NeedPress" xml:space="preserve">
+    <value>{0}: takes milk</value>
+  </data>
+  <data name="Farm_Sprinkler" xml:space="preserve">
+    <value>[F] Pick up the sprinkler (it waters the tiles around it each morning)</value>
+  </data>
+  <data name="Loot_SprinklerHint" xml:space="preserve">
+    <value>Stand on an empty farm tile to set the sprinkler down.</value>
+  </data>
+  <data name="Today_Line" xml:space="preserve">
+    <value>Today: {0}</value>
+  </data>
+  <data name="Today_Festival" xml:space="preserve">
+    <value>the {0} is on</value>
+  </data>
+  <data name="Today_Merchant" xml:space="preserve">
+    <value>the traveling merchant is in town</value>
+  </data>
+  <data name="Today_Makers" xml:space="preserve">
+    <value>{0} farm machines are ready</value>
+  </data>
+  <data name="Today_Ripe" xml:space="preserve">
+    <value>{0} crops are ripe</value>
+  </data>
+  <data name="Today_Requests" xml:space="preserve">
+    <value>new requests on the board</value>
+  </data>
 </root>

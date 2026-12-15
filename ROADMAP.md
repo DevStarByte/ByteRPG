@@ -87,6 +87,7 @@
 - Request board in town: three villager requests a day for coins and hearts
 - Town projects: building sites everyone fills over time (garden, wishing well, market stall, lamp posts, then a statue); each is built in town and gives a small perk
 - Newcomers: villagers who move to town the morning after their project is built (Juniper, Bramble, Nimbus), with gifts, birthdays, small talk and requests like everyone else
+- Overnight machines on the farm (preserves jars, cheese presses), sprinklers from the anvil, a morning summary of what's new today, villagers with a daily routine around the plaza
 - Tools: watering cans that water more tiles, pickaxes for deeper ore, a better fishing rod, made at the anvil from ore
 - Bug catching with a net (seasonal bugs, day and night ones) and digging spots with a shovel (fossils, coins, seeds); both fill the collection board
 - Mail: a mailbox in town with letters from villagers (hearts milestones, birthdays, festivals), some with gifts

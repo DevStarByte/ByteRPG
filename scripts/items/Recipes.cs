@@ -57,6 +57,7 @@ public record Recipe(string Id, string Station, string Output, Dictionary<string
         new("wool_blanket", "bench", "wool_blanket", new() { ["wool"] = 2, ["wood"] = 1 }),
         new("can_copper", "anvil", "can_copper", new() { ["coin"] = 300, ["copper_ore"] = 6 }),
         new("can_gold", "anvil", "can_gold", new() { ["can_copper"] = 1, ["coin"] = 1000, ["gold_ore"] = 6 }),
+        new("sprinkler", "anvil", "sprinkler", new() { ["coin"] = 100, ["copper_ore"] = 3, ["iron_ore"] = 2 }),
         new("pick_copper", "anvil", "pick_copper", new() { ["coin"] = 200, ["copper_ore"] = 5 }),
         new("pick_iron", "anvil", "pick_iron", new() { ["pick_copper"] = 1, ["coin"] = 600, ["iron_ore"] = 5 }),
         new("rod_copper", "anvil", "rod_copper", new() { ["coin"] = 300, ["copper_ore"] = 4, ["fish"] = 1 }),

@@ -144,8 +144,29 @@ public partial class Villagers : Node
     {
         _gifted.Clear();
         MoveIns();
+        CallDeferred(MethodName.Summary); // after every other morning job (merchant, crops, machines) has run
         var bdays = G.Story.Residents.Where(n => Birthday(n, G.Sky.DayCount)).Select(n => n.Name).ToArray();
         Rpc(nameof(GoodMorning), G.Sky.DayCount, G.Sky.Weather, bdays);
+    }
+
+    /// Host: one line of what's new today, so every morning has a reason to go out.
+    void Summary()
+    {
+        var d = G.Sky.DayCount;
+        Rpc(nameof(Today), Festivals.Today(d), Events.MerchantHere(G), G.Makers.ReadyCount(), G.Farm.RipeCount());
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Today(bool festival, bool merchant, int makers, int ripe)
+    {
+        var parts = new List<string>();
+        if (festival) parts.Add(L.T("Today_Festival", L.T("Festival_" + G.Sky.Season)));
+        if (merchant) parts.Add(L.T("Today_Merchant"));
+        if (makers > 0) parts.Add(L.T("Today_Makers", makers));
+        if (ripe > 0) parts.Add(L.T("Today_Ripe", ripe));
+        parts.Add(L.T("Today_Requests"));
+        G.Chat.Add(L.T("Today_Line", string.Join(" · ", parts)), Toon.Butter.Darkened(0.1f));
+        GD.Print($"today: festival {festival}, merchant {merchant}, makers {makers}, ripe {ripe}");
     }
 
     /// Host, each morning: a newcomer whose town project is finished moves in, and writes everyone a hello.

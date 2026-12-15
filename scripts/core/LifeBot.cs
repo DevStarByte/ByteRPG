@@ -100,19 +100,18 @@ public partial class LifeBot : Node
     /// then reports what reached it from the host: date, collection, hearts.
     async Task ClientPart()
     {
-        var slept = -1;
-        for (var t = 0.0; t < 22; t += 0.3)
+        var (slept, said) = (-1, "");
+        while (true) // until --quit-in: the host may be slow, so report whenever something changes
         {
             await Wait(0.3);
+            var report = $"bot client: date {Calendar.Date(G.Sky.DayCount)}, collection {G.Villagers.Museum.Count}, hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}";
+            if (report != said) GD.Print(said = report);
             if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount ||
                 G.World.Current != "res://levels/Farm.tscn") continue;
             slept = G.Sky.DayCount;
             await GoTo("bed");
             G.Sky.RequestSleep();
         }
-
-        GD.Print(
-            $"bot client: date {Calendar.Date(G.Sky.DayCount)}, collection {G.Villagers.Museum.Count}, hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}");
     }
 
     async Task Sleep()
