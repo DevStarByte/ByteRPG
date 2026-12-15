@@ -66,6 +66,14 @@ public static class Settings
     {
         foreach (var sun in tree.Root.FindChildren("*", nameof(DirectionalLight3D), true, false).OfType<DirectionalLight3D>())
             sun.ShadowEnabled = Shadows && !sun.IsInGroup("no_shadows");
+        foreach (var we in tree.Root.FindChildren("*", nameof(WorldEnvironment), true, false).OfType<WorldEnvironment>())
+            if (we.Environment is { } env)
+            {
+                env.SsaoEnabled = Shadows; // soft contact shadows under props and feet
+                env.SsaoRadius = 1.2f;
+                env.SsaoIntensity = 1.6f;
+                env.SsaoLightAffect = 0.2f;
+            }
     }
 
     /// Camera turn amount for mouse/stick input, with sensitivity and invert applied.

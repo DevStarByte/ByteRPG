@@ -34,6 +34,15 @@ public partial class World : Node3D
         Spawn = _scene.GetNodeOrNull<Node3D>("Spawn")?.GlobalPosition ?? Vector3.Zero;
         BossSpawn = _scene.GetNodeOrNull<Node3D>("BossSpawn")?.GlobalPosition;
         Settings.ApplyShadows(GetTree());
+        // soft look for every level: gentle glow and softer shadow edges (ambient occlusion follows the Shadows setting)
+        Env.GlowEnabled = true;
+        Env.GlowIntensity = 0.35f;
+        Env.GlowBloom = 0.05f;
+        Env.GlowHdrThreshold = 0.9f;
+        Sun.ShadowBlur = 2;
+        Env.AdjustmentEnabled = true; // richer pastels: a bit more color and contrast than the raw palette
+        Env.AdjustmentSaturation = 1.25f;
+        Env.AdjustmentContrast = 1.08f;
         Audio.MusicFor(Level, path);
         GD.Print($"level: {path}");
     }

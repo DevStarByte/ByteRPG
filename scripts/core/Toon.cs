@@ -45,6 +45,16 @@ public static class Toon
         return Cache[(c, outline)] = m;
     }
 
+    /// The ground: stronger painted variation plus soft dabs (grass, snow, cave floor). Not cached: one per level.
+    public static ShaderMaterial Ground(Color c)
+    {
+        var m = new ShaderMaterial { Shader = ToonShader };
+        m.SetShaderParameter("albedo", c);
+        m.SetShaderParameter("grain", 0.14f);
+        m.SetShaderParameter("dabs", 0.1f);
+        return m;
+    }
+
     /// Adds a primitive mesh with a toon material as a child of parent.
     public static MeshInstance3D Add(Node3D parent, PrimitiveMesh mesh, Color c, Vector3 pos, bool outline = true)
     {

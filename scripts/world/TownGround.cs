@@ -51,7 +51,8 @@ public partial class TownGround : Prop
         var season = GetParentOrNull<Level>()?.Indoor == true ? -1 : Season; // caves have no weather
         var ground = season == 2 ? GroundColor.Lerp(new Color("#e3cf8a"), 0.35f) :
             season == 3 ? GroundColor.Lerp(new Color("#f1f5ff"), 0.75f) : GroundColor;
-        Toon.Add(g, new PlaneMesh { Size = new Vector2(120, 120) }, ground, Vector3.Zero, false);
+        Toon.Add(g, new PlaneMesh { Size = new Vector2(120, 120) }, ground, Vector3.Zero, false)
+            .MaterialOverride = Toon.Ground(ground);
         var floor = new StaticBody3D();
         floor.AddChild(new CollisionShape3D { Shape = new WorldBoundaryShape3D() });
         g.AddChild(floor);
