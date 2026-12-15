@@ -76,7 +76,7 @@ public partial class InventoryUi : CanvasLayer
         if (pets.NextGoal() is { } next) Line(L.T("Bag_NextPet", Pets.Hint(next, pets.MyStats)), Toon.Ink.Lightened(0.3f));
         Line(L.T("Bag_Skills", Skills.Summary(pets.MyStats)), Toon.Mint.Darkened(0.45f));
         // friendship with the villagers
-        Line(L.T("Bag_Hearts", string.Join("  ", Story.Data.Npcs.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
+        Line(L.T("Bag_Hearts", string.Join("  ", G.Story.Residents.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
         // shrink to fit, and keep it on screen: long names grow it to the left, a full bag upwards
         _panel.ResetSize();
         _panel.Position = new Vector2(Mathf.Max(4, 470 - _panel.Size.X), Mathf.Clamp(266 - _panel.Size.Y, 22, 40));

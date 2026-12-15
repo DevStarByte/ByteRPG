@@ -26,6 +26,8 @@ check host.log "project garden: Cozy gave flower x5$" "brings part of a town pro
 check host.log "project garden: Cozy gave wood x10, built" "finishes the flower garden"
 check host.log "bot: garden built True, flowers left 0" "the garden is built and took exactly what it needed"
 if grep -q "project statue" "$LOG/host.log"; then echo "FAIL host.log: the statue took items while locked"; fail=1; else echo "ok   host.log: the statue stays locked"; fi
+check host.log "moved in: juniper" "a newcomer moves in the morning after their project is built"
+check host.log "bot: residents mira,barnaby,pip,willow,juniper$" "only that newcomer lives in town"
 check host.log "bot: pickaxe tier 1" "makes a copper pickaxe at the anvil"
 check host.log "skill up: fishing 1" "fishing goes up a skill level"
 check host.log "bought chicken \(1\)" "buys a chicken"
@@ -42,7 +44,7 @@ check host.log "quest open: bloom" "a quest opens"
 check host.log "bot: quests bloom:1/1" "catching a bug counts for the quest"
 check c1.log "bot client: animals 1, deepest 2, quests open [1-9]" "a client sees the animals, the mine and the quests"
 check c1.log "mail [1-9]" "a client gets its own welcome letter"
-check c1.log "projects built 1" "a client sees the finished town project"
+check c1.log "projects built 1, juniper here True" "a client sees the finished project and the newcomer"
 errs=$(grep -hE "ERROR|Exception" "$LOG"/*.log | grep -v "max channels" | sort -u)
 if [ -n "$errs" ]; then echo "FAIL errors in logs:"; echo "$errs" | head -20; fail=1; else echo "ok   no errors"; fi
 [ $fail = 0 ] && echo PASS || echo "logs in $LOG"

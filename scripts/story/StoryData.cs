@@ -34,7 +34,8 @@ public record NpcDef(
     string[]? Dislikes = null,
     int[]? Birthday = null,
     string[]? Daily = null,
-    string? Thanks = null);
+    string? Thanks = null,
+    string? MovesIn = null); // a town project id: this villager moves to Puffwell the morning after it is built
 
 public record EndingDef(string Id, string Title, string Text);
 

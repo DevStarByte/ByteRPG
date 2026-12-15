@@ -91,7 +91,7 @@ public partial class Projects : Node
             vars[$"project_{id}"] = 1;
             foreach (var x in p.Needs) vars.Remove($"proj_{id}_{x.Item}");
             // the town thanks everyone: every villager likes you a little more (the statue: a lot more)
-            foreach (var npc in Story.Data.Npcs)
+            foreach (var npc in G.Story.Residents)
                 vars[$"hearts_{npc.Id}"] = Mathf.Min(Villagers.Hearts(vars, npc.Id) + (id == "statue" ? 2 : 1),
                     Villagers.MaxHearts);
         }

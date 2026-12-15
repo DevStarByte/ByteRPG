@@ -4,8 +4,9 @@ using Godot;
 namespace ByteRPG;
 
 /// Where a story NPC stands. NpcId must match an "id" in data/story/slice.json; the look and name come from there.
+/// A newcomer (movesIn) only stands here once they have moved to town.
 [Tool, GlobalClass]
-public partial class NpcSpot : Prop
+public partial class NpcSpot : PopUpProp
 {
     [Export]
     public string NpcId
@@ -19,6 +20,8 @@ public partial class NpcSpot : Prop
     }
 
     string _id = "";
+
+    protected override bool ShowNow(Game g) => Story.Data.Npcs.FirstOrDefault(n => n.Id == NpcId) is not { } n || Story.Here(g.Story.Vars, n);
     static StoryFile? _story;
 
     protected override void Build(Node3D g)
@@ -26,6 +29,7 @@ public partial class NpcSpot : Prop
         AddToGroup("npc_spot");
         _story ??= StoryFile.Load();
         var def = _story.Npcs.FirstOrDefault(n => n.Id == NpcId);
+        if (def?.MovesIn != null && !Shown) return;
         if (def == null)
         {
             Toon.Add(g, new SphereMesh { Radius = 0.3f, Height = 0.6f }, Colors.Red, Vector3.Up * 0.5f);

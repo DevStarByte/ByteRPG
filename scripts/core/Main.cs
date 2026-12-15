@@ -368,6 +368,7 @@ public partial class Main : Node3D
             {
                 if (_game == null || !Multiplayer.IsServer()) return;
                 foreach (var p in Projects.All) _game.Story.Vars[$"project_{p.Id}"] = 1;
+                foreach (var n in Story.Data.Npcs.Where(n => n.MovesIn != null)) _game.Story.Vars[$"resident_{n.Id}"] = 1;
                 _game.Story.PushVars();
             };
         if (Has("--animals")) // screenshots: a full pen (host)

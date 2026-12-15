@@ -2185,4 +2185,91 @@ schlacht!</value>
   <data name="Project_TownDone" xml:space="preserve">
     <value>{0}: Sie steht auf dem Platz! Puffwell ist vollständig. Danke an alle!</value>
   </data>
+  <data name="Story_juniper_start" xml:space="preserve">
+    <value>Hallo, hallo! Ich bin Juniper. Ich habe den neuen Garten gesehen und musste einfach herziehen. Die Blumenbeete brauchen jemanden, der sich um sie kümmert!</value>
+  </data>
+  <data name="Story_juniper_start_0" xml:space="preserve">
+    <value>Willkommen in Puffwell!</value>
+  </data>
+  <data name="Story_juniper_start_1" xml:space="preserve">
+    <value>Bitte pflück nicht alle.</value>
+  </data>
+  <data name="Story_juniper_again" xml:space="preserve">
+    <value>Der Garten sagt guten Morgen. Na ja, ich sage es für den Garten.</value>
+  </data>
+  <data name="Story_juniper_again_0" xml:space="preserve">
+    <value>Guten Morgen auch an den Garten!</value>
+  </data>
+  <data name="Daily_juniper_0" xml:space="preserve">
+    <value>Blumen hören zu, wenn man mit ihnen redet. Meine kennen den ganzen Klatsch.</value>
+  </data>
+  <data name="Daily_juniper_1" xml:space="preserve">
+    <value>Ein Blumenstrauß macht fast alles wieder gut. Fast!</value>
+  </data>
+  <data name="Daily_juniper_2" xml:space="preserve">
+    <value>Ich habe einen Samen verkehrt herum gepflanzt. Mal sehen, was passiert.</value>
+  </data>
+  <data name="Daily_juniper_3" xml:space="preserve">
+    <value>Regen ist nur der Himmel, der meinen Garten gießt. Wie nett!</value>
+  </data>
+  <data name="Story_bramble_start" xml:space="preserve">
+    <value>Frisch von der Straße! Ich bin Bramble. Ein richtiger Marktstand? In so einer gemütlichen Stadt? Ich mache sofort eine Backecke auf!</value>
+  </data>
+  <data name="Story_bramble_start_0" xml:space="preserve">
+    <value>Heb mir einen Pfannkuchen auf!</value>
+  </data>
+  <data name="Story_bramble_start_1" xml:space="preserve">
+    <value>Bäckst du Schleime?</value>
+  </data>
+  <data name="Story_bramble_again" xml:space="preserve">
+    <value>Riechst du das? Noch nichts. Aber bald einen Kuchen.</value>
+  </data>
+  <data name="Story_bramble_again_0" xml:space="preserve">
+    <value>Ich komme wegen des Kuchens wieder.</value>
+  </data>
+  <data name="Daily_bramble_0" xml:space="preserve">
+    <value>Eier, Milch und ein bisschen Geduld. Das ist das ganze Geheimnis.</value>
+  </data>
+  <data name="Daily_bramble_1" xml:space="preserve">
+    <value>Ich habe mal Schleimgelee probiert. Sehr hüpfig. Nichts für mich.</value>
+  </data>
+  <data name="Daily_bramble_2" xml:space="preserve">
+    <value>Am Markt ist direkt nach dem Frühstück am meisten los. Oder während des Frühstücks.</value>
+  </data>
+  <data name="Daily_bramble_3" xml:space="preserve">
+    <value>Kürbiskuchen im Herbst ist das Beste am ganzen Jahr.</value>
+  </data>
+  <data name="Story_nimbus_start" xml:space="preserve">
+    <value>Psst, ich zähle. Oh! Hallo. Ich bin Nimbus. Eine Stadt mit Wunschbrunnen bekommt so viele Sternschnuppen. Ich musste einfach hier wohnen.</value>
+  </data>
+  <data name="Story_nimbus_start_0" xml:space="preserve">
+    <value>Was wünschst du dir?</value>
+  </data>
+  <data name="Story_nimbus_start_1" xml:space="preserve">
+    <value>Sterne sind doch nur Steine im All.</value>
+  </data>
+  <data name="Story_nimbus_again" xml:space="preserve">
+    <value>Heute Nacht wird es klar, glaube ich. Schau ruhig mal nach oben.</value>
+  </data>
+  <data name="Story_nimbus_again_0" xml:space="preserve">
+    <value>Ich schaue nach oben!</value>
+  </data>
+  <data name="Daily_nimbus_0" xml:space="preserve">
+    <value>Sternensplitter sind ein bisschen warm, wenn sie landen. Wusstest du das?</value>
+  </data>
+  <data name="Daily_nimbus_1" xml:space="preserve">
+    <value>Ich habe mir eine Freundin oder einen Freund in Puffwell gewünscht. Dann hast du Hallo gesagt.</value>
+  </data>
+  <data name="Daily_nimbus_2" xml:space="preserve">
+    <value>Regennächte sind zum Schlafen. Klare Nächte sind zum Wünschen.</value>
+  </data>
+  <data name="Daily_nimbus_3" xml:space="preserve">
+    <value>Glühwürmchen sind nur kleine Sterne, die sich verirrt haben. Sei nett zu ihnen.</value>
+  </data>
+  <data name="Mail_movein" xml:space="preserve">
+    <value>Hallo! Ich bin gerade nach Puffwell gezogen. Komm mich doch besuchen! ({0})</value>
+  </data>
+  <data name="Villager_MovedIn" xml:space="preserve">
+    <value>{0} ist nach Puffwell gezogen! Sag mal Hallo.</value>
+  </data>
 </root>

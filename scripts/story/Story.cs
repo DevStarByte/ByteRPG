@@ -49,8 +49,15 @@ public partial class Story : Node
     public void SetPrompt(string text) => _ui.SetPrompt(text);
     public void RequestTalk(string npcId) => RpcId(1, nameof(Talk), npcId);
 
+    /// Villagers who live here now: everyone from the start, plus newcomers once they have moved in.
+    public static bool Here(IReadOnlyDictionary<string, int> vars, NpcDef n) =>
+        n.MovesIn == null || vars.ContainsKey($"resident_{n.Id}");
+
+    public bool Here(string npcId) => Here(Vars, Data.Npc(npcId));
+    public IEnumerable<NpcDef> Residents => Data.Npcs.Where(n => Here(Vars, n));
+
     public string? NearestNpc(Vector3 from) =>
-        Npcs.Where(n => n.Value.GlobalPosition.DistanceTo(from) < TalkRange)
+        Npcs.Where(n => Here(n.Key) && n.Value.GlobalPosition.DistanceTo(from) < TalkRange)
             .OrderBy(n => n.Value.GlobalPosition.DistanceTo(from)).Select(n => n.Key).FirstOrDefault();
 
     long Sender()
