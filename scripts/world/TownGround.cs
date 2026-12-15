@@ -82,7 +82,7 @@ public partial class TownGround : Prop
     void Decorate(Node3D g, Color ground, bool indoor)
     {
         var rng = new RandomNumberGenerator { Seed = (uint)GD.Hash(GetParent()?.Name ?? "") };
-        var snowy = ground.Luminance > 0.85f;
+        var snowy = ground.S < 0.15f && ground.V > 0.85f; // white, not just bright: pale meadow green is bright too
         float R(float a, float b) => rng.RandfRange(a, b);
         bool OnPath(float x, float z) => Paths && (x * x + z * z < 30 || Mathf.Abs(x) < 1.5f || Mathf.Abs(z) < 1.5f);
 
