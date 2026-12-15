@@ -140,7 +140,7 @@ public partial class Events : Node
         if (!Multiplayer.IsServer() || (_starCheck += delta) < 60) return; // about 1-2 stars on a clear night
         _starCheck = 0;
         var night = G.Sky.Time > 0.8 || G.Sky.Time < 0.2;
-        var chance = Festivals.Today(G.Sky.DayCount) && G.Sky.Season == 3 ? 0.6f : 0.12f;
+        var chance = Festivals.Today(G.Sky.DayCount) && G.Sky.Season == 3 ? 0.6f : G.Projects.Built("well") ? 0.25f : 0.12f;
         if (!night || G.Sky.Weather != 0 || G.World.Level is not { Indoor: false } || StarActive || _rng.Randf() > chance) return;
         _wished.Clear();
         Rpc(nameof(Star), _rng.Randf());

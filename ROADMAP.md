@@ -85,6 +85,7 @@
 - Farm animals: chickens, cows and sheep in a pen on the farm; pet them daily for hearts, collect eggs, milk and wool; upgrade the pen for more animals
 - Festivals on set days each season: egg hunt, fishing derby, harvest fair, star night, each with a prize
 - Request board in town: three villager requests a day for coins and hearts
+- Town projects: building sites everyone fills over time (garden, wishing well, market stall, lamp posts, then a statue); each is built in town and gives a small perk
 - Tools: watering cans that water more tiles, pickaxes for deeper ore, a better fishing rod, made at the anvil from ore
 - Bug catching with a net (seasonal bugs, day and night ones) and digging spots with a shovel (fossils, coins, seeds); both fill the collection board
 - Mail: a mailbox in town with letters from villagers (hearts milestones, birthdays, festivals), some with gifts

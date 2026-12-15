@@ -1313,4 +1313,65 @@ fight!</value>
   <data name="Update_Pacman" xml:space="preserve">
     <value>(installed with pacman: updates come with sudo pacman -Syu)</value>
   </data>
+  <data name="Prompt_Project" xml:space="preserve">
+    <value>[F] Town project: {0}</value>
+  </data>
+  <data name="Project_garden" xml:space="preserve">
+    <value>Flower Garden</value>
+  </data>
+  <data name="Project_well" xml:space="preserve">
+    <value>Wishing Well</value>
+  </data>
+  <data name="Project_market" xml:space="preserve">
+    <value>Market Stall</value>
+  </data>
+  <data name="Project_lamps" xml:space="preserve">
+    <value>Lamp Posts</value>
+  </data>
+  <data name="Project_statue" xml:space="preserve">
+    <value>Puffwell Statue</value>
+  </data>
+  <data name="Project_garden_Perk" xml:space="preserve">
+    <value>Flower beds and a bench by the farm path. Every villager will like you all a little more.</value>
+  </data>
+  <data name="Project_well_Perk" xml:space="preserve">
+    <value>Make a wish! Shooting stars fall twice as often on clear nights.</value>
+  </data>
+  <data name="Project_market_Perk" xml:space="preserve">
+    <value>A proper market stall. The sell crate pays 10% more.</value>
+  </data>
+  <data name="Project_lamps_Perk" xml:space="preserve">
+    <value>Warm lamps along the farm path for cozy walks home at night.</value>
+  </data>
+  <data name="Project_statue_Perk" xml:space="preserve">
+    <value>The town's pride, a golden statue. Needs the other four projects first.</value>
+  </data>
+  <data name="Project_Line" xml:space="preserve">
+    <value>{0}: {1}/{2}</value>
+  </data>
+  <data name="Project_YouHave" xml:space="preserve">
+    <value>  (you have {0})</value>
+  </data>
+  <data name="Project_Give" xml:space="preserve">
+    <value>Give</value>
+  </data>
+  <data name="Project_Built" xml:space="preserve">
+    <value>Built! Thank you, everyone.</value>
+  </data>
+  <data name="Project_Locked" xml:space="preserve">
+    <value>Finish the other town projects first.</value>
+  </data>
+  <data name="Project_Sign" xml:space="preserve">
+    <value>Town project:
+{0}</value>
+  </data>
+  <data name="Project_Gave" xml:space="preserve">
+    <value>{0} gave {1}x {2} to the {3}.</value>
+  </data>
+  <data name="Project_Done" xml:space="preserve">
+    <value>The {0} is finished! The whole town cheers.</value>
+  </data>
+  <data name="Project_TownDone" xml:space="preserve">
+    <value>The {0} stands in the plaza! Puffwell is complete. Thank you, everyone!</value>
+  </data>
 </root>

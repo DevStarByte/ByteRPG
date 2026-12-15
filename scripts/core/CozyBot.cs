@@ -32,7 +32,8 @@ public partial class CozyBot : Node
             }
 
             GD.Print($"bot client: animals {G.Story.Vars.GetValueOrDefault("animals_chicken")}, deepest {G.Story.Vars.GetValueOrDefault("mine_deepest")}, " +
-                     $"quests open {Quests.All.Count(q => G.Story.Vars.GetValueOrDefault("q_" + q.Id) > 0)}, mail {G.Mail.Unread}");
+                     $"quests open {Quests.All.Count(q => G.Story.Vars.GetValueOrDefault("q_" + q.Id) > 0)}, mail {G.Mail.Unread}, " +
+                     $"projects built {Projects.All.Count(p => G.Projects.Built(p.Id))}");
             return;
         }
 
@@ -75,6 +76,21 @@ public partial class CozyBot : Node
         await GoTo("request_board");
         G.Requests.DebugDeliver(0);
         await Wait(0.5);
+
+        // a town project: fill the flower garden in two trips, so a half-done one carries over
+        var garden = G.GetTree().GetNodesInGroup("project_site").OfType<ProjectSite>().First(s => s.Project == "garden");
+        Teleport(garden.GlobalPosition + new Vector3(0, 0, 2.2f));
+        await Wait(0.4);
+        G.Loot.AddItem(1, "flower", 5);
+        G.Projects.DebugGive("garden");
+        await Wait(0.5);
+        G.Loot.AddItem(1, "flower", 10);
+        G.Loot.AddItem(1, "wood", 10);
+        G.Projects.DebugGive("garden");
+        await Wait(0.5);
+        G.Projects.DebugGive("statue"); // locked: nothing happens
+        await Wait(0.3);
+        GD.Print($"bot: garden built {G.Projects.Built("garden")}, flowers left {G.Loot.Count(Id, "flower")}");
 
         // the anvil: a copper pickaxe from ore
         G.Loot.AddItem(1, "copper_ore", 5);

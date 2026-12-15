@@ -86,10 +86,14 @@ public partial class Shop : Node
             G.Loot.Count(id, item) < n) return;
         G.Loot.AddItem(id, item, -n);
         var name = G.Roster[id].Name;
-        _crate[name] = _crate.GetValueOrDefault(name) + def.Value * n;
-        RpcId(id, nameof(Sold), item, n, def.Value * n, _crate[name]);
-        GD.Print($"sold {item} x{n} for {def.Value * n} by {name}");
+        var pay = Pay(def.Value, n);
+        _crate[name] = _crate.GetValueOrDefault(name) + pay;
+        RpcId(id, nameof(Sold), item, n, pay, _crate[name]);
+        GD.Print($"sold {item} x{n} for {pay} by {name}");
     }
+
+    /// What the crate pays for n of something worth value each; the town's market stall adds 10%.
+    public int Pay(int value, int n) => Mathf.RoundToInt(value * n * (G.Projects.Built("market") ? 1.1f : 1f));
 
     public int InCrate(string name) => _crate.GetValueOrDefault(name);
 

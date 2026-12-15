@@ -2124,4 +2124,65 @@ schlacht!</value>
   <data name="Update_Pacman" xml:space="preserve">
     <value>(mit pacman installiert: Updates kommen mit sudo pacman -Syu)</value>
   </data>
+  <data name="Prompt_Project" xml:space="preserve">
+    <value>[F] Stadtprojekt: {0}</value>
+  </data>
+  <data name="Project_garden" xml:space="preserve">
+    <value>Blumengarten</value>
+  </data>
+  <data name="Project_well" xml:space="preserve">
+    <value>Wunschbrunnen</value>
+  </data>
+  <data name="Project_market" xml:space="preserve">
+    <value>Marktstand</value>
+  </data>
+  <data name="Project_lamps" xml:space="preserve">
+    <value>Laternen</value>
+  </data>
+  <data name="Project_statue" xml:space="preserve">
+    <value>Puffwell-Statue</value>
+  </data>
+  <data name="Project_garden_Perk" xml:space="preserve">
+    <value>Blumenbeete und eine Bank am Weg zum Hof. Alle Dorfbewohner mögen euch ein bisschen mehr.</value>
+  </data>
+  <data name="Project_well_Perk" xml:space="preserve">
+    <value>Wünsch dir was! In klaren Nächten fallen doppelt so oft Sternschnuppen.</value>
+  </data>
+  <data name="Project_market_Perk" xml:space="preserve">
+    <value>Ein richtiger Marktstand. Die Verkaufskiste zahlt 10 % mehr.</value>
+  </data>
+  <data name="Project_lamps_Perk" xml:space="preserve">
+    <value>Warme Laternen am Weg zum Hof, für gemütliche Heimwege bei Nacht.</value>
+  </data>
+  <data name="Project_statue_Perk" xml:space="preserve">
+    <value>Der Stolz der Stadt, eine goldene Statue. Braucht zuerst die anderen vier Projekte.</value>
+  </data>
+  <data name="Project_Line" xml:space="preserve">
+    <value>{0}: {1}/{2}</value>
+  </data>
+  <data name="Project_YouHave" xml:space="preserve">
+    <value>  (du hast {0})</value>
+  </data>
+  <data name="Project_Give" xml:space="preserve">
+    <value>Geben</value>
+  </data>
+  <data name="Project_Built" xml:space="preserve">
+    <value>Gebaut! Danke an alle.</value>
+  </data>
+  <data name="Project_Locked" xml:space="preserve">
+    <value>Schließt zuerst die anderen Stadtprojekte ab.</value>
+  </data>
+  <data name="Project_Sign" xml:space="preserve">
+    <value>Stadtprojekt:
+{0}</value>
+  </data>
+  <data name="Project_Gave" xml:space="preserve">
+    <value>{0} hat {1}x {2} für: {3} gegeben.</value>
+  </data>
+  <data name="Project_Done" xml:space="preserve">
+    <value>{0}: fertig! Die ganze Stadt jubelt.</value>
+  </data>
+  <data name="Project_TownDone" xml:space="preserve">
+    <value>{0}: Sie steht auf dem Platz! Puffwell ist vollständig. Danke an alle!</value>
+  </data>
 </root>
