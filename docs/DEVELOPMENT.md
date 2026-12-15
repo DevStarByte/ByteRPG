@@ -92,10 +92,15 @@ The README's logo, headings, buttons and screenshot frames are drawn in the game
 
 ## Releases
 
-`.github/workflows/release.yml` builds the installers on GitHub with Godot (the `Windows Desktop` and `Linux` presets in `export_presets.cfg`) and [Velopack](https://velopack.io):
+`.github/workflows/release.yml` runs in stages, each only after the one before it passed:
 
-- **Push a tag** like `v1.2.0`: it runs every self-check, builds Windows and Linux, and publishes a GitHub release with `ByteRPG-win-x64-Setup.exe`, a portable zip and `ByteRPG-linux-x64.AppImage`. `v1.3.0-beta.1` tags become pre-releases.
-- **Run it by hand** (Actions → Release → Run workflow): builds only; the downloads appear as artifacts of the run.
+1. **Test:** every self-check in `tests/`.
+2. **Version:** the tag (`v1.2.0` → 1.2.0), or `0.0.1-dev.<run>` for runs by hand.
+3. **Build:** Godot exports Windows and Linux (the presets in `export_presets.cfg`) and [Velopack](https://velopack.io) packs them: `ByteRPG-win-x64-Setup.exe`, a portable zip, `ByteRPG-linux-x64.AppImage`, and a plain Linux tarball.
+4. **Release:** a GitHub release with those files. `v1.3.0-beta.1` tags become pre-releases.
+5. **Arch repo:** the PKGBUILDs in `packaging/arch-repo/` go to [DevStarByte/arch-repo](https://github.com/DevStarByte/arch-repo), which builds and signs them for the `[devstarbyte]` pacman repo: `byterpg-beta` on every tag, `byterpg` on stable ones. It needs the secret `ARCH_REPO_TOKEN` (a fine-grained token with "Contents: read and write" on arch-repo); without it the job only warns.
+
+Push a tag to run every stage; run it by hand (Actions → Release → Run workflow) for the first three only, with the downloads as artifacts of the run.
 
 Installed copies update themselves (`scripts/core/Updater.cs`, [Velopack](https://docs.velopack.io)): a few seconds after the game starts it looks at the latest GitHub release, downloads a newer version in the background, and installs it the next time the game starts, or right away with "Restart to update" in the settings. Copies run from the editor or `dotnet build` never update. To try an update without GitHub, package two versions into one folder and start the older one with `BYTERPG_UPDATE_SOURCE=<that folder>` and `-- --check-update`.
 

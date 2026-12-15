@@ -1,0 +1,47 @@
+# Godot 4.8 mono, its x86_64 desktop export templates (cached: the full download is 1.2 GB) and .NET.
+# Sets $GODOT to the editor binary for the steps after it.
+name: Set up Godot
+description: Godot mono with desktop export templates, and .NET 10
+
+inputs:
+  version:
+    description: Godot version
+    default: "4.8"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v6
+      with:
+        # the game (Godot 4.8 needs net10.0) and the Velopack CLI
+        dotnet-version: 10.0.x
+
+    - name: Cache Godot
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/godot
+        key: godot-${{ inputs.version }}-mono-desktop
+
+    - name: Download Godot
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        base="https://github.com/godotengine/godot/releases/download/$VERSION-stable"
+        mkdir -p ~/godot && cd ~/godot
+        curl -sSfL -o godot.zip "$base/Godot_v$VERSION-stable_mono_linux_x86_64.zip"
+        unzip -q godot.zip && rm godot.zip
+        curl -sSfL -o templates.tpz "$base/Godot_v$VERSION-stable_mono_export_templates.tpz"
+        unzip -q templates.tpz 'templates/version.txt' 'templates/icudt_godot.dat' 'templates/windows_*x86_64*' 'templates/linux_*x86_64' && rm templates.tpz
+
+    - name: Install Godot
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        # the templates go where Godot looks for them
+        dir="$HOME/.local/share/godot/export_templates/$VERSION.stable.mono"
+        mkdir -p "$dir" && cp ~/godot/templates/* "$dir/"
+        echo "GODOT=$(find ~/godot -name 'Godot_v*_mono_linux.x86_64' -type f)" >> "$GITHUB_ENV"

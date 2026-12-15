@@ -67,9 +67,18 @@ public static class Updater
             ? new SimpleFileSource(new DirectoryInfo(folder))
             : new GithubSource(Repository, null, prerelease);
 
+    /// Installed from the [devstarbyte] pacman repo, which handles updates itself.
+    public static bool ManagedByPackageManager => OS.GetExecutablePath().StartsWith("/usr/lib/", StringComparison.Ordinal);
+
     public static async Task CheckAsync()
     {
         if (_checking || _pending != null) return;
+        if (ManagedByPackageManager)
+        {
+            Set(L.T("Update_Pacman"));
+            return;
+        }
+
         var m = Manager();
         if (m is not { IsInstalled: true })
         {

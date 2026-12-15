@@ -1310,4 +1310,7 @@ fight!</value>
   <data name="Update_ReadyChat" xml:space="preserve">
     <value>A new version ({0}) is ready! It installs the next time you start ByteRPG, or right away from the settings (Esc).</value>
   </data>
+  <data name="Update_Pacman" xml:space="preserve">
+    <value>(installed with pacman: updates come with sudo pacman -Syu)</value>
+  </data>
 </root>

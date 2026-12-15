@@ -2121,4 +2121,7 @@ schlacht!</value>
   <data name="Update_ReadyChat" xml:space="preserve">
     <value>Eine neue Version ({0}) ist bereit! Sie wird beim nächsten Start installiert, oder sofort über die Einstellungen (Esc).</value>
   </data>
+  <data name="Update_Pacman" xml:space="preserve">
+    <value>(mit pacman installiert: Updates kommen mit sudo pacman -Syu)</value>
+  </data>
 </root>

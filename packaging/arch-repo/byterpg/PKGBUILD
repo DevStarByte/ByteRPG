@@ -1,0 +1,43 @@
+# Maintainer: DevStarByte <devstarbyte@protonmail.com>
+#
+# byterpg in the [devstarbyte] pacman repo (DevStarByte/arch-repo): the latest stable ByteRPG release.
+# Source of truth: packaging/arch-repo/byterpg/PKGBUILD in DevStarByte/ByteRPG. The release workflow
+# copies it to arch-repo's pkgs/byterpg/ with pkgver and the tarball checksum set on every stable tag
+# (vX.Y.Z), and arch-repo builds, signs and publishes it. Edit it in ByteRPG, not in arch-repo.
+# Keep depends/optdepends in sync with packaging/arch-repo/byterpg-beta/PKGBUILD.
+#
+# It repackages the self-contained Linux export from the GitHub release (no Godot or .NET needed).
+# pacman updates it; the in-game updater stays out of the way.
+pkgname=byterpg
+pkgver=0.1.0  # set by the release workflow
+pkgrel=1
+pkgdesc="Cozy co-op RPG: farm, make friends, explore and fight cute slimes together"
+conflicts=('byterpg-beta')
+arch=('x86_64')
+url="https://github.com/DevStarByte/ByteRPG"
+license=('LicenseRef-ByteRPG')
+depends=('glibc' 'gcc-libs' 'zlib' 'icu' 'fontconfig' 'libx11' 'libxcursor' 'libxinerama' 'libxrandr' 'libxi' 'libxext' 'vulkan-icd-loader')
+optdepends=('libpulse: sound through PulseAudio or PipeWire'
+            'alsa-lib: sound through ALSA'
+            'steam: hosting and joining through Steam friends')
+# Godot and .NET ship prebuilt; stripping them can break the game.
+options=('!strip' '!debug')
+source=("ByteRPG-$pkgver-linux-x64.tar.gz::$url/releases/download/v$pkgver/ByteRPG-$pkgver-linux-x64.tar.gz")
+sha256sums=('SKIP')  # set by the release workflow
+
+package() {
+  cd "ByteRPG-$pkgver-linux-x64"
+  install -dm755 "$pkgdir/usr/lib/byterpg"
+  cp -r --no-preserve=ownership . "$pkgdir/usr/lib/byterpg/"
+  rm -rf "$pkgdir/usr/lib/byterpg/linux"
+  chmod 755 "$pkgdir/usr/lib/byterpg/ByteRPG"
+  install -dm755 "$pkgdir/usr/bin"
+  ln -s /usr/lib/byterpg/ByteRPG "$pkgdir/usr/bin/byterpg"
+  install -Dm644 linux/byterpg.desktop "$pkgdir/usr/share/applications/byterpg.desktop"
+  local size
+  for size in 16 32 48 64 128 256 512; do
+    install -Dm644 linux/icons/byterpg-$size.png "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/byterpg.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

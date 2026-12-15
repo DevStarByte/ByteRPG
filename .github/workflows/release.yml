@@ -1,9 +1,12 @@
-# Builds ByteRPG installers for Windows and Linux with Godot and Velopack.
+# Tests, versions, builds and publishes ByteRPG, one stage after the other:
 #
-#   Push a tag like v1.2.0  ->  runs the self-checks, builds every platform and publishes a GitHub release.
-#                               Installed copies of the game find it there and update themselves (scripts/core/Updater.cs).
-#                               v1.3.0-beta.1 tags become pre-releases.
-#   Run it by hand (Actions tab -> Release -> Run workflow)  ->  builds only; downloads appear as artifacts.
+#   test -> version -> build (Windows, Linux) -> release -> arch-repo
+#
+#   Push a tag like v1.2.0  ->  every stage: a GitHub release that installed copies of the game find and update
+#                               themselves from (scripts/core/Updater.cs), then the [devstarbyte] pacman repo.
+#                               v1.3.0-beta.1 tags become pre-releases (byterpg-beta only).
+#   Run it by hand (Actions tab -> Release -> Run workflow)  ->  test, version and build only; downloads appear
+#                               as artifacts of the run.
 name: Release
 
 on:
@@ -16,11 +19,56 @@ permissions:
 
 env:
   VPK_VERSION: "1.2.161"
-  GODOT_VERSION: "4.8"
 
 jobs:
+  # Co-op, farm and village life, the cozy loop, Steam, story links and translations must all still work;
+  # a failing check stops everything after it.
+  test:
+    name: Self-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-godot
+
+      - name: Import the project
+        run: '"$GODOT" --headless --path . --import'
+
+      - name: Translations
+        run: bash tests/lang_test.sh
+      - name: Story
+        run: bash tests/story_test.sh
+      - name: Co-op
+        run: bash tests/coop_test.sh
+      - name: Farm and village life
+        run: bash tests/life_test.sh
+      - name: Cozy loop
+        run: bash tests/cozy_test.sh
+      - name: Steam co-op
+        run: bash tests/steam_test.sh
+
+  # One version for every build: the tag (v1.2.0 -> 1.2.0), or a dev version for runs by hand.
+  version:
+    name: Version
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      value: ${{ steps.version.outputs.value }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ver="${GITHUB_REF_NAME#v}"
+          else
+            ver="0.0.1-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "value=$ver" >> "$GITHUB_OUTPUT"
+          [[ "$ver" == *-* ]] && echo "prerelease=true" >> "$GITHUB_OUTPUT" || echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          echo "ByteRPG $ver" >> "$GITHUB_STEP_SUMMARY"
+
   build:
     name: Build ${{ matrix.rid }}
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -29,64 +77,17 @@ jobs:
         rid: [win-x64, linux-x64]
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          # the game (Godot 4.8 needs net10.0) and the Velopack CLI
-          dotnet-version: 10.0.x
-
-      # Godot itself and its export templates (1.2 GB, so cached; only the x86_64 desktop ones are kept).
-      - name: Cache Godot
-        id: godot-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-mono-desktop
-
-      - name: Download Godot
-        if: steps.godot-cache.outputs.cache-hit != 'true'
-        run: |
-          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable"
-          mkdir -p ~/godot && cd ~/godot
-          curl -sSfL -o godot.zip "$base/Godot_v$GODOT_VERSION-stable_mono_linux_x86_64.zip"
-          unzip -q godot.zip && rm godot.zip
-          curl -sSfL -o templates.tpz "$base/Godot_v$GODOT_VERSION-stable_mono_export_templates.tpz"
-          unzip -q templates.tpz 'templates/version.txt' 'templates/icudt_godot.dat' 'templates/windows_*x86_64*' 'templates/linux_*x86_64' && rm templates.tpz
+      - uses: ./.github/actions/setup-godot
 
       - name: Install tools
         run: |
           dotnet tool install -g vpk --version "$VPK_VERSION"
           sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools
-          # the templates go where Godot looks for them
-          dir="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable.mono"
-          mkdir -p "$dir" && cp ~/godot/templates/* "$dir/"
-          echo "GODOT=$(find ~/godot -name 'Godot_v*_mono_linux.x86_64' -type f)" >> "$GITHUB_ENV"
-
-      # Co-op, farm and village life, the cozy loop, story links and translations must all still work;
-      # a broken check stops the release here.
-      - name: Run the self-checks
-        if: matrix.rid == 'linux-x64'
-        run: |
-          "$GODOT" --headless --path . --import
-          for t in lang story coop life cozy steam; do
-            echo "::group::$t"
-            bash "tests/${t}_test.sh"
-            echo "::endgroup::"
-          done
-
-      - name: Work out the version
-        id: version
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=0.0.1-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Build installer
         env:
           RID: ${{ matrix.rid }}
-          VERSION: ${{ steps.version.outputs.value }}
+          VERSION: ${{ needs.version.outputs.value }}
         run: bash .github/scripts/package.sh "$RID" "$VERSION" dist
 
       - uses: actions/upload-artifact@v7
@@ -97,7 +98,7 @@ jobs:
 
   release:
     name: Publish release
-    needs: build
+    needs: [version, build]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -109,12 +110,14 @@ jobs:
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
-          # vX.Y.Z-beta.N tags are pre-releases
+          # vX.Y.Z-beta.N tags are pre-releases: installed copies on a stable version skip them
           pre=""
-          [[ "$GITHUB_REF_NAME" == *-* ]] && pre="--prerelease"
+          [ "$PRERELEASE" = true ] && pre="--prerelease"
 
           # Only what players or the updater use: Velopack reads releases.<rid>.json and the .nupkg files.
+          # assets.*.json is vpk's own upload list; RELEASES-* is only for apps coming from Squirrel.
           rm -f dist/assets.*.json dist/RELEASES-*
 
           # Download links on top; GitHub's generated changelog goes below them
@@ -125,7 +128,7 @@ jobs:
           | | Installer | No install |
           |---|---|---|
           | **Windows** | [ByteRPG-win-x64-Setup.exe]($dl/ByteRPG-win-x64-Setup.exe) | [Portable.zip]($dl/ByteRPG-win-x64-Portable.zip) |
-          | **Linux** | [ByteRPG-linux-x64.AppImage]($dl/ByteRPG-linux-x64.AppImage) | |
+          | **Linux** | [ByteRPG-linux-x64.AppImage]($dl/ByteRPG-linux-x64.AppImage) | Arch: \`sudo pacman -S byterpg\` from [devstarbyte] |
 
           Installed copies update themselves. The .nupkg and releases.*.json files are for the updater.
 
@@ -136,3 +139,92 @@ jobs:
             --title "ByteRPG $GITHUB_REF_NAME" \
             --notes-file notes.md \
             --generate-notes $pre
+
+  # Hand the release to the [devstarbyte] pacman repo (DevStarByte/arch-repo). The PKGBUILDs live here in
+  # packaging/arch-repo/; this copies them into arch-repo's pkgs/ with pkgver and the tarball checksum set
+  # and pushes. That push starts arch-repo's "Build packages" workflow, which builds, signs (its
+  # GPG_PRIVATE_KEY stays there) and publishes them; computers get them on their next `pacman -Syu`.
+  #   pre-release vX.Y.Z-beta.N -> byterpg-beta
+  #   release     vX.Y.Z        -> byterpg and byterpg-beta (beta always carries the newest build)
+  # A package whose arch-repo version is already newer or equal is left alone (re-runs, old tags).
+  # Needs the secret ARCH_REPO_TOKEN: a fine-grained token with "Contents: read and write" on
+  # DevStarByte/arch-repo (the run's own GITHUB_TOKEN can't push there, and its pushes start no workflow).
+  # Without it the job only warns, the GitHub release is out either way.
+  arch-repo:
+    name: Update the pacman repo
+    needs: [version, release]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # Arch for vercmp, pacman's own version compare
+    container: archlinux:base
+    env:
+      ARCH_REPO_TOKEN: ${{ secrets.ARCH_REPO_TOKEN }}
+      VERSION: ${{ needs.version.outputs.value }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - name: Install git
+        run: pacman -Syu --noconfirm --needed git
+
+      - uses: actions/checkout@v7
+        with:
+          path: byterpg
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ByteRPG-linux-x64
+          path: dist
+
+      - name: Work out the package version
+        run: |
+          # pacman versions can't hold "-": 0.1.0-beta.1 -> 0.1.0beta.1 (sorts before 0.1.0)
+          echo "PKGVER=${VERSION//-/}" >> "$GITHUB_ENV"
+          echo "SHA256=$(sha256sum "dist/ByteRPG-$VERSION-linux-x64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Check out arch-repo
+        id: checkout
+        run: |
+          if [ -z "$ARCH_REPO_TOKEN" ]; then
+            echo "::warning::No ARCH_REPO_TOKEN secret: the [devstarbyte] pacman repo was not updated to $PKGVER"
+            exit 0
+          fi
+          git clone "https://x-access-token:$ARCH_REPO_TOKEN@github.com/DevStarByte/arch-repo.git" arch-repo
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Update the PKGBUILDs
+        if: steps.checkout.outputs.ok == 'true'
+        run: |
+          pkgs=byterpg-beta
+          [ "$PRERELEASE" = true ] || pkgs="byterpg $pkgs"
+          changed=
+          for name in $pkgs; do
+            dest="arch-repo/pkgs/$name/PKGBUILD"
+            if [ -f "$dest" ]; then
+              current=$(sed -n 's/^pkgver=\([^ #]*\).*/\1/p' "$dest")
+              if [ "$(vercmp "$current" "$PKGVER")" -ge 0 ]; then
+                echo "$name: arch-repo has $current, not older than $PKGVER; left alone"
+                continue
+              fi
+            fi
+            mkdir -p "$(dirname "$dest")"
+            sed -e "s/^pkgver=.*/pkgver=$PKGVER/" -e "s/^pkgrel=.*/pkgrel=1/" \
+              -e "s/^sha256sums=.*/sha256sums=('$SHA256')/" \
+              "byterpg/packaging/arch-repo/$name/PKGBUILD" > "$dest"
+            echo "$name: $PKGVER"
+            changed="$changed $name"
+          done
+          echo "CHANGED=$changed" >> "$GITHUB_ENV"
+
+      - name: Push to arch-repo
+        if: steps.checkout.outputs.ok == 'true' && env.CHANGED != ''
+        working-directory: arch-repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add pkgs
+          git commit -m "ByteRPG $GITHUB_REF_NAME:$CHANGED"
+          # arch-repo may have moved on (its own build commits); retry on top of it
+          for i in 1 2 3; do
+            git push origin HEAD:master && exit 0
+            git pull --rebase origin master
+          done
+          exit 1
