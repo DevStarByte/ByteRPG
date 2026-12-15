@@ -14,7 +14,7 @@ public partial class MuseumUi : CanvasLayer
     public override void _Ready()
     {
         _panel = new PanelContainer
-            { Position = new Vector2(20, 22), Size = new Vector2(440, 150), Visible = false, Theme = Ui.Cute(8) };
+            { Position = new Vector2(20, 60), Size = new Vector2(440, 150), Visible = false, Theme = Ui.Cute(8) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         StickerTab.For(_panel, L.T("Museum_Title"), Toon.Lilac);

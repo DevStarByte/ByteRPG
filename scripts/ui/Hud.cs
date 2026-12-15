@@ -23,6 +23,7 @@ public partial class Hud : CanvasLayer
 
     public override void _Ready()
     {
+        Layer = 0; // under every window (they use the default layer 1), so open menus cover the HUD
         _list = new VBoxContainer { Position = new Vector2(6, 6), Theme = new Theme { DefaultFontSize = 10 } };
         _list.AddThemeConstantOverride("separation", 1);
         AddChild(_list);

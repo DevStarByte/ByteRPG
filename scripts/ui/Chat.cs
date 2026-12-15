@@ -13,6 +13,7 @@ public partial class Chat : CanvasLayer
 
     public override void _Ready()
     {
+        Layer = 0; // chat and notices stay under open windows, like the HUD
         var theme = new Theme { DefaultFontSize = 10 };
         _log = new VBoxContainer
             { Position = new Vector2(6, 150), CustomMinimumSize = new Vector2(230, 0), Theme = theme };
