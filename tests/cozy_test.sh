@@ -28,6 +28,12 @@ check host.log "bot: garden built True, flowers left 0" "the garden is built and
 if grep -q "project statue" "$LOG/host.log"; then echo "FAIL host.log: the statue took items while locked"; fail=1; else echo "ok   host.log: the statue stays locked"; fi
 check host.log "moved in: juniper" "a newcomer moves in the morning after their project is built"
 check host.log "bot: residents mira,barnaby,pip,willow,juniper$" "only that newcomer lives in town"
+check host.log "maker Jar1: filled strawberry x3" "puts strawberries in a preserves jar"
+if [ "$(grep -c "maker Jar1: " "$LOG/host.log")" = 2 ]; then echo "ok   host.log: a working jar can't be emptied early"; else echo "FAIL host.log: a working jar can't be emptied early"; fail=1; fi
+check host.log "sprinkler placed at .*Field0\\|1" "sets a sprinkler down next to a crop"
+check host.log "farm: [0-9]+ of [0-9]+ crops grew, 0 withered, 1 sprinkled" "the sprinkler waters the crop overnight"
+check host.log "today: festival False, merchant (True|False), makers 1, ripe 0" "the morning summary counts the ready jar"
+check host.log "bot: preserves 3" "takes three jars of strawberry preserves the next morning"
 check host.log "bot: pickaxe tier 1" "makes a copper pickaxe at the anvil"
 check host.log "skill up: fishing 1" "fishing goes up a skill level"
 check host.log "bought chicken \(1\)" "buys a chicken"

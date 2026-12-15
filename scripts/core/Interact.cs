@@ -75,6 +75,8 @@ public partial class Interact : Node
             ? L.T("Prompt_Pen")
             : Requests.BoardNear(GetTree(), me.GlobalPosition) != null
             ? L.T("Prompt_Board")
+            : Makers.Near(GetTree(), me.GlobalPosition) is { } maker
+            ? G.Makers.Prompt(maker)
             : Projects.SiteNear(GetTree(), me.GlobalPosition, out var proj) != null
             ? L.T("Prompt_Project", L.T($"Project_{proj}"))
             : Mail.BoxNear(GetTree(), me.GlobalPosition) != null
@@ -185,6 +187,8 @@ public partial class Interact : Node
             G.Animals.OpenMenu();
         else if (Requests.BoardNear(GetTree(), me.GlobalPosition) != null)
             G.Requests.OpenMenu();
+        else if (Makers.Near(GetTree(), me.GlobalPosition) is { } makerAt)
+            G.Makers.Request(makerAt);
         else if (Projects.SiteNear(GetTree(), me.GlobalPosition, out var projId) != null)
             G.Projects.OpenMenu(projId);
         else if (Mail.BoxNear(GetTree(), me.GlobalPosition) != null)

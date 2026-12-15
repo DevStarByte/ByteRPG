@@ -123,7 +123,11 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("lost_hammer", "Barnaby's Hammer", "", new Color("#c9a27e")),
         new("lost_kite", "Pip's Kite", "", Toon.Sky),
         new("lost_locket", "Willow's Locket", "", Toon.Lilac),
-    }.Concat(Crop.All.SelectMany(c => new ItemDef[]
+        new("sprinkler", "Sprinkler", "", Toon.Sky, Value: 60),
+        // preserves from the jar on the farm (see Makers): worth twice the fruit or vegetable, and a bit more
+        new("jar_berry", "Berry Preserves", "", new Color("#ff6f9f"), Heal: 40, Value: 45),
+        new("jar_apple", "Apple Preserves", "", new Color("#ff8a8a"), Heal: 40, Value: 50),
+    }.Concat(Crop.All.Select(c => new ItemDef($"jar_{c.Id}", $"{c.En} Preserves", "", c.Color, Heal: c.Heal * 2, Value: c.Value * 2 + 25))).Concat(Crop.All.SelectMany(c => new ItemDef[]
     {
         new(c.Id, c.En, "", c.Color, Heal: c.Heal, Value: c.Value),
         new(c.Seeds, $"{c.En} Seeds", "", c.Color.Lerp(new Color("#c9a27e"), 0.6f), Value: c.SeedPrice / 2),

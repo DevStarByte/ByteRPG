@@ -60,6 +60,7 @@ public partial class Farm : Node
 
     public string Prompt(string key)
     {
+        if (HasSprinkler(key)) return L.T("Farm_Sprinkler");
         if (!_here.TryGetValue(key, out var p) || Crop.Get(p.Crop) is not { } c)
             return SeedToPlant(Me) is { } s
                 ? L.T("Farm_Plant", ItemDef.Get(s)?.Name)
@@ -89,7 +90,15 @@ public partial class Farm : Node
     {
         if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t ||
             t.Key != key) return;
-        if (!_plants.TryGetValue(key, out var p))
+        if (HasSprinkler(key))
+        {
+            G.Story.Vars.Remove(SprinklerVar(key));
+            G.Story.PushVars();
+            G.Loot.AddItem(id, "sprinkler", 1);
+            Rpc(nameof(Did), key, "harvest");
+            GD.Print($"sprinkler picked up at {key}");
+        }
+        else if (!_plants.TryGetValue(key, out var p))
         {
             seeds = seeds == "" ? SeedToPlant(id) ?? "" : seeds;
             if (Crop.FromSeeds(seeds) is not { } crop || G.Loot.Count(id, seeds) <= 0)
@@ -122,11 +131,8 @@ public partial class Farm : Node
         {
             // a better watering can also waters the neighbours: a row of three, or a 3x3 square
             var can = Tools.Can(G.Loot, id);
-            var (c0, reach) = (t.Plot.TileCenter(t.I), FarmPlot.Tile * 1.1f);
-            foreach (var (plot, i, k) in Tiles().Where(x => x.Plot == t.Plot).ToList())
+            foreach (var k in Around(t.Plot, t.I, can == 0 ? 0 : 1, can == 2 ? 1 : 0))
             {
-                var d = plot.TileCenter(i) - c0;
-                if (can == 0 ? k != key : Mathf.Abs(d.X) > reach || Mathf.Abs(d.Z) > (can == 2 ? reach : 0.1f)) continue;
                 if (!_plants.TryGetValue(k, out var q) || q.Watered) continue;
                 _plants[k] = q with { Watered = true };
                 Rpc(nameof(Did), k, "water");
@@ -140,10 +146,75 @@ public partial class Farm : Node
         Push();
     }
 
+    /// Keys of the tiles within dx columns and dz rows of tile i on the same plot (i itself included).
+    List<string> Around(FarmPlot plot, int i, int dx, int dz)
+    {
+        var (c0, reach) = (plot.TileCenter(i), FarmPlot.Tile * 1.1f);
+        return Tiles().Where(x => x.Plot == plot).Where(x =>
+        {
+            var d = x.Plot.TileCenter(x.I) - c0;
+            return Mathf.Abs(d.X) <= reach * dx + 0.1f && Mathf.Abs(d.Z) <= reach * dz + 0.1f;
+        }).Select(x => x.Key).ToList();
+    }
+
+    // ---------- sprinklers: a tile can hold one instead of a crop; each morning it waters the 3x3 around it ----------
+
+    static string SprinklerVar(string key) => "spr_" + key;
+    bool HasSprinkler(string key) => G.Story.Vars.ContainsKey(SprinklerVar(key));
+
+    /// Host: a sprinkler clicked in the bag goes on the empty tile the player stands at.
+    public bool PlaceSprinkler(long id)
+    {
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t ||
+            _plants.ContainsKey(t.Key) || HasSprinkler(t.Key) || G.Loot.Count(id, "sprinkler") <= 0) return false;
+        G.Loot.AddItem(id, "sprinkler", -1);
+        G.Story.Vars[SprinklerVar(t.Key)] = 1;
+        G.Story.PushVars();
+        Push();
+        Rpc(nameof(Did), t.Key, "plant");
+        GD.Print($"sprinkler placed at {t.Key}");
+        return true;
+    }
+
+    /// Host, mornings: every sprinkler waters the crops around it, in every level.
+    int Sprinkle()
+    {
+        var n = 0;
+        foreach (var key in G.Story.Vars.Keys.Where(k => k.StartsWith("spr_")).Select(k => k[4..]).ToList())
+        {
+            // the plot may not be loaded, so neighbours come from the tile index (key is "level|plot|index")
+            var cut = key.LastIndexOf('|');
+            if (cut < 0 || !int.TryParse(key[(cut + 1)..], out var i)) continue;
+            foreach (var j in Neighbours(i, SprinklerCols, SprinklerRows))
+                if (_plants.TryGetValue($"{key[..cut]}|{j}", out var q) && !q.Watered)
+                {
+                    _plants[$"{key[..cut]}|{j}"] = q with { Watered = true };
+                    n++;
+                }
+        }
+
+        return n;
+    }
+
+    // shortcut: every FarmPlot in the game is 4x3; if plots of other sizes appear, store Cols with the sprinkler
+    const int SprinklerCols = 4, SprinklerRows = 3;
+
+    public static IEnumerable<int> Neighbours(int i, int cols, int rows)
+    {
+        var (x, z) = (i % cols, i / cols);
+        for (var dz = -1; dz <= 1; dz++)
+        for (var dx = -1; dx <= 1; dx++)
+            if (x + dx >= 0 && x + dx < cols && z + dz >= 0 && z + dz < rows)
+                yield return (z + dz) * cols + x + dx;
+    }
+
+    /// Ripe crops anywhere (for the morning summary).
+    public int RipeCount() => _plants.Values.Count(p => Crop.Get(p.Crop) is { } c && p.Age >= c.Days);
+
     /// Host: seeds clicked in the bag; plant on the tile the player stands at.
     public bool PlantFromBag(long id, string seeds)
     {
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t || _plants.ContainsKey(t.Key))
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t || _plants.ContainsKey(t.Key) || HasSprinkler(t.Key))
             return false;
         Do(id, t.Key, seeds);
         return true;
@@ -191,7 +262,7 @@ public partial class Farm : Node
                 grew++;
         }
 
-        GD.Print($"farm: {grew} of {_plants.Count} crops grew, {withered} withered");
+        GD.Print($"farm: {grew} of {_plants.Count} crops grew, {withered} withered, {Sprinkle()} sprinkled");
         if (G.Sky.Raining)
             WaterAll();
         if (withered > 0)
@@ -252,14 +323,24 @@ public partial class Farm : Node
             }
 
             var state = _here.GetValueOrDefault(key);
-            var look = state == null ? "" : $"{state.Crop}:{state.Age}:{state.Watered}";
+            var spr = HasSprinkler(key);
+            var look = spr ? "sprinkler" : state == null ? "" : $"{state.Crop}:{state.Age}:{state.Watered}";
             if (v.HasMeta("look") && (string)v.GetMeta("look") == look) continue;
             v.SetMeta("look", look);
             foreach (var c in v.GetChildren()) c.QueueFree();
             Toon.Add(v, new BoxMesh { Size = new Vector3(FarmPlot.Tile * 0.9f, 0.08f, FarmPlot.Tile * 0.9f) },
                 state?.Watered == true ? FarmPlot.WetSoil : FarmPlot.Soil, Vector3.Up * 0.04f, false);
-            if (state != null && Crop.Get(state.Crop) is { } crop) DrawCrop(v, crop, state.Age);
+            if (spr) DrawSprinkler(v);
+            else if (state != null && Crop.Get(state.Crop) is { } crop) DrawCrop(v, crop, state.Age);
         }
+    }
+
+    static void DrawSprinkler(Node3D v)
+    {
+        Toon.Add(v, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.08f, Height = 0.4f, RadialSegments = 6 },
+            new Color("#e0a070"), Vector3.Up * 0.25f);
+        Toon.Add(v, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.12f, Height = 0.08f, RadialSegments = 8 },
+            Toon.Sky, Vector3.Up * 0.48f);
     }
 
     /// Sprout, then a growing leafy bush, then the ripe crop (placeholder shapes, like everything else).

@@ -19,6 +19,7 @@ public partial class Story : Node
     Game G => GetParent<Game>();
 
     public bool InDialog => _npc != null;
+    public string? TalkingTo => _npc;
     public bool IAmSpeaking => _npc != null && _speaker == Multiplayer.GetUniqueId();
 
     public override void _Ready()

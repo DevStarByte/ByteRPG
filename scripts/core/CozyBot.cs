@@ -121,7 +121,33 @@ public partial class CozyBot : Node
 
         if (G.Animals.Near(Me!.GlobalPosition) is { } a) G.Animals.RequestPet(a);
         await Wait(0.5);
+
+        // overnight machines and a sprinkler: strawberries in a jar; a turnip with a sprinkler next to it
+        G.Loot.AddItem(1, "strawberry", 3);
+        var jar = G.GetTree().GetNodesInGroup("maker").OfType<Maker>().First(m => m.Kind == "jar");
+        Teleport(jar.GlobalPosition + new Vector3(0, 0, 1.0f));
+        await Wait(0.4);
+        G.Makers.Request(jar);
+        await Wait(0.4);
+        G.Makers.Request(jar); // still working: nothing happens
+        await Wait(0.3);
+        var field = G.GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>().First();
+        G.Loot.AddItem(1, "turnip_seeds", 1);
+        G.Loot.AddItem(1, "sprinkler", 1);
+        Teleport(field.ToGlobal(field.TileCenter(0)));
+        await Wait(0.4);
+        if (G.Farm.TileNear(Me!.GlobalPosition) is { } tile) G.Farm.Request(tile.Key);
+        await Wait(0.3);
+        Teleport(field.ToGlobal(field.TileCenter(1)));
+        await Wait(0.4);
+        G.Farm.PlaceSprinkler(1);
+        await Wait(0.3);
         await Sleep();
+        Teleport(jar.GlobalPosition + new Vector3(0, 0, 1.0f));
+        await Wait(0.4);
+        G.Makers.Request(jar);
+        await Wait(0.4);
+        GD.Print($"bot: preserves {G.Loot.Count(Id, "jar_strawberry")}");
         await GoTo("animal_pen_gate");
         G.Animals.DebugCollect();
         await Wait(0.5);
