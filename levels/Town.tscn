@@ -402,3 +402,18 @@ Project = "lamps"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -8)
 script = ExtResource("ProjectSite")
 Project = "statue"
+
+[node name="Juniper" type="Node3D" parent="Npcs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 12.5)
+script = ExtResource("5_7q67j")
+NpcId = "juniper"
+
+[node name="Bramble" type="Node3D" parent="Npcs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 0, -4.6)
+script = ExtResource("5_7q67j")
+NpcId = "bramble"
+
+[node name="Nimbus" type="Node3D" parent="Npcs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 16.2)
+script = ExtResource("5_7q67j")
+NpcId = "nimbus"

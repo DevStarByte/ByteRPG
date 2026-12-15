@@ -33,7 +33,7 @@ public partial class CozyBot : Node
 
             GD.Print($"bot client: animals {G.Story.Vars.GetValueOrDefault("animals_chicken")}, deepest {G.Story.Vars.GetValueOrDefault("mine_deepest")}, " +
                      $"quests open {Quests.All.Count(q => G.Story.Vars.GetValueOrDefault("q_" + q.Id) > 0)}, mail {G.Mail.Unread}, " +
-                     $"projects built {Projects.All.Count(p => G.Projects.Built(p.Id))}");
+                     $"projects built {Projects.All.Count(p => G.Projects.Built(p.Id))}, juniper here {G.Story.Here("juniper")}");
             return;
         }
 
@@ -71,7 +71,7 @@ public partial class CozyBot : Node
         }
 
         // the request board: bring what the first request asks for
-        var req = Requests.Today(G.Sky.DayCount)[0];
+        var req = Requests.Today(G.Sky.DayCount, G.Story.Vars)[0];
         G.Loot.AddItem(1, req.Item, req.N);
         await GoTo("request_board");
         G.Requests.DebugDeliver(0);
@@ -126,6 +126,7 @@ public partial class CozyBot : Node
         G.Animals.DebugCollect();
         await Wait(0.5);
         GD.Print($"bot: eggs {G.Loot.Count(Id, "egg") + G.Loot.Count(Id, "golden_egg")}");
+        GD.Print($"bot: residents {string.Join(",", G.Story.Residents.Select(n => n.Id))}"); // the garden brought Juniper overnight
 
         // the mine: break an ore rock, take the ladder down
         G.RequestTravel(Mine.Path);

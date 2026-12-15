@@ -143,8 +143,33 @@ public partial class Villagers : Node
     void Morning()
     {
         _gifted.Clear();
-        var bdays = Story.Data.Npcs.Where(n => Birthday(n, G.Sky.DayCount)).Select(n => n.Name).ToArray();
+        MoveIns();
+        var bdays = G.Story.Residents.Where(n => Birthday(n, G.Sky.DayCount)).Select(n => n.Name).ToArray();
         Rpc(nameof(GoodMorning), G.Sky.DayCount, G.Sky.Weather, bdays);
+    }
+
+    /// Host, each morning: a newcomer whose town project is finished moves in, and writes everyone a hello.
+    void MoveIns()
+    {
+        var arrived = Story.Data.Npcs.Where(n =>
+            n.MovesIn != null && !Story.Here(G.Story.Vars, n) && Projects.Built(G.Story.Vars, n.MovesIn)).ToList();
+        if (arrived.Count == 0) return;
+        foreach (var n in arrived)
+        {
+            G.Story.Vars[$"resident_{n.Id}"] = 1;
+            G.Mail.SendAll("movein", n.Id, n.Loves?.FirstOrDefault(i => ItemDef.Get(i) is { Value: > 0 }) ?? "", 1);
+            GD.Print($"moved in: {n.Id}");
+        }
+
+        G.Story.PushVars();
+        Rpc(nameof(MovedIn), arrived.Select(n => n.Id).ToArray());
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void MovedIn(string[] ids)
+    {
+        foreach (var id in ids) G.Chat.Add(L.T("Villager_MovedIn", Story.Data.Npc(id).Name), Toon.Mint.Darkened(0.1f));
+        Audio.Play("fanfare");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -170,7 +195,7 @@ public partial class Villagers : Node
         if (G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is not { } me) return;
         foreach (var (id, spot) in G.Story.Npcs)
         {
-            if (spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
+            if (!G.Story.Here(id) || spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
             if (Story.Data.Npc(id).Daily is not { Length: > 0 } lines ||
                 !_greeted.Add($"{G.Sky.DayCount}|{id}")) continue;
             var npc = Story.Data.Npc(id);

@@ -922,6 +922,248 @@
         "I hung your donation on the collection board in my mind.",
         "Soup is just tea that is trying very hard. I respect it."
       ]
+    },
+    {
+      "id": "juniper",
+      "name": "Juniper",
+      "look": [
+        4,
+        1,
+        1,
+        3,
+        2,
+        1,
+        0
+      ],
+      "movesIn": "garden",
+      "entry": [
+        {
+          "if": [
+            "met_juniper"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Hello, hello! I'm Juniper. I saw the new garden and simply had to move in. Those flower beds need someone to fuss over them!",
+          "choices": [
+            {
+              "text": "Welcome to Puffwell!",
+              "set": {
+                "met_juniper": 1
+              },
+              "add": {
+                "friend_juniper": 1
+              }
+            },
+            {
+              "text": "Please don't pick them all.",
+              "set": {
+                "met_juniper": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "The garden says good morning. Well, I say it for the garden.",
+          "choices": [
+            {
+              "text": "Good morning to the garden too!"
+            }
+          ]
+        }
+      },
+      "loves": [
+        "bouquet",
+        "strawberry",
+        "flower"
+      ],
+      "likes": [
+        "apple",
+        "turnip",
+        "berry",
+        "flower_pot"
+      ],
+      "dislikes": [
+        "boot",
+        "goo"
+      ],
+      "birthday": [
+        0,
+        12
+      ],
+      "thanks": "flower_pot",
+      "daily": [
+        "Flowers listen if you talk to them. Mine know all the gossip.",
+        "A bouquet fixes almost anything. Almost!",
+        "I planted one seed upside down. Let's see what happens.",
+        "Rain is just the sky watering my garden for me. How kind!"
+      ]
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "look": [
+        3,
+        3,
+        2,
+        0,
+        1,
+        3,
+        0
+      ],
+      "movesIn": "market",
+      "entry": [
+        {
+          "if": [
+            "met_bramble"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Fresh from the road! I'm Bramble. A real market stall? In a town this cozy? I'm opening a bakery corner right away!",
+          "choices": [
+            {
+              "text": "Save me a pancake!",
+              "set": {
+                "met_bramble": 1
+              },
+              "add": {
+                "friend_bramble": 1
+              }
+            },
+            {
+              "text": "Do you bake slimes?",
+              "set": {
+                "met_bramble": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "Smell that? Nothing yet. But soon, a pie.",
+          "choices": [
+            {
+              "text": "I'll be back for that pie."
+            }
+          ]
+        }
+      },
+      "loves": [
+        "pie",
+        "pancakes",
+        "cheese"
+      ],
+      "likes": [
+        "egg",
+        "milk",
+        "apple",
+        "pumpkin"
+      ],
+      "dislikes": [
+        "stone",
+        "boot"
+      ],
+      "birthday": [
+        2,
+        5
+      ],
+      "thanks": "fruit_basket",
+      "daily": [
+        "Eggs, milk and a little patience. That's the whole secret.",
+        "I tried slime jelly once. Very bouncy. Not for me.",
+        "The market is busiest right after breakfast. Or during breakfast.",
+        "Pumpkin pie in autumn is the best thing about the whole year."
+      ]
+    },
+    {
+      "id": "nimbus",
+      "name": "Nimbus",
+      "look": [
+        5,
+        5,
+        4,
+        1,
+        3,
+        6,
+        0
+      ],
+      "movesIn": "well",
+      "entry": [
+        {
+          "if": [
+            "met_nimbus"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Shh, I'm counting. Oh! Hello. I'm Nimbus. A town with a wishing well gets so many shooting stars. I had to live here.",
+          "choices": [
+            {
+              "text": "What do you wish for?",
+              "set": {
+                "met_nimbus": 1
+              },
+              "add": {
+                "friend_nimbus": 1
+              }
+            },
+            {
+              "text": "Stars are just space rocks.",
+              "set": {
+                "met_nimbus": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "Clear skies tonight, I think. Keep an eye up.",
+          "choices": [
+            {
+              "text": "I'll look up!"
+            }
+          ]
+        }
+      },
+      "loves": [
+        "star_fragment",
+        "crystal_lamp",
+        "crystal"
+      ],
+      "likes": [
+        "firefly",
+        "sushi",
+        "flower"
+      ],
+      "dislikes": [
+        "goo",
+        "boot"
+      ],
+      "birthday": [
+        3,
+        3
+      ],
+      "thanks": "crystal_lamp",
+      "daily": [
+        "Star fragments are a little warm when they land. Did you know?",
+        "I wished for a friend in Puffwell. Then you said hi.",
+        "Rainy nights are for sleeping. Clear nights are for wishing.",
+        "Fireflies are just tiny stars that got lost. Be nice to them."
+      ]
     }
   ],
   "gameVars": [
@@ -934,6 +1176,12 @@
     "thanked_barnaby",
     "thanked_mira",
     "thanked_pip",
-    "thanked_willow"
+    "thanked_willow",
+    "hearts_juniper",
+    "thanked_juniper",
+    "hearts_bramble",
+    "thanked_bramble",
+    "hearts_nimbus",
+    "thanked_nimbus"
   ]
 }

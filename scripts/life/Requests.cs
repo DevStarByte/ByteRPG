@@ -20,7 +20,7 @@ public partial class Requests : Node
     }
 
     /// Today's three requests.
-    public static List<Req> Today(int day)
+    public static List<Req> Today(int day, IReadOnlyDictionary<string, int> vars)
     {
         var season = Calendar.Season(day);
         var pool = Crop.All.Where(c => c.Season == season).Select(c => c.Id)
@@ -29,6 +29,7 @@ public partial class Requests : Node
             .Concat(new[] { "wood", "stone", "apple", "flower", "egg", "milk", "wool", "copper_ore", "iron_ore" })
             .Distinct().ToList();
         var rng = new RandomNumberGenerator { Seed = (ulong)(day * 4241 + 99) };
+        var npcs = Story.Data.Npcs.Where(n => Story.Here(vars, n)).ToArray();
         var list = new List<Req>();
         while (list.Count < 3 && pool.Count > 0)
         {
@@ -36,7 +37,7 @@ public partial class Requests : Node
             pool.Remove(item);
             var value = ItemDef.Get(item)?.Value ?? 10;
             var n = value <= 15 ? rng.RandiRange(3, 6) : value <= 60 ? rng.RandiRange(1, 3) : 1;
-            var npc = Story.Data.Npcs[rng.RandiRange(0, Story.Data.Npcs.Length - 1)].Id;
+            var npc = npcs[rng.RandiRange(0, npcs.Length - 1)].Id;
             list.Add(new Req(npc, item, n, value * n * 2 + 40));
         }
 
@@ -55,7 +56,7 @@ public partial class Requests : Node
     {
         var me = Multiplayer.GetUniqueId();
         var rows = new List<ListUi.Row> { new(L.T("Board_Intro"), Color: Toon.Ink.Lightened(0.3f)) };
-        foreach (var (r, i) in Today(G.Sky.DayCount).Select((r, i) => (r, i)))
+        foreach (var (r, i) in Today(G.Sky.DayCount, G.Story.Vars).Select((r, i) => (r, i)))
         {
             var text = L.T("Board_Line", Story.Data.Npc(r.Npc).Name, r.N, ItemDef.Get(r.Item)?.Name, r.Coins);
             var i0 = i;
@@ -74,7 +75,7 @@ public partial class Requests : Node
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        var today = Today(G.Sky.DayCount);
+        var today = Today(G.Sky.DayCount, G.Story.Vars);
         if (i < 0 || i >= today.Count || Done(i) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
             BoardNear(GetTree(), p.GlobalPosition) == null) return;
         var r = today[i];

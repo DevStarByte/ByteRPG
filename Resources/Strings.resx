@@ -1374,4 +1374,10 @@ fight!</value>
   <data name="Project_TownDone" xml:space="preserve">
     <value>The {0} stands in the plaza! Puffwell is complete. Thank you, everyone!</value>
   </data>
+  <data name="Mail_movein" xml:space="preserve">
+    <value>Hello! I just moved to Puffwell. Come say hi sometime! ({0})</value>
+  </data>
+  <data name="Villager_MovedIn" xml:space="preserve">
+    <value>{0} moved to Puffwell! Go say hi.</value>
+  </data>
 </root>

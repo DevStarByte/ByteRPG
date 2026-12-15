@@ -91,7 +91,7 @@ public partial class Mail : Node
         foreach (var r in G.Roster.Values.ToList())
         {
             if (_rng.Randf() > 0.2f) continue;
-            var friends = Story.Data.Npcs.Where(n => Villagers.Hearts(G.Story.Vars, n.Id) >= 3).ToList();
+            var friends = G.Story.Residents.Where(n => Villagers.Hearts(G.Story.Vars, n.Id) >= 3).ToList();
             if (friends.Count == 0) continue;
             var npc = friends[_rng.RandiRange(0, friends.Count - 1)];
             var gifts = (npc.Likes ?? System.Array.Empty<string>()).Where(i => ItemDef.Get(i) is { Value: > 0 }).ToList();
