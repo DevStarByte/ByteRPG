@@ -1,81 +1,110 @@
-# ByteRPG
+<h1 align="center">
+  <img src="docs/readme/logo.png" width="520" alt="ByteRPG">
+</h1>
 
-A cute low-poly 3D chibi co-op RPG. Play solo or with up to 8 friends. Built with Godot 4.8 (.NET) and C#.
+<p align="center">
+  <b>A cozy low-poly co-op RPG.</b><br>
+  Bop slimes, grow turnips, befriend the village, and bring up to 7 friends.
+</p>
 
-## Run
+<p align="center">
+  <a href="https://github.com/DevStarByte/ByteRPG/releases/latest"><img src="docs/readme/btn-download.png" width="340" alt="Download for Windows"></a>
+</p>
 
-Needs Godot 4.8 with .NET (`godot-mono`) and the .NET 10 SDK.
+<p align="center">
+  <a href="docs/HOW_TO_PLAY.md"><img src="docs/readme/btn-howto.png" width="140" alt="How to play"></a>
+  &nbsp;
+  <a href="docs/DEVELOPMENT.md"><img src="docs/readme/btn-source.png" width="190" alt="Build from source"></a>
+</p>
 
-    dotnet run            # builds, then starts the game
-    godot-mono -e         # open in the editor
+<p align="center">
+  <sub>Play solo or with up to 8 players, with keyboard and mouse or a gamepad, in English or German.</sub>
+</p>
 
-Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join** (host's IP, UDP port 7777).
+<br>
 
-## Steam
+<h2><img src="docs/readme/h-friends.png" width="384" alt="Better with friends"></h2>
 
-With Steam running, **Host** opens a friends-only Steam lobby and the game traffic goes over Steam's relay network, so nobody forwards ports. Friends join with **Join Game** in the Steam friends list, or from an invite (**Invite friends** in the settings, Esc).
+<img src="docs/screenshots/coop.png" alt="Four chibi friends, a bunny, a cat, a bear and a mouse, sending hearts on the town plaza">
 
-    tools/get_steam_api.sh   # once: downloads Valve's steam_api library into steam/ (not committed)
+Up to **8 players** share one world. Whoever hosts is the server: no accounts, no dedicated servers. With Steam running, friends join with **Join Game** in your friends list, no port forwarding needed. Without Steam, they join with your IP address.
 
-- Without that library, or without Steam running, the game works as before: Host and Join use IP.
-- ByteRPG has no App ID of its own yet, so it uses Valve's test app **480 (Spacewar)**: friends see "Spacewar" in Steam, and Join Game only works while ByteRPG is already running (otherwise Steam starts Spacewar). Change `Steam.AppId` in `scripts/net/Steam.cs` once there is a real one.
-- Code: `scripts/net/Steam.cs` (lobby, invites, join requests), `RelayPeer.cs` (a Godot multiplayer peer over Steam messages, host in the middle), `Transport.cs` (Steam, and plain UDP for tests).
+Fight side by side, trade, duel, have a snowball fight, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring a Healer.
 
-## Controls & how to play
+<br>
 
-See **[CONTROLS.md](CONTROLS.md)**: all keys and gamepad buttons, classes, fishing, cooking, crafting, trading, duels, the world and the story.
+<h2><img src="docs/readme/h-life.png" width="453" alt="A little life in Puffwell"></h2>
 
-## Tests
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/creator.png" alt="The character creator with a pink bear holding a sword"></td>
+    <td width="50%">
+      <h3>Make your chibi</h3>
+      A bear, bunny, cat, pup, fox or mouse, in pastel colors, with a hat, an outfit and a face of your own. Then pick a class: Guardian, Mage, Ranger or Healer.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <h3>Grow a farm</h3>
+      Plant this season's seeds, water them every morning, and sell the harvest at the crate. Rain does the watering for you. The farm is shared, so anyone can help.
+    </td>
+    <td width="50%"><img src="docs/screenshots/farm.png" alt="A purple cat standing between four farm fields full of crops"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="A bunny decorating a cozy room with a pink bed, a flower pot, a lamp and a rug"></td>
+    <td width="50%">
+      <h3>Build a home</h3>
+      Move into Cozy Lane, paint your house, add a second floor, and fill it with furniture you crafted or bought.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <h3>Talk to the village</h3>
+      Mira, Barnaby, Pip and Willow have birthdays, favorite gifts and opinions. What you say changes the story, which has five endings, one of them secret.
+    </td>
+    <td width="50%"><img src="docs/screenshots/story.png" alt="A dialogue box with Captain Barnaby of the Puffwell Guard"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/boss.png" alt="A cat facing the crowned King Slime in a purple crystal cave"></td>
+    <td width="50%">
+      <h3>Go on an adventure</h3>
+      Head out through Blossom Meadow and Whisper Forest to the Crystal Cave, where the King Slime waits. Level up, find loot, and revive friends who go down.
+    </td>
+  </tr>
+</table>
 
-    tests/coop_test.sh    # headless host + 2 bots: join, chat, combat
-    tests/story_test.sh   # story links, reachable endings, dead ends
-    tests/life_test.sh    # host + client bots: shop, farm, sleep, sell crate, collection, gifts
-    tests/lang_test.sh    # every language has every string, item name and story line
-    tests/steam_test.sh   # the Steam co-op path without Steam (--fake-steam, UDP on this machine)
+<br>
 
-The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another build.
+<h2><img src="docs/readme/h-seasons.png" width="286" alt="Four seasons"></h2>
 
-## Project layout
+Days pass, seasons turn, and the world changes with them: blossom wind in spring, falling leaves in autumn, snow in winter. Each season has its own crops and fish.
 
-    scenes/Main.tscn     game entry: menu, sessions
-    levels/              one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield
-    scripts/core/        Main, Game (session + network), input, palette, effects, audio, translations (L)
-    scripts/player/      Player, Chibi model, Look, Pet, Pets (befriending), camera
-    scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
-    scripts/enemies/     slimes
-    scripts/items/       items, loot, bag UI, fishing, crafting, trading
-    scripts/farm/        crops and the shared farm
-    scripts/shop/        coins, the shop and the sell crate
-    scripts/story/       dialogue runtime, story data + validator, dialogue UI, villager life (gifts, collection)
-    scripts/ui/          menu, HUD, chat
-    shaders/             toon + outline shaders
-    data/story/          story JSON
-    Resources/           translations: Strings.resx (English), Strings.de.resx (German)
-    assets/              models, textures, audio overrides (for artists, see assets/README.md)
-    tests/               test scripts
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/meadow.png" alt="Blossom Meadow in spring, with pink trees, a pond and a slime"></td>
+    <td width="50%"><img src="docs/screenshots/winter.png" alt="The town plaza covered in snow on a winter evening"></td>
+  </tr>
+</table>
 
-## Editing levels
+You can also fish, cook, craft, gather, fill the town's collection board, and earn pets that follow you around.
 
-1. Run `dotnet build`, then `godot-mono -e` and open `levels/Town.tscn`.
-2. Move, duplicate (Ctrl+D) or delete pieces. Add new ones from the Add Node dialog: `TownHouse`, `TownTree`, `TownFountain`, `Rock`, `Crystal`, `Portal`, `NpcSpot`, `FarmPlot`, `ShopStall`, `SellCrate`, `MuseumBoard`, `SleepSpot`. Give each `FarmPlot` in a level its own name: crops are saved by level, plot name and tile. Their colors, size, portal target and NPC id are in the Inspector.
-3. Press **F6** to play the open level solo right away.
+<br>
 
-A level's root uses `scripts/world/Level.cs` and needs three children: `Environment` (WorldEnvironment), `Sun` (DirectionalLight3D) and `Spawn` (Marker3D). Add a `BossSpawn` (Marker3D) for the King Slime. The root's Inspector sets the level's title, difficulty, slime count and whether it is indoor (no day/night). To make a new level, duplicate one in the FileSystem dock, edit it, and point a `Portal` at it. The whole party travels together through portals.
+<h2><img src="docs/readme/h-install.png" width="164" alt="Install"></h2>
 
-## Writing story
+1. Download **ByteRPG-Setup.exe** from the [latest release](https://github.com/DevStarByte/ByteRPG/releases/latest).
+2. Run it. ByteRPG gets a Start menu and desktop shortcut.
+3. Play.
 
-All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Each NPC also has village-life data: `loves`, `likes` and `dislikes` (item ids for gifts), `birthday` (`[season 0-3, day]`), `daily` (small talk) and `thanks` (the item they give at 10 hearts). Story conditions can read `hearts_<npc>` and `museum_complete`. Run `tests/story_test.sh` after editing.
+<h2><img src="docs/readme/h-more.png" width="131" alt="More"></h2>
 
-## Translations
+- **[How to play](docs/HOW_TO_PLAY.md):** controls, classes, farming, crafting, the world and the story.
+- **[Developing ByteRPG](docs/DEVELOPMENT.md):** build from source, run the tests, edit levels, write story and translations.
+- **[Roadmap](ROADMAP.md):** what's coming next.
 
-The game is in English and German. It follows the system language; Settings → Language switches it (saved in `settings.cfg`), and `--lang en|de` overrides both.
+<br>
 
-- **Game text** is in `Resources/Strings.resx` (English, the fallback) and `Resources/Strings.de.resx` (German), edited in Visual Studio / Rider or as XML. Code asks for it by key: `L.T("Shop_Bought", item, price)` fills `{0}`, `{1}`. Lists such as `Look_Hats` are one value split by `|`.
-- **Item names** come from `scripts/items/Items.cs` in English; `Item_<id>` in a language's .resx translates them.
-- **Story text** stays in `data/story/slice.json` in English. Keys translate it: `Story_<npc>_<node>` (what they say), `Story_<npc>_<node>_<n>` (choice n, from 0), `Daily_<npc>_<n>`, `Ending_<id>_Title` / `_Text` and `Tracker_<n>`. After adding story lines, add their translations too.
-- **In co-op** each player reads their own language: the host sends messages as a key plus values (`L.Msg`), and the chat translates them on arrival.
-- **New language:** copy `Strings.de.resx` to `Strings.<code>.resx`, translate it and add the code to `L.Languages`. The file is embedded in ByteRPG.dll (see ByteRPG.csproj), not a satellite assembly, which Godot doesn't load.
-
-Run `tests/lang_test.sh` after editing: it lists missing keys, item names and story lines, and placeholders that don't match the English.
-
-See [PLAN.md](PLAN.md) for the roadmap. MIT licensed.
+<p align="center">
+  <sub>Made with Godot and C#. © 2026 DevStarByte, all rights reserved.<br>
+  You're welcome to play, stream and share screenshots; copying or redistributing the game isn't allowed. See <a href="LICENSE">LICENSE</a>.</sub>
+</p>

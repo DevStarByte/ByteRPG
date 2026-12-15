@@ -1,4 +1,4 @@
-# Controls & How to Play
+# How to play ByteRPG
 
 ## Controls
 

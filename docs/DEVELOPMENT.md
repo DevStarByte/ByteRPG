@@ -1,0 +1,90 @@
+# Developing ByteRPG
+
+Everything you need to build, test and change the game. For playing it, see [HOW_TO_PLAY.md](HOW_TO_PLAY.md).
+
+## Run from source
+
+Needs Godot 4.8 with .NET (`godot-mono`) and the .NET 10 SDK.
+
+    dotnet run            # builds, then starts the game
+    godot-mono -e         # open in the editor
+
+Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join** (host's IP, UDP port 7777).
+
+## Steam
+
+With Steam running, **Host** opens a friends-only Steam lobby and the game traffic goes over Steam's relay network, so nobody forwards ports. Friends join with **Join Game** in the Steam friends list, or from an invite (**Invite friends** in the settings, Esc).
+
+    tools/get_steam_api.sh   # once: downloads Valve's steam_api library into steam/ (not committed)
+
+- Without that library, or without Steam running, the game works as before: Host and Join use IP.
+- ByteRPG has no App ID of its own yet, so it uses Valve's test app **480 (Spacewar)**: friends see "Spacewar" in Steam, and Join Game only works while ByteRPG is already running (otherwise Steam starts Spacewar). Change `Steam.AppId` in `scripts/net/Steam.cs` once there is a real one.
+- Code: `scripts/net/Steam.cs` (lobby, invites, join requests), `RelayPeer.cs` (a Godot multiplayer peer over Steam messages, host in the middle), `Transport.cs` (Steam, and plain UDP for tests).
+
+## Tests
+
+    tests/coop_test.sh    # headless host + 2 bots: join, chat, combat
+    tests/story_test.sh   # story links, reachable endings, dead ends
+    tests/life_test.sh    # host + client bots: shop, farm, sleep, sell crate, collection, gifts
+    tests/lang_test.sh    # every language has every string, item name and story line
+    tests/steam_test.sh   # the Steam co-op path without Steam (--fake-steam, UDP on this machine)
+
+The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another build.
+
+## Project layout
+
+    scenes/Main.tscn     game entry: menu, sessions
+    levels/              one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield
+    scripts/core/        Main, Game (session + network), input, palette, effects, audio, translations (L)
+    scripts/player/      Player, Chibi model, Look, Pet, Pets (befriending), camera
+    scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
+    scripts/enemies/     slimes
+    scripts/items/       items, loot, bag UI, fishing, crafting, trading
+    scripts/farm/        crops and the shared farm
+    scripts/shop/        coins, the shop and the sell crate
+    scripts/story/       dialogue runtime, story data + validator, dialogue UI, villager life (gifts, collection)
+    scripts/ui/          menu, HUD, chat
+    shaders/             toon + outline shaders
+    data/story/          story JSON
+    Resources/           translations: Strings.resx (English), Strings.de.resx (German)
+    assets/              models, textures, audio overrides (for artists, see assets/README.md)
+    tests/               test scripts
+    docs/                how to play, and this file
+
+## Editing levels
+
+1. Run `dotnet build`, then `godot-mono -e` and open `levels/Town.tscn`.
+2. Move, duplicate (Ctrl+D) or delete pieces. Add new ones from the Add Node dialog: `TownHouse`, `TownTree`, `TownFountain`, `Rock`, `Crystal`, `Portal`, `NpcSpot`, `FarmPlot`, `ShopStall`, `SellCrate`, `MuseumBoard`, `SleepSpot`. Give each `FarmPlot` in a level its own name: crops are saved by level, plot name and tile. Their colors, size, portal target and NPC id are in the Inspector.
+3. Press **F6** to play the open level solo right away.
+
+A level's root uses `scripts/world/Level.cs` and needs three children: `Environment` (WorldEnvironment), `Sun` (DirectionalLight3D) and `Spawn` (Marker3D). Add a `BossSpawn` (Marker3D) for the King Slime. The root's Inspector sets the level's title, difficulty, slime count and whether it is indoor (no day/night). To make a new level, duplicate one in the FileSystem dock, edit it, and point a `Portal` at it. The whole party travels together through portals.
+
+## Writing story
+
+All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Each NPC also has village-life data: `loves`, `likes` and `dislikes` (item ids for gifts), `birthday` (`[season 0-3, day]`), `daily` (small talk) and `thanks` (the item they give at 10 hearts). Story conditions can read `hearts_<npc>` and `museum_complete`. Run `tests/story_test.sh` after editing.
+
+## Translations
+
+The game is in English and German. It follows the system language; Settings → Language switches it (saved in `settings.cfg`), and `--lang en|de` overrides both.
+
+- **Game text** is in `Resources/Strings.resx` (English, the fallback) and `Resources/Strings.de.resx` (German), edited in Visual Studio / Rider or as XML. Code asks for it by key: `L.T("Shop_Bought", item, price)` fills `{0}`, `{1}`. Lists such as `Look_Hats` are one value split by `|`.
+- **Item names** come from `scripts/items/Items.cs` in English; `Item_<id>` in a language's .resx translates them.
+- **Story text** stays in `data/story/slice.json` in English. Keys translate it: `Story_<npc>_<node>` (what they say), `Story_<npc>_<node>_<n>` (choice n, from 0), `Daily_<npc>_<n>`, `Ending_<id>_Title` / `_Text` and `Tracker_<n>`. After adding story lines, add their translations too.
+- **In co-op** each player reads their own language: the host sends messages as a key plus values (`L.Msg`), and the chat translates them on arrival.
+- **New language:** copy `Strings.de.resx` to `Strings.<code>.resx`, translate it and add the code to `L.Languages`. The file is embedded in ByteRPG.dll (see ByteRPG.csproj), not a satellite assembly, which Godot doesn't load.
+
+Run `tests/lang_test.sh` after editing: it lists missing keys, item names and story lines, and placeholders that don't match the English.
+
+## README images
+
+The README's logo, headings, buttons and screenshot frames are drawn in the game's own UI style by one script:
+
+1. Take raw shots into a folder with the game's `--shot out.png` flag. `DebugArgs` in `scripts/core/Main.cs` lists the flags that set up a scene (`--at`, `--time`, `--weather`, `--farm-demo`, `--talk`, ...). For example:
+
+       godot-mono --path . -- --solo --no-save --level res://levels/Farm.tscn --farm-demo --at 0,12 --shot raw/farm.png --shot-delay 6
+
+2. Render: `godot-mono --path . --script tools/render_readme_art.gd -- raw`. It writes `docs/readme/` (logo, headings, buttons) and frames every shot in `raw/` into `docs/screenshots/`. To change a heading or button text, edit the lists at the top of the script.
+
+## Roadmap
+
+See [ROADMAP.md](../ROADMAP.md).
