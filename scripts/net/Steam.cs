@@ -46,8 +46,9 @@ public static class Steam
 
             // native setenv (OS.SetEnvironment), not System.Environment: .NET on Linux keeps a managed copy that
             // steam_api never reads. Started as a non-Steam shortcut, Steam sets these to the shortcut's id, and
-            // the overlay then only offers "Invite to watch" instead of "Invite to game".
-            foreach (var key in new[] { "SteamAppId", "SteamGameId", "SteamOverlayGameId" })
+            // the overlay then only offers "Invite to watch" instead of "Invite to game". SteamOverlayGameId stays
+            // the shortcut's: the overlay is attached to the launched game, and changing it hides the overlay.
+            foreach (var key in new[] { "SteamAppId", "SteamGameId" })
                 OS.SetEnvironment(key, AppId.ToString());
             var result = SteamAPI.InitEx(out var why);
             Ready = result == ESteamAPIInitResult.k_ESteamAPIInitResult_OK;
