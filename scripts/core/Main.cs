@@ -319,6 +319,9 @@ public partial class Main : Node3D
         if (Has("--say"))
             GetTree().CreateTimer(Arg("--say-at", "2").ToFloat()).Timeout +=
                 () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
+        if (Has("--press")) // --press interact: a real key press through the input system after 3s (or --press-at N)
+            GetTree().CreateTimer(Arg("--press-at", "3").ToFloat()).Timeout += () =>
+                Input.ParseInputEvent(new InputEventAction { Action = Arg("--press", "interact"), Pressed = true });
         if (Has("--fight"))
             FightBot();
         if (Has("--use-all"))

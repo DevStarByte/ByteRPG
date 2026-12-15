@@ -143,8 +143,10 @@ public partial class Interact : Node
         else if (G.HouseUi.IsOpen)
             G.HouseUi.Close();
         else if (Arena.SignNear(GetTree(), me.GlobalPosition) != null)
+        {
             if (!G.Arena.Active)
                 G.Arena.RequestStart();
+        }
         else if (G.Houses.ExitNear(me.GlobalPosition) is { } exitPlot)
             G.Houses.Leave(exitPlot);
         else if (G.Houses.StairsNear(me.GlobalPosition) is { } stairs)
@@ -154,8 +156,10 @@ public partial class Interact : Node
         else if (G.Houses.SignNear(me.GlobalPosition) is { } plot)
         {
             if (!G.Houses.Styles.TryGetValue(plot.Index, out var s))
+            {
                 if (G.Houses.Mine == null)
                     G.Houses.RequestClaim(plot.Index);
+            }
             else if (plot.Index == G.Houses.Mine)
                 G.HouseUi.Open(s);
         }
