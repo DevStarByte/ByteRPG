@@ -30,12 +30,19 @@ public partial class Interact : Node
             G.Houses.StairsNear(me.GlobalPosition) is { } st0 ? (st0.Up ? "[F] Go upstairs" : "[F] Go downstairs") :
             G.Houses.DoorNear(me.GlobalPosition) is { } door ? $"[F] Enter {G.Houses.Styles[door].Owner}'s house" :
             G.Houses.SignNear(me.GlobalPosition) is { } plot ? (G.HouseUi.IsOpen ? "" : G.Houses.Prompt(plot)) :
+            Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null ? "[F] Sleep until morning" :
             G.Home.NearestPiece(me.GlobalPosition) is { } piece ? $"[F] Pick up {G.Home.NameOf(piece)}" :
+            Shop.Near(GetTree(), "shop", me.GlobalPosition) != null ? (G.Store.IsOpen ? "" : "[F] Shop") :
+            Shop.Near(GetTree(), "sell_crate", me.GlobalPosition) != null ? (G.Store.IsOpen ? "" : "[F] Open the sell crate") :
+            Shop.Near(GetTree(), "museum", me.GlobalPosition) != null ? (G.MuseumUi.IsOpen ? "" : "[F] Look at the collection") :
             NearStation(me.GlobalPosition) is { } st ? (G.Craft.IsOpen ? "" : $"[F] Use {st.Title}") :
+            G.Farm.TileNear(me.GlobalPosition) is { } tile ? G.Farm.Prompt(tile.Key) :
             Fishing.NearestSpot(GetTree(), me.GlobalPosition) != null ? "[F] Fish" :
             G.Gathering.Near(me.GlobalPosition) is { } g ? $"[F] {g.Verb}" : "");
         if (G.Craft.IsOpen && NearStation(me.GlobalPosition) == null) G.Craft.Close(); // walked away
         if (G.HouseUi.IsOpen && G.Houses.SignNear(me.GlobalPosition) == null) G.HouseUi.Close();
+        if (G.Store.IsOpen && Shop.Near(GetTree(), G.Store.Mode == "shop" ? "shop" : "sell_crate", me.GlobalPosition) == null) G.Store.Close();
+        if (G.MuseumUi.IsOpen && Shop.Near(GetTree(), "museum", me.GlobalPosition) == null) G.MuseumUi.Close();
     }
 
     double _emoteCd;
@@ -54,6 +61,8 @@ public partial class Interact : Node
         else if (G.Downed.Contains(Multiplayer.GetUniqueId())) return;
         else if (DownedFriend(me) is { } f) G.RequestRevive(f.PeerId);
         else if (G.Craft.IsOpen) G.Craft.Close();
+        else if (G.Store.IsOpen) G.Store.Close();
+        else if (G.MuseumUi.IsOpen) G.MuseumUi.Close();
         else if (G.Story.NearestNpc(me.GlobalPosition) is { } npc) G.Story.RequestTalk(npc);
         else if (G.HouseUi.IsOpen) G.HouseUi.Close();
         else if (Arena.SignNear(GetTree(), me.GlobalPosition) != null) { if (!G.Arena.Active) G.Arena.RequestStart(); }
@@ -65,8 +74,13 @@ public partial class Interact : Node
             if (!G.Houses.Styles.TryGetValue(plot.Index, out var s)) { if (G.Houses.Mine == null) G.Houses.RequestClaim(plot.Index); }
             else if (plot.Index == G.Houses.Mine) G.HouseUi.Open(s);
         }
+        else if (Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null) G.Sky.RequestSleep();
         else if (G.Home.NearestPiece(me.GlobalPosition) is { } piece) G.Home.RequestPickUp(piece);
+        else if (Shop.Near(GetTree(), "shop", me.GlobalPosition) != null) G.Store.Open("shop");
+        else if (Shop.Near(GetTree(), "sell_crate", me.GlobalPosition) != null) G.Store.Open("crate");
+        else if (Shop.Near(GetTree(), "museum", me.GlobalPosition) != null) G.MuseumUi.Open();
         else if (NearStation(me.GlobalPosition) is { } st) G.Craft.Open(st.Kind, st.Title);
+        else if (G.Farm.TileNear(me.GlobalPosition) is { } tile) G.Farm.Request(tile.Key);
         else if (Fishing.NearestSpot(GetTree(), me.GlobalPosition) != null) G.Fishing.Press();
         else if (G.Gathering.Near(me.GlobalPosition) is { } g) G.Gathering.Request(g.Node);
         else return;

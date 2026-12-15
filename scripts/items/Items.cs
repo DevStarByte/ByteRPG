@@ -6,46 +6,65 @@ namespace ByteRPG;
 
 /// Item table. Slot "" = material or consumable. Bonuses stack across equipped items.
 /// Food can also give a timed buff (BuffDmg / BuffSpeed for BuffSecs). Slot "furniture" items are placed in the home.
+/// Value: coins the sell crate pays for one (0 = can't be sold); the shop charges more (see Shop).
 public record ItemDef(string Id, string Name, string Slot, Color Color, float DmgPct = 0, int Hp = 0, float SpeedPct = 0, int Heal = 0, float DropChance = 0,
-    float BuffDmg = 0, float BuffSpeed = 0, float BuffSecs = 0)
+    float BuffDmg = 0, float BuffSpeed = 0, float BuffSecs = 0, int Value = 0)
 {
-    public static readonly ItemDef[] All =
+    public static readonly ItemDef[] All = new ItemDef[]
     {
-        new("goo", "Slime Goo", "", Toon.Mint, DropChance: 0.55f),
-        new("berry", "Berry", "", new Color("#ff6f9f"), Heal: 30, DropChance: 0.15f),
-        new("fish", "Fish", "", Toon.Sky, Heal: 10),
-        new("golden_fish", "Golden Fish", "", Toon.Butter, Heal: 25),
-        new("boot", "Old Boot", "", Toon.Ink.Lightened(0.3f)),
-        new("stew", "Fish Stew", "", Toon.Peach, Heal: 40, BuffDmg: 0.2f, BuffSecs: 90),
-        new("jelly", "Goo Jelly", "", Toon.Mint, Heal: 15, BuffSpeed: 0.2f, BuffSecs: 90),
-        new("sushi", "Golden Sushi", "", Toon.Butter, Heal: 80, BuffDmg: 0.2f, BuffSpeed: 0.2f, BuffSecs: 60),
-        new("lamp", "Star Lamp", "furniture", Toon.Butter),
-        new("bed_pink", "Pink Bed", "furniture", Toon.Pink), new("bed_sky", "Sky Bed", "furniture", Toon.Sky), new("bed_mint", "Mint Bed", "furniture", Toon.Mint),
-        new("chair_pink", "Pink Chair", "furniture", Toon.Pink), new("chair_sky", "Sky Chair", "furniture", Toon.Sky), new("chair_mint", "Mint Chair", "furniture", Toon.Mint),
-        new("cushion_pink", "Pink Cushion", "furniture", Toon.Pink), new("cushion_sky", "Sky Cushion", "furniture", Toon.Sky), new("cushion_mint", "Mint Cushion", "furniture", Toon.Mint),
-        new("shelf", "Wood Shelf", "furniture", new Color("#c9a27e")), new("stool", "Little Stool", "furniture", new Color("#c9a27e")),
-        new("crystal_lamp", "Crystal Lamp", "furniture", Toon.Lilac), new("fruit_basket", "Fruit Basket", "furniture", new Color("#ff8a8a")),
-        new("flower_pot", "Flower Pot", "furniture", Toon.Pink), new("picture", "Picture Frame", "furniture", Toon.Sky),
-        new("wallpaper_berry", "Berry Wallpaper", "wallpaper", new Color("#ffd3e4")), new("wallpaper_sky", "Sky Wallpaper", "wallpaper", new Color("#d3ebff")),
-        new("wallpaper_mint", "Mint Wallpaper", "wallpaper", new Color("#d6f5e0")), new("wallpaper_cream", "Cream Wallpaper", "wallpaper", new Color("#fff5e1")),
-        new("floor_wood", "Wood Floor", "floor", new Color("#e8c9a0")), new("floor_stone", "Stone Floor", "floor", new Color("#cfc8db")),
-        new("floor_crystal", "Crystal Floor", "floor", new Color("#e3d6ff")), new("floor_pink", "Pink Tiles", "floor", new Color("#ffd9e8")),
-        new("rug", "Fluffy Rug", "furniture", Toon.Pink),
-        new("planter", "Boot Planter", "furniture", Toon.Grass.Darkened(0.2f)),
-        new("table", "Cozy Table", "furniture", new Color("#c9a27e")),
-        new("wood", "Wood", "", new Color("#c9a27e")),
-        new("stone", "Stone", "", new Color("#b8b0c8")),
-        new("crystal", "Crystal Shard", "", Toon.Lilac),
-        new("apple", "Apple", "", new Color("#ff8a8a"), Heal: 15),
-        new("flower", "Flower", "", Toon.Pink.Lightened(0.1f)),
-        new("bouquet", "Bouquet", "", Toon.Pink),
-        new("pendant", "Promise Pendant", "", Toon.Pink.Lightened(0.2f)),
-        new("stick", "Sparkle Stick", "weapon", Toon.Lilac, DmgPct: 0.15f, DropChance: 0.05f),
-        new("blade", "Star Blade", "weapon", Toon.Butter, DmgPct: 0.30f, DropChance: 0.015f),
-        new("clover", "Clover Charm", "charm", Toon.Grass.Darkened(0.2f), Hp: 15, DropChance: 0.05f),
-        new("feather", "Feather Charm", "charm", Toon.Sky, SpeedPct: 0.12f, DropChance: 0.04f),
-        new("heart", "Heart Charm", "charm", Toon.Pink, Hp: 30, DropChance: 0.015f),
-    };
+        new("goo", "Slime Goo", "", Toon.Mint, DropChance: 0.55f, Value: 4),
+        new("berry", "Berry", "", new Color("#ff6f9f"), Heal: 30, DropChance: 0.15f, Value: 10),
+        new("fish", "Fish", "", Toon.Sky, Heal: 10, Value: 30),
+        new("golden_fish", "Golden Fish", "", Toon.Butter, Heal: 25, Value: 150),
+        new("boot", "Old Boot", "", Toon.Ink.Lightened(0.3f), Value: 1),
+        new("stew", "Fish Stew", "", Toon.Peach, Heal: 40, BuffDmg: 0.2f, BuffSecs: 90, Value: 90),
+        new("jelly", "Goo Jelly", "", Toon.Mint, Heal: 15, BuffSpeed: 0.2f, BuffSecs: 90, Value: 40),
+        new("sushi", "Golden Sushi", "", Toon.Butter, Heal: 80, BuffDmg: 0.2f, BuffSpeed: 0.2f, BuffSecs: 60, Value: 240),
+        new("lamp", "Star Lamp", "furniture", Toon.Butter, Value: 60),
+        new("bed_pink", "Pink Bed", "furniture", Toon.Pink, Value: 120), new("bed_sky", "Sky Bed", "furniture", Toon.Sky, Value: 120), new("bed_mint", "Mint Bed", "furniture", Toon.Mint, Value: 120),
+        new("chair_pink", "Pink Chair", "furniture", Toon.Pink, Value: 50), new("chair_sky", "Sky Chair", "furniture", Toon.Sky, Value: 50), new("chair_mint", "Mint Chair", "furniture", Toon.Mint, Value: 50),
+        new("cushion_pink", "Pink Cushion", "furniture", Toon.Pink, Value: 40), new("cushion_sky", "Sky Cushion", "furniture", Toon.Sky, Value: 40), new("cushion_mint", "Mint Cushion", "furniture", Toon.Mint, Value: 40),
+        new("shelf", "Wood Shelf", "furniture", new Color("#c9a27e"), Value: 45), new("stool", "Little Stool", "furniture", new Color("#c9a27e"), Value: 15),
+        new("crystal_lamp", "Crystal Lamp", "furniture", Toon.Lilac, Value: 110), new("fruit_basket", "Fruit Basket", "furniture", new Color("#ff8a8a"), Value: 70),
+        new("flower_pot", "Flower Pot", "furniture", Toon.Pink, Value: 35), new("picture", "Picture Frame", "furniture", Toon.Sky, Value: 40),
+        new("wallpaper_berry", "Berry Wallpaper", "wallpaper", new Color("#ffd3e4"), Value: 40), new("wallpaper_sky", "Sky Wallpaper", "wallpaper", new Color("#d3ebff"), Value: 40),
+        new("wallpaper_mint", "Mint Wallpaper", "wallpaper", new Color("#d6f5e0"), Value: 40), new("wallpaper_cream", "Cream Wallpaper", "wallpaper", new Color("#fff5e1"), Value: 40),
+        new("floor_wood", "Wood Floor", "floor", new Color("#e8c9a0"), Value: 45), new("floor_stone", "Stone Floor", "floor", new Color("#cfc8db"), Value: 45),
+        new("floor_crystal", "Crystal Floor", "floor", new Color("#e3d6ff"), Value: 90), new("floor_pink", "Pink Tiles", "floor", new Color("#ffd9e8"), Value: 45),
+        new("rug", "Fluffy Rug", "furniture", Toon.Pink, Value: 50),
+        new("planter", "Boot Planter", "furniture", Toon.Grass.Darkened(0.2f), Value: 30),
+        new("table", "Cozy Table", "furniture", new Color("#c9a27e"), Value: 75),
+        new("wood", "Wood", "", new Color("#c9a27e"), Value: 3),
+        new("stone", "Stone", "", new Color("#b8b0c8"), Value: 3),
+        new("crystal", "Crystal Shard", "", Toon.Lilac, Value: 40),
+        new("apple", "Apple", "", new Color("#ff8a8a"), Heal: 15, Value: 12),
+        new("flower", "Flower", "", Toon.Pink.Lightened(0.1f), Value: 8),
+        new("bouquet", "Bouquet", "", Toon.Pink, Value: 45),
+        new("pendant", "Promise Pendant", "", Toon.Pink.Lightened(0.2f), Value: 300),
+        new("stick", "Sparkle Stick", "weapon", Toon.Lilac, DmgPct: 0.15f, DropChance: 0.05f, Value: 80),
+        new("blade", "Star Blade", "weapon", Toon.Butter, DmgPct: 0.30f, DropChance: 0.015f, Value: 400),
+        new("clover", "Clover Charm", "charm", Toon.Grass.Darkened(0.2f), Hp: 15, DropChance: 0.05f, Value: 90),
+        new("feather", "Feather Charm", "charm", Toon.Sky, SpeedPct: 0.12f, DropChance: 0.04f, Value: 150),
+        new("heart", "Heart Charm", "charm", Toon.Pink, Hp: 30, DropChance: 0.015f, Value: 400),
+        new("coin", "Coins", "", Toon.Butter),
+        // seasonal fish (see Fishing.Catches)
+        new("carp", "Pond Carp", "", new Color("#c9b48a"), Heal: 12, Value: 40),
+        new("koi", "Blossom Koi", "", new Color("#ffb3a1"), Heal: 20, Value: 180),
+        new("sunfish", "Sunny Perch", "", new Color("#ffd36b"), Heal: 12, Value: 55),
+        new("catfish", "Moon Catfish", "", new Color("#8f86b8"), Heal: 18, Value: 90),
+        new("salmon", "Maple Salmon", "", new Color("#ff9a7a"), Heal: 20, Value: 75),
+        new("trout", "Misty Trout", "", new Color("#a9c4d8"), Heal: 15, Value: 50),
+        new("icefish", "Frost Fish", "", new Color("#dff2ff"), Heal: 15, Value: 60),
+        // farm cooking (see Recipes)
+        new("jam", "Strawberry Jam", "", new Color("#ff5c7a"), Heal: 40, BuffSpeed: 0.15f, BuffSecs: 90, Value: 260),
+        new("salad", "Garden Salad", "", Toon.Mint, Heal: 50, BuffDmg: 0.1f, BuffSecs: 90, Value: 160),
+        new("pie", "Pumpkin Pie", "", new Color("#ff9a3c"), Heal: 90, BuffDmg: 0.2f, BuffSecs: 90, Value: 380),
+        new("soup", "Cozy Soup", "", Toon.Peach, Heal: 60, BuffDmg: 0.1f, BuffSpeed: 0.1f, BuffSecs: 90, Value: 220),
+    }.Concat(Crop.All.SelectMany(c => new ItemDef[]
+    {
+        new(c.Id, c.Name, "", c.Color, Heal: c.Heal, Value: c.Value),
+        new(c.Seeds, $"{c.Name} Seeds", "", c.Color.Lerp(new Color("#c9a27e"), 0.6f), Value: c.SeedPrice / 2),
+    })).ToArray();
     static readonly Dictionary<string, ItemDef> ById = All.ToDictionary(i => i.Id);
     public static ItemDef? Get(string id) => ById.GetValueOrDefault(id);
     public static readonly string[] Slots = { "weapon", "charm" };

@@ -11,10 +11,15 @@ public partial class TownGround : Prop
     float _edge = World.Edge;
     Color _color = Toon.Grass;
     bool _paths = true;
+    /// Set by Sky: autumn browns the grass a little, winter covers it in snow; -1 (editor) = GroundColor as set.
+    public static int Season = -1;
 
     protected override void Build(Node3D g)
     {
-        Toon.Add(g, new PlaneMesh { Size = new Vector2(120, 120) }, GroundColor, Vector3.Zero, false);
+        AddToGroup("seasonal");
+        var season = GetParentOrNull<Level>()?.Indoor == true ? -1 : Season; // caves have no weather
+        var ground = season == 2 ? GroundColor.Lerp(new Color("#e3cf8a"), 0.35f) : season == 3 ? GroundColor.Lerp(new Color("#f1f5ff"), 0.75f) : GroundColor;
+        Toon.Add(g, new PlaneMesh { Size = new Vector2(120, 120) }, ground, Vector3.Zero, false);
         var floor = new StaticBody3D();
         floor.AddChild(new CollisionShape3D { Shape = new WorldBoundaryShape3D() });
         g.AddChild(floor);

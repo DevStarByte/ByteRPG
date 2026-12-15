@@ -27,6 +27,11 @@ public partial class Game : Node3D
     public readonly Gathering Gathering = new() { Name = "Gathering" };
     public readonly Marriage Marriage = new() { Name = "Marriage" };
     public readonly Arena Arena = new() { Name = "Arena" };
+    public readonly Farm Farm = new() { Name = "Farm" };
+    public readonly Shop Shop = new() { Name = "Shop" };
+    public readonly Villagers Villagers = new() { Name = "Villagers" };
+    public StoreUi Store = null!;
+    public MuseumUi MuseumUi = null!;
     public readonly World World = new();
     public FollowCam Cam => _cam;
     public readonly Dictionary<long, int> Hp = new();
@@ -39,6 +44,7 @@ public partial class Game : Node3D
     public int MaxHp(long id) => Mathf.RoundToInt(Roster[id].Look.ClassDef.MaxHp * (1 + 0.1f * (Lv(id) - 1))) + Loot.BonusHp(id);
     public float DamageMult(long id) => (1 + 0.08f * (Lv(id) - 1)) * Loot.DamageMult(id);
     public void RefreshHud() => _hud.Refresh(this);
+    public void Fade(double secs) => _hud.Fade(secs);
 
     /// Host: after gear changes, keep HP within the new max.
     public void ClampHp(long id)
@@ -87,9 +93,15 @@ public partial class Game : Node3D
         AddChild(Gathering);
         AddChild(Marriage);
         AddChild(Arena);
+        AddChild(Farm);
+        AddChild(Shop);
+        AddChild(Villagers);
+        AddChild(Store = new StoreUi { G = this });
+        AddChild(MuseumUi = new MuseumUi { G = this });
         AddChild(new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
+        Loot.Changed += RefreshHud; // coins in the corner
         Multiplayer.PeerDisconnected += OnPeerLeft;
         Multiplayer.ConnectedToServer += OnConnected;
         Multiplayer.ConnectionFailed += OnFailed;
@@ -127,7 +139,8 @@ public partial class Game : Node3D
                 new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()), new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new())));
         if (_isHost) Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current,
             Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor, h.Value.Tier)).ToList(),
-            new Dictionary<string, string>(Marriage.Spouses), new Dictionary<string, string>(Marriage.Sweethearts)));
+            new Dictionary<string, string>(Marriage.Spouses), new Dictionary<string, string>(Marriage.Sweethearts),
+            Sky.DayCount, Sky.Time, Farm.Export(), Shop.Export(), new Dictionary<string, string>(Villagers.Museum)));
     }
 
     /// Host: restore story, furniture and the party's level from the world save.
@@ -138,13 +151,18 @@ public partial class Game : Node3D
         Story.PushVars();
         Home.Import(w.Furniture ?? new());
         Marriage.Import(w.Spouses ?? new(), w.Sweethearts ?? new());
+        Sky.Restore(w.Day, w.Time);
+        Farm.Import(w.Crops ?? new());
+        Shop.Import(w.Crate ?? new());
+        Villagers.Import(w.Museum ?? new());
         Houses.Import((w.Houses ?? new()).Where(h => h.Plot is >= 0 and < 8 && h.Owner != "")
             .Select(h => (h.Plot, new HouseStyle(h.Owner, Mathf.Clamp(h.Wall, 0, 7), Mathf.Clamp(h.Roof, 0, 7), Mathf.Clamp(h.Door, 0, 7), h.Round,
                 ItemDef.Get(h.Wallpaper ?? "")?.Slot == "wallpaper" ? h.Wallpaper! : "", ItemDef.Get(h.Floor ?? "")?.Slot == "floor" ? h.Floor! : "", Mathf.Clamp(h.Tier, 0, Houses.Expansions.Length)))));
         if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
             Rpc(nameof(Travel), w.Level);
-        else { Home.SyncAll(); Houses.SyncAll(); }
+        else { Home.SyncAll(); Houses.SyncAll(); Farm.Push(); }
         Marriage.SyncAll();
+        Villagers.Push();
         GD.Print($"world loaded: {w.Vars?.Count ?? 0} story vars, {w.Furniture?.Count ?? 0} furniture");
     }
     void OnFailed() => GetParent<Main>().BackToMenu("Couldn't connect to host");
@@ -160,6 +178,7 @@ public partial class Game : Node3D
         Duel.PeerLeft(id);
         Arena.PeerLeft(id);
         Story.PeerLeft(id);
+        Sky.PeerLeft(id);
         // short delay: when several players quit together, don't send to peers that are mid-disconnect
         GetTree().CreateTimer(0.3).Timeout += () => { if (IsInstanceValid(this)) PushRoster(catchUp: false); };
     }
@@ -213,7 +232,12 @@ public partial class Game : Node3D
         World.Load(path);
         Slimes.ResetLevel();
         Home.ClearViews();
+        Farm.ClearViews();
+        Sky.LevelLoaded();
+        Store.Close();
+        MuseumUi.Close();
         Houses.CallDeferred(Houses.MethodName.Rebuild); // after the new level's plots are in the tree
+        if (Multiplayer.IsServer()) Farm.CallDeferred(Farm.MethodName.Push); // after the new level's FarmPlots are in the tree
         if (Multiplayer.IsServer()) Home.CallDeferred(Home.MethodName.SyncAll); // after the new level's HomePlot is in the tree
         if (Multiplayer.IsServer()) Loot.ClearDrops();
         var i = 0;
@@ -385,6 +409,8 @@ public partial class Game : Node3D
         Home.SyncAll();
         Houses.SyncAll();
         Marriage.SyncAll();
+            Farm.Push();
+            Villagers.Push();
             Sky.Push();
         }
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());

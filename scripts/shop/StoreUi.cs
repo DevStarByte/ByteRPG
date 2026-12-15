@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace ByteRPG;
+
+/// The shop counter (buy today's stock) and the sell crate (sell from your bag, paid next morning). F closes.
+public partial class StoreUi : CanvasLayer
+{
+    public Game G = null!;
+    public string? Mode; // "shop" or "crate"
+    PanelContainer _panel = null!;
+    VBoxContainer _rows = null!;
+    StickerTab _tab = null!;
+
+    public override void _Ready()
+    {
+        _panel = new PanelContainer { Position = new Vector2(110, 26), Size = new Vector2(260, 150), Visible = false, Theme = Ui.Cute(10) };
+        _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        AddChild(_panel);
+        _tab = StickerTab.For(_panel, "", Ui.Butter);
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(250, 170), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _panel.AddChild(scroll);
+        _rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _rows.AddThemeConstantOverride("separation", 0);
+        scroll.AddChild(_rows);
+        G.Loot.Changed += Refresh;
+    }
+
+    public override void _ExitTree() => G.Loot.Changed -= Refresh;
+
+    public bool IsOpen => _panel.Visible;
+    public void Open(string mode)
+    {
+        Mode = mode;
+        _tab.Text = mode == "shop" ? $"Shop - {Calendar.Seasons[G.Sky.Season]} {Calendar.Day(G.Sky.DayCount)}" : "Sell Crate";
+        _panel.Visible = true;
+        Refresh();
+    }
+    public void Close() { Mode = null; _panel.Visible = false; }
+
+    void Refresh()
+    {
+        if (!_panel.Visible) return;
+        foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
+        var me = Multiplayer.GetUniqueId();
+        var coins = G.Loot.Count(me, "coin");
+        if (Mode == "shop")
+        {
+            Line($"You have {coins} coins. Stock changes every day. F closes.");
+            foreach (var (item, price) in Shop.Stock(G.Sky.DayCount))
+            {
+                var def = ItemDef.Get(item)!;
+                var extra = Crop.FromSeeds(item) is { } c ? $"  ({c.Days} days{(c.Regrow > 0 ? $", regrows every {c.Regrow}" : "")})" : "";
+                var it = item;
+                Row($"{def.Name}{extra}", $"{price}", coins >= price, () => G.Shop.RequestBuy(it));
+            }
+        }
+        else
+        {
+            Line(G.Shop.Pending > 0 ? $"In the crate: {G.Shop.Pending} coins, paid tomorrow morning." : "Put things in: they're paid tomorrow morning. F closes.");
+            var bag = (G.Loot.Bags.GetValueOrDefault(me) ?? new()).Where(b => b.Key != "coin" && ItemDef.Get(b.Key)?.Value > 0).OrderBy(b => b.Key).ToList();
+            if (bag.Count == 0) Line("(nothing to sell)");
+            foreach (var (item, n) in bag)
+            {
+                var def = ItemDef.Get(item)!;
+                var it = item;
+                var row = Row($"{def.Name} x{n}", $"+{def.Value}", true, () => G.Shop.RequestSell(it, 1));
+                if (n > 1)
+                {
+                    var all = new Button { Text = $"All +{def.Value * n}" };
+                    var count = n;
+                    all.Pressed += () => G.Shop.RequestSell(it, count);
+                    row.AddChild(all);
+                }
+            }
+        }
+        _panel.ResetSize();
+    }
+
+    void Line(string text)
+    {
+        var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(240, 0) };
+        l.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
+        l.AddThemeFontSizeOverride("font_size", 9);
+        _rows.AddChild(l);
+    }
+
+    HBoxContainer Row(string label, string button, bool enabled, System.Action pressed)
+    {
+        var row = new HBoxContainer();
+        var l = new Label { Text = label, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
+        l.AddThemeColorOverride("font_color", Toon.Ink);
+        row.AddChild(l);
+        var b = new Button { Text = button, Disabled = !enabled, CustomMinimumSize = new Vector2(40, 0) };
+        b.Pressed += pressed;
+        row.AddChild(b);
+        _rows.AddChild(row);
+        return row;
+    }
+}

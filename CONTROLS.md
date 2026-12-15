@@ -14,7 +14,7 @@
 
 | Action | Keyboard / mouse | Gamepad |
 |---|---|---|
-| Interact (talk, fish, gather, cook, craft, revive, enter houses) | F | A / Cross |
+| Interact (talk, fish, gather, cook, craft, farm, shop, sleep, revive, enter houses) | F | A / Cross |
 | Open / close bag | I or Tab | Y / Triangle |
 | Pick a dialogue answer | 1–4 or click | — |
 | Chat | Enter (type, Enter again to send) | Back / Select |
@@ -38,7 +38,7 @@
 | Rotate | R |
 | Put a piece back in your bag | Right click |
 
-The F key does whatever is closest, in this order: revive a downed friend → talk to an NPC → pick up furniture → use a cooking pot or workbench → fish.
+The F key does whatever is closest, in this order: revive a downed friend → talk to an NPC → sleep (in the evening, next to a bed) → pick up furniture → shop, sell crate or collection board → use a cooking pot or workbench → farm tile → fish.
 
 ## Starting a game
 
@@ -72,6 +72,31 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Your own house (Cozy Lane, portal on the town's west path):** walk to a free plot's mailbox and press F to move in. Press F at your mailbox again to paint walls, roof and door and pick round or square windows. Walk through the door to go inside, and press B there to decorate with furniture from your bag. At your mailbox you can also expand the house: a bigger room (10 wood, 6 stone), then a second floor (15 wood, 10 stone, 2 crystal shards) reached by stairs. Your house is saved under your character's name.
 - **Our Home (fenced plot east of the plaza):** stand inside and click furniture in your bag to place it. F next to a piece picks it up. Everyone can decorate.
 
+## Days, seasons and village life
+
+- **Days and seasons:** the clock and date are in the top right. A day lasts 8 minutes; a new one starts at 6:00 am. There are four seasons (Spring, Summer, Autumn, Winter) of 14 days each. Each season has its own weather (blossom wind in spring, falling leaves in autumn, snow in winter), tree colors and fish.
+- **Sleeping:** from 6 pm on, press F next to a bed (the bed by the farm cabin, or any bed you placed) to sleep until morning. With friends, everyone has to be in bed; press F again to get up.
+- **Coins:** shown in the top right and in your bag. New characters start with 200. Coins are saved with your character and can be traded (in tens).
+- **Shop (town plaza, east):** this season's seeds, plus a few pieces of furniture, wallpaper and flooring that change every day.
+- **Sell crate (town plaza, and on the farm):** put things in and you're paid the next morning. Fish, crops, food, furniture, materials: almost everything sells.
+- **Farming (Sunny Farm, portal on the town's south path):** stand on a soil tile and press F to plant seeds from your bag (or click the seeds in your bag). Water each crop with F once a day; rain waters everything for you. Every watered day it grows a step; when it's ripe, press F to harvest. Strawberries and tomatoes keep growing back. Crops wither when their season ends, and the farm is shared, so anyone can water and harvest anything.
+
+| Crop | Season | Days | Seed | Sells for |
+|---|---|---|---|---|
+| Turnip | Spring | 4 | 20 | 45 |
+| Strawberry | Spring | 6, then every 3 | 60 | 70 |
+| Tomato | Summer | 5, then every 3 | 40 | 50 |
+| Melon | Summer | 8 | 80 | 230 |
+| Carrot | Autumn | 4 | 25 | 55 |
+| Pumpkin | Autumn | 8 | 100 | 270 |
+| Snow Radish | Winter | 5 | 30 | 70 |
+
+- **Farm cooking (pot):** Strawberry Jam (3 strawberries), Garden Salad (turnip, tomato, apple), Pumpkin Pie (pumpkin, 2 berries), Cozy Soup (2 carrots, snow radish).
+- **Seasonal fish:** Pond Carp (spring, summer), Blossom Koi (spring days), Sunny Perch (summer days), Maple Salmon (autumn), Misty Trout (autumn, winter), Frost Fish (winter), Moon Catfish (any night), plus Fish, Golden Fish and the Old Boot all year.
+- **Gifts:** open your bag next to Mira, Barnaby, Pip or Willow and click an item to give it. One gift per villager per day. Loved gifts give 3 hearts, liked 2, anything else 1, and disliked ones cost a heart. Birthday gifts count double, and the morning message tells you whose birthday it is. At 10 hearts a villager gives you something special. Hearts are listed at the bottom of your bag.
+- **Small talk:** walk up to a villager and they'll say something new every day.
+- **Collection board (town plaza, west):** donate one of every fish, every crop and a crystal shard. Each donation earns 25 coins and shows who brought it.
+
 ## Playing together
 
 - **Downed:** at 0 HP you fall over. A friend presses F next to you to revive you (40% HP). Nobody comes? You wake up at the arrival point after 12 s (3 s when playing solo).
@@ -88,7 +113,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 Walk into a **portal** to travel. The whole group goes together.
 
-Cozy Lane ← Puffwell Town → Blossom Meadow (and Snowball Field to the east) → Whisper Forest → Crystal Cave (King Slime boss)
+Cozy Lane ← Puffwell Town → Blossom Meadow (Snowball Field to the east, Sunny Farm to the south) → Whisper Forest → Crystal Cave (King Slime boss)
 
 Each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
 

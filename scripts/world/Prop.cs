@@ -24,6 +24,9 @@ public partial class Prop : Node3D
 
     protected virtual void Build(Node3D g) { }
 
+    /// Seasonal props (group "seasonal") rebuild with the new season's colors.
+    public void Reseason() => Rebuild();
+
     protected static void Solid(Node3D parent, Shape3D shape, Vector3 pos, uint layer = FollowCam.WorldLayer)
     {
         var body = new StaticBody3D { Position = pos, CollisionLayer = layer, CollisionMask = 0 };

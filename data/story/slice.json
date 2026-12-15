@@ -253,7 +253,36 @@
             }
           ]
         }
-      }
+      },
+      "loves": [
+        "bouquet",
+        "jam",
+        "koi"
+      ],
+      "likes": [
+        "flower",
+        "strawberry",
+        "berry",
+        "turnip",
+        "flower_pot"
+      ],
+      "dislikes": [
+        "boot",
+        "goo"
+      ],
+      "birthday": [
+        0,
+        5
+      ],
+      "thanks": "wallpaper_berry",
+      "daily": [
+        "The flowers are extra bouncy today. Or is that the slimes?",
+        "Have you tried the strawberries? Plant them in spring, they keep coming back!",
+        "I'm brewing a new tea. Something with petals... and maybe a turnip.",
+        "Did you water your crops? Rain does it for you, you know~",
+        "A gift a day keeps the grumpy away! That's what Grandma said.",
+        "The shop has new things every morning. I can't resist..."
+      ]
     },
     {
       "id": "barnaby",
@@ -439,7 +468,36 @@
             }
           ]
         }
-      }
+      },
+      "loves": [
+        "stew",
+        "pie",
+        "blade"
+      ],
+      "likes": [
+        "wood",
+        "stone",
+        "pumpkin",
+        "carrot",
+        "fish"
+      ],
+      "dislikes": [
+        "flower",
+        "jelly"
+      ],
+      "birthday": [
+        2,
+        9
+      ],
+      "thanks": "shelf",
+      "daily": [
+        "Patrol report: zero slimes in the plaza. One suspicious turnip.",
+        "A guard needs a hearty breakfast. Stew. Always stew.",
+        "Stack your wood neatly, citizen. Order starts at home.",
+        "I've been told I should 'relax'. I am relaxing. Very hard.",
+        "The sell crate is perfectly safe. I check it twice a night.",
+        "Winter is coming... the fish get colder. Good for fishing, they say."
+      ]
     },
     {
       "id": "pip",
@@ -620,7 +678,36 @@
             }
           ]
         }
-      }
+      },
+      "loves": [
+        "sushi",
+        "melon",
+        "golden_fish"
+      ],
+      "likes": [
+        "apple",
+        "sunfish",
+        "tomato",
+        "berry",
+        "feather"
+      ],
+      "dislikes": [
+        "stone",
+        "boot"
+      ],
+      "birthday": [
+        1,
+        3
+      ],
+      "thanks": "picture",
+      "daily": [
+        "The breeze smells like summer today. Or like melons!",
+        "I caught a Sunny Perch once. It winked at me. I let it go.",
+        "Have you seen the night fish? Moon Catfish only come out after dark.",
+        "I'm writing a song about the shop lady. It's very short.",
+        "Let's go fishing sometime! Different seasons, different fish~",
+        "Do you ever just lie in the meadow and count clouds? I'm at 412."
+      ]
     },
     {
       "id": "willow",
@@ -805,10 +892,48 @@
             }
           ]
         }
-      }
+      },
+      "loves": [
+        "crystal_lamp",
+        "crystal",
+        "soup"
+      ],
+      "likes": [
+        "snow_radish",
+        "trout",
+        "salmon",
+        "apple",
+        "clover"
+      ],
+      "dislikes": [
+        "goo",
+        "sushi"
+      ],
+      "birthday": [
+        3,
+        12
+      ],
+      "thanks": "floor_crystal",
+      "daily": [
+        "The trees whisper that the season is turning.",
+        "Crystals grow slower than turnips. But they remember more.",
+        "Frost Fish only swim when the ponds are cold. Patience.",
+        "Something stirs in the cave. Something... sleepy.",
+        "I hung your donation on the collection board in my mind.",
+        "Soup is just tea that is trying very hard. I respect it."
+      ]
     }
   ],
   "gameVars": [
-    "boss_down"
+    "boss_down",
+    "hearts_barnaby",
+    "hearts_mira",
+    "hearts_pip",
+    "hearts_willow",
+    "museum_complete",
+    "thanked_barnaby",
+    "thanked_mira",
+    "thanked_pip",
+    "thanked_willow"
   ]
-}
+}

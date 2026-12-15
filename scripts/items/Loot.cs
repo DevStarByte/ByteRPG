@@ -192,6 +192,10 @@ public partial class Loot : Node3D
             G.Marriage.Offer(id, item);
             return;
         }
+        else if (item == "coin") return;
+        else if (Crop.FromSeeds(item) != null && G.Farm.PlantFromBag(id, item)) return;
+        else if (G.Villagers.TryGift(id, item)) return; // next to a villager: any item from the bag is a gift
+        else if (Crop.FromSeeds(item) != null) { RpcId(id, nameof(Hint), "Stand on a farm plot to plant seeds (the farm is south of town)."); return; }
         else if (def.Slot is "wallpaper" or "floor")
         {
             RpcId(id, nameof(Hint), "Use it in decorating mode (B) inside your house.");

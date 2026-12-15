@@ -11,7 +11,10 @@ public record Choice(string Text = "", string? Goto = null, string[]? If = null,
 public record DNode(string Text, Choice[]? Choices = null);
 public record Entry(string Goto, string[]? If = null);
 /// Pos is only a fallback; NPCs normally stand where an NpcSpot with their id is placed in levels/Town.tscn.
-public record NpcDef(string Id, string Name, int[] Look, Entry[] Entry, Dictionary<string, DNode> Nodes, float[]? Pos = null);
+/// Villager life (see Villagers): Loves/Likes/Dislikes are item ids for gifts, Birthday is [season 0-3, day],
+/// Daily is small talk (one line a day), Thanks is the item they give you at 10 hearts.
+public record NpcDef(string Id, string Name, int[] Look, Entry[] Entry, Dictionary<string, DNode> Nodes, float[]? Pos = null,
+    string[]? Loves = null, string[]? Likes = null, string[]? Dislikes = null, int[]? Birthday = null, string[]? Daily = null, string? Thanks = null);
 public record EndingDef(string Id, string Title, string Text);
 public record Tracker(string Text, string[]? If = null);
 /// GameVars are variables the game code sets (e.g. "boss_down"), so the validator knows they exist.
@@ -62,6 +65,10 @@ public record StoryFile(NpcDef[] Npcs, EndingDef[] Endings, Tracker[] Trackers, 
         foreach (var npc in Npcs)
         {
             if (npc.Look.Length is < 4 or > Look.Size) errors.Add($"{npc.Id}: look needs 4 to {Look.Size} numbers");
+            foreach (var item in (npc.Loves ?? []).Concat(npc.Likes ?? []).Concat(npc.Dislikes ?? []).Append(npc.Thanks).OfType<string>())
+                if (ItemDef.Get(item) == null) errors.Add($"{npc.Id}: unknown gift item '{item}'");
+            if (npc.Birthday is { } b && (b.Length != 2 || b[0] is < 0 or > 3 || b[1] < 1 || b[1] > Calendar.DaysPerSeason))
+                errors.Add($"{npc.Id}: birthday needs [season 0-3, day 1-{Calendar.DaysPerSeason}]");
             var seen = new HashSet<string>();
             var queue = new Queue<string>();
             void Link(string where, string? to)

@@ -72,6 +72,15 @@
 - Expand the house with more rooms; visit friends' homes in co-op
 - Marry another player (opt-in, with a crafted Promise Pendant) and live together in one shared house
 
+## Milestone 8: farm and village life
+- Calendar: days, four 14-day seasons, years; sleep in a bed to start the next morning (everyone in co-op)
+- Seasonal weather (blossom wind, falling leaves, snow), tree and grass colors, seasonal fish
+- Coins, a town shop with seasonal seeds and daily-changing furniture, a sell crate that pays out overnight
+- A shared farm: plant, water (or let the rain do it), grow day by day, harvest; regrowing crops; crops wither out of season
+- Villager life: daily gifts with loves and dislikes, hearts, birthdays, daily small talk, a best-friend reward
+- A collection board for every fish and crop, with who donated what
+- Self-check: a host and client bot run a whole day loop (tests/life_test.sh)
+
 ## Never
 - Dedicated servers, accounts, matchmaking
 

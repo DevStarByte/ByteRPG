@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://scripts/world/NpcSpot.cs" id="5_7q67j"]
 [ext_resource type="Script" path="res://scripts/world/Level.cs" id="6_level"]
 [ext_resource type="Script" path="res://scripts/world/Portal.cs" id="7_portal"]
+[ext_resource type="Script" path="res://scripts/world/ShopStall.cs" id="ShopStall"]
+[ext_resource type="Script" path="res://scripts/world/SellCrate.cs" id="SellCrate"]
+[ext_resource type="Script" path="res://scripts/world/MuseumBoard.cs" id="MuseumBoard"]
 
 [sub_resource type="Environment" id="Environment_ecsv0"]
 background_mode = 1
@@ -329,3 +332,21 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 21.0
 script = ExtResource("7_portal")
 Target = "res://levels/Snowfield.tscn"
 Label = "Snowball Field"
+
+[node name="Shop" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -3.5)
+script = ExtResource("ShopStall")
+
+[node name="SellCrate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 2)
+script = ExtResource("SellCrate")
+
+[node name="Collection" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -2.2)
+script = ExtResource("MuseumBoard")
+
+[node name="PortalFarm" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
+script = ExtResource("7_portal")
+Target = "res://levels/Farm.tscn"
+Label = "Sunny Farm"

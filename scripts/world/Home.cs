@@ -108,6 +108,7 @@ public partial class Home : Node3D
         v.Position = pos;
         v.Rotation = new Vector3(0, rot, 0);
         v.SetMeta("item", item);
+        if (item.StartsWith("bed_")) v.AddToGroup("bed");
         AddChild(v);
         _views[id] = v;
     }

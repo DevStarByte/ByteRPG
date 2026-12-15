@@ -1,17 +1,37 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
 
-/// Day/night cycle and weather. The host owns the clock and weather and broadcasts them; peers animate between updates.
+/// Day/night cycle, calendar, seasons and weather. The host owns the clock, the day counter and the weather and
+/// broadcasts them; peers animate between updates. A new day starts at 6:00 (Calendar.Morning) or when everyone sleeps.
 public partial class Sky : Node
 {
     public const double DayLength = 480; // seconds for a full day
-    public static readonly string[] WeatherNames = { "Clear", "Rain", "Blossom wind" };
+    public static readonly string[] WeatherNames = { "Clear", "Rain", "Blossom wind", "Falling leaves", "Snow" };
+    /// Weather each season can roll, with weights.
+    static readonly (int Weather, float Weight)[][] SeasonWeather =
+    {
+        new[] { (0, 0.5f), (1, 0.25f), (2, 0.25f) },
+        new[] { (0, 0.7f), (1, 0.3f) },
+        new[] { (0, 0.45f), (1, 0.25f), (3, 0.3f) },
+        new[] { (0, 0.5f), (4, 0.5f) },
+    };
     public double Time = 0.3;            // 0..1, 0.25 = morning, 0.5 = noon, 0.75 = sunset, 0 = midnight
     public int Weather;
+    public int DayCount;                 // days since Spring 1, year 1
+    public int Season => Calendar.Season(DayCount);
+    public bool Raining => Weather == 1;
+    /// Host: a new day began (after DayCount changed). Bool: the season changed too.
+    public System.Action<bool>? DayStarted;
+    /// Host: the weather changed during the day.
+    public System.Action? WeatherChanged;
+    public readonly HashSet<long> Sleepers = new(); // host
     readonly RandomNumberGenerator _rng = new();
     double _syncT, _weatherT = 120;
-    CpuParticles3D _rain = null!, _petals = null!;
+    int _shownSeason = -1;
+    CpuParticles3D _rain = null!, _petals = null!, _leaves = null!, _snow = null!;
     Game G => GetParent<Game>();
 
     // Keyframes: time -> (sky, ambient, sun color, sun energy)
@@ -30,8 +50,9 @@ public partial class Sky : Node
     {
         _rain = Particles(new BoxMesh { Size = new Vector3(0.02f, 0.35f, 0.02f) }, new Color("#a9c9ff"), 400, new Vector3(0, -14, 0), 0.9);
         _petals = Particles(new BoxMesh { Size = new Vector3(0.16f, 0.03f, 0.12f) }, new Color("#ffc0db"), 160, new Vector3(1.5f, -1.2f, 0.6f), 4);
-        _petals.AngularVelocityMin = -180;
-        _petals.AngularVelocityMax = 180;
+        _leaves = Particles(new BoxMesh { Size = new Vector3(0.2f, 0.03f, 0.14f) }, new Color("#ffa86b"), 110, new Vector3(1.2f, -1.6f, 0.4f), 4);
+        _snow = Particles(new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 4, Rings = 2 }, Colors.White, 300, new Vector3(0.3f, -1.4f, 0), 5);
+        foreach (var p in new[] { _petals, _leaves }) { p.AngularVelocityMin = -180; p.AngularVelocityMax = 180; }
     }
 
     CpuParticles3D Particles(Mesh mesh, Color c, int amount, Vector3 gravity, double life)
@@ -48,49 +69,153 @@ public partial class Sky : Node
 
     public override void _Process(double delta)
     {
+        var before = Time;
         Time = (Time + delta / DayLength) % 1;
         if (Multiplayer.IsServer())
         {
+            if (before < Calendar.Morning && Time >= Calendar.Morning) NewDay();
             if ((_weatherT -= delta) <= 0)
             {
                 _weatherT = _rng.RandfRange(90, 180);
-                Weather = _rng.Randf() < 0.5f ? 0 : _rng.RandiRange(1, 2);
+                var was = Weather;
+                Weather = RollWeather();
                 Push();
+                if (was != Weather) WeatherChanged?.Invoke();
             }
             if ((_syncT += delta) > 5) { _syncT = 0; Push(); }
         }
         Apply();
     }
 
-    /// Host: send clock and weather (periodically, and to catch up new joiners).
-    public void Push() => Rpc(nameof(SetSky), Time, Weather);
+    int RollWeather()
+    {
+        var table = SeasonWeather[Season];
+        var r = _rng.Randf() * table.Sum(t => t.Weight);
+        foreach (var (w, weight) in table) { if ((r -= weight) <= 0) return w; }
+        return table[0].Weather;
+    }
+
+    /// Host: the clock passed 6:00, or everyone slept.
+    void NewDay()
+    {
+        var season = Season;
+        DayCount++;
+        Sleepers.Clear();
+        Weather = RollWeather();
+        _weatherT = _rng.RandfRange(90, 180);
+        GD.Print($"new day: {Calendar.Date(DayCount)}, {WeatherNames[Weather]}");
+        Push();
+        DayStarted?.Invoke(Season != season);
+    }
+
+    /// Host: world save.
+    public void Restore(int dayCount, double time)
+    {
+        DayCount = Mathf.Max(0, dayCount);
+        Time = time is >= 0 and < 1 ? time : 0.3;
+        Weather = RollWeather();
+        Push();
+    }
+
+    /// Host: send clock, date and weather (periodically, and to catch up new joiners).
+    public void Push() => Rpc(nameof(SetSky), Time, Weather, DayCount);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void SetSky(double time, int weather)
+    void SetSky(double time, int weather, int dayCount)
     {
         Time = time;
         if (weather != Weather) GD.Print($"weather: {WeatherNames[weather]}");
         Weather = weather;
+        DayCount = dayCount;
+        G.RefreshHud();
     }
+
+    // ---------- sleeping ----------
+
+    /// Local: F at a bed. Sleeping again gets you up.
+    public void RequestSleep() => RpcId(1, nameof(Sleep));
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Sleep()
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        if (!G.Roster.ContainsKey(id) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Beds.Near(GetTree(), p.GlobalPosition) == null || !Beds.Bedtime(Time)) return;
+        if (!Sleepers.Add(id)) { Sleepers.Remove(id); Rpc(nameof(Sleeping), id, false, Sleepers.Count, G.Roster.Count); return; }
+        Rpc(nameof(Sleeping), id, true, Sleepers.Count, G.Roster.Count);
+        if (!G.Roster.Keys.All(Sleepers.Contains)) return;
+        // everyone is in bed: skip to the next morning
+        Rpc(nameof(Night));
+        GetTree().CreateTimer(1.2).Timeout += () =>
+        {
+            if (!IsInstanceValid(this)) return;
+            Time = Calendar.Morning;
+            NewDay();
+        };
+    }
+
+    /// Host: someone left; maybe everyone left is asleep now.
+    public void PeerLeft(long id)
+    {
+        Sleepers.Remove(id);
+        if (Sleepers.Count > 0 && G.Roster.Keys.All(Sleepers.Contains)) { Time = Calendar.Morning; NewDay(); }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Sleeping(long id, bool asleep, int sleeping, int total)
+    {
+        var p = G.Players.GetNodeOrNull<Player>(id.ToString());
+        if (asleep) p?.Say("zzz");
+        var name = p?.PlayerName ?? "?";
+        if (total > 1) G.Chat.Add(asleep ? $"{name} went to bed ({sleeping}/{total} sleeping)" : $"{name} got up", Toon.Lilac.Lightened(0.3f));
+        GD.Print($"sleep: {name} {asleep} {sleeping}/{total}");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Night()
+    {
+        Audio.Play("sleep");
+        G.Fade(2.4);
+    }
+
+    // ---------- visuals ----------
 
     void Apply()
     {
+        if (_shownSeason != Season || TownTree.Season != Season) ShowSeason();
         var indoor = G.World.Level?.Indoor == true;
         _rain.Emitting = !indoor && Weather == 1;
         _petals.Emitting = !indoor && Weather == 2;
+        _leaves.Emitting = !indoor && Weather == 3;
+        _snow.Emitting = !indoor && Weather == 4;
         if (indoor) return; // caves keep the lighting set in their scene
         var i = 1;
         while (Keys[i].T < Time) i++;
         var (a, b) = (Keys[i - 1], Keys[i]);
         var k = (float)((Time - a.T) / (b.T - a.T));
         var w = G.World;
-        var rainy = Weather == 1 ? 0.35f : 0;
-        w.Env.BackgroundColor = a.Sky.Lerp(b.Sky, k).Lerp(new Color("#9aa3b8"), rainy);
+        var grey = Weather == 1 ? 0.35f : Weather == 4 ? 0.2f : 0;
+        w.Env.BackgroundColor = a.Sky.Lerp(b.Sky, k).Lerp(new Color("#9aa3b8"), grey);
         w.Env.AmbientLightColor = a.Amb.Lerp(b.Amb, k);
         w.Sun.LightColor = a.Sun.Lerp(b.Sun, k);
-        w.Sun.LightEnergy = Mathf.Lerp(a.Energy, b.Energy, k) * (1 - rainy * 0.6f);
+        w.Sun.LightEnergy = Mathf.Lerp(a.Energy, b.Energy, k) * (1 - grey * 0.6f);
         // sun swings across the sky by day; at night the same light acts as soft moonlight from above
         var arc = (float)(Time * Mathf.Tau);
         w.Sun.Rotation = new Vector3(-Mathf.Lerp(0.5f, 1.3f, Mathf.Abs(Mathf.Sin(arc))), arc, 0);
     }
+
+    /// Recolor trees and grass for the season (also after a level loads, since the new level's props start plain).
+    void ShowSeason()
+    {
+        _shownSeason = Season;
+        TownTree.Season = TownGround.Season = Season;
+        foreach (var n in GetTree().GetNodesInGroup("seasonal").OfType<Prop>()) n.Reseason();
+    }
+
+    /// Back to the menu: its backdrop trees use their own colors again.
+    public override void _ExitTree() => TownTree.Season = TownGround.Season = -1;
+
+    /// Level changed: its props are built for no season yet.
+    public void LevelLoaded() => _shownSeason = -1;
 }

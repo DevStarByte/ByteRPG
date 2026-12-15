@@ -1,0 +1,258 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace ByteRPG;
+
+/// Crops on every FarmPlot. The host owns all plants (in every level) and sends the current level's to everyone.
+/// Plant seeds (F on an empty tile, or click seeds in the bag), water once a day (rain does it for you), and a
+/// watered crop grows one day each morning. Anyone can water or harvest anything: the farm is shared.
+public partial class Farm : Node
+{
+    public const float Reach = 0.9f;
+    record Plant(string Crop, int Age, bool Watered);
+    readonly Dictionary<string, Plant> _plants = new();      // host: every level
+    readonly Dictionary<string, Plant> _here = new();        // everyone: plants in the current level
+    readonly Dictionary<string, Node3D> _views = new();      // everyone: one per tile in the current level
+    readonly RandomNumberGenerator _rng = new();
+    Game G => GetParent<Game>();
+    long Me => Multiplayer.GetUniqueId();
+
+    public override void _Ready()
+    {
+        if (!Multiplayer.IsServer()) return;
+        CallDeferred(MethodName.Push); // draw the soil of the first level
+        G.Sky.DayStarted += NewDay;
+        G.Sky.WeatherChanged += () => { if (G.Sky.Raining && WaterAll()) Push(); };
+    }
+
+    // ---------- tiles ----------
+
+    IEnumerable<(FarmPlot Plot, int I, string Key)> Tiles() =>
+        GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>().Where(p => p.IsInsideTree() && !p.IsQueuedForDeletion())
+            .SelectMany(p => Enumerable.Range(0, p.Count).Select(i => (p, i, Key(p, i))));
+
+    string Key(FarmPlot p, int i) => $"{G.World.Current}|{p.Name}|{i}";
+
+    /// The tile under/next to a position, if any.
+    public (FarmPlot Plot, int I, string Key)? TileNear(Vector3 at)
+    {
+        (FarmPlot, int, string)? best = null;
+        var bestD = Reach;
+        foreach (var t in Tiles())
+        {
+            var d = (t.Plot.ToGlobal(t.Plot.TileCenter(t.I)) with { Y = at.Y }).DistanceTo(at);
+            if (d < bestD) (best, bestD) = (t, d);
+        }
+        return best;
+    }
+
+    /// Seeds in my bag that can grow now (first one is what F plants).
+    public string? SeedToPlant(long id) => (G.Loot.Bags.GetValueOrDefault(id) ?? new()).Keys.OrderBy(k => k)
+        .FirstOrDefault(k => Crop.FromSeeds(k) is { } c && c.Season == G.Sky.Season);
+
+    public string Prompt(string key)
+    {
+        if (!_here.TryGetValue(key, out var p) || Crop.Get(p.Crop) is not { } c)
+            return SeedToPlant(Me) is { } s ? $"[F] Plant {ItemDef.Get(s)?.Name}" :
+                (G.Loot.Bags.GetValueOrDefault(Me) ?? new()).Keys.Any(k => Crop.FromSeeds(k) != null) ? "Those seeds won't grow this season" : "Buy seeds at the shop to plant here";
+        if (p.Age >= c.Days) return $"[F] Harvest {c.Name}";
+        return p.Watered ? $"{c.Name}: day {p.Age + 1} of {c.Days}, watered" : $"[F] Water the {c.Name}";
+    }
+
+    // ---------- actions ----------
+
+    public void Request(string key) => RpcId(1, nameof(Act), key, "");
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Act(string key, string seeds)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        Do(id == 0 ? 1 : id, key, seeds);
+    }
+
+    /// Host: plant, harvest or water, whichever the tile needs.
+    void Do(long id, string key, string seeds)
+    {
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t || t.Key != key) return;
+        if (!_plants.TryGetValue(key, out var p))
+        {
+            seeds = seeds == "" ? SeedToPlant(id) ?? "" : seeds;
+            if (Crop.FromSeeds(seeds) is not { } crop || G.Loot.Count(id, seeds) <= 0) return;
+            if (crop.Season != G.Sky.Season) { RpcId(id, nameof(Note), $"{crop.Name} only grows in {Calendar.Seasons[crop.Season]}."); return; }
+            G.Loot.AddItem(id, seeds, -1);
+            _plants[key] = new Plant(crop.Id, 0, G.Sky.Raining);
+            Rpc(nameof(Did), key, "plant");
+            GD.Print($"planted {crop.Id} at {key}");
+        }
+        else if (Crop.Get(p.Crop) is { } c && p.Age >= c.Days)
+        {
+            var n = _rng.Randf() < 0.2f ? 2 : 1;
+            G.Loot.AddItem(id, c.Id, n);
+            if (c.Regrow > 0) _plants[key] = p with { Age = c.Days - c.Regrow };
+            else _plants.Remove(key);
+            Rpc(nameof(Did), key, "harvest");
+            G.GiveXp(me.GlobalPosition, 3);
+            GD.Print($"harvested {c.Id} x{n}");
+        }
+        else if (!p.Watered)
+        {
+            _plants[key] = p with { Watered = true };
+            Rpc(nameof(Did), key, "water");
+            GD.Print($"watered {key}");
+        }
+        else return;
+        Push();
+    }
+
+    /// Host: seeds clicked in the bag; plant on the tile the player stands at.
+    public bool PlantFromBag(long id, string seeds)
+    {
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } me || TileNear(me.GlobalPosition) is not { } t || _plants.ContainsKey(t.Key)) return false;
+        Do(id, t.Key, seeds);
+        return true;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Did(string key, string what)
+    {
+        if (!_views.TryGetValue(key, out var v)) return;
+        Audio.PlayAt(v.GlobalPosition, what switch { "plant" => "gather", "water" => "splash", _ => "pickup" }, what == "water" ? -6 : 0);
+        if (what == "water") Fx.Ring(v, Vector3.Zero, Toon.Sky, 0.6f);
+        if (what == "harvest") Fx.Stars(v, Vector3.Up * 0.4f, Toon.Butter);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Note(string text) => G.Chat.Add(text, Toon.Ink.Lightened(0.5f));
+
+    // ---------- days ----------
+
+    /// Host: morning. Watered crops grow a day, then everything is dry again (unless it rains). A new season withers what doesn't fit.
+    void NewDay(bool newSeason)
+    {
+        var (withered, grew) = (0, 0);
+        foreach (var (key, p) in _plants.ToList())
+        {
+            if (Crop.Get(p.Crop) is not { } c) { _plants.Remove(key); continue; }
+            if (newSeason && c.Season != G.Sky.Season) { _plants.Remove(key); withered++; continue; }
+            _plants[key] = new Plant(p.Crop, p.Watered ? Mathf.Min(p.Age + 1, c.Days) : p.Age, false);
+            if (p.Watered) grew++;
+        }
+        GD.Print($"farm: {grew} of {_plants.Count} crops grew, {withered} withered");
+        if (G.Sky.Raining) WaterAll();
+        if (withered > 0) Rpc(nameof(Note), $"{withered} crop{(withered == 1 ? "" : "s")} withered with the change of season.");
+        Push();
+    }
+
+    bool WaterAll()
+    {
+        var any = false;
+        foreach (var (key, p) in _plants.ToList().Where(p => !p.Value.Watered)) { _plants[key] = p with { Watered = true }; any = true; }
+        return any;
+    }
+
+    // ---------- sync and views ----------
+
+    /// Host: send the current level's plants to everyone (after changes, level loads and joins).
+    public void Push()
+    {
+        var prefix = G.World.Current + "|";
+        var here = _plants.Where(p => p.Key.StartsWith(prefix)).ToList();
+        Rpc(nameof(SetPlants), here.Select(p => p.Key).ToArray(), here.Select(p => p.Value.Crop).ToArray(),
+            here.Select(p => p.Value.Age).ToArray(), here.Select(p => p.Value.Watered ? 1 : 0).ToArray());
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SetPlants(string[] keys, string[] crops, int[] ages, int[] watered)
+    {
+        _here.Clear();
+        for (var i = 0; i < keys.Length; i++) _here[keys[i]] = new Plant(crops[i], ages[i], watered[i] != 0);
+        Redraw();
+    }
+
+    /// Level changed: drop the old level's views (the host pushes the new level's plants next).
+    public void ClearViews()
+    {
+        foreach (var v in _views.Values) if (IsInstanceValid(v)) v.QueueFree();
+        _views.Clear();
+        _here.Clear();
+    }
+
+    void Redraw()
+    {
+        foreach (var (plot, i, key) in Tiles())
+        {
+            if (!_views.TryGetValue(key, out var v) || !IsInstanceValid(v))
+            {
+                v = new Node3D { Position = plot.TileCenter(i) };
+                plot.AddChild(v);
+                _views[key] = v;
+            }
+            var state = _here.GetValueOrDefault(key);
+            var look = state == null ? "" : $"{state.Crop}:{state.Age}:{state.Watered}";
+            if (v.HasMeta("look") && (string)v.GetMeta("look") == look) continue;
+            v.SetMeta("look", look);
+            foreach (var c in v.GetChildren()) c.QueueFree();
+            Toon.Add(v, new BoxMesh { Size = new Vector3(FarmPlot.Tile * 0.9f, 0.08f, FarmPlot.Tile * 0.9f) }, state?.Watered == true ? FarmPlot.WetSoil : FarmPlot.Soil, Vector3.Up * 0.04f, false);
+            if (state != null && Crop.Get(state.Crop) is { } crop) DrawCrop(v, crop, state.Age);
+        }
+    }
+
+    /// Sprout, then a growing leafy bush, then the ripe crop (placeholder shapes, like everything else).
+    static void DrawCrop(Node3D v, Crop c, int age)
+    {
+        var leaf = new Color("#7fd6a0");
+        var k = (float)age / c.Days;
+        if (k < 0.34f)
+        {
+            foreach (var s in new[] { -1, 1 })
+            {
+                var m = Toon.Add(v, new BoxMesh { Size = new Vector3(0.16f, 0.03f, 0.08f) }, leaf, new Vector3(s * 0.07f, 0.16f, 0), false);
+                m.Rotation = new Vector3(0, 0, s * 0.5f);
+            }
+            Toon.Add(v, new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.015f, Height = 0.12f, RadialSegments = 4 }, leaf.Darkened(0.2f), Vector3.Up * 0.1f, false);
+            return;
+        }
+        var ripe = k >= 1;
+        // a ripe big crop (melon, pumpkin) sits on low leaves; other ripe crops show their fruit on top of the bush
+        var size = ripe && c.Big ? 0.2f : Mathf.Lerp(0.18f, 0.32f, k);
+        var top = 0.08f + size * 1.3f;
+        Toon.Add(v, new SphereMesh { Radius = size, Height = size * 1.4f, RadialSegments = 7, Rings = 4 }, leaf, Vector3.Up * (0.08f + size * 0.6f));
+        if (!ripe) return;
+        if (c.Big) Toon.Add(v, new SphereMesh { Radius = 0.34f, Height = 0.56f, RadialSegments = 10, Rings = 5 }, c.Color, new Vector3(0.05f, 0.3f, 0.12f));
+        else
+            for (var i = 0; i < 3; i++)
+                Toon.Add(v, new SphereMesh { Radius = 0.11f, Height = 0.19f, RadialSegments = 6, Rings = 3 }, c.Color, new Vector3(Mathf.Cos(i * 2.1f) * 0.15f, top - 0.04f, Mathf.Sin(i * 2.1f) * 0.15f));
+    }
+
+    // ---------- save ----------
+
+    public List<CropSave> Export() => _plants.Select(p => new CropSave(p.Key, p.Value.Crop, p.Value.Age, p.Value.Watered)).ToList();
+
+    public void Import(List<CropSave> list)
+    {
+        foreach (var s in list.Where(s => Crop.Get(s.Crop) != null && s.Tile.Contains('|')))
+            _plants[s.Tile] = new Plant(s.Crop, Mathf.Clamp(s.Age, 0, Crop.Get(s.Crop)!.Days), s.Watered);
+    }
+
+    /// Debug (screenshots): fill the current level's plots with every crop at every stage.
+    public void DebugDemo()
+    {
+        var n = 0;
+        foreach (var (_, _, key) in Tiles())
+        {
+            var c = Crop.All[n / 3 % Crop.All.Length];
+            _plants[key] = new Plant(c.Id, (n % 3) switch { 0 => 0, 1 => c.Days / 2, _ => c.Days }, n % 2 == 0);
+            n++;
+        }
+        Push();
+    }
+
+    /// Debug: grow everything in the current level to ripe.
+    public void DebugRipen()
+    {
+        foreach (var (key, p) in _plants.ToList()) _plants[key] = p with { Age = Crop.Get(p.Crop)!.Days };
+        Push();
+    }
+}

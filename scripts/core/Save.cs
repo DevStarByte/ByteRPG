@@ -9,7 +9,10 @@ namespace ByteRPG;
 public record CharacterSave(string Name, int[] Look, int Level, int Xp, Dictionary<string, int> Bag, Dictionary<string, string> Gear);
 
 /// The host's world: story progress, home furniture and where the party was.
-public record WorldSave(Dictionary<string, int> Vars, List<FurnitureSave> Furniture, string Level, List<HouseSave>? Houses = null, Dictionary<string, string>? Spouses = null, Dictionary<string, string>? Sweethearts = null);
+/// Day/Time: the calendar. Crops: the farm. Crate: coins waiting for players who weren't there at payout. Museum: item -> donor.
+public record WorldSave(Dictionary<string, int> Vars, List<FurnitureSave> Furniture, string Level, List<HouseSave>? Houses = null, Dictionary<string, string>? Spouses = null, Dictionary<string, string>? Sweethearts = null,
+    int Day = 0, double Time = 0.3, List<CropSave>? Crops = null, Dictionary<string, int>? Crate = null, Dictionary<string, string>? Museum = null);
+public record CropSave(string Tile, string Crop, int Age, bool Watered);
 public record HouseSave(int Plot, string Owner, int Wall, int Roof, int Door, bool Round, string? Wallpaper = null, string? Floor = null, int Tier = 0);
 public record FurnitureSave(string Item, float X, float Y, float Z, float Rot, string Level = "res://levels/Town.tscn", string? Placer = null);
 
@@ -18,6 +21,7 @@ public record FurnitureSave(string Item, float X, float Y, float Z, float Rot, s
 public static class Save
 {
     public static bool Enabled = true;
+    public const int MaxCoins = 9_999_999, StarterCoins = 200;
     const string CharacterPath = "user://character.json", WorldPath = "user://world.json", EndingsPath = "user://endings.json";
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, IncludeFields = true };
 
@@ -57,8 +61,8 @@ public static class Save
     /// Host: clamp a joining player's saved progress to sane values (friends' saves are trusted, but not broken data).
     public static (int Level, int Xp, Dictionary<string, int> Bag, Dictionary<string, string> Gear) Sanitize(CharacterSave? c)
     {
-        if (c == null) return (1, 0, new(), new());
-        var bag = (c.Bag ?? new()).Where(b => ItemDef.Get(b.Key) != null && b.Value > 0).ToDictionary(b => b.Key, b => Mathf.Min(b.Value, 999));
+        if (c == null) return (1, 0, new() { ["coin"] = StarterCoins }, new()); // a brand-new character gets a little pocket money
+        var bag = (c.Bag ?? new()).Where(b => ItemDef.Get(b.Key) != null && b.Value > 0).ToDictionary(b => b.Key, b => Mathf.Min(b.Value, b.Key == "coin" ? MaxCoins : 999));
         var gear = (c.Gear ?? new()).Where(g => ItemDef.Get(g.Value)?.Slot == g.Key).ToDictionary(g => g.Key, g => g.Value);
         return (Mathf.Clamp(c.Level, 1, 99), Mathf.Clamp(c.Xp, 0, 100000), bag, gear);
     }

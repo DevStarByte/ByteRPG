@@ -195,10 +195,11 @@ public partial class Main : Node3D
         if (Has("--say")) GetTree().CreateTimer(Arg("--say-at", "2").ToFloat()).Timeout += () => _game?.Chat.RpcId(1, "Send", Arg("--say", "hi"));
         if (Has("--fight")) FightBot();
         if (Has("--use-all")) UseAllBot();
-        // --time 0.75 --weather 1: host-only sky override for screenshots
+        // --time 0.75 --weather 1 --day 45: host-only sky override for screenshots (needs --time or --weather)
         if (Has("--time") || Has("--weather")) GetTree().CreateTimer(0.5).Timeout += () =>
         {
             if (_game == null || !Multiplayer.IsServer()) return;
+            if (Has("--day")) _game.Sky.DayCount = Arg("--day", "0").ToInt();
             _game.Sky.Time = Arg("--time", "0.3").ToFloat();
             _game.Sky.Weather = Arg("--weather", "0").ToInt();
             _game.Sky.Push();
@@ -212,6 +213,14 @@ public partial class Main : Node3D
             }
         if (Has("--kill-boss")) GetTree().CreateTimer(Arg("--kill-boss", "4").ToFloat()).Timeout += () => { if (Multiplayer.IsServer()) _game?.Slimes.DebugKillBoss(); };
         if (Has("--fish")) FishBot(Arg("--fish", "3").ToInt());
+        // --at x,z: stand there (screenshots); --farm-demo: fill the farm plots with crops (host)
+        if (Has("--at")) GetTree().CreateTimer(Arg("--at-time", "1").ToFloat()).Timeout += () =>
+        {
+            var xz = Arg("--at", "0,0").Split(',');
+            _game?.Teleport(new Vector3(xz[0].ToFloat(), 0, xz[1].ToFloat()));
+        };
+        if (Has("--farm-demo")) GetTree().CreateTimer(3.5).Timeout += () => { if (Multiplayer.IsServer()) _game?.Farm.DebugDemo(); };
+        if (Has("--life-bot")) GetTree().CreateTimer(0.5).Timeout += () => { if (_game != null) _game.AddChild(new LifeBot { G = _game }); };
         if (Has("--craft")) GetTree().CreateTimer(3).Timeout += async () =>
         {
             foreach (var rid in Arg("--craft", "").Split(','))

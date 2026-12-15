@@ -11,13 +11,17 @@ public partial class TownTree : Prop
     [Export(PropertyHint.Range, "0.5,2,0.05")] public float Size { get => _size; set { _size = value; Rebuild(); } }
     bool _blossom;
     float _size = 1;
+    /// Set by Sky: 0 spring .. 3 winter; -1 (editor) = the colors set above.
+    public static int Season = -1;
 
     protected override void Build(Node3D g)
     {
         AddToGroup("tree");
+        AddToGroup("seasonal");
         var s = Size;
         Toon.Add(g, new CylinderMesh { TopRadius = 0.18f * s, BottomRadius = 0.26f * s, Height = 1.4f * s, RadialSegments = 6 }, new Color("#c9a27e"), Vector3.Up * 0.7f * s);
-        var leaf = Snowy ? new Color("#f4f8ff") : Blossom ? new Color("#ffc0db") : new Color("#7fd6a0");
+        var leaf = Snowy || Season == 3 ? new Color("#f4f8ff") : Blossom ? new Color("#ffc0db") :
+            Season == 0 ? new Color("#9be3a8") : Season == 2 ? (Mathf.Abs(Position.X * 7 + Position.Z * 3) % 3 < 1.5f ? new Color("#ffb36b") : new Color("#f28a6b")) : new Color("#7fd6a0");
         // crown in its own node so the camera can hide it when it blocks the view (see FollowCam)
         var crown = new Node3D();
         g.AddChild(crown);

@@ -165,8 +165,9 @@ public partial class Trade : CanvasLayer
         {
             var offered = s.MineK.Contains(item);
             var it = item;
-            bag.AddChild(Btn($"+{ItemDef.Get(item)?.Name} ({n})", () => Offer(it, 1)));
-            if (offered) bag.AddChild(Btn("−", () => Offer(it, -1)));
+            var step = item == "coin" ? 10 : 1; // coins go in tens
+            bag.AddChild(Btn(step > 1 ? $"+{step} Coins ({n})" : $"+{ItemDef.Get(item)?.Name} ({n})", () => Offer(it, step)));
+            if (offered) bag.AddChild(Btn("−", () => Offer(it, -step)));
         }
         var row = new HBoxContainer();
         _rows.AddChild(row);

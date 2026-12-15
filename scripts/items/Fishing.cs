@@ -11,6 +11,25 @@ public partial class Fishing : Node
     readonly Dictionary<long, double> _bites = new(); // host: when each player's fish bites
     readonly RandomNumberGenerator _rng = new();
     public bool Waiting, Biting;
+
+    /// What can bite: item, seasons (bit 0 = spring .. bit 3 = winter), when (0 any, 1 day, 2 night), weight.
+    public static readonly (string Item, int Seasons, int When, float Weight)[] Catches =
+    {
+        ("fish", 0b1111, 0, 30), ("boot", 0b1111, 0, 10), ("golden_fish", 0b1111, 0, 6),
+        ("carp", 0b0011, 0, 22), ("koi", 0b0001, 1, 6), ("sunfish", 0b0010, 1, 18), ("catfish", 0b1111, 2, 14),
+        ("salmon", 0b0100, 0, 22), ("trout", 0b1100, 0, 18), ("icefish", 0b1000, 0, 24),
+    };
+
+    static bool Night(double time) => time < 0.25 || time > 0.8;
+
+    /// Host: roll a catch for this season and time of day.
+    string Catch(int season, double time)
+    {
+        var can = Catches.Where(c => (c.Seasons >> season & 1) == 1 && (c.When == 0 || (c.When == 2) == Night(time))).ToList();
+        var r = _rng.Randf() * can.Sum(c => c.Weight);
+        foreach (var c in can) if ((r -= c.Weight) <= 0) return c.Item;
+        return "fish";
+    }
     Game G => GetParent<Game>();
     static double Now => Time.GetTicksMsec() / 1000.0;
 
@@ -53,8 +72,7 @@ public partial class Fishing : Node
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
         var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + Window && P(id) is { } p && NearestSpot(GetTree(), p.GlobalPosition) != null;
-        var r = _rng.Randf();
-        var item = !ok ? "" : r < 0.1f ? "golden_fish" : r < 0.22f ? "boot" : "fish";
+        var item = ok ? Catch(G.Sky.Season, G.Sky.Time) : "";
         if (item != "") G.Loot.AddItem(id, item, 1);
         RpcId(id, nameof(Result), item);
     }

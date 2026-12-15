@@ -71,7 +71,7 @@ public partial class Player : CharacterBody3D
     /// Speech bubble above the head for a few seconds.
     public void Say(string text)
     {
-        _bubble?.QueueFree();
+        if (_bubble != null && IsInstanceValid(_bubble)) _bubble.QueueFree(); // the timer below may have freed it already
         _bubble = Tag(text.Length > 40 ? text[..40] + "…" : text, 2.2f, Colors.White);
         AddChild(_bubble);
         var b = _bubble;

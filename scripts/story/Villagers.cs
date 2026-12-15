@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace ByteRPG;
+
+/// Everyday life with the townsfolk, on top of the story: one gift per villager per day (loved, liked, disliked
+/// items from data/story/slice.json), hearts (story vars "hearts_<npc>", 0..10, shared by the whole world),
+/// birthdays, a fresh line of small talk every day, the good-morning message, and the collection board.
+/// The host decides everything.
+public partial class Villagers : Node
+{
+    public const int MaxHearts = 10, DonationReward = 25;
+    public const float ChatRange = 4.5f;
+    readonly HashSet<string> _gifted = new();                  // host: "player|npc" gifted today
+    public readonly Dictionary<string, string> Museum = new(); // everyone: item -> donor
+    readonly HashSet<string> _greeted = new();                 // local: "day|npc" small talk shown
+    double _greetT;
+    Game G => GetParent<Game>();
+
+    /// Everything the collection board takes: every fish but the boot, every crop, and crystal shards.
+    public static readonly string[] Collectibles = Fishing.Catches.Select(c => c.Item).Where(i => i != "boot")
+        .Concat(Crop.All.Select(c => c.Id)).Append("crystal").ToArray();
+
+    public override void _Ready()
+    {
+        if (Multiplayer.IsServer()) G.Sky.DayStarted += _ => Morning();
+    }
+
+    public static int Hearts(IReadOnlyDictionary<string, int> vars, string npc) => vars.TryGetValue($"hearts_{npc}", out var h) ? h : 0;
+    static bool Birthday(NpcDef n, int dayCount) => n.Birthday is { Length: 2 } b && b[0] == Calendar.Season(dayCount) && b[1] == Calendar.Day(dayCount);
+
+    // ---------- gifts ----------
+
+    /// Host: called when a player clicks an item in their bag. Returns false if no villager is close enough.
+    public bool TryGift(long id, string item)
+    {
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || G.Story.NearestNpc(p.GlobalPosition) is not { } npcId) return false;
+        var npc = Story.Data.Npc(npcId);
+        var name = G.Roster[id].Name;
+        if (!_gifted.Add($"{name}|{npcId}")) { RpcId(id, nameof(Note), $"{npc.Name} already got a gift from you today."); return true; }
+        G.Loot.AddItem(id, item, -1);
+        var tier = npc.Loves?.Contains(item) == true ? 3 : npc.Likes?.Contains(item) == true ? 2 : npc.Dislikes?.Contains(item) == true ? -1 : 1;
+        var bday = Birthday(npc, G.Sky.DayCount);
+        var change = bday && tier > 0 ? tier * 2 : tier;
+        var hearts = Mathf.Clamp(Hearts(G.Story.Vars, npcId) + change, 0, MaxHearts);
+        G.Story.Vars[$"hearts_{npcId}"] = hearts;
+        if (hearts >= MaxHearts && npc.Thanks is { } thanks && ItemDef.Get(thanks) != null && !G.Story.Vars.ContainsKey($"thanked_{npcId}"))
+        {
+            G.Story.Vars[$"thanked_{npcId}"] = 1;
+            G.Loot.AddItem(id, thanks, 1);
+            Rpc(nameof(Thanked), npcId, thanks);
+        }
+        G.Story.PushVars();
+        Rpc(nameof(Gifted), npcId, name, item, tier, bday, hearts);
+        GD.Print($"gift {item} to {npcId} by {name}: tier {tier}, hearts {hearts}");
+        return true;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Gifted(string npcId, string from, string item, int tier, bool birthday, int hearts)
+    {
+        var npc = Story.Data.Npc(npcId);
+        var line = tier switch
+        {
+            3 => "I love this! Thank you so much!",
+            2 => "Oh, how nice. Thank you!",
+            -1 => "Um... thanks, I guess?",
+            _ => "Thanks, that's kind of you.",
+        };
+        if (birthday && tier > 0) line = "You remembered my birthday! " + line;
+        Bubble(npcId, line);
+        G.Chat.Add($"{from} gave {npc.Name} a {ItemDef.Get(item)?.Name}. {npc.Name}: \"{line}\" ({hearts}/{MaxHearts} hearts)", tier > 0 ? Toon.Pink : Toon.Ink.Lightened(0.5f));
+        if (G.Story.Npcs.TryGetValue(npcId, out var spot))
+        {
+            if (tier > 0) Fx.Number(G, spot.GlobalPosition + Vector3.Up * 2.2f, tier >= 3 ? "<3 <3" : "<3", Toon.Pink);
+            Audio.PlayAt(spot.GlobalPosition, tier > 0 ? "gift" : "hurt", tier > 0 ? 0 : -6);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Thanked(string npcId, string item)
+    {
+        var npc = Story.Data.Npc(npcId);
+        G.Chat.Add($"{npc.Name} is your best friend now, and gives you a {ItemDef.Get(item)?.Name} as thanks!", Toon.Butter);
+        Audio.Play("levelup");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Note(string text) => G.Chat.Add(text, Toon.Ink.Lightened(0.5f));
+
+    /// A speech bubble above a villager (everyone sees it, but it's local and short-lived).
+    void Bubble(string npcId, string text)
+    {
+        if (!G.Story.Npcs.TryGetValue(npcId, out var spot)) return;
+        var l = new Label3D
+        {
+            Text = text.Length > 48 ? text[..48] + "..." : text, Position = Vector3.Up * 2.1f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 18,
+            OutlineSize = 6, PixelSize = 0.01f, Modulate = Colors.White, OutlineModulate = Toon.Ink, NoDepthTest = true, Width = 420, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        foreach (var old in spot.GetChildren().Where(c => c.HasMeta("bubble"))) old.QueueFree();
+        l.SetMeta("bubble", true);
+        spot.AddChild(l);
+        GetTree().CreateTimer(5).Timeout += () => { if (IsInstanceValid(l)) l.QueueFree(); };
+    }
+
+    // ---------- days ----------
+
+    /// Host: new day. Gifts reset; tell everyone the date, the weather and whose birthday it is.
+    void Morning()
+    {
+        _gifted.Clear();
+        var bdays = Story.Data.Npcs.Where(n => Birthday(n, G.Sky.DayCount)).Select(n => n.Name).ToArray();
+        Rpc(nameof(GoodMorning), G.Sky.DayCount, G.Sky.Weather, bdays);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void GoodMorning(int dayCount, int weather, string[] birthdays)
+    {
+        var newSeason = Calendar.Day(dayCount) == 1;
+        G.Chat.Add($"Good morning! {Calendar.Date(dayCount)}. {(weather == 0 ? "Sunny" : Sky.WeatherNames[weather])} today.", Calendar.SeasonColors[Calendar.Season(dayCount)].Lightened(0.2f));
+        if (newSeason) G.Chat.Add($"{Calendar.Seasons[Calendar.Season(dayCount)]} has arrived! New seeds at the shop.", Calendar.SeasonColors[Calendar.Season(dayCount)]);
+        foreach (var b in birthdays) G.Chat.Add($"Today is {b}'s birthday! A gift would make their day.", Toon.Pink);
+        Audio.Play("morning");
+    }
+
+    /// Local: walking up to a villager shows their small talk for today, once.
+    public override void _Process(double delta)
+    {
+        if ((_greetT += delta) < 0.5) return;
+        _greetT = 0;
+        if (G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is not { } me) return;
+        foreach (var (id, spot) in G.Story.Npcs)
+        {
+            if (spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
+            if (Story.Data.Npc(id).Daily is not { Length: > 0 } lines || !_greeted.Add($"{G.Sky.DayCount}|{id}")) continue;
+            var npc = Story.Data.Npc(id);
+            var line = Birthday(npc, G.Sky.DayCount) ? "It's my birthday today! Hehe~" : lines[(G.Sky.DayCount * 7 + id.Sum(c => c)) % lines.Length];
+            Bubble(id, line);
+            Audio.PlayAt(spot.GlobalPosition, "blip", -4);
+        }
+    }
+
+    // ---------- collection board ----------
+
+    public void RequestDonate(string item) => RpcId(1, nameof(Donate), item);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Donate(string item)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Shop.Near(GetTree(), "museum", p.GlobalPosition) == null) return;
+        if (!Collectibles.Contains(item) || Museum.ContainsKey(item) || G.Loot.Count(id, item) <= 0) return;
+        G.Loot.AddItem(id, item, -1);
+        G.Loot.AddItem(id, "coin", DonationReward);
+        var name = G.Roster[id].Name;
+        Rpc(nameof(Donated), item, name);
+        if (Museum.Count == Collectibles.Length) G.Story.Set("museum_complete", 1);
+        GD.Print($"donated {item} by {name} ({Museum.Count}/{Collectibles.Length})");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Donated(string item, string by)
+    {
+        Museum[item] = by;
+        G.Chat.Add($"{by} donated a {ItemDef.Get(item)?.Name} to the collection! ({Museum.Count}/{Collectibles.Length}, +{DonationReward} coins)", Toon.Lilac.Lightened(0.3f));
+        if (Museum.Count == Collectibles.Length) G.Chat.Add("The collection is complete! Puffwell is so proud of you all.", Toon.Butter);
+        Audio.Play(Museum.Count == Collectibles.Length ? "fanfare" : "donate");
+        MuseumChanged?.Invoke();
+    }
+
+    public System.Action? MuseumChanged;
+
+    /// Host: send the whole collection (world load, joins).
+    public void Push() => Rpc(nameof(SetMuseum), Museum.Keys.ToArray(), Museum.Values.ToArray());
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SetMuseum(string[] items, string[] donors)
+    {
+        Museum.Clear();
+        for (var i = 0; i < items.Length; i++) Museum[items[i]] = donors[i];
+        MuseumChanged?.Invoke();
+    }
+
+    public void Import(Dictionary<string, string> museum)
+    {
+        foreach (var (k, v) in museum.Where(m => Collectibles.Contains(m.Key))) Museum[k] = v;
+    }
+}
