@@ -44,8 +44,11 @@ public static class Steam
                 _resolver = true;
             }
 
-            System.Environment.SetEnvironmentVariable("SteamAppId", AppId.ToString());
-            System.Environment.SetEnvironmentVariable("SteamGameId", AppId.ToString());
+            // native setenv (OS.SetEnvironment), not System.Environment: .NET on Linux keeps a managed copy that
+            // steam_api never reads. Started as a non-Steam shortcut, Steam sets these to the shortcut's id, and
+            // the overlay then only offers "Invite to watch" instead of "Invite to game".
+            foreach (var key in new[] { "SteamAppId", "SteamGameId", "SteamOverlayGameId" })
+                OS.SetEnvironment(key, AppId.ToString());
             var result = SteamAPI.InitEx(out var why);
             Ready = result == ESteamAPIInitResult.k_ESteamAPIInitResult_OK;
             GD.Print(Ready ? $"steam: ready as {SteamFriends.GetPersonaName()}" : $"steam: not available ({why})");
