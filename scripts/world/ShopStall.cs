@@ -23,9 +23,9 @@ public partial class ShopStall : Prop
         }
 
         // goods on the counter
-        Toon.Add(g, new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 6, Rings = 3 },
+        Toon.Add(g, new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 10, Rings = 5 },
             new Color("#ff6f5c"), new Vector3(-0.6f, 1.08f, 0.1f));
-        Toon.Add(g, new SphereMesh { Radius = 0.14f, Height = 0.28f, RadialSegments = 6, Rings = 3 },
+        Toon.Add(g, new SphereMesh { Radius = 0.14f, Height = 0.28f, RadialSegments = 10, Rings = 5 },
             new Color("#ff9a3c"), new Vector3(-0.25f, 1.1f, 0.05f));
         Toon.Add(g, new BoxMesh { Size = new Vector3(0.3f, 0.2f, 0.2f) }, new Color("#c9a27e").Lightened(0.2f),
             new Vector3(0.45f, 1.08f, 0.1f));

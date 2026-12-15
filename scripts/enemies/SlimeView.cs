@@ -31,7 +31,7 @@ public partial class SlimeView : Node3D
         Scale = Vector3.One * _size;
         _blob = new Node3D();
         AddChild(_blob);
-        Toon.Add(_blob, new SphereMesh { Radius = 0.45f, Height = 0.6f, RadialSegments = 10, Rings = 5 }, c, new Vector3(0, 0.3f, 0));
+        Toon.Add(_blob, new SphereMesh { Radius = 0.45f, Height = 0.6f, RadialSegments = 24, Rings = 12 }, c, new Vector3(0, 0.3f, 0));
         foreach (var s in new[] { -1, 1 })
             Toon.Add(_blob, new SphereMesh { Radius = 0.05f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Toon.Ink, new Vector3(s * 0.13f, 0.36f, -0.38f), false);
         Toon.Add(_blob, new SphereMesh { Radius = 0.08f, Height = 0.1f, RadialSegments = 6, Rings = 3 }, Godot.Colors.White, new Vector3(-0.18f, 0.5f, -0.25f), false);

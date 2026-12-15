@@ -20,7 +20,7 @@ public partial class Chibi : Node3D
 
     public override void _Ready() => Build();
 
-    static SphereMesh Ball(float r) => new() { Radius = r, Height = r * 2, RadialSegments = 12, Rings = 6 };
+    static SphereMesh Ball(float r) => new() { Radius = r, Height = r * 2, RadialSegments = 24, Rings = 12 };
     static readonly Color InnerEar = new("#ff9cc2");
     static readonly Color Gold = new("#ffd76a");
 
@@ -29,7 +29,7 @@ public partial class Chibi : Node3D
         _rig = new Node3D();
         AddChild(_rig);
         var c = Look.BodyColor;
-        Toon.Add(_rig, new CapsuleMesh { Radius = 0.26f, Height = 0.7f, RadialSegments = 10, Rings = 2 }, c, new Vector3(0, 0.42f, 0));
+        Toon.Add(_rig, new CapsuleMesh { Radius = 0.26f, Height = 0.7f, RadialSegments = 20, Rings = 4 }, c, new Vector3(0, 0.42f, 0));
         foreach (var s in new[] { -1, 1 })
         {
             _feet.Add(Toon.Add(_rig, Ball(0.12f), Toon.Ink.Lightened(0.35f), new Vector3(s * 0.12f, 0.08f, -0.04f)));
@@ -239,7 +239,7 @@ public partial class Chibi : Node3D
                 Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.1f, 0.22f, 0.05f) }, a, new Vector3(0.12f, 0.6f, 0.24f));
                 break;
             case 2: // overalls: lower body plus straps
-                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.27f, BottomRadius = 0.28f, Height = 0.3f, RadialSegments = 10 }, a, new Vector3(0, 0.3f, 0));
+                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.27f, BottomRadius = 0.28f, Height = 0.3f, RadialSegments = 20 }, a, new Vector3(0, 0.3f, 0));
                 foreach (var s in new[] { -1, 1 })
                     Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.06f, 0.3f, 0.56f) }, a, new Vector3(s * 0.12f, 0.55f, 0), false);
                 break;
@@ -248,7 +248,7 @@ public partial class Chibi : Node3D
                 cape.Rotation = new Vector3(-0.15f, 0, 0);
                 break;
             case 4: // dress
-                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.24f, BottomRadius = 0.38f, Height = 0.42f, RadialSegments = 10 }, a, new Vector3(0, 0.33f, 0));
+                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.24f, BottomRadius = 0.38f, Height = 0.42f, RadialSegments = 20 }, a, new Vector3(0, 0.33f, 0));
                 break;
             case 5: // apron: a cream bib with a pocket, tied in the outfit color
                 Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.36f, 0.48f, 0.03f) }, Toon.Cream, new Vector3(0, 0.42f, -0.255f));
@@ -256,7 +256,7 @@ public partial class Chibi : Node3D
                 Toon.Add(_rig, new TorusMesh { InnerRadius = 0.25f, OuterRadius = 0.29f, Rings = 10, RingSegments = 4 }, a, new Vector3(0, 0.42f, 0), false);
                 break;
             case 6: // hoodie with a pocket and the hood resting behind the head
-                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.26f, BottomRadius = 0.3f, Height = 0.46f, RadialSegments = 10 }, a, new Vector3(0, 0.45f, 0));
+                Toon.Add(_rig, new CylinderMesh { TopRadius = 0.26f, BottomRadius = 0.3f, Height = 0.46f, RadialSegments = 20 }, a, new Vector3(0, 0.45f, 0));
                 Toon.Add(_rig, new BoxMesh { Size = new Vector3(0.26f, 0.1f, 0.03f) }, a.Darkened(0.12f), new Vector3(0, 0.34f, -0.29f), false);
                 var hood = Toon.Add(head, Ball(0.3f), a, new Vector3(0, -0.22f, 0.3f));
                 hood.Scale = new Vector3(1.2f, 0.7f, 0.8f);

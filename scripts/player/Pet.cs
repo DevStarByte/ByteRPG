@@ -28,7 +28,7 @@ public partial class Pet : Node3D
         _body = new Node3D();
         AddChild(_body);
         var look = Owner_?.Look ?? Look;
-        SphereMesh Ball(float r) => new() { Radius = r, Height = r * 2, RadialSegments = 10, Rings = 5 };
+        SphereMesh Ball(float r) => new() { Radius = r, Height = r * 2, RadialSegments = 20, Rings = 10 };
         var c = look.Pet switch { 1 => Toon.Butter, 2 => Toon.Mint, 4 => new Color("#8fd67a"), 5 => new Color("#ffd34d"), _ => Toon.Cream };
         var body = Toon.Add(_body, Ball(0.22f), c, new Vector3(0, 0.22f, 0));
         if (look.Pet == 2) body.Scale = new Vector3(1.2f, 0.75f, 1.2f);

@@ -58,7 +58,7 @@ public partial class TownGround : Prop
         g.AddChild(floor);
         if (Paths)
         {
-            Toon.Add(g, new CylinderMesh { TopRadius = 5, BottomRadius = 5, Height = 0.04f, RadialSegments = 16 },
+            Toon.Add(g, new CylinderMesh { TopRadius = 5, BottomRadius = 5, Height = 0.04f, RadialSegments = 48 },
                 Toon.Path, new Vector3(0, 0.02f, 0), false);
             Toon.Add(g, new BoxMesh { Size = new Vector3(2.4f, 0.03f, Edge * 2) }, Toon.Path, new Vector3(0, 0.015f, 0),
                 false);
@@ -89,7 +89,7 @@ public partial class TownGround : Prop
         for (var i = 0; i < 16; i++)
         {
             var r = R(2.5f, 6);
-            Toon.Add(g, new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.001f, RadialSegments = 10 },
+            Toon.Add(g, new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.001f, RadialSegments = 24 },
                 i % 2 == 0 ? ground.Lightened(0.07f) : ground.Darkened(0.05f),
                 new Vector3(R(-Edge, Edge), 0.004f + i * 0.0003f, R(-Edge, Edge)), false);
         }
@@ -127,7 +127,7 @@ public partial class TownGround : Prop
                     }, ground.Darkened(R(0.15f, 0.35f)), pos + Vector3.Up * size * 0.6f)
                     .RotationDegrees = new Vector3(0, R(0, 60), 0);
             else
-                Toon.Add(g, new SphereMesh { Radius = size, Height = size * R(1.1f, 1.6f), RadialSegments = 8, Rings = 4 },
+                Toon.Add(g, new SphereMesh { Radius = size, Height = size * R(1.1f, 1.6f), RadialSegments = 14, Rings = 7 },
                     ground.Darkened(R(0.06f, 0.18f)), pos);
         }
     }
