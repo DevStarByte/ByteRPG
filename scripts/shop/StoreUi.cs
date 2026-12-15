@@ -83,10 +83,10 @@ public partial class StoreUi : CanvasLayer
             {
                 var def = ItemDef.Get(item)!;
                 var it = item;
-                var row = Row($"{def.Name} x{n}", $"+{def.Value}", true, () => G.Shop.RequestSell(it, 1));
+                var row = Row($"{def.Name} x{n}", $"+{G.Shop.Pay(def.Value, 1)}", true, () => G.Shop.RequestSell(it, 1));
                 if (n > 1)
                 {
-                    var all = new Button { Text = L.T("Store_SellAll", def.Value * n) };
+                    var all = new Button { Text = L.T("Store_SellAll", G.Shop.Pay(def.Value, n)) };
                     var count = n;
                     all.Pressed += () => G.Shop.RequestSell(it, count);
                     row.AddChild(all);

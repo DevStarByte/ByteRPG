@@ -363,6 +363,13 @@ public partial class Main : Node3D
             {
                 if (Multiplayer.IsServer()) _game?.Farm.DebugDemo();
             };
+        if (Has("--projects")) // screenshots: every town project built (host)
+            GetTree().CreateTimer(1).Timeout += () =>
+            {
+                if (_game == null || !Multiplayer.IsServer()) return;
+                foreach (var p in Projects.All) _game.Story.Vars[$"project_{p.Id}"] = 1;
+                _game.Story.PushVars();
+            };
         if (Has("--animals")) // screenshots: a full pen (host)
             GetTree().CreateTimer(1).Timeout += () =>
             {

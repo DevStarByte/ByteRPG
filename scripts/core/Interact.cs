@@ -75,6 +75,8 @@ public partial class Interact : Node
             ? L.T("Prompt_Pen")
             : Requests.BoardNear(GetTree(), me.GlobalPosition) != null
             ? L.T("Prompt_Board")
+            : Projects.SiteNear(GetTree(), me.GlobalPosition, out var proj) != null
+            ? L.T("Prompt_Project", L.T($"Project_{proj}"))
             : Mail.BoxNear(GetTree(), me.GlobalPosition) != null
             ? (G.Mail.Unread > 0 ? L.T("Prompt_MailN", G.Mail.Unread) : L.T("Prompt_Mail"))
             : Festivals.BoothNear(GetTree(), me.GlobalPosition) != null
@@ -183,6 +185,8 @@ public partial class Interact : Node
             G.Animals.OpenMenu();
         else if (Requests.BoardNear(GetTree(), me.GlobalPosition) != null)
             G.Requests.OpenMenu();
+        else if (Projects.SiteNear(GetTree(), me.GlobalPosition, out var projId) != null)
+            G.Projects.OpenMenu(projId);
         else if (Mail.BoxNear(GetTree(), me.GlobalPosition) != null)
             G.Mail.OpenMenu();
         else if (Festivals.BoothNear(GetTree(), me.GlobalPosition) != null)

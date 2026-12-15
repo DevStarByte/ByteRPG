@@ -43,6 +43,7 @@ public partial class Game : Node3D
     public readonly Events Events = new() { Name = "Events" };
     public readonly Quests Quests = new() { Name = "Quests" };
     public readonly Mine Mine = new() { Name = "Mine" };
+    public readonly Projects Projects = new() { Name = "Projects" };
     public ListUi List = null!;
     public StoreUi Store = null!;
     public MuseumUi MuseumUi = null!;
@@ -150,6 +151,7 @@ public partial class Game : Node3D
         AddChild(Events);
         AddChild(Quests);
         AddChild(Mine);
+        AddChild(Projects);
         AddChild(List = new ListUi { G = this });
         AddChild(Store = new StoreUi { G = this });
         AddChild(MuseumUi = new MuseumUi { G = this });

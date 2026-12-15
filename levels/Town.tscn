@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/world/RequestBoard.cs" id="RequestBoard"]
 [ext_resource type="Script" path="res://scripts/world/FestivalBooth.cs" id="FestivalBooth"]
 [ext_resource type="Script" path="res://scripts/world/MerchantCart.cs" id="MerchantCart"]
+[ext_resource type="Script" path="res://scripts/world/ProjectSite.cs" id="ProjectSite"]
 
 [sub_resource type="Environment" id="Environment_ecsv0"]
 background_mode = 1
@@ -376,3 +377,28 @@ script = ExtResource("MerchantCart")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -0.5)
 script = ExtResource("CraftStation")
 Kind = "anvil"
+
+[node name="ProjectGarden" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 13)
+script = ExtResource("ProjectSite")
+Project = "garden"
+
+[node name="ProjectWell" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 17.5)
+script = ExtResource("ProjectSite")
+Project = "well"
+
+[node name="ProjectMarket" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -6)
+script = ExtResource("ProjectSite")
+Project = "market"
+
+[node name="ProjectLamps" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 11.5)
+script = ExtResource("ProjectSite")
+Project = "lamps"
+
+[node name="ProjectStatue" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -8)
+script = ExtResource("ProjectSite")
+Project = "statue"
