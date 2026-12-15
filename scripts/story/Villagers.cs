@@ -38,7 +38,7 @@ public partial class Villagers : Node
         if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || G.Story.NearestNpc(p.GlobalPosition) is not { } npcId) return false;
         var npc = Story.Data.Npc(npcId);
         var name = G.Roster[id].Name;
-        if (!_gifted.Add($"{name}|{npcId}")) { RpcId(id, nameof(Note), $"{npc.Name} already got a gift from you today."); return true; }
+        if (!_gifted.Add($"{name}|{npcId}")) { RpcId(id, nameof(Note), L.Msg("Gift_Already", npc.Name)); return true; }
         G.Loot.AddItem(id, item, -1);
         var tier = npc.Loves?.Contains(item) == true ? 3 : npc.Likes?.Contains(item) == true ? 2 : npc.Dislikes?.Contains(item) == true ? -1 : 1;
         var bday = Birthday(npc, G.Sky.DayCount);
@@ -63,14 +63,14 @@ public partial class Villagers : Node
         var npc = Story.Data.Npc(npcId);
         var line = tier switch
         {
-            3 => "I love this! Thank you so much!",
-            2 => "Oh, how nice. Thank you!",
-            -1 => "Um... thanks, I guess?",
-            _ => "Thanks, that's kind of you.",
+            3 => L.T("Gift_Love"),
+            2 => L.T("Gift_Like"),
+            -1 => L.T("Gift_Dislike"),
+            _ => L.T("Gift_Neutral"),
         };
-        if (birthday && tier > 0) line = "You remembered my birthday! " + line;
+        if (birthday && tier > 0) line = L.T("Gift_Birthday") + line;
         Bubble(npcId, line);
-        G.Chat.Add($"{from} gave {npc.Name} a {ItemDef.Get(item)?.Name}. {npc.Name}: \"{line}\" ({hearts}/{MaxHearts} hearts)", tier > 0 ? Toon.Pink : Toon.Ink.Lightened(0.5f));
+        G.Chat.Add(L.T("Gift_Chat", from, npc.Name, ItemDef.Get(item)?.Name, line, hearts, MaxHearts), tier > 0 ? Toon.Pink : Toon.Ink.Lightened(0.5f));
         if (G.Story.Npcs.TryGetValue(npcId, out var spot))
         {
             if (tier > 0) Fx.Number(G, spot.GlobalPosition + Vector3.Up * 2.2f, tier >= 3 ? "<3 <3" : "<3", Toon.Pink);
@@ -82,7 +82,7 @@ public partial class Villagers : Node
     void Thanked(string npcId, string item)
     {
         var npc = Story.Data.Npc(npcId);
-        G.Chat.Add($"{npc.Name} is your best friend now, and gives you a {ItemDef.Get(item)?.Name} as thanks!", Toon.Butter);
+        G.Chat.Add(L.T("Gift_BestFriend", npc.Name, ItemDef.Get(item)?.Name), Toon.Butter);
         Audio.Play("levelup");
     }
 
@@ -104,6 +104,13 @@ public partial class Villagers : Node
         GetTree().CreateTimer(5).Timeout += () => { if (IsInstanceValid(l)) l.QueueFree(); };
     }
 
+    /// Today's small-talk line (Daily_<npc>_<n> in the .resx, else the English line from the story file).
+    string DailyLine(string npcId, string[] lines)
+    {
+        var i = (G.Sky.DayCount * 7 + npcId.Sum(c => c)) % lines.Length;
+        return L.Or($"Daily_{npcId}_{i}", lines[i]);
+    }
+
     // ---------- days ----------
 
     /// Host: new day. Gifts reset; tell everyone the date, the weather and whose birthday it is.
@@ -118,9 +125,9 @@ public partial class Villagers : Node
     void GoodMorning(int dayCount, int weather, string[] birthdays)
     {
         var newSeason = Calendar.Day(dayCount) == 1;
-        G.Chat.Add($"Good morning! {Calendar.Date(dayCount)}. {(weather == 0 ? "Sunny" : Sky.WeatherNames[weather])} today.", Calendar.SeasonColors[Calendar.Season(dayCount)].Lightened(0.2f));
-        if (newSeason) G.Chat.Add($"{Calendar.Seasons[Calendar.Season(dayCount)]} has arrived! New seeds at the shop.", Calendar.SeasonColors[Calendar.Season(dayCount)]);
-        foreach (var b in birthdays) G.Chat.Add($"Today is {b}'s birthday! A gift would make their day.", Toon.Pink);
+        G.Chat.Add(L.T("Villager_Morning", Calendar.Date(dayCount), weather == 0 ? L.T("Weather_Sunny") : Sky.WeatherNames[weather]), Calendar.SeasonColors[Calendar.Season(dayCount)].Lightened(0.2f));
+        if (newSeason) G.Chat.Add(L.T("Villager_NewSeason", L.Season(Calendar.Season(dayCount))), Calendar.SeasonColors[Calendar.Season(dayCount)]);
+        foreach (var b in birthdays) G.Chat.Add(L.T("Villager_Birthday", b), Toon.Pink);
         Audio.Play("morning");
     }
 
@@ -135,7 +142,7 @@ public partial class Villagers : Node
             if (spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
             if (Story.Data.Npc(id).Daily is not { Length: > 0 } lines || !_greeted.Add($"{G.Sky.DayCount}|{id}")) continue;
             var npc = Story.Data.Npc(id);
-            var line = Birthday(npc, G.Sky.DayCount) ? "It's my birthday today! Hehe~" : lines[(G.Sky.DayCount * 7 + id.Sum(c => c)) % lines.Length];
+            var line = Birthday(npc, G.Sky.DayCount) ? L.T("Villager_MyBirthday") : DailyLine(id, lines);
             Bubble(id, line);
             Audio.PlayAt(spot.GlobalPosition, "blip", -4);
         }
@@ -165,8 +172,8 @@ public partial class Villagers : Node
     void Donated(string item, string by)
     {
         Museum[item] = by;
-        G.Chat.Add($"{by} donated a {ItemDef.Get(item)?.Name} to the collection! ({Museum.Count}/{Collectibles.Length}, +{DonationReward} coins)", Toon.Lilac.Lightened(0.3f));
-        if (Museum.Count == Collectibles.Length) G.Chat.Add("The collection is complete! Puffwell is so proud of you all.", Toon.Butter);
+        G.Chat.Add(L.T("Museum_Donated", by, ItemDef.Get(item)?.Name, Museum.Count, Collectibles.Length, DonationReward), Toon.Lilac.Lightened(0.3f));
+        if (Museum.Count == Collectibles.Length) G.Chat.Add(L.T("Museum_Complete"), Toon.Butter);
         Audio.Play(Museum.Count == Collectibles.Length ? "fanfare" : "donate");
         MuseumChanged?.Invoke();
     }

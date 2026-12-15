@@ -76,9 +76,9 @@ public partial class Story : Node
         var npc = Data.Npc(npcId);
         var d = npc.Nodes[node];
         var choices = d.Choices ?? System.Array.Empty<Choice>();
-        var texts = visible.Length > 0 ? visible.Select(i => StoryFile.Fill(choices[i].Text, Vars)).ToArray() : new[] { "Bye!" };
+        var texts = visible.Length > 0 ? visible.Select(i => StoryFile.Fill(L.Or($"Story_{npcId}_{node}_{i}", choices[i].Text), Vars)).ToArray() : new[] { L.T("Story_Bye") };
         var who = G.Roster.TryGetValue(speaker, out var r) ? r.Name : "?";
-        _ui.Show(npc.Name, StoryFile.Fill(d.Text, Vars), texts, speaker == Multiplayer.GetUniqueId(), who);
+        _ui.Show(npc.Name, StoryFile.Fill(L.Or($"Story_{npcId}_{node}", d.Text), Vars), texts, speaker == Multiplayer.GetUniqueId(), who);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -112,7 +112,7 @@ public partial class Story : Node
         var e = Data.Endings.First(x => x.Id == id);
         var n = System.Array.IndexOf(Data.Endings, e) + 1;
         GD.Print($"ending {id}");
-        _ui.ShowEnding(e.Title, e.Text, $"Ending {n} of {Data.Endings.Length}");
+        _ui.ShowEnding(L.Or($"Ending_{id}_Title", e.Title), L.Or($"Ending_{id}_Text", e.Text), L.T("Story_EndingN", n, Data.Endings.Length));
     }
 
     /// Host: a slime popped somewhere.
@@ -139,7 +139,7 @@ public partial class Story : Node
         _ui.SetTracker(Tracker());
     }
 
-    string Tracker() => string.Join("\n", Data.Trackers.Where(t => StoryFile.Ok(t.If, Vars)).Select(t => StoryFile.Fill(t.Text, Vars)));
+    string Tracker() => string.Join("\n", Data.Trackers.Select((t, i) => (t, i)).Where(x => StoryFile.Ok(x.t.If, Vars)).Select(x => StoryFile.Fill(L.Or($"Tracker_{x.i}", x.t.Text), Vars)));
 
     /// Debug: walk up to an NPC, talk, and pick the given choice numbers one by one.
     public async void DebugTalk(string npcId, int[] picks)

@@ -20,6 +20,7 @@ See **[CONTROLS.md](CONTROLS.md)**: all keys and gamepad buttons, classes, fishi
     tests/coop_test.sh    # headless host + 2 bots: join, chat, combat
     tests/story_test.sh   # story links, reachable endings, dead ends
     tests/life_test.sh    # host + client bots: shop, farm, sleep, sell crate, collection, gifts
+    tests/lang_test.sh    # every language has every string, item name and story line
 
 The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another build.
 
@@ -27,7 +28,7 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
 
     scenes/Main.tscn     game entry: menu, sessions
     levels/              one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield
-    scripts/core/        Main, Game (session + network), input, palette, effects, audio
+    scripts/core/        Main, Game (session + network), input, palette, effects, audio, translations (L)
     scripts/player/      Player, Chibi model, Look, Pet, camera
     scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
     scripts/enemies/     slimes
@@ -38,6 +39,7 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
     scripts/ui/          menu, HUD, chat
     shaders/             toon + outline shaders
     data/story/          story JSON
+    Resources/           translations: Strings.resx (English), Strings.de.resx (German)
     assets/              models, textures, audio overrides (for artists, see assets/README.md)
     tests/               test scripts
 
@@ -52,5 +54,17 @@ A level's root uses `scripts/world/Level.cs` and needs three children: `Environm
 ## Writing story
 
 All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Each NPC also has village-life data: `loves`, `likes` and `dislikes` (item ids for gifts), `birthday` (`[season 0-3, day]`), `daily` (small talk) and `thanks` (the item they give at 10 hearts). Story conditions can read `hearts_<npc>` and `museum_complete`. Run `tests/story_test.sh` after editing.
+
+## Translations
+
+The game is in English and German. It follows the system language; Settings → Language switches it (saved in `settings.cfg`), and `--lang en|de` overrides both.
+
+- **Game text** is in `Resources/Strings.resx` (English, the fallback) and `Resources/Strings.de.resx` (German), edited in Visual Studio / Rider or as XML. Code asks for it by key: `L.T("Shop_Bought", item, price)` fills `{0}`, `{1}`. Lists such as `Look_Hats` are one value split by `|`.
+- **Item names** come from `scripts/items/Items.cs` in English; `Item_<id>` in a language's .resx translates them.
+- **Story text** stays in `data/story/slice.json` in English. Keys translate it: `Story_<npc>_<node>` (what they say), `Story_<npc>_<node>_<n>` (choice n, from 0), `Daily_<npc>_<n>`, `Ending_<id>_Title` / `_Text` and `Tracker_<n>`. After adding story lines, add their translations too.
+- **In co-op** each player reads their own language: the host sends messages as a key plus values (`L.Msg`), and the chat translates them on arrival.
+- **New language:** copy `Strings.de.resx` to `Strings.<code>.resx`, translate it and add the code to `L.Languages`. The file is embedded in ByteRPG.dll (see ByteRPG.csproj), not a satellite assembly, which Godot doesn't load.
+
+Run `tests/lang_test.sh` after editing: it lists missing keys, item names and story lines, and placeholders that don't match the English.
 
 See [PLAN.md](PLAN.md) for the roadmap. MIT licensed.

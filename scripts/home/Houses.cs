@@ -26,8 +26,8 @@ public partial class Houses : Node3D
     public static (float W, float D) MainSize(int tier) => tier >= 1 ? (12f, 8f) : (RoomW, RoomD);
     public static readonly (string Label, Dictionary<string, int> Cost)[] Expansions =
     {
-        ("Make the room bigger", new() { ["wood"] = 10, ["stone"] = 6 }),
-        ("Add a second floor", new() { ["wood"] = 15, ["stone"] = 10, ["crystal"] = 2 }),
+        ("House_ExpandRoom", new() { ["wood"] = 10, ["stone"] = 6 }),
+        ("House_ExpandFloor", new() { ["wood"] = 15, ["stone"] = 10, ["crystal"] = 2 }),
     };
     int Tier(int plot) => Styles.TryGetValue(plot, out var s) ? s.Tier : 0;
     public Vector3 RoomEntry(int plot) => RoomOrigin(plot) + new Vector3(0, 0, MainSize(Tier(plot)).D / 2 - 1.2f);
@@ -99,8 +99,8 @@ public partial class Houses : Node3D
     public HousePlot? SignNear(Vector3 at) => Plots(GetTree()).FirstOrDefault(p => p.SignPos.DistanceTo(at) < HousePlot.SignRange);
 
     public string Prompt(HousePlot plot) =>
-        !Styles.TryGetValue(plot.Index, out var s) ? (Mine == null ? "[F] Claim this plot" : "This plot is free") :
-        plot.Index == Mine ? "[F] Your house" : $"{s.Owner}'s house";
+        !Styles.TryGetValue(plot.Index, out var s) ? (Mine == null ? L.T("House_Claim") : L.T("House_Free")) :
+        plot.Index == Mine ? L.T("House_Yours") : L.T("House_Of", s.Owner);
 
     long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
 
@@ -116,7 +116,7 @@ public partial class Houses : Node3D
         // start in the player's own colors
         var style = new HouseStyle(r.Name, 6, r.Look.Color, r.Look.OutfitColor, false);
         Send(plot, style);
-        Rpc(nameof(Announce), $"{r.Name} moved into Cozy Lane!");
+        Rpc(nameof(Announce), L.Msg("House_MovedIn", r.Name));
     }
 
     public void RequestPaint(HouseStyle s) => RpcId(1, nameof(Paint), s.Wall, s.Roof, s.Door, s.Round);
@@ -142,7 +142,7 @@ public partial class Houses : Node3D
         if (s.Tier >= Expansions.Length || Expansions[s.Tier].Cost.Any(c => G.Loot.Count(id, c.Key) < c.Value)) return;
         foreach (var (item, n) in Expansions[s.Tier].Cost) G.Loot.AddItem(id, item, -n);
         Send(plot, s with { Tier = s.Tier + 1 });
-        Rpc(nameof(Announce), $"{r.Name}'s house got bigger!");
+        Rpc(nameof(Announce), L.Msg("House_Bigger", r.Name));
     }
 
     /// Decorating: put up wallpaper or lay a floor from your bag; the previous one goes back to your bag.
@@ -234,7 +234,7 @@ public static class PlayerHouse
         }
         h.AddChild(new Label3D
         {
-            Text = $"{s.Owner}'s house", Position = new Vector3(0, 4.6f, -0.6f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Text = L.T("House_Of", s.Owner), Position = new Vector3(0, 4.6f, -0.6f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 26, OutlineSize = 8, PixelSize = 0.01f, Modulate = Toon.Cream, OutlineModulate = Toon.Ink,
         });
         var body = new StaticBody3D { CollisionLayer = FollowCam.WorldLayer, CollisionMask = 0 };
@@ -266,7 +266,7 @@ public static class PlayerHouse
         }
         r.AddChild(new Label3D
         {
-            Text = upstairs ? $"{s.Owner}'s house, upstairs" : $"{s.Owner}'s house", Position = new Vector3(0, hgt + 0.6f, -d / 2), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Text = upstairs ? L.T("House_Upstairs", s.Owner) : L.T("House_Of", s.Owner), Position = new Vector3(0, hgt + 0.6f, -d / 2), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 26, OutlineSize = 8, PixelSize = 0.01f, Modulate = Toon.Cream, OutlineModulate = Toon.Ink,
         });
         var body = new StaticBody3D { CollisionLayer = FollowCam.WorldLayer, CollisionMask = 0 };

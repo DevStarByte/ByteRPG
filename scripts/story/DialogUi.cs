@@ -54,7 +54,7 @@ public partial class DialogUi : CanvasLayer
         _endText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _endText.CustomMinimumSize = new Vector2(270, 0);
         foreach (var l in new[] { _endCount, _endTitle, _endText }) l.HorizontalAlignment = HorizontalAlignment.Center;
-        var ok = new Button { Text = "Continue", SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var ok = new Button { Text = L.T("Dialog_Continue"), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         ok.Pressed += () => _ending.Visible = false;
         ecol.AddChild(ok);
     }
@@ -89,7 +89,7 @@ public partial class DialogUi : CanvasLayer
         _canPick = canPick;
         Audio.Play("blip");
         _nameTab.Text = name;
-        _name.Text = canPick ? "" : $"{speakerName} is choosing...";
+        _name.Text = canPick ? "" : L.T("Dialog_Choosing", speakerName);
         _name.Visible = !canPick;
         _text.Text = text;
         foreach (var c in _choices.GetChildren()) { _choices.RemoveChild(c); c.QueueFree(); } // remove now so ResetSize below ignores them
@@ -104,8 +104,19 @@ public partial class DialogUi : CanvasLayer
             _choices.AddChild(b);
         }
         _box.Visible = true;
+        _box.Modulate = Colors.Transparent; // shown by Fit next frame, once the layout has settled
+        Fit();
+        Callable.From(Fit).CallDeferred();
+    }
+
+    /// Shrinks the box around its text and keeps its bottom edge in place. The wrapped text needs its width first:
+    /// a label that was never laid out (box hidden) measures one character per line, a box taller than the screen.
+    void Fit()
+    {
+        _text.Size = new Vector2(_text.CustomMinimumSize.X, 0);
         _box.ResetSize();
         _box.Position = new Vector2(70, 262 - _box.Size.Y);
+        if (_box.Size.Y < 270) _box.Modulate = Colors.White;
     }
 
     public new void Hide() => _box.Visible = false;

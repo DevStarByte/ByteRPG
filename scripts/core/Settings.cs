@@ -8,6 +8,8 @@ public static class Settings
 {
     const string Path = "user://settings.cfg";
     public static bool Fullscreen, VSync = true, Shadows = true, ShowFps, InvertCamera;
+    /// "" = the system language; otherwise a code from L.Languages.
+    public static string Language = "";
     public static float RenderScale = 1, CameraSpeed = 1, MusicVolume = 0.7f, SfxVolume = 0.8f;
 
     public static void Load()
@@ -24,6 +26,7 @@ public static class Settings
             InvertCamera = (bool)c.GetValue("controls", "invert_camera", InvertCamera);
             MusicVolume = Mathf.Clamp((float)c.GetValue("audio", "music", MusicVolume), 0, 1);
             SfxVolume = Mathf.Clamp((float)c.GetValue("audio", "sfx", SfxVolume), 0, 1);
+            Language = (string)c.GetValue("general", "language", Language);
         }
     }
 
@@ -39,6 +42,7 @@ public static class Settings
         c.SetValue("controls", "invert_camera", InvertCamera);
         c.SetValue("audio", "music", MusicVolume);
         c.SetValue("audio", "sfx", SfxVolume);
+        c.SetValue("general", "language", Language);
         c.Save(Path);
     }
 

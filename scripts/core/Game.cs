@@ -68,7 +68,7 @@ public partial class Game : Node3D
         {
             var enet = new ENetMultiplayerPeer();
             var err = mode == "host" ? enet.CreateServer(Port, MaxPlayers - 1) : enet.CreateClient(ip, Port);
-            if (err != Error.Ok) return mode == "host" ? $"Can't host on port {Port} ({err})" : $"Can't join {ip} ({err})";
+            if (err != Error.Ok) return mode == "host" ? L.T("Game_CantHost", Port, err) : L.T("Game_CantJoin", ip, err);
             peer = enet;
         }
         Multiplayer.MultiplayerPeer = peer;
@@ -165,8 +165,8 @@ public partial class Game : Node3D
         Villagers.Push();
         GD.Print($"world loaded: {w.Vars?.Count ?? 0} story vars, {w.Furniture?.Count ?? 0} furniture");
     }
-    void OnFailed() => GetParent<Main>().BackToMenu("Couldn't connect to host");
-    void OnHostLeft() => GetParent<Main>().BackToMenu("The host left the game");
+    void OnFailed() => GetParent<Main>().BackToMenu(L.T("Game_ConnectFailed"));
+    void OnHostLeft() => GetParent<Main>().BackToMenu(L.T("Game_HostLeft"));
     void OnPeerLeft(long id)
     {
         if (!Multiplayer.IsServer() || !Roster.Remove(id)) return;
@@ -247,7 +247,7 @@ public partial class Game : Node3D
             if (p.Cam != null) { p.GlobalPosition = spot; _cam.GlobalPosition = spot; }
         }
         Story.CallDeferred(Story.MethodName.RefreshNpcs);
-        Chat.Add($"~ {World.Level?.Title ?? path} ~", Toon.Lilac.Lightened(0.3f));
+        Chat.Add($"~ {L.Place(World.Level?.Title ?? path)} ~", Toon.Lilac.Lightened(0.3f));
         Audio.Play("portal");
     }
 
@@ -295,7 +295,7 @@ public partial class Game : Node3D
         if (p == null) return;
         p.Chibi.Rotation = p.Chibi.Rotation with { X = down ? -Mathf.Pi / 2 : 0 }; // lie down / stand up
         p.Chibi.Position = down ? new Vector3(0, 0.3f, 0) : Vector3.Zero;
-        if (down) { Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Pink); Audio.PlayAt(p.GlobalPosition, "down"); Chat.Add($"{p.PlayerName} is down! Stand next to them and press F", Toon.Peach); }
+        if (down) { Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Pink); Audio.PlayAt(p.GlobalPosition, "down"); Chat.Add(L.T("Game_Down", p.PlayerName), Toon.Peach); }
         GD.Print(down ? $"downed: {p.PlayerName}" : $"up: {p.PlayerName}");
     }
 
@@ -378,8 +378,8 @@ public partial class Game : Node3D
         if (levelUp && p != null)
         {
             Fx.Stars(this, p.GlobalPosition + Vector3.Up, Toon.Butter);
-            Fx.Number(this, p.GlobalPosition + Vector3.Up * 2f, "Level up!", Toon.Butter);
-            Chat.Add($"{p.PlayerName} reached level {lv}!", Toon.Butter);
+            Fx.Number(this, p.GlobalPosition + Vector3.Up * 2f, L.T("Game_LevelUp"), Toon.Butter);
+            Chat.Add(L.T("Game_ReachedLevel", p.PlayerName, lv), Toon.Butter);
             if (id == Multiplayer.GetUniqueId()) Audio.Play("levelup"); else Audio.PlayAt(p.GlobalPosition, "levelup", -6);
             GD.Print($"level up: {p.PlayerName} -> {lv}");
         }
@@ -443,8 +443,8 @@ public partial class Game : Node3D
         }
         if (_gotRoster)
         {
-            foreach (var (id, name) in before.Where(b => !Roster.ContainsKey(b.Key))) Chat.Add($"{name} left", Toon.Ink.Lightened(0.6f));
-            foreach (var id in ids.Where(i => !before.ContainsKey(i))) Chat.Add($"{Roster[id].Name} joined!", Toon.Butter);
+            foreach (var (id, name) in before.Where(b => !Roster.ContainsKey(b.Key))) Chat.Add(L.T("Game_Left", name), Toon.Ink.Lightened(0.6f));
+            foreach (var id in ids.Where(i => !before.ContainsKey(i))) Chat.Add(L.T("Game_Joined", Roster[id].Name), Toon.Butter);
         }
         _gotRoster = true;
         _hud.Refresh(this);

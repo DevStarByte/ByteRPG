@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
@@ -6,7 +7,7 @@ namespace ByteRPG;
 /// Settings panel, used from the title screen and in-game (Esc). In-game it also offers "Leave game".
 public partial class SettingsUi : Control
 {
-    public Action? Closed, Leave;
+    public Action? Closed, Leave, LanguageChanged;
     Label? _fps;
 
     public override void _Ready()
@@ -17,45 +18,51 @@ public partial class SettingsUi : Control
         var dim = new ColorRect { Color = Toon.Ink with { A = 0.35f } };
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = new PanelContainer { Position = new Vector2(130, 5), Size = new Vector2(220, 260) };
+        var panel = new PanelContainer { Position = new Vector2(95, 14), Size = new Vector2(290, 240) };
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
-        StickerTab.For(panel, "Settings", Ui.Bubblegum);
+        StickerTab.For(panel, L.T("Settings_Title"), Ui.Bubblegum);
         var col = new VBoxContainer();
-        col.AddThemeConstantOverride("separation", 3);
+        col.AddThemeConstantOverride("separation", 2);
         panel.AddChild(col);
         col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
 
-        Toggle(col, "Fullscreen", Settings.Fullscreen, v => Settings.Fullscreen = v);
-        Toggle(col, "VSync", Settings.VSync, v => Settings.VSync = v);
-        Toggle(col, "Shadows", Settings.Shadows, v => Settings.Shadows = v);
-        Slider(col, "Render scale", Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v, v => $"{v:P0}");
-        Slider(col, "Camera speed", Settings.CameraSpeed, 0.25f, 3, 0.05f, v => Settings.CameraSpeed = v, v => $"{v:0.00}x");
-        Toggle(col, "Invert camera", Settings.InvertCamera, v => Settings.InvertCamera = v);
-        Toggle(col, "Show FPS", Settings.ShowFps, v => Settings.ShowFps = v);
-        Slider(col, "Music", Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v, v => $"{v:P0}");
-        Slider(col, "Sounds", Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v, v => $"{v:P0}");
+        // switches in two columns so the panel fits 270px with longer (German) labels
+        var toggles = new GridContainer { Columns = 2 };
+        toggles.AddThemeConstantOverride("h_separation", 12);
+        toggles.AddThemeConstantOverride("v_separation", 0);
+        col.AddChild(toggles);
+        Toggle(toggles, L.T("Settings_Fullscreen"), Settings.Fullscreen, v => Settings.Fullscreen = v);
+        Toggle(toggles, L.T("Settings_VSync"), Settings.VSync, v => Settings.VSync = v);
+        Toggle(toggles, L.T("Settings_Shadows"), Settings.Shadows, v => Settings.Shadows = v);
+        Toggle(toggles, L.T("Settings_InvertCamera"), Settings.InvertCamera, v => Settings.InvertCamera = v);
+        Toggle(toggles, L.T("Settings_ShowFps"), Settings.ShowFps, v => Settings.ShowFps = v);
+        Slider(col, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v, v => $"{v:P0}");
+        Slider(col, L.T("Settings_CameraSpeed"), Settings.CameraSpeed, 0.25f, 3, 0.05f, v => Settings.CameraSpeed = v, v => $"{v:0.00}x");
+        Slider(col, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v, v => $"{v:P0}");
+        Slider(col, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v, v => $"{v:P0}");
+        Language(col);
 
         var row = new HBoxContainer();
         col.AddChild(row);
-        var back = new Button { Text = "Back", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         back.Pressed += () => Closed?.Invoke();
         row.AddChild(back);
         if (Leave == null) // title screen only: start the shared world over
         {
-            var reset = new Button { Text = "Reset world", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var reset = new Button { Text = L.T("Settings_ResetWorld"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             reset.Pressed += () =>
             {
-                if (reset.Text != "Really reset?") { reset.Text = "Really reset?"; return; }
+                if (reset.Text != L.T("Settings_ReallyReset")) { reset.Text = L.T("Settings_ReallyReset"); return; }
                 Save.DeleteWorld();
-                reset.Text = "World reset";
+                reset.Text = L.T("Settings_WorldReset");
                 reset.Disabled = true;
             };
             row.AddChild(reset);
         }
         if (Leave != null)
         {
-            var leave = new Button { Text = "Leave game", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var leave = new Button { Text = L.T("Settings_LeaveGame"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             leave.Pressed += () => Leave();
             row.AddChild(leave);
         }
@@ -68,9 +75,28 @@ public partial class SettingsUi : Control
         Settings.Apply(GetTree());
     }
 
-    void Toggle(VBoxContainer col, string label, bool value, Action<bool> set)
+    /// System language, then every language we have. Changing it rebuilds the open menus (Main does that).
+    void Language(VBoxContainer col)
     {
-        var c = new CheckButton { Text = label, ButtonPressed = value };
+        var codes = new[] { "" }.Concat(L.Languages.Select(l => l.Code)).ToArray();
+        string Name(string code) => code == "" ? L.T("Settings_LanguageSystem", L.Languages.First(l => l.Code == L.Code).Name) : L.Languages.First(l => l.Code == code).Name;
+        var row = new HBoxContainer();
+        col.AddChild(row);
+        row.AddChild(new Label { Text = L.T("Settings_Language"), CustomMinimumSize = new Vector2(80, 0) });
+        var b = new Button { Text = Name(Settings.Language), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        b.Pressed += () =>
+        {
+            Settings.Language = codes[(Array.IndexOf(codes, Settings.Language) + 1) % codes.Length];
+            L.Use(Settings.Language);
+            Settings.Save();
+            LanguageChanged?.Invoke();
+        };
+        row.AddChild(b);
+    }
+
+    void Toggle(Container col, string label, bool value, Action<bool> set)
+    {
+        var c = new CheckButton { Text = label, ButtonPressed = value, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         c.AddThemeColorOverride("font_color", Toon.Ink);
         c.AddThemeColorOverride("font_hover_color", Toon.Ink);
         c.AddThemeColorOverride("font_pressed_color", Toon.Ink);

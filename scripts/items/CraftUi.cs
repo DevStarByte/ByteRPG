@@ -45,7 +45,7 @@ public partial class CraftUi : CanvasLayer
         if (!_panel.Visible || Station == null) return;
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         var me = Multiplayer.GetUniqueId();
-        var title = new Label { Text = "Pick something to make. F closes.", HorizontalAlignment = HorizontalAlignment.Right };
+        var title = new Label { Text = L.T("Craft_Pick"), HorizontalAlignment = HorizontalAlignment.Right };
         title.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
         title.AddThemeFontSizeOverride("font_size", 9);
         _rows.AddChild(title);

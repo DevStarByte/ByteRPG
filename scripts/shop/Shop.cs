@@ -45,7 +45,7 @@ public partial class Shop : Node
         if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Near(GetTree(), "shop", p.GlobalPosition) == null) return;
         var offer = Stock(G.Sky.DayCount).FirstOrDefault(s => s.Item == item);
         if (offer.Item == null) return;
-        if (G.Loot.Count(id, "coin") < offer.Price) { RpcId(id, nameof(Note), "Not enough coins for that."); return; }
+        if (G.Loot.Count(id, "coin") < offer.Price) { RpcId(id, nameof(Note), L.Msg("Shop_NotEnough")); return; }
         G.Loot.AddItem(id, "coin", -offer.Price);
         G.Loot.AddItem(id, item, 1);
         RpcId(id, nameof(Bought), item, offer.Price);
@@ -56,7 +56,7 @@ public partial class Shop : Node
     void Bought(string item, int price)
     {
         Audio.Play("buy");
-        G.Chat.Add($"Bought {ItemDef.Get(item)?.Name} for {price} coins. Thank you~", Toon.Butter);
+        G.Chat.Add(L.T("Shop_Bought", ItemDef.Get(item)?.Name, price), Toon.Butter);
     }
 
     // ---------- selling ----------
@@ -84,7 +84,7 @@ public partial class Shop : Node
     {
         Audio.Play("drop");
         Pending = total;
-        G.Chat.Add($"Into the crate: {ItemDef.Get(item)?.Name} x{n} (+{coins}). Paid tomorrow morning: {total} coins.", Toon.Butter.Lightened(0.2f));
+        G.Chat.Add(L.T("Shop_IntoCrate", ItemDef.Get(item)?.Name, n, coins, total), Toon.Butter.Lightened(0.2f));
     }
 
     /// Local: coins waiting in my crate (as last told by the host).
@@ -107,7 +107,7 @@ public partial class Shop : Node
     {
         Pending = 0;
         Audio.Play("coins");
-        G.Chat.Add($"Your sell crate earned {coins} coins overnight!", Toon.Butter);
+        G.Chat.Add(L.T("Shop_Paid", coins), Toon.Butter);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

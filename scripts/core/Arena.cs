@@ -11,7 +11,7 @@ public partial class Arena : CanvasLayer
     public static float Length = 90; // seconds per round (tests shorten it with --arena-length)
     public const float Bonk = 0.8f, SafeAfterBonk = 1.0f; // short immunity after a bonk so you can always throw back
     static readonly Color[] TeamColors = { new("#ff7fb0"), new("#7fb8ff") };
-    static readonly string[] TeamNames = { "Pink", "Blue" };
+    static string[] TeamNames => new[] { L.T("Team_Pink"), L.T("Team_Blue") };
     public readonly Dictionary<long, int> Teams = new(); // everyone, during a round
     readonly Dictionary<long, double> _bonkedUntil = new();
     readonly int[] _score = new int[2];
@@ -46,7 +46,7 @@ public partial class Arena : CanvasLayer
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
         var ids = G.Roster.Keys.ToArray(); // the whole party plays (everyone travels together)
-        if (ids.Length < 2) { RpcId(id, nameof(Say), "A snowball fight needs at least 2 players."); return; }
+        if (ids.Length < 2) { RpcId(id, nameof(Say), L.Msg("Arena_NeedTwo")); return; }
         var shuffled = ids.OrderBy(_ => GD.Randi()).ToArray();
         Rpc(nameof(Begin), shuffled, shuffled.Select((_, i) => i % 2).ToArray());
         _endsAt = Now + Length;
@@ -61,7 +61,7 @@ public partial class Arena : CanvasLayer
         _endsAt = Now + Length;
         foreach (var (id, t) in Teams) Mark(id, t);
         var mine = Teams.GetValueOrDefault(Multiplayer.GetUniqueId());
-        G.Chat.Add($"Snowball fight! You're on team {TeamNames[mine]}. Throw with your attack button!", TeamColors[mine]);
+        G.Chat.Add(L.T("Arena_Start", TeamNames[mine]), TeamColors[mine]);
         Audio.Play("whistle");
         GD.Print("arena: start");
     }
@@ -101,7 +101,7 @@ public partial class Arena : CanvasLayer
         _hud.Visible = Active;
         if (!Active) return;
         var left = Mathf.Max(0, (int)(_endsAt - Now));
-        _hud.Text = $"Pink {_score[0]}  :  {_score[1]} Blue    {left / 60}:{left % 60:00}";
+        _hud.Text = L.T("Arena_Score", _score[0], _score[1], left / 60, left % 60);
         if (Multiplayer.IsServer() && Now >= _endsAt) Finish();
     }
 
@@ -119,7 +119,7 @@ public partial class Arena : CanvasLayer
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void End(int winner, int pink, int blue)
     {
-        var msg = winner == -1 ? $"It's a draw, {pink} : {blue}! Everyone gets a berry." : $"Team {TeamNames[winner]} wins {Mathf.Max(pink, blue)} : {Mathf.Min(pink, blue)}! Winners get berries and goo.";
+        var msg = winner == -1 ? L.T("Arena_Draw", pink, blue) : L.T("Arena_Win", TeamNames[winner], Mathf.Max(pink, blue), Mathf.Min(pink, blue));
         G.Chat.Add(msg, winner == -1 ? Toon.Butter : TeamColors[winner]);
         GD.Print($"arena: {msg}");
         foreach (var id in Teams.Keys) Mark(id, -1);

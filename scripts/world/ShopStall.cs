@@ -25,7 +25,7 @@ public partial class ShopStall : Prop
         Toon.Add(g, new BoxMesh { Size = new Vector3(0.3f, 0.2f, 0.2f) }, new Color("#c9a27e").Lightened(0.2f), new Vector3(0.45f, 1.08f, 0.1f));
         g.AddChild(new Label3D
         {
-            Text = "Shop", Position = Vector3.Up * 2.9f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, OutlineSize = 8,
+            Text = L.T("Sign_Shop"), Position = Vector3.Up * 2.9f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, OutlineSize = 8,
             PixelSize = 0.01f, Modulate = Toon.Butter, OutlineModulate = Toon.Ink,
         });
         Solid(g, new BoxShape3D { Size = new Vector3(2.4f, 1, 0.9f) }, Vector3.Up * 0.5f);

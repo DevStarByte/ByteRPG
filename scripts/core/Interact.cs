@@ -20,25 +20,25 @@ public partial class Interact : Node
     {
         if (G.Story.InDialog || G.Decorator.Active || Me is not { } me) { G.Story.SetPrompt(""); return; }
         G.Story.SetPrompt(
-            G.Fishing.Biting ? "!!! [F] Reel it in !!!" :
-            G.Fishing.Waiting ? "Waiting for a bite..." :
-            G.Downed.Contains(Multiplayer.GetUniqueId()) ? "You're down... wait for a friend" :
-            DownedFriend(me) is { } f ? $"[F] Revive {f.PlayerName}" :
-            G.Story.NearestNpc(me.GlobalPosition) is { } npc ? $"[F] Talk to {Story.Data.Npc(npc).Name}" :
-            Arena.SignNear(GetTree(), me.GlobalPosition) != null ? (G.Arena.Active ? "Snowball fight in progress!" : "[F] Start a snowball fight") :
-            G.Houses.ExitNear(me.GlobalPosition) is not null ? "[F] Go outside" :
-            G.Houses.StairsNear(me.GlobalPosition) is { } st0 ? (st0.Up ? "[F] Go upstairs" : "[F] Go downstairs") :
-            G.Houses.DoorNear(me.GlobalPosition) is { } door ? $"[F] Enter {G.Houses.Styles[door].Owner}'s house" :
+            G.Fishing.Biting ? L.T("Prompt_Reel") :
+            G.Fishing.Waiting ? L.T("Prompt_WaitBite") :
+            G.Downed.Contains(Multiplayer.GetUniqueId()) ? L.T("Prompt_Down") :
+            DownedFriend(me) is { } f ? L.T("Prompt_Revive", f.PlayerName) :
+            G.Story.NearestNpc(me.GlobalPosition) is { } npc ? L.T("Prompt_Talk", Story.Data.Npc(npc).Name) :
+            Arena.SignNear(GetTree(), me.GlobalPosition) != null ? (G.Arena.Active ? L.T("Prompt_ArenaBusy") : L.T("Prompt_ArenaStart")) :
+            G.Houses.ExitNear(me.GlobalPosition) is not null ? L.T("Prompt_Outside") :
+            G.Houses.StairsNear(me.GlobalPosition) is { } st0 ? (st0.Up ? L.T("Prompt_Upstairs") : L.T("Prompt_Downstairs")) :
+            G.Houses.DoorNear(me.GlobalPosition) is { } door ? L.T("Prompt_EnterHouse", G.Houses.Styles[door].Owner) :
             G.Houses.SignNear(me.GlobalPosition) is { } plot ? (G.HouseUi.IsOpen ? "" : G.Houses.Prompt(plot)) :
-            Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null ? "[F] Sleep until morning" :
-            G.Home.NearestPiece(me.GlobalPosition) is { } piece ? $"[F] Pick up {G.Home.NameOf(piece)}" :
-            Shop.Near(GetTree(), "shop", me.GlobalPosition) != null ? (G.Store.IsOpen ? "" : "[F] Shop") :
-            Shop.Near(GetTree(), "sell_crate", me.GlobalPosition) != null ? (G.Store.IsOpen ? "" : "[F] Open the sell crate") :
-            Shop.Near(GetTree(), "museum", me.GlobalPosition) != null ? (G.MuseumUi.IsOpen ? "" : "[F] Look at the collection") :
-            NearStation(me.GlobalPosition) is { } st ? (G.Craft.IsOpen ? "" : $"[F] Use {st.Title}") :
+            Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null ? L.T("Prompt_Sleep") :
+            G.Home.NearestPiece(me.GlobalPosition) is { } piece ? L.T("Prompt_PickUp", G.Home.NameOf(piece)) :
+            Shop.Near(GetTree(), "shop", me.GlobalPosition) != null ? (G.Store.IsOpen ? "" : L.T("Prompt_Shop")) :
+            Shop.Near(GetTree(), "sell_crate", me.GlobalPosition) != null ? (G.Store.IsOpen ? "" : L.T("Prompt_SellCrate")) :
+            Shop.Near(GetTree(), "museum", me.GlobalPosition) != null ? (G.MuseumUi.IsOpen ? "" : L.T("Prompt_Collection")) :
+            NearStation(me.GlobalPosition) is { } st ? (G.Craft.IsOpen ? "" : L.T("Prompt_Use", st.Title)) :
             G.Farm.TileNear(me.GlobalPosition) is { } tile ? G.Farm.Prompt(tile.Key) :
-            Fishing.NearestSpot(GetTree(), me.GlobalPosition) != null ? "[F] Fish" :
-            G.Gathering.Near(me.GlobalPosition) is { } g ? $"[F] {g.Verb}" : "");
+            Fishing.NearestSpot(GetTree(), me.GlobalPosition) != null ? L.T("Prompt_Fish") :
+            G.Gathering.Near(me.GlobalPosition) is { } g ? L.T("Prompt_Gather", L.T(g.Verb)) : "");
         if (G.Craft.IsOpen && NearStation(me.GlobalPosition) == null) G.Craft.Close(); // walked away
         if (G.HouseUi.IsOpen && G.Houses.SignNear(me.GlobalPosition) == null) G.HouseUi.Close();
         if (G.Store.IsOpen && Shop.Near(GetTree(), G.Store.Mode == "shop" ? "shop" : "sell_crate", me.GlobalPosition) == null) G.Store.Close();

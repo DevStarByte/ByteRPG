@@ -47,7 +47,7 @@ public partial class Hud : CanvasLayer
     {
         if (_game == null || !IsInstanceValid(_game)) return;
         var sky = _game.Sky;
-        _clock.Text = $"{Calendar.Clock(sky.Time)}  {(sky.Weather == 0 ? (sky.Time is > 0.25 and < 0.78 ? "Sunny" : "Clear night") : Sky.WeatherNames[sky.Weather])}";
+        _clock.Text = $"{Calendar.Clock(sky.Time)}  {(sky.Weather == 0 ? (sky.Time is > 0.25 and < 0.78 ? L.T("Weather_Sunny") : L.T("Weather_ClearNight")) : Sky.WeatherNames[sky.Weather])}";
     }
 
     /// Fades the screen to night and back (sleeping).
@@ -64,7 +64,7 @@ public partial class Hud : CanvasLayer
         _game = g;
         _date.Text = Calendar.Date(g.Sky.DayCount);
         _date.AddThemeColorOverride("font_color", Calendar.SeasonColors[g.Sky.Season].Lightened(0.2f));
-        _coins.Text = $"{g.Loot.Count(Multiplayer.GetUniqueId(), "coin")} coins";
+        _coins.Text = L.T("Coins_N", g.Loot.Count(Multiplayer.GetUniqueId(), "coin"));
         foreach (var c in _list.GetChildren()) c.QueueFree();
         foreach (var (id, r) in g.Roster)
         {

@@ -8,9 +8,9 @@ GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --host --name Farmy --life-bot --quit-in 30 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --host --name Farmy --life-bot --quit-in 30 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --join 127.0.0.1 --name Visitor --life-bot --quit-in 28 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --join 127.0.0.1 --name Visitor --life-bot --quit-in 28 >"$LOG/c1.log" 2>&1 &
 wait
 
 fail=0

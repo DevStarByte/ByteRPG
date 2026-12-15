@@ -17,7 +17,7 @@ public partial class Chat : CanvasLayer
         _log = new VBoxContainer { Position = new Vector2(6, 150), CustomMinimumSize = new Vector2(230, 0), Theme = theme };
         _log.AddThemeConstantOverride("separation", 0);
         AddChild(_log);
-        _input = new LineEdit { Position = new Vector2(6, 252), Size = new Vector2(230, 14), MaxLength = MaxLen, Visible = false, Theme = theme, PlaceholderText = "Say something..." };
+        _input = new LineEdit { Position = new Vector2(6, 252), Size = new Vector2(230, 14), MaxLength = MaxLen, Visible = false, Theme = theme, PlaceholderText = L.T("Chat_Placeholder") };
         _input.TextSubmitted += Submit;
         AddChild(_input);
     }
@@ -65,7 +65,7 @@ public partial class Chat : CanvasLayer
     /// Adds a local line (also used for join/leave notices). Keeps the last 7 lines.
     public void Add(string line, Color color)
     {
-        var l = new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(230, 0) };
+        var l = new Label { Text = L.Show(line), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(230, 0) };
         l.AddThemeColorOverride("font_color", color.Lightened(0.3f));
         l.AddThemeColorOverride("font_outline_color", Toon.Ink);
         l.AddThemeConstantOverride("outline_size", 3);

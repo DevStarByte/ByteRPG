@@ -16,7 +16,7 @@ public partial class InventoryUi : CanvasLayer
         _panel = new PanelContainer { Position = new Vector2(300, 40), Size = new Vector2(170, 150), Visible = false, Theme = Ui.Cute(10) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
-        StickerTab.For(_panel, "Bag", Ui.Sky);
+        StickerTab.For(_panel, L.T("Bag_Title"), Ui.Sky);
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 0);
         _panel.AddChild(_rows);
@@ -50,33 +50,36 @@ public partial class InventoryUi : CanvasLayer
         if (!_panel.Visible) return;
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         var me = Multiplayer.GetUniqueId();
-        Line($"{Loot.Count(me, "coin")} coins", Toon.Butter.Darkened(0.45f));
-        if (_npcNear != null) Line($"Next to {Story.Data.Npc(_npcNear).Name}: click an item to give it as a gift", Toon.Pink.Darkened(0.35f));
+        Line(L.T("Coins_N", Loot.Count(me, "coin")), Toon.Butter.Darkened(0.45f));
+        if (_npcNear != null) Line(L.T("Bag_GiftHint", Story.Data.Npc(_npcNear).Name), Toon.Pink.Darkened(0.35f));
         var gear = Loot.Gear.GetValueOrDefault(me) ?? new();
         foreach (var slot in ItemDef.Slots)
         {
             var item = gear.TryGetValue(slot, out var id) ? ItemDef.Get(id) : null;
-            Button($"{char.ToUpper(slot[0])}{slot[1..]}: {item?.Name ?? "nothing equipped"}", item?.Id, Toon.Ink);
+            Button($"{L.T("Slot_" + slot)}: {item?.Name ?? L.T("Bag_NothingEquipped")}", item?.Id, Toon.Ink);
         }
         var bag = Loot.Bags.GetValueOrDefault(me);
-        if (bag == null || bag.All(b => b.Key == "coin")) Line("(empty, go pop some slimes!)", Toon.Ink.Lightened(0.4f));
+        if (bag == null || bag.All(b => b.Key == "coin")) Line(L.T("Bag_Empty"), Toon.Ink.Lightened(0.4f));
         else foreach (var (id, n) in bag.Where(b => b.Key != "coin").OrderBy(b => b.Key))
             if (ItemDef.Get(id) is { } def) Button($"{def.Name} x{n}{(_npcNear != null ? "" : Hint(def))}", id, def.Color.Darkened(0.45f));
         // friendship with the villagers
-        Line(string.Join("  ", Story.Data.Npcs.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}")) + " hearts", Toon.Pink.Darkened(0.35f));
+        Line(L.T("Bag_Hearts", string.Join("  ", Story.Data.Npcs.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
+        // shrink to fit, and keep it on screen: long names grow it to the left, a full bag upwards
+        _panel.ResetSize();
+        _panel.Position = new Vector2(Mathf.Max(4, 470 - _panel.Size.X), Mathf.Clamp(266 - _panel.Size.Y, 22, 40));
     }
 
     static string Hint(ItemDef d) =>
-        d.Id == "bouquet" ? "  (give to someone next to you)" :
-        d.Id == "pendant" ? "  (sweethearts: propose to them)" :
-        d.Slot == "furniture" ? "  (place at home)" :
-        Crop.FromSeeds(d.Id) is { } c ? $"  ({Calendar.Seasons[c.Season]}, plant on the farm)" :
-        d.Slot is "wallpaper" or "floor" ? "  (use while decorating)" :
-        d.Heal > 0 ? $"  (eat: +{d.Heal} HP)" : d.DmgPct > 0 ? $"  (+{d.DmgPct:P0} dmg)" : d.Hp > 0 ? $"  (+{d.Hp} HP)" : d.SpeedPct > 0 ? $"  (+{d.SpeedPct:P0} speed)" : "";
+        d.Id == "bouquet" ? L.T("Hint_Bouquet") :
+        d.Id == "pendant" ? L.T("Hint_Pendant") :
+        d.Slot == "furniture" ? L.T("Hint_Furniture") :
+        Crop.FromSeeds(d.Id) is { } c ? L.T("Hint_Seeds", L.Season(c.Season)) :
+        d.Slot is "wallpaper" or "floor" ? L.T("Hint_Decor") :
+        d.Heal > 0 ? L.T("Hint_Eat", d.Heal) : d.DmgPct > 0 ? L.T("Hint_Dmg", d.DmgPct) : d.Hp > 0 ? L.T("Hint_Hp", d.Hp) : d.SpeedPct > 0 ? L.T("Hint_Speed", d.SpeedPct) : "";
 
     void Line(string text, Color c)
     {
-        var l = new Label { Text = text };
+        var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(170, 0) };
         l.AddThemeColorOverride("font_color", c);
         _rows.AddChild(l);
     }

@@ -23,11 +23,11 @@ public partial class EndingsUi : Control
         var endings = Story.Data.Endings;
         var found = 0;
         foreach (var e in endings) if (seen.Contains(e.Id)) found++;
-        StickerTab.For(panel, $"Endings  {found} / {endings.Length}", Ui.Butter);
+        StickerTab.For(panel, L.T("Endings_Title", found, endings.Length), Ui.Butter);
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 4);
         panel.AddChild(col);
-        var hint = new Label { Text = found == endings.Length ? "You found every ending!" : "Your choices with Puffwell's friends decide which ending you reach." };
+        var hint = new Label { Text = found == endings.Length ? L.T("Endings_AllFound") : L.T("Endings_Hint") };
         hint.AddThemeFontSizeOverride("font_size", 8);
         hint.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.4f));
         col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
@@ -35,7 +35,7 @@ public partial class EndingsUi : Control
         foreach (var e in endings)
         {
             var known = seen.Contains(e.Id);
-            var title = new Label { Text = known ? e.Title : "???" };
+            var title = new Label { Text = known ? L.Or($"Ending_{e.Id}_Title", e.Title) : "???" };
             title.AddThemeFontOverride("font", Ui.Display);
             title.AddThemeFontSizeOverride("font_size", 11);
             title.AddThemeColorOverride("font_color", known ? Ui.Ink : Ui.Ink.Lightened(0.5f));
@@ -43,14 +43,14 @@ public partial class EndingsUi : Control
             if (!known) continue;
             var text = new Label
             {
-                Text = e.Text,
+                Text = L.Or($"Ending_{e.Id}_Text", e.Text),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(316, 0),
             };
             text.AddThemeFontSizeOverride("font_size", 8);
             text.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.15f));
             col.AddChild(text);
         }
-        var back = new Button { Text = "Back", SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
+        var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
         back.Pressed += () => Closed?.Invoke();
         col.AddChild(back);
         back.CallDeferred(Control.MethodName.GrabFocus);

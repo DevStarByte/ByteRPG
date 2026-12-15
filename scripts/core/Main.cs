@@ -22,6 +22,7 @@ public partial class Main : Node3D
         Save.Enabled = !Has("--no-save");
         if (Save.LoadCharacter() is { } c) { Menu.LastName = c.Name; Menu.LastLook = Look.Unpack(c.Look); }
         Settings.Load();
+        L.Use(Arg("--lang", Settings.Language)); // --lang en|de overrides the setting (tests use en)
         AddChild(new Audio { Name = "Audio" });
         Settings.Apply(GetTree());
         AddChild(new FpsLabel());
@@ -30,6 +31,17 @@ public partial class Main : Node3D
             var errors = StoryFile.Load(Arg("--check-story", "res://data/story/slice.json")).Validate();
             foreach (var e in errors) GD.PrintErr($"story: {e}");
             GD.Print(errors.Count == 0 ? "story OK" : $"story has {errors.Count} problem(s)");
+            GetTree().Quit(errors.Count == 0 ? 0 : 1);
+            return;
+        }
+        if (Has("--check-lang"))
+        {
+            var errors = L.Check(StoryFile.Load("res://data/story/slice.json"));
+            foreach (var e in errors) GD.PrintErr($"lang: {e}");
+            L.Use("de");
+            GD.Print($"lang sample: {L.T("Shop_Bought", ItemDef.Get("melon_seeds")!.Name, 80)} / {Calendar.Date(17)} {Calendar.Clock(0.9)}");
+            GD.Print($"lang message: {L.Show(L.Msg("Farm_OnlyIn", L.ItemRef("melon"), L.Ref("Season_Summer")))} / {L.Show(L.Msg("Marry_Sweethearts", "Ann", "Bo"))}");
+            GD.Print(errors.Count == 0 ? "lang OK" : $"lang has {errors.Count} problem(s)");
             GetTree().Quit(errors.Count == 0 ? 0 : 1);
             return;
         }
@@ -70,6 +82,7 @@ public partial class Main : Node3D
 
     void ShowTitle()
     {
+        _title?.QueueFree();
         _menu?.QueueFree();
         _menu = null;
         _title = new TitleScreen { Play = () => ShowCreator(""), Quit = () => GetTree().Quit(), OpenSettings = () => OpenSettings(false), OpenEndings = OpenEndings };
@@ -92,12 +105,22 @@ public partial class Main : Node3D
     void OpenSettings(bool inGame)
     {
         if (_settings != null) { _settings.QueueFree(); _settings = null; return; }
-        _settings = new SettingsUi { Closed = () => OpenSettings(inGame) };
+        _settings = new SettingsUi { Closed = () => OpenSettings(inGame), LanguageChanged = () => Relocalize(inGame) };
         if (inGame) _settings.Leave = () => { _settings?.QueueFree(); _settings = null; BackToMenu(""); };
         var layer = new CanvasLayer { Layer = 50 };
         layer.AddChild(_settings);
         _settings.TreeExited += () => layer.QueueFree();
         AddChild(layer);
+    }
+
+    /// The language changed in the settings: rebuild the menus that are open. In a game the HUD and chat switch
+    /// right away; a few panels built when the game started keep their old titles until the next game.
+    void Relocalize(bool inGame)
+    {
+        OpenSettings(inGame); // closes it
+        if (_title != null) ShowTitle();
+        OpenSettings(inGame);
+        if (inGame) _game?.Chat.Add(L.T("Settings_LanguageInGame"), Toon.Ink.Lightened(0.5f));
     }
 
     public override void _ExitTree()

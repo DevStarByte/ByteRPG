@@ -5,7 +5,7 @@ namespace ByteRPG;
 /// A little companion that hops after its player. Purely visual on every peer; its nibble damage is done by the host in Slimes.
 public partial class Pet : Node3D
 {
-    public static readonly string[] Names = { "None", "Chick", "Mini slime", "Puff" };
+    public static string[] Names => L.T("Look_Pets").Split('|');
     public Player? Owner_;   // null = menu preview: stand still beside the chibi
     public Look Look;
     Node3D _body = null!;

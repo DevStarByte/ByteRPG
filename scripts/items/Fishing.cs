@@ -63,7 +63,7 @@ public partial class Fishing : Node
         Biting = true;
         if (P(Multiplayer.GetUniqueId()) is { } p) Fx.Number(G, p.GlobalPosition + Vector3.Up * 2, "!", Toon.Butter);
         Audio.Play("bite");
-        GetTree().CreateTimer(Window + 0.3).Timeout += () => { if (Biting) { Biting = Waiting = false; G.Chat.Add("It got away...", Toon.Ink.Lightened(0.5f)); } };
+        GetTree().CreateTimer(Window + 0.3).Timeout += () => { if (Biting) { Biting = Waiting = false; G.Chat.Add(L.T("Fish_GotAway"), Toon.Ink.Lightened(0.5f)); } };
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -82,7 +82,7 @@ public partial class Fishing : Node
     {
         Waiting = Biting = false;
         if (item == "") return;
-        G.Chat.Add($"You caught: {ItemDef.Get(item)?.Name}!", Toon.Sky);
+        G.Chat.Add(L.T("Fish_Caught", ItemDef.Get(item)?.Name), Toon.Sky);
         Audio.Play("catch");
         GD.Print($"caught {item}");
     }

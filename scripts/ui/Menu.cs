@@ -27,14 +27,14 @@ public partial class Menu : Control
         var panel = new Panel { Position = new Vector2(6, 14), Size = new Vector2(230, 252) };
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper with { A = 0.94f }));
         AddChild(panel);
-        StickerTab.For(panel, "Your character", Ui.Bubblegum);
+        StickerTab.For(panel, L.T("Menu_Title"), Ui.Bubblegum);
         AddPreview();
 
         var box = new VBoxContainer { Position = new Vector2(16, 30), CustomMinimumSize = new Vector2(200, 0) };
         box.AddThemeConstantOverride("separation", 2);
         AddChild(box);
         // Back is a small sticker on the panel's top edge, opposite the title tab
-        var back = Btn("Back", () => Back?.Invoke(), false);
+        var back = Btn(L.T("Ui_Back"), () => Back?.Invoke(), false);
         back.Position = new Vector2(176, 4);
         back.Rotation = 0.05f;
         AddChild(back);
@@ -45,9 +45,9 @@ public partial class Menu : Control
             box.AddChild(status);
         }
 
-        _name = new LineEdit { PlaceholderText = "Your name", MaxLength = Game.MaxName, Text = LastName };
+        _name = new LineEdit { PlaceholderText = L.T("Menu_NamePlaceholder"), MaxLength = Game.MaxName, Text = LastName };
         box.AddChild(_name);
-        box.AddChild(Cycler("Look", Look.SpeciesNames, () => _look.Species, v => _look = _look with { Species = v }));
+        box.AddChild(Cycler(L.T("Menu_Look"), Look.SpeciesNames, () => _look.Species, v => _look = _look with { Species = v }));
         var colors = new HBoxContainer();
         colors.AddThemeConstantOverride("separation", 4);
         box.AddChild(colors);
@@ -58,8 +58,8 @@ public partial class Menu : Control
             b.Pressed += () => { _look = _look with { Color = idx }; Changed(); };
             colors.AddChild(b);
         }
-        box.AddChild(Cycler("Hat", Look.HatNames, () => _look.Hat, v => _look = _look with { Hat = v }));
-        box.AddChild(Cycler("Outfit", Look.OutfitNames, () => _look.Outfit, v => _look = _look with { Outfit = v }));
+        box.AddChild(Cycler(L.T("Menu_Hat"), Look.HatNames, () => _look.Hat, v => _look = _look with { Hat = v }));
+        box.AddChild(Cycler(L.T("Menu_Outfit"), Look.OutfitNames, () => _look.Outfit, v => _look = _look with { Outfit = v }));
         var outfitColors = new HBoxContainer();
         outfitColors.AddThemeConstantOverride("separation", 4);
         box.AddChild(outfitColors);
@@ -70,9 +70,9 @@ public partial class Menu : Control
             b.Pressed += () => { _look = _look with { OutfitColor = idx }; Changed(); };
             outfitColors.AddChild(b);
         }
-        box.AddChild(Cycler("Pet", Pet.Names, () => _look.Pet, v => _look = _look with { Pet = v }));
+        box.AddChild(Cycler(L.T("Menu_Pet"), Pet.Names, () => _look.Pet, v => _look = _look with { Pet = v }));
         var classNames = Array.ConvertAll(ClassDef.All, c => c.Name);
-        box.AddChild(Cycler("Class", classNames, () => _look.Class, v => _look = _look with { Class = v }));
+        box.AddChild(Cycler(L.T("Menu_Class"), classNames, () => _look.Class, v => _look = _look with { Class = v }));
         // class blurb sits under the preview so the left column fits in 270px
         _classDesc = new Label { Position = new Vector2(250, 230), Size = new Vector2(220, 34), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         _classDesc.AddThemeColorOverride("font_color", Toon.Ink);
@@ -81,13 +81,13 @@ public partial class Menu : Control
 
         var row = new HBoxContainer();
         box.AddChild(row);
-        row.AddChild(Btn("Solo", () => Go("solo")));
-        row.AddChild(Btn("Host", () => Go("host")));
+        row.AddChild(Btn(L.T("Menu_Solo"), () => Go("solo")));
+        row.AddChild(Btn(L.T("Menu_Host"), () => Go("host")));
         var join = new HBoxContainer();
         box.AddChild(join);
         _ip = new LineEdit { Text = "127.0.0.1", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         join.AddChild(_ip);
-        join.AddChild(Btn("Join", () => Go("join")));
+        join.AddChild(Btn(L.T("Menu_Join"), () => Go("join")));
         Changed();
     }
 
@@ -136,7 +136,7 @@ public partial class Menu : Control
     void Changed()
     {
         Refresh?.Invoke();
-        _classDesc.Text = $"{_look.ClassDef.Desc} ({_look.ClassDef.MaxHp} HP)";
+        _classDesc.Text = L.T("Menu_ClassDesc", _look.ClassDef.Desc, _look.ClassDef.MaxHp);
         Swatches(_swatches, _look.Color, c => c);
         Swatches(_outfitSwatches, _look.OutfitColor, c => c.Darkened(0.15f));
         _outfitSwatches[0].GetParent<Control>().Visible = _look.Outfit != 0 || _look.Hat == 5;

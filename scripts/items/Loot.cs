@@ -141,7 +141,7 @@ public partial class Loot : Node3D
     {
         Buffs[id] = (dmg, speed, Now + secs);
         if (id == Multiplayer.GetUniqueId()) Audio.Play("eat");
-        if (id == Multiplayer.GetUniqueId()) G.Chat.Add($"Yum! {(dmg > 0 ? $"+{dmg:P0} damage " : "")}{(speed > 0 ? $"+{speed:P0} speed " : "")}for {secs}s", Toon.Peach);
+        if (id == Multiplayer.GetUniqueId()) G.Chat.Add(L.T("Loot_Yum", (dmg > 0 ? L.T("Loot_Dmg", dmg) : "") + (speed > 0 ? L.T("Loot_Speed", speed) : ""), secs), Toon.Peach);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -195,16 +195,16 @@ public partial class Loot : Node3D
         else if (item == "coin") return;
         else if (Crop.FromSeeds(item) != null && G.Farm.PlantFromBag(id, item)) return;
         else if (G.Villagers.TryGift(id, item)) return; // next to a villager: any item from the bag is a gift
-        else if (Crop.FromSeeds(item) != null) { RpcId(id, nameof(Hint), "Stand on a farm plot to plant seeds (the farm is south of town)."); return; }
+        else if (Crop.FromSeeds(item) != null) { RpcId(id, nameof(Hint), L.Msg("Loot_SeedsHint")); return; }
         else if (def.Slot is "wallpaper" or "floor")
         {
-            RpcId(id, nameof(Hint), "Use it in decorating mode (B) inside your house.");
+            RpcId(id, nameof(Hint), L.Msg("Loot_DecorHint"));
             return;
         }
         else if (def.Slot == "furniture")
         {
             if (G.Home.Place(id, item)) AddItem(id, item, -1);
-            else RpcId(id, nameof(Hint), "Stand inside Our Home (east of the plaza) to place furniture.");
+            else RpcId(id, nameof(Hint), L.Msg("Loot_FurnitureHint"));
             return;
         }
         else if (def.Slot != "")

@@ -1,0 +1,1468 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!-- German. Same keys as Strings.resx, plus Item_<id> for item names and Story_/Daily_/Ending_/Tracker_
+       keys for the story text in data/story/slice.json. -->
+  <data name="Ui_Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Ui_Done" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="Coins_N" xml:space="preserve">
+    <value>{0} Münzen</value>
+  </data>
+  <data name="Season_Spring" xml:space="preserve">
+    <value>Frühling</value>
+  </data>
+  <data name="Season_Summer" xml:space="preserve">
+    <value>Sommer</value>
+  </data>
+  <data name="Season_Autumn" xml:space="preserve">
+    <value>Herbst</value>
+  </data>
+  <data name="Season_Winter" xml:space="preserve">
+    <value>Winter</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>{1}. {0}, Jahr {2}</value>
+  </data>
+  <data name="Clock" xml:space="preserve">
+    <value>{0}:{1:00} Uhr</value>
+  </data>
+  <data name="Weather_Names" xml:space="preserve">
+    <value>Klar|Regen|Blütenwind|Fallendes Laub|Schnee</value>
+  </data>
+  <data name="Weather_Sunny" xml:space="preserve">
+    <value>Sonnig</value>
+  </data>
+  <data name="Weather_ClearNight" xml:space="preserve">
+    <value>Klare Nacht</value>
+  </data>
+  <data name="Sky_WentToBed" xml:space="preserve">
+    <value>{0} ist ins Bett gegangen ({1}/{2} schlafen)</value>
+  </data>
+  <data name="Sky_GotUp" xml:space="preserve">
+    <value>{0} ist aufgestanden</value>
+  </data>
+  <data name="Place_PuffwellTown" xml:space="preserve">
+    <value>Puffwell</value>
+  </data>
+  <data name="Place_Town" xml:space="preserve">
+    <value>Stadt</value>
+  </data>
+  <data name="Place_BlossomMeadow" xml:space="preserve">
+    <value>Blütenwiese</value>
+  </data>
+  <data name="Place_Meadow" xml:space="preserve">
+    <value>Wiese</value>
+  </data>
+  <data name="Place_WhisperForest" xml:space="preserve">
+    <value>Flüsterwald</value>
+  </data>
+  <data name="Place_Forest" xml:space="preserve">
+    <value>Wald</value>
+  </data>
+  <data name="Place_CrystalCave" xml:space="preserve">
+    <value>Kristallhöhle</value>
+  </data>
+  <data name="Place_Cave" xml:space="preserve">
+    <value>Höhle</value>
+  </data>
+  <data name="Place_CozyLane" xml:space="preserve">
+    <value>Gemütliche Gasse</value>
+  </data>
+  <data name="Place_SnowballField" xml:space="preserve">
+    <value>Schneeballfeld</value>
+  </data>
+  <data name="Place_SunnyFarm" xml:space="preserve">
+    <value>Sonnenhof</value>
+  </data>
+  <data name="Place_Portal" xml:space="preserve">
+    <value>Portal</value>
+  </data>
+  <data name="Sign_Shop" xml:space="preserve">
+    <value>Laden</value>
+  </data>
+  <data name="Sign_SellCrate" xml:space="preserve">
+    <value>Verkaufskiste</value>
+  </data>
+  <data name="Sign_OurHome" xml:space="preserve">
+    <value>Unser Zuhause</value>
+  </data>
+  <data name="Sign_Arena" xml:space="preserve">
+    <value>Schneeball-
+schlacht!</value>
+  </data>
+  <data name="Title_Tagline" xml:space="preserve">
+    <value>ein gemütliches Koop-Abenteuer</value>
+  </data>
+  <data name="Title_Play" xml:space="preserve">
+    <value>Spielen</value>
+  </data>
+  <data name="Title_Endings" xml:space="preserve">
+    <value>Enden</value>
+  </data>
+  <data name="Title_Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Title_Quit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Title_Footer" xml:space="preserve">
+    <value>Spiel allein oder mit bis zu 8 Freunden</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Settings_Fullscreen" xml:space="preserve">
+    <value>Vollbild</value>
+  </data>
+  <data name="Settings_VSync" xml:space="preserve">
+    <value>VSync</value>
+  </data>
+  <data name="Settings_Shadows" xml:space="preserve">
+    <value>Schatten</value>
+  </data>
+  <data name="Settings_RenderScale" xml:space="preserve">
+    <value>Auflösung</value>
+  </data>
+  <data name="Settings_CameraSpeed" xml:space="preserve">
+    <value>Kameratempo</value>
+  </data>
+  <data name="Settings_InvertCamera" xml:space="preserve">
+    <value>Kamera umkehren</value>
+  </data>
+  <data name="Settings_ShowFps" xml:space="preserve">
+    <value>FPS anzeigen</value>
+  </data>
+  <data name="Settings_Music" xml:space="preserve">
+    <value>Musik</value>
+  </data>
+  <data name="Settings_Sounds" xml:space="preserve">
+    <value>Geräusche</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Settings_LanguageSystem" xml:space="preserve">
+    <value>System ({0})</value>
+  </data>
+  <data name="Settings_LanguageInGame" xml:space="preserve">
+    <value>Manche Menüs wechseln die Sprache erst beim nächsten Beitreten.</value>
+  </data>
+  <data name="Settings_ResetWorld" xml:space="preserve">
+    <value>Welt zurücksetzen</value>
+  </data>
+  <data name="Settings_ReallyReset" xml:space="preserve">
+    <value>Wirklich?</value>
+  </data>
+  <data name="Settings_WorldReset" xml:space="preserve">
+    <value>Zurückgesetzt</value>
+  </data>
+  <data name="Settings_LeaveGame" xml:space="preserve">
+    <value>Spiel verlassen</value>
+  </data>
+  <data name="Menu_Title" xml:space="preserve">
+    <value>Deine Figur</value>
+  </data>
+  <data name="Menu_NamePlaceholder" xml:space="preserve">
+    <value>Dein Name</value>
+  </data>
+  <data name="Menu_Look" xml:space="preserve">
+    <value>Tier</value>
+  </data>
+  <data name="Menu_Hat" xml:space="preserve">
+    <value>Hut</value>
+  </data>
+  <data name="Menu_Outfit" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
+  <data name="Menu_Pet" xml:space="preserve">
+    <value>Haustier</value>
+  </data>
+  <data name="Menu_Class" xml:space="preserve">
+    <value>Klasse</value>
+  </data>
+  <data name="Menu_Solo" xml:space="preserve">
+    <value>Solo</value>
+  </data>
+  <data name="Menu_Host" xml:space="preserve">
+    <value>Hosten</value>
+  </data>
+  <data name="Menu_Join" xml:space="preserve">
+    <value>Beitreten</value>
+  </data>
+  <data name="Menu_ClassDesc" xml:space="preserve">
+    <value>{0} ({1} LP)</value>
+  </data>
+  <data name="Look_Species" xml:space="preserve">
+    <value>Bär|Häschen|Katze|Hündchen</value>
+  </data>
+  <data name="Look_Hats" xml:space="preserve">
+    <value>Keiner|Schleife|Blume|Krone|Sprössling|Mütze|Hexenhut</value>
+  </data>
+  <data name="Look_Outfits" xml:space="preserve">
+    <value>Keins|Schal|Latzhose|Umhang|Kleid</value>
+  </data>
+  <data name="Look_Pets" xml:space="preserve">
+    <value>Keins|Küken|Mini-Schleim|Puschel</value>
+  </data>
+  <data name="Class_Guardian" xml:space="preserve">
+    <value>Wächter</value>
+  </data>
+  <data name="Class_Guardian_Desc" xml:space="preserve">
+    <value>Robuster Schwertkämpfer. Trifft rundherum.</value>
+  </data>
+  <data name="Class_Mage" xml:space="preserve">
+    <value>Magier</value>
+  </data>
+  <data name="Class_Mage_Desc" xml:space="preserve">
+    <value>Funkelnde Blitze, die spritzen.</value>
+  </data>
+  <data name="Class_Ranger" xml:space="preserve">
+    <value>Waldläufer</value>
+  </data>
+  <data name="Class_Ranger_Desc" xml:space="preserve">
+    <value>Flink auf den Beinen, schießt weit.</value>
+  </data>
+  <data name="Class_Healer" xml:space="preserve">
+    <value>Heiler</value>
+  </data>
+  <data name="Class_Healer_Desc" xml:space="preserve">
+    <value>Jeder Zauber heilt Freunde in der Nähe.</value>
+  </data>
+  <data name="Game_CantHost" xml:space="preserve">
+    <value>Hosten auf Port {0} nicht möglich ({1})</value>
+  </data>
+  <data name="Game_CantJoin" xml:space="preserve">
+    <value>Beitreten bei {0} nicht möglich ({1})</value>
+  </data>
+  <data name="Game_ConnectFailed" xml:space="preserve">
+    <value>Keine Verbindung zum Host</value>
+  </data>
+  <data name="Game_HostLeft" xml:space="preserve">
+    <value>Der Host hat das Spiel verlassen</value>
+  </data>
+  <data name="Game_Down" xml:space="preserve">
+    <value>{0} ist k.o.! Stell dich daneben und drück F</value>
+  </data>
+  <data name="Game_LevelUp" xml:space="preserve">
+    <value>Level-Up!</value>
+  </data>
+  <data name="Game_ReachedLevel" xml:space="preserve">
+    <value>{0} hat Level {1} erreicht!</value>
+  </data>
+  <data name="Game_Left" xml:space="preserve">
+    <value>{0} ist gegangen</value>
+  </data>
+  <data name="Game_Joined" xml:space="preserve">
+    <value>{0} ist dabei!</value>
+  </data>
+  <data name="Game_KingDefeated" xml:space="preserve">
+    <value>Der Schleimkönig ist besiegt!</value>
+  </data>
+  <data name="Prompt_Reel" xml:space="preserve">
+    <value>!!! [F] Einholen !!!</value>
+  </data>
+  <data name="Prompt_WaitBite" xml:space="preserve">
+    <value>Warte auf einen Biss...</value>
+  </data>
+  <data name="Prompt_Down" xml:space="preserve">
+    <value>Du bist k.o. ... warte auf Hilfe</value>
+  </data>
+  <data name="Prompt_Revive" xml:space="preserve">
+    <value>[F] {0} wiederbeleben</value>
+  </data>
+  <data name="Prompt_Talk" xml:space="preserve">
+    <value>[F] Mit {0} reden</value>
+  </data>
+  <data name="Prompt_ArenaBusy" xml:space="preserve">
+    <value>Schneeballschlacht läuft!</value>
+  </data>
+  <data name="Prompt_ArenaStart" xml:space="preserve">
+    <value>[F] Schneeballschlacht starten</value>
+  </data>
+  <data name="Prompt_Outside" xml:space="preserve">
+    <value>[F] Nach draußen</value>
+  </data>
+  <data name="Prompt_Upstairs" xml:space="preserve">
+    <value>[F] Nach oben</value>
+  </data>
+  <data name="Prompt_Downstairs" xml:space="preserve">
+    <value>[F] Nach unten</value>
+  </data>
+  <data name="Prompt_EnterHouse" xml:space="preserve">
+    <value>[F] {0}s Haus betreten</value>
+  </data>
+  <data name="Prompt_Sleep" xml:space="preserve">
+    <value>[F] Bis zum Morgen schlafen</value>
+  </data>
+  <data name="Prompt_PickUp" xml:space="preserve">
+    <value>[F] {0} aufheben</value>
+  </data>
+  <data name="Prompt_Shop" xml:space="preserve">
+    <value>[F] Einkaufen</value>
+  </data>
+  <data name="Prompt_SellCrate" xml:space="preserve">
+    <value>[F] Verkaufskiste öffnen</value>
+  </data>
+  <data name="Prompt_Collection" xml:space="preserve">
+    <value>[F] Sammlung ansehen</value>
+  </data>
+  <data name="Prompt_Use" xml:space="preserve">
+    <value>[F] {0} benutzen</value>
+  </data>
+  <data name="Prompt_Fish" xml:space="preserve">
+    <value>[F] Angeln</value>
+  </data>
+  <data name="Prompt_Gather" xml:space="preserve">
+    <value>[F] {0}</value>
+  </data>
+  <data name="Gather_Tree" xml:space="preserve">
+    <value>Baum schütteln</value>
+  </data>
+  <data name="Gather_Rock" xml:space="preserve">
+    <value>Stein abklopfen</value>
+  </data>
+  <data name="Gather_Crystal" xml:space="preserve">
+    <value>Kristall abschlagen</value>
+  </data>
+  <data name="Gather_Flowers" xml:space="preserve">
+    <value>Blumen pflücken</value>
+  </data>
+  <data name="Station_Pot" xml:space="preserve">
+    <value>Kochtopf</value>
+  </data>
+  <data name="Station_Bench" xml:space="preserve">
+    <value>Werkbank</value>
+  </data>
+  <data name="Fish_GotAway" xml:space="preserve">
+    <value>Er ist entwischt...</value>
+  </data>
+  <data name="Fish_Caught" xml:space="preserve">
+    <value>Gefangen: {0}!</value>
+  </data>
+  <data name="Farm_Plant" xml:space="preserve">
+    <value>[F] {0} pflanzen</value>
+  </data>
+  <data name="Farm_WrongSeason" xml:space="preserve">
+    <value>Diese Samen wachsen in dieser Jahreszeit nicht</value>
+  </data>
+  <data name="Farm_BuySeeds" xml:space="preserve">
+    <value>Kauf Samen im Laden, um hier zu pflanzen</value>
+  </data>
+  <data name="Farm_Harvest" xml:space="preserve">
+    <value>[F] {0} ernten</value>
+  </data>
+  <data name="Farm_Growing" xml:space="preserve">
+    <value>{0}: Tag {1} von {2}, gegossen</value>
+  </data>
+  <data name="Farm_Water" xml:space="preserve">
+    <value>[F] {0} gießen</value>
+  </data>
+  <data name="Farm_OnlyIn" xml:space="preserve">
+    <value>{0} wächst nur im {1}.</value>
+  </data>
+  <data name="Farm_Withered1" xml:space="preserve">
+    <value>1 Pflanze ist mit dem Jahreszeitenwechsel verwelkt.</value>
+  </data>
+  <data name="Farm_WitheredN" xml:space="preserve">
+    <value>{0} Pflanzen sind mit dem Jahreszeitenwechsel verwelkt.</value>
+  </data>
+  <data name="Shop_NotEnough" xml:space="preserve">
+    <value>Dafür reichen deine Münzen nicht.</value>
+  </data>
+  <data name="Shop_Bought" xml:space="preserve">
+    <value>{0} für {1} Münzen gekauft. Danke schön~</value>
+  </data>
+  <data name="Shop_IntoCrate" xml:space="preserve">
+    <value>In die Kiste: {0} x{1} (+{2}). Morgen früh ausgezahlt: {3} Münzen.</value>
+  </data>
+  <data name="Shop_Paid" xml:space="preserve">
+    <value>Deine Verkaufskiste hat über Nacht {0} Münzen eingebracht!</value>
+  </data>
+  <data name="Store_ShopTab" xml:space="preserve">
+    <value>Laden – {1}. {0}</value>
+  </data>
+  <data name="Store_YouHave" xml:space="preserve">
+    <value>Du hast {0} Münzen. Das Angebot wechselt täglich. F schließt.</value>
+  </data>
+  <data name="Store_SeedInfo" xml:space="preserve">
+    <value>  ({0} Tage{1})</value>
+  </data>
+  <data name="Store_Regrows" xml:space="preserve">
+    <value>, wächst alle {0} nach</value>
+  </data>
+  <data name="Store_InCrate" xml:space="preserve">
+    <value>In der Kiste: {0} Münzen, morgen früh ausgezahlt.</value>
+  </data>
+  <data name="Store_PutIn" xml:space="preserve">
+    <value>Leg Sachen hinein: Sie werden morgen früh ausgezahlt. F schließt.</value>
+  </data>
+  <data name="Store_NothingToSell" xml:space="preserve">
+    <value>(nichts zu verkaufen)</value>
+  </data>
+  <data name="Store_SellAll" xml:space="preserve">
+    <value>Alle +{0}</value>
+  </data>
+  <data name="Museum_Title" xml:space="preserve">
+    <value>Sammlung</value>
+  </data>
+  <data name="Museum_Progress" xml:space="preserve">
+    <value>{0} von {1} gespendet. +{2} Münzen pro Stück. F schließt.</value>
+  </data>
+  <data name="Museum_Donate" xml:space="preserve">
+    <value>{0} spenden</value>
+  </data>
+  <data name="Museum_Complete" xml:space="preserve">
+    <value>Die Sammlung ist vollständig! Ganz Puffwell ist stolz auf euch.</value>
+  </data>
+  <data name="Museum_Donated" xml:space="preserve">
+    <value>{0} hat der Sammlung etwas gespendet: {1}! ({2}/{3}, +{4} Münzen)</value>
+  </data>
+  <data name="Gift_Love" xml:space="preserve">
+    <value>Das liebe ich! Vielen, vielen Dank!</value>
+  </data>
+  <data name="Gift_Like" xml:space="preserve">
+    <value>Oh, wie nett. Danke!</value>
+  </data>
+  <data name="Gift_Dislike" xml:space="preserve">
+    <value>Ähm... danke, schätze ich?</value>
+  </data>
+  <data name="Gift_Neutral" xml:space="preserve">
+    <value>Danke, das ist lieb von dir.</value>
+  </data>
+  <data name="Gift_Birthday" xml:space="preserve">
+    <value>Du hast an meinen Geburtstag gedacht! </value>
+  </data>
+  <data name="Gift_Chat" xml:space="preserve">
+    <value>{0} schenkt {1}: {2}. {1}: „{3}“ ({4}/{5} Herzen)</value>
+  </data>
+  <data name="Gift_BestFriend" xml:space="preserve">
+    <value>{0} und du seid jetzt beste Freunde! Als Dank bekommst du: {1}!</value>
+  </data>
+  <data name="Gift_Already" xml:space="preserve">
+    <value>{0} hat heute schon ein Geschenk von dir bekommen.</value>
+  </data>
+  <data name="Villager_Morning" xml:space="preserve">
+    <value>Guten Morgen! {0}. Heute: {1}.</value>
+  </data>
+  <data name="Villager_NewSeason" xml:space="preserve">
+    <value>Der {0} ist da! Neue Samen im Laden.</value>
+  </data>
+  <data name="Villager_Birthday" xml:space="preserve">
+    <value>Heute hat {0} Geburtstag! Ein Geschenk würde den Tag versüßen.</value>
+  </data>
+  <data name="Villager_MyBirthday" xml:space="preserve">
+    <value>Heute ist mein Geburtstag! Hihi~</value>
+  </data>
+  <data name="Bag_Title" xml:space="preserve">
+    <value>Tasche</value>
+  </data>
+  <data name="Bag_GiftHint" xml:space="preserve">
+    <value>Neben {0}: Klick einen Gegenstand an, um ihn zu verschenken</value>
+  </data>
+  <data name="Bag_NothingEquipped" xml:space="preserve">
+    <value>nichts angelegt</value>
+  </data>
+  <data name="Bag_Hearts" xml:space="preserve">
+    <value>Herzen: {0}</value>
+  </data>
+  <data name="Bag_Empty" xml:space="preserve">
+    <value>(leer, lass ein paar Schleime platzen!)</value>
+  </data>
+  <data name="Slot_weapon" xml:space="preserve">
+    <value>Waffe</value>
+  </data>
+  <data name="Slot_charm" xml:space="preserve">
+    <value>Talisman</value>
+  </data>
+  <data name="Hint_Bouquet" xml:space="preserve">
+    <value>  (jemandem neben dir schenken)</value>
+  </data>
+  <data name="Hint_Pendant" xml:space="preserve">
+    <value>  (für Paare: Heiratsantrag)</value>
+  </data>
+  <data name="Hint_Furniture" xml:space="preserve">
+    <value>  (zu Hause aufstellen)</value>
+  </data>
+  <data name="Hint_Seeds" xml:space="preserve">
+    <value>  ({0}, auf dem Hof pflanzen)</value>
+  </data>
+  <data name="Hint_Decor" xml:space="preserve">
+    <value>  (beim Einrichten benutzen)</value>
+  </data>
+  <data name="Hint_Eat" xml:space="preserve">
+    <value>  (essen: +{0} LP)</value>
+  </data>
+  <data name="Hint_Dmg" xml:space="preserve">
+    <value>  (+{0:P0} Schaden)</value>
+  </data>
+  <data name="Hint_Hp" xml:space="preserve">
+    <value>  (+{0} LP)</value>
+  </data>
+  <data name="Hint_Speed" xml:space="preserve">
+    <value>  (+{0:P0} Tempo)</value>
+  </data>
+  <data name="Loot_Yum" xml:space="preserve">
+    <value>Lecker! {0}für {1} s</value>
+  </data>
+  <data name="Loot_Dmg" xml:space="preserve">
+    <value>+{0:P0} Schaden </value>
+  </data>
+  <data name="Loot_Speed" xml:space="preserve">
+    <value>+{0:P0} Tempo </value>
+  </data>
+  <data name="Loot_SeedsHint" xml:space="preserve">
+    <value>Stell dich auf ein Beet, um Samen zu pflanzen (der Hof liegt südlich der Stadt).</value>
+  </data>
+  <data name="Loot_DecorHint" xml:space="preserve">
+    <value>Benutze es im Einrichtungsmodus (B) in deinem Haus.</value>
+  </data>
+  <data name="Loot_FurnitureHint" xml:space="preserve">
+    <value>Stell dich in „Unser Zuhause“ (östlich vom Platz), um Möbel aufzustellen.</value>
+  </data>
+  <data name="Craft_Pick" xml:space="preserve">
+    <value>Wähl etwas aus. F schließt.</value>
+  </data>
+  <data name="Trade_Title" xml:space="preserve">
+    <value>Tauschen</value>
+  </data>
+  <data name="Trade_NoFriend" xml:space="preserve">
+    <value>Stell dich neben jemanden, um zu tauschen (T).</value>
+  </data>
+  <data name="Trade_Wants" xml:space="preserve">
+    <value>{0} möchte tauschen: Stell dich daneben und drück T</value>
+  </data>
+  <data name="Trade_Asked" xml:space="preserve">
+    <value>{0} wurde gefragt...</value>
+  </data>
+  <data name="Trade_Failed" xml:space="preserve">
+    <value>Tausch fehlgeschlagen: Die Gegenstände haben sich geändert</value>
+  </data>
+  <data name="Trade_Complete" xml:space="preserve">
+    <value>Tausch abgeschlossen!</value>
+  </data>
+  <data name="Trade_Cancelled" xml:space="preserve">
+    <value>Tausch abgebrochen</value>
+  </data>
+  <data name="Trade_TooFar" xml:space="preserve">
+    <value>Tausch abgebrochen: zu weit voneinander entfernt</value>
+  </data>
+  <data name="Trade_With" xml:space="preserve">
+    <value>Tauschen mit {0}</value>
+  </data>
+  <data name="Trade_Nothing" xml:space="preserve">
+    <value>nichts</value>
+  </data>
+  <data name="Trade_YouGive" xml:space="preserve">
+    <value>Du gibst: {0}</value>
+  </data>
+  <data name="Trade_YouGet" xml:space="preserve">
+    <value>Du bekommst: {0}</value>
+  </data>
+  <data name="Trade_Coins" xml:space="preserve">
+    <value>+{0} Münzen ({1})</value>
+  </data>
+  <data name="Trade_Confirm" xml:space="preserve">
+    <value>Bestätigen</value>
+  </data>
+  <data name="Trade_Waiting" xml:space="preserve">
+    <value>Warten...</value>
+  </data>
+  <data name="Trade_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Duel_NoFriend" xml:space="preserve">
+    <value>Stell dich neben jemanden, um zum Duell herauszufordern (G).</value>
+  </data>
+  <data name="Duel_Challenge" xml:space="preserve">
+    <value>{0} fordert {1} zum Duell heraus! (G zum Annehmen)</value>
+  </data>
+  <data name="Duel_Start" xml:space="preserve">
+    <value>Duell: {0} gegen {1}! Los~</value>
+  </data>
+  <data name="Duel_Draw" xml:space="preserve">
+    <value>Das Duell endet unentschieden.</value>
+  </data>
+  <data name="Duel_Wins" xml:space="preserve">
+    <value>{0} gewinnt das Duell! Gut gespielt~</value>
+  </data>
+  <data name="Team_Pink" xml:space="preserve">
+    <value>Rosa</value>
+  </data>
+  <data name="Team_Blue" xml:space="preserve">
+    <value>Blau</value>
+  </data>
+  <data name="Arena_NeedTwo" xml:space="preserve">
+    <value>Eine Schneeballschlacht braucht mindestens 2 Spieler.</value>
+  </data>
+  <data name="Arena_Start" xml:space="preserve">
+    <value>Schneeballschlacht! Du bist in Team {0}. Wirf mit der Angriffstaste!</value>
+  </data>
+  <data name="Arena_Score" xml:space="preserve">
+    <value>Rosa {0}  :  {1} Blau    {2}:{3:00}</value>
+  </data>
+  <data name="Arena_Draw" xml:space="preserve">
+    <value>Unentschieden, {0} : {1}! Alle bekommen eine Beere.</value>
+  </data>
+  <data name="Arena_Win" xml:space="preserve">
+    <value>Team {0} gewinnt {1} : {2}! Die Gewinner bekommen Beeren und Glibber.</value>
+  </data>
+  <data name="House_Claim" xml:space="preserve">
+    <value>[F] Grundstück beanspruchen</value>
+  </data>
+  <data name="House_Free" xml:space="preserve">
+    <value>Dieses Grundstück ist frei</value>
+  </data>
+  <data name="House_Yours" xml:space="preserve">
+    <value>[F] Dein Haus</value>
+  </data>
+  <data name="House_Of" xml:space="preserve">
+    <value>{0}s Haus</value>
+  </data>
+  <data name="House_Upstairs" xml:space="preserve">
+    <value>{0}s Haus, oben</value>
+  </data>
+  <data name="House_MovedIn" xml:space="preserve">
+    <value>{0} ist in die Gemütliche Gasse gezogen!</value>
+  </data>
+  <data name="House_Bigger" xml:space="preserve">
+    <value>{0}s Haus ist größer geworden!</value>
+  </data>
+  <data name="House_ExpandRoom" xml:space="preserve">
+    <value>Zimmer vergrößern</value>
+  </data>
+  <data name="House_ExpandFloor" xml:space="preserve">
+    <value>Obergeschoss bauen</value>
+  </data>
+  <data name="House_Paint" xml:space="preserve">
+    <value>Haus anmalen</value>
+  </data>
+  <data name="House_Walls" xml:space="preserve">
+    <value>Wände</value>
+  </data>
+  <data name="House_Roof" xml:space="preserve">
+    <value>Dach</value>
+  </data>
+  <data name="House_Door" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="House_WindowsRound" xml:space="preserve">
+    <value>Fenster: rund</value>
+  </data>
+  <data name="House_WindowsSquare" xml:space="preserve">
+    <value>Fenster: eckig</value>
+  </data>
+  <data name="House_FullyExpanded" xml:space="preserve">
+    <value>Dein Haus ist voll ausgebaut.</value>
+  </data>
+  <data name="House_Separate" xml:space="preserve">
+    <value>Von {0} trennen</value>
+  </data>
+  <data name="House_ReallySeparate" xml:space="preserve">
+    <value>Wirklich trennen?</value>
+  </data>
+  <data name="Deco_Title" xml:space="preserve">
+    <value>Einrichten</value>
+  </data>
+  <data name="Deco_Hint" xml:space="preserve">
+    <value>Klicken zum Platzieren · R zum Drehen · Rechtsklick zum Aufheben · B, wenn du fertig bist</value>
+  </data>
+  <data name="Deco_OwnHouse" xml:space="preserve">
+    <value>Du kannst in deinem eigenen Haus einrichten (B).</value>
+  </data>
+  <data name="Deco_Nothing" xml:space="preserve">
+    <value>Nichts zum Einrichten da. Bastle Möbel, Tapeten und Böden an der Werkbank in der Stadt!</value>
+  </data>
+  <data name="Marry_NotNow" xml:space="preserve">
+    <value>Jetzt nicht</value>
+  </data>
+  <data name="Marry_AlreadyMarried" xml:space="preserve">
+    <value>Du bist schon verheiratet.</value>
+  </data>
+  <data name="Marry_StandNext" xml:space="preserve">
+    <value>Stell dich neben jemanden, um es zu überreichen.</value>
+  </data>
+  <data name="Marry_TargetMarried" xml:space="preserve">
+    <value>{0} ist schon verheiratet.</value>
+  </data>
+  <data name="Marry_AlreadySweethearts" xml:space="preserve">
+    <value>Ihr seid schon ein Paar!</value>
+  </data>
+  <data name="Marry_AlreadySweetheartsWith" xml:space="preserve">
+    <value>Du bist schon mit {0} zusammen.</value>
+  </data>
+  <data name="Marry_TargetHasSweetheart" xml:space="preserve">
+    <value>{0} ist schon vergeben.</value>
+  </data>
+  <data name="Marry_BouquetFirst" xml:space="preserve">
+    <value>Schenk {0} zuerst einen Blumenstrauß: Nur Paare können sich verloben.</value>
+  </data>
+  <data name="Marry_GaveBouquet" xml:space="preserve">
+    <value>Du hast {0} einen Blumenstrauß geschenkt...</value>
+  </data>
+  <data name="Marry_OfferedPendant" xml:space="preserve">
+    <value>Du hast {0} deinen Versprechensanhänger angeboten...</value>
+  </data>
+  <data name="Marry_BouquetTab" xml:space="preserve">
+    <value>Ein Blumenstrauß!</value>
+  </data>
+  <data name="Marry_ProposalTab" xml:space="preserve">
+    <value>Ein Antrag</value>
+  </data>
+  <data name="Marry_BouquetAsk" xml:space="preserve">
+    <value>{0} schenkt dir einen Blumenstrauß. Wollt ihr ein Paar sein?</value>
+  </data>
+  <data name="Marry_PendantAsk" xml:space="preserve">
+    <value>{0} bietet dir einen Versprechensanhänger an. Willst du {0} heiraten und ein Zuhause teilen?</value>
+  </data>
+  <data name="Marry_Yes" xml:space="preserve">
+    <value>Ja!</value>
+  </data>
+  <data name="Marry_SayYes" xml:space="preserve">
+    <value>Ja sagen!</value>
+  </data>
+  <data name="Marry_SaidNotNow" xml:space="preserve">
+    <value>{0} hat „jetzt nicht“ gesagt.</value>
+  </data>
+  <data name="Marry_Sweethearts" xml:space="preserve">
+    <value>{0} und {1} sind jetzt ein Paar~</value>
+  </data>
+  <data name="Marry_Married" xml:space="preserve">
+    <value>{0} und {1} haben geheiratet! Herzlichen Glückwunsch~</value>
+  </data>
+  <data name="Marry_Separated" xml:space="preserve">
+    <value>{0} und {1} gehen getrennte Wege.</value>
+  </data>
+  <data name="Story_Bye" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_EndingN" xml:space="preserve">
+    <value>Ende {0} von {1}</value>
+  </data>
+  <data name="Dialog_Continue" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Dialog_Choosing" xml:space="preserve">
+    <value>{0} wählt...</value>
+  </data>
+  <data name="Endings_Title" xml:space="preserve">
+    <value>Enden  {0} / {1}</value>
+  </data>
+  <data name="Endings_AllFound" xml:space="preserve">
+    <value>Du hast alle Enden gefunden!</value>
+  </data>
+  <data name="Endings_Hint" xml:space="preserve">
+    <value>Deine Entscheidungen bei Puffwells Bewohnern bestimmen, welches Ende du erreichst.</value>
+  </data>
+  <data name="Chat_Placeholder" xml:space="preserve">
+    <value>Sag etwas...</value>
+  </data>
+  <!-- items -->
+  <data name="Item_goo" xml:space="preserve">
+    <value>Schleimglibber</value>
+  </data>
+  <data name="Item_berry" xml:space="preserve">
+    <value>Beere</value>
+  </data>
+  <data name="Item_fish" xml:space="preserve">
+    <value>Fisch</value>
+  </data>
+  <data name="Item_golden_fish" xml:space="preserve">
+    <value>Goldfisch</value>
+  </data>
+  <data name="Item_boot" xml:space="preserve">
+    <value>Alter Stiefel</value>
+  </data>
+  <data name="Item_stew" xml:space="preserve">
+    <value>Fischeintopf</value>
+  </data>
+  <data name="Item_jelly" xml:space="preserve">
+    <value>Glibbergelee</value>
+  </data>
+  <data name="Item_sushi" xml:space="preserve">
+    <value>Goldenes Sushi</value>
+  </data>
+  <data name="Item_lamp" xml:space="preserve">
+    <value>Sternenlampe</value>
+  </data>
+  <data name="Item_bed_pink" xml:space="preserve">
+    <value>Rosa Bett</value>
+  </data>
+  <data name="Item_bed_sky" xml:space="preserve">
+    <value>Himmelblaues Bett</value>
+  </data>
+  <data name="Item_bed_mint" xml:space="preserve">
+    <value>Mintgrünes Bett</value>
+  </data>
+  <data name="Item_chair_pink" xml:space="preserve">
+    <value>Rosa Stuhl</value>
+  </data>
+  <data name="Item_chair_sky" xml:space="preserve">
+    <value>Himmelblauer Stuhl</value>
+  </data>
+  <data name="Item_chair_mint" xml:space="preserve">
+    <value>Mintgrüner Stuhl</value>
+  </data>
+  <data name="Item_cushion_pink" xml:space="preserve">
+    <value>Rosa Kissen</value>
+  </data>
+  <data name="Item_cushion_sky" xml:space="preserve">
+    <value>Himmelblaues Kissen</value>
+  </data>
+  <data name="Item_cushion_mint" xml:space="preserve">
+    <value>Mintgrünes Kissen</value>
+  </data>
+  <data name="Item_shelf" xml:space="preserve">
+    <value>Holzregal</value>
+  </data>
+  <data name="Item_stool" xml:space="preserve">
+    <value>Kleiner Hocker</value>
+  </data>
+  <data name="Item_crystal_lamp" xml:space="preserve">
+    <value>Kristalllampe</value>
+  </data>
+  <data name="Item_fruit_basket" xml:space="preserve">
+    <value>Obstkorb</value>
+  </data>
+  <data name="Item_flower_pot" xml:space="preserve">
+    <value>Blumentopf</value>
+  </data>
+  <data name="Item_picture" xml:space="preserve">
+    <value>Bilderrahmen</value>
+  </data>
+  <data name="Item_wallpaper_berry" xml:space="preserve">
+    <value>Beerentapete</value>
+  </data>
+  <data name="Item_wallpaper_sky" xml:space="preserve">
+    <value>Himmeltapete</value>
+  </data>
+  <data name="Item_wallpaper_mint" xml:space="preserve">
+    <value>Minztapete</value>
+  </data>
+  <data name="Item_wallpaper_cream" xml:space="preserve">
+    <value>Cremetapete</value>
+  </data>
+  <data name="Item_floor_wood" xml:space="preserve">
+    <value>Holzboden</value>
+  </data>
+  <data name="Item_floor_stone" xml:space="preserve">
+    <value>Steinboden</value>
+  </data>
+  <data name="Item_floor_crystal" xml:space="preserve">
+    <value>Kristallboden</value>
+  </data>
+  <data name="Item_floor_pink" xml:space="preserve">
+    <value>Rosa Fliesen</value>
+  </data>
+  <data name="Item_rug" xml:space="preserve">
+    <value>Flauschteppich</value>
+  </data>
+  <data name="Item_planter" xml:space="preserve">
+    <value>Stiefel-Blumenkübel</value>
+  </data>
+  <data name="Item_table" xml:space="preserve">
+    <value>Gemütlicher Tisch</value>
+  </data>
+  <data name="Item_wood" xml:space="preserve">
+    <value>Holz</value>
+  </data>
+  <data name="Item_stone" xml:space="preserve">
+    <value>Stein</value>
+  </data>
+  <data name="Item_crystal" xml:space="preserve">
+    <value>Kristallsplitter</value>
+  </data>
+  <data name="Item_apple" xml:space="preserve">
+    <value>Apfel</value>
+  </data>
+  <data name="Item_flower" xml:space="preserve">
+    <value>Blume</value>
+  </data>
+  <data name="Item_bouquet" xml:space="preserve">
+    <value>Blumenstrauß</value>
+  </data>
+  <data name="Item_pendant" xml:space="preserve">
+    <value>Versprechensanhänger</value>
+  </data>
+  <data name="Item_stick" xml:space="preserve">
+    <value>Funkelstab</value>
+  </data>
+  <data name="Item_blade" xml:space="preserve">
+    <value>Sternenklinge</value>
+  </data>
+  <data name="Item_clover" xml:space="preserve">
+    <value>Kleeblatt-Talisman</value>
+  </data>
+  <data name="Item_feather" xml:space="preserve">
+    <value>Feder-Talisman</value>
+  </data>
+  <data name="Item_heart" xml:space="preserve">
+    <value>Herz-Talisman</value>
+  </data>
+  <data name="Item_coin" xml:space="preserve">
+    <value>Münzen</value>
+  </data>
+  <data name="Item_carp" xml:space="preserve">
+    <value>Teichkarpfen</value>
+  </data>
+  <data name="Item_koi" xml:space="preserve">
+    <value>Blütenkoi</value>
+  </data>
+  <data name="Item_sunfish" xml:space="preserve">
+    <value>Sonnenbarsch</value>
+  </data>
+  <data name="Item_catfish" xml:space="preserve">
+    <value>Mondwels</value>
+  </data>
+  <data name="Item_salmon" xml:space="preserve">
+    <value>Ahornlachs</value>
+  </data>
+  <data name="Item_trout" xml:space="preserve">
+    <value>Nebelforelle</value>
+  </data>
+  <data name="Item_icefish" xml:space="preserve">
+    <value>Frostfisch</value>
+  </data>
+  <data name="Item_jam" xml:space="preserve">
+    <value>Erdbeermarmelade</value>
+  </data>
+  <data name="Item_salad" xml:space="preserve">
+    <value>Gartensalat</value>
+  </data>
+  <data name="Item_pie" xml:space="preserve">
+    <value>Kürbiskuchen</value>
+  </data>
+  <data name="Item_soup" xml:space="preserve">
+    <value>Gemütliche Suppe</value>
+  </data>
+  <data name="Item_turnip" xml:space="preserve">
+    <value>Rübe</value>
+  </data>
+  <data name="Item_strawberry" xml:space="preserve">
+    <value>Erdbeere</value>
+  </data>
+  <data name="Item_tomato" xml:space="preserve">
+    <value>Tomate</value>
+  </data>
+  <data name="Item_melon" xml:space="preserve">
+    <value>Melone</value>
+  </data>
+  <data name="Item_carrot" xml:space="preserve">
+    <value>Karotte</value>
+  </data>
+  <data name="Item_pumpkin" xml:space="preserve">
+    <value>Kürbis</value>
+  </data>
+  <data name="Item_snow_radish" xml:space="preserve">
+    <value>Schneeradieschen</value>
+  </data>
+  <data name="Item_turnip_seeds" xml:space="preserve">
+    <value>Rübensamen</value>
+  </data>
+  <data name="Item_strawberry_seeds" xml:space="preserve">
+    <value>Erdbeersamen</value>
+  </data>
+  <data name="Item_tomato_seeds" xml:space="preserve">
+    <value>Tomatensamen</value>
+  </data>
+  <data name="Item_melon_seeds" xml:space="preserve">
+    <value>Melonensamen</value>
+  </data>
+  <data name="Item_carrot_seeds" xml:space="preserve">
+    <value>Karottensamen</value>
+  </data>
+  <data name="Item_pumpkin_seeds" xml:space="preserve">
+    <value>Kürbissamen</value>
+  </data>
+  <data name="Item_snow_radish_seeds" xml:space="preserve">
+    <value>Schneeradieschensamen</value>
+  </data>
+  <!-- story (data/story/slice.json) -->
+  <data name="Ending_slime_friends_Title" xml:space="preserve">
+    <value>Schleimfreunde</value>
+  </data>
+  <data name="Ending_slime_friends_Text" xml:space="preserve">
+    <value>Miras Freundschaftstee füllt den Brunnen. In dieser Nacht hüpfen die Schleime zwischen den Festlaternen umher, und niemand lässt je wieder jemanden zerplatzen. Sogar Barnaby trägt einen Schleimhut. (Er streitet es ab.)</value>
+  </data>
+  <data name="Ending_safe_walls_Title" xml:space="preserve">
+    <value>Sichere Mauern</value>
+  </data>
+  <data name="Ending_safe_walls_Text" xml:space="preserve">
+    <value>Barnabys Glibbermauer wabbelt rund um Puffwell in die Höhe. Die Rüben sind sicher, die Schleime prallen harmlos daran ab, und Mira winkt ihnen jeden Morgen durch die Lücken zu.</value>
+  </data>
+  <data name="Ending_runaway_Title" xml:space="preserve">
+    <value>Gemeinsam fort</value>
+  </data>
+  <data name="Ending_runaway_Text" xml:space="preserve">
+    <value>Du und Pip fliegt mit der Morgenbrise zu den Wolkeninseln. Jede Insel hat ihren eigenen Sonnenuntergang, und ihr seht sie alle. Puffwell bekommt jede Woche eine Postkarte.</value>
+  </data>
+  <data name="Ending_crystal_crown_Title" xml:space="preserve">
+    <value>Die Kristallkrone</value>
+  </data>
+  <data name="Ending_crystal_crown_Text" xml:space="preserve">
+    <value>Willow setzt die Krone zurück auf den wabbeligen Kopf des Schleimkönigs. Der Fluch verblasst, die Schleime beruhigen sich, und einmal im Jahr ziehen sie in einer sehr hüpfigen Parade durch Puffwell.</value>
+  </data>
+  <data name="Ending_grand_festival_Title" xml:space="preserve">
+    <value>Das große Fest</value>
+  </data>
+  <data name="Ending_grand_festival_Text" xml:space="preserve">
+    <value>Mira braut den Tee, Barnaby baut eine Bühne, Willow zündet die Laternen an und Pip spielt Flöte. Schleime, Chibis und ein sehr stolzer König tanzen bis zum Sonnenaufgang. Alle sind Freunde. Wirklich alle.</value>
+  </data>
+  <data name="Tracker_0" xml:space="preserve">
+    <value>Schleimglibber: {goo}/5</value>
+  </data>
+  <data name="Tracker_1" xml:space="preserve">
+    <value>Bring den Glibber zu Mira oder Barnaby</value>
+  </data>
+  <data name="Tracker_2" xml:space="preserve">
+    <value>Besiege den Schleimkönig in der Kristallhöhle</value>
+  </data>
+  <data name="Daily_mira_0" xml:space="preserve">
+    <value>Die Blumen sind heute extra hüpfig. Oder sind das die Schleime?</value>
+  </data>
+  <data name="Daily_mira_1" xml:space="preserve">
+    <value>Hast du schon Erdbeeren probiert? Pflanz sie im Frühling, sie wachsen immer wieder nach!</value>
+  </data>
+  <data name="Daily_mira_2" xml:space="preserve">
+    <value>Ich braue einen neuen Tee. Etwas mit Blüten... und vielleicht einer Rübe.</value>
+  </data>
+  <data name="Daily_mira_3" xml:space="preserve">
+    <value>Hast du deine Pflanzen gegossen? Wenn es regnet, macht das der Regen für dich~</value>
+  </data>
+  <data name="Daily_mira_4" xml:space="preserve">
+    <value>Ein Geschenk am Tag hält die Laune wach! Das hat Oma immer gesagt.</value>
+  </data>
+  <data name="Daily_mira_5" xml:space="preserve">
+    <value>Im Laden gibt es jeden Morgen etwas Neues. Ich kann einfach nicht widerstehen...</value>
+  </data>
+  <data name="Story_mira_start" xml:space="preserve">
+    <value>Oh! Ein neues Gesicht in Puffwell~ Ich bin Mira. Ich kümmere mich um die Blumen... und neuerdings um die Schleime.</value>
+  </data>
+  <data name="Story_mira_start_0" xml:space="preserve">
+    <value>Die Schleime? Sind die nicht gefährlich?</value>
+  </data>
+  <data name="Story_mira_start_1" xml:space="preserve">
+    <value>Schleime sind total süß!</value>
+  </data>
+  <data name="Story_mira_start_2" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_mira_slimes" xml:space="preserve">
+    <value>Eines Morgens sind sie aus dem alten Brunnen gewabbelt. Barnaby will sie loswerden, aber ich glaube, sie haben sich nur verirrt.</value>
+  </data>
+  <data name="Story_mira_slimes_0" xml:space="preserve">
+    <value>Wie kann ich helfen?</value>
+  </data>
+  <data name="Story_mira_slimes_1" xml:space="preserve">
+    <value>Barnaby hat recht. Plage ist Plage.</value>
+  </data>
+  <data name="Story_mira_ask" xml:space="preserve">
+    <value>Wenn Schleime zerplatzen, hinterlassen sie ein Glibberwölkchen, und später wabbeln sie wieder zusammen! Bring mir 5 Glibber, dann braue ich einen Freundschaftstee.</value>
+  </data>
+  <data name="Story_mira_ask_0" xml:space="preserve">
+    <value>Überlass das mir!</value>
+  </data>
+  <data name="Story_mira_ask_1" xml:space="preserve">
+    <value>Vielleicht später.</value>
+  </data>
+  <data name="Story_mira_sad" xml:space="preserve">
+    <value>Oh... verstehe. Na ja, die Blumen mögen dich trotzdem.</value>
+  </data>
+  <data name="Story_mira_sad_0" xml:space="preserve">
+    <value>Tschüss.</value>
+  </data>
+  <data name="Story_mira_waiting" xml:space="preserve">
+    <value>Wie läuft die Glibberjagd? Du hast {goo} von 5.</value>
+  </data>
+  <data name="Story_mira_waiting_0" xml:space="preserve">
+    <value>Ich habe dir Blumen gepflückt!</value>
+  </data>
+  <data name="Story_mira_waiting_1" xml:space="preserve">
+    <value>Bin dran!</value>
+  </data>
+  <data name="Story_mira_flowers" xml:space="preserve">
+    <value>Für mich?! Die sind perfekt. Du bist echt süß, weißt du das?</value>
+  </data>
+  <data name="Story_mira_flowers_0" xml:space="preserve">
+    <value>Hehe.</value>
+  </data>
+  <data name="Story_mira_goo_done" xml:space="preserve">
+    <value>Fünf Glibberwölkchen! Mit diesem Tee könnten die Schleime bei uns leben... aber Barnaby will den Glibber für seine Schleimmauer.</value>
+  </data>
+  <data name="Story_mira_goo_done_0" xml:space="preserve">
+    <value>Lass uns ein Fest für alle feiern!</value>
+  </data>
+  <data name="Story_mira_goo_done_1" xml:space="preserve">
+    <value>Brau den Tee. Schleime gehören auch zu Puffwell.</value>
+  </data>
+  <data name="Story_mira_goo_done_2" xml:space="preserve">
+    <value>Brau den Tee!</value>
+  </data>
+  <data name="Story_mira_goo_done_3" xml:space="preserve">
+    <value>Ich rede erst mit Barnaby.</value>
+  </data>
+  <data name="Story_mira_unsure" xml:space="preserve">
+    <value>Hmm... ich bin nicht sicher, ob du schon wirklich an sie glaubst. Verbringst du noch ein bisschen Zeit mit mir?</value>
+  </data>
+  <data name="Story_mira_unsure_0" xml:space="preserve">
+    <value>Okay.</value>
+  </data>
+  <data name="Story_mira_after_friends" xml:space="preserve">
+    <value>Schau, wie sie mit den Kindern hüpfen! Danke, wirklich~</value>
+  </data>
+  <data name="Story_mira_after_friends_0" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_mira_after_walls" xml:space="preserve">
+    <value>Die Mauer ist... stabil. Ich winke ihnen trotzdem jeden Morgen.</value>
+  </data>
+  <data name="Story_mira_after_walls_0" xml:space="preserve">
+    <value>Tschüss.</value>
+  </data>
+  <data name="Daily_barnaby_0" xml:space="preserve">
+    <value>Streifenbericht: null Schleime auf dem Platz. Eine verdächtige Rübe.</value>
+  </data>
+  <data name="Daily_barnaby_1" xml:space="preserve">
+    <value>Eine Wache braucht ein kräftiges Frühstück. Eintopf. Immer Eintopf.</value>
+  </data>
+  <data name="Daily_barnaby_2" xml:space="preserve">
+    <value>Staple dein Holz ordentlich, Bürger. Ordnung beginnt zu Hause.</value>
+  </data>
+  <data name="Daily_barnaby_3" xml:space="preserve">
+    <value>Man hat mir gesagt, ich soll mich „entspannen“. Ich entspanne mich. Sehr angestrengt.</value>
+  </data>
+  <data name="Daily_barnaby_4" xml:space="preserve">
+    <value>Die Verkaufskiste ist absolut sicher. Ich prüfe sie zweimal pro Nacht.</value>
+  </data>
+  <data name="Daily_barnaby_5" xml:space="preserve">
+    <value>Der Winter naht... die Fische werden kälter. Gut zum Angeln, sagt man.</value>
+  </data>
+  <data name="Story_barnaby_start" xml:space="preserve">
+    <value>Halt! Äh... hallo. Hauptmann Barnaby, Wache von Puffwell. Achte auf die Schleime, Bürger.</value>
+  </data>
+  <data name="Story_barnaby_start_0" xml:space="preserve">
+    <value>Was ist mit den Schleimen los?</value>
+  </data>
+  <data name="Story_barnaby_start_1" xml:space="preserve">
+    <value>Jawohl, Hauptmann!</value>
+  </data>
+  <data name="Story_barnaby_salute" xml:space="preserve">
+    <value>Ha! Endlich jemand mit Manieren.</value>
+  </data>
+  <data name="Story_barnaby_salute_0" xml:space="preserve">
+    <value>Was ist mit den Schleimen los?</value>
+  </data>
+  <data name="Story_barnaby_salute_1" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_barnaby_deal" xml:space="preserve">
+    <value>Sie hüpfen in die Gärten und knabbern Miras Rüben an! Mit genug Glibber könnte ich eine schleimsichere Mauer um die Stadt bauen.</value>
+  </data>
+  <data name="Story_barnaby_deal_0" xml:space="preserve">
+    <value>Ich sammle Glibber für dich!</value>
+  </data>
+  <data name="Story_barnaby_deal_1" xml:space="preserve">
+    <value>Mira glaubt, sie haben sich nur verirrt.</value>
+  </data>
+  <data name="Story_barnaby_thanks" xml:space="preserve">
+    <value>Großartig! Fünf Glibber sollten reichen. Lass sie platzen, die wabbeln eh wieder zusammen.</value>
+  </data>
+  <data name="Story_barnaby_thanks_0" xml:space="preserve">
+    <value>Wird erledigt!</value>
+  </data>
+  <data name="Story_barnaby_grump" xml:space="preserve">
+    <value>Mira glaubt, alles hat sich nur verirrt. Inklusive meiner Geduld.</value>
+  </data>
+  <data name="Story_barnaby_grump_0" xml:space="preserve">
+    <value>...Okay.</value>
+  </data>
+  <data name="Story_barnaby_waiting" xml:space="preserve">
+    <value>Glibberstand: {goo} von 5. Weiter so!</value>
+  </data>
+  <data name="Story_barnaby_waiting_0" xml:space="preserve">
+    <value>Brauchst du Hilfe bei der Streife, Hauptmann?</value>
+  </data>
+  <data name="Story_barnaby_waiting_1" xml:space="preserve">
+    <value>Bin dran!</value>
+  </data>
+  <data name="Story_barnaby_patrol" xml:space="preserve">
+    <value>Du bist den ganzen Zaun abgelaufen? Gute Arbeit, Bürger!</value>
+  </data>
+  <data name="Story_barnaby_patrol_0" xml:space="preserve">
+    <value>Jederzeit.</value>
+  </data>
+  <data name="Story_barnaby_goo_done" xml:space="preserve">
+    <value>Fünf Glibber! Bis Sonnenuntergang steht die Mauer. Soll ich anfangen zu bauen?</value>
+  </data>
+  <data name="Story_barnaby_goo_done_0" xml:space="preserve">
+    <value>Bau die Mauer. Puffwell bleibt sicher.</value>
+  </data>
+  <data name="Story_barnaby_goo_done_1" xml:space="preserve">
+    <value>Bau sie!</value>
+  </data>
+  <data name="Story_barnaby_goo_done_2" xml:space="preserve">
+    <value>Warte, ich rede erst mit Mira.</value>
+  </data>
+  <data name="Story_barnaby_distrust" xml:space="preserve">
+    <value>Hmpf. Ich kenne dich kaum. Hilf erst noch ein bisschen in der Stadt.</value>
+  </data>
+  <data name="Story_barnaby_distrust_0" xml:space="preserve">
+    <value>Na gut.</value>
+  </data>
+  <data name="Story_barnaby_after_friends" xml:space="preserve">
+    <value>Diese Schleime... sind akzeptabel. Erzähl niemandem von dem Hut.</value>
+  </data>
+  <data name="Story_barnaby_after_friends_0" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_barnaby_after_walls" xml:space="preserve">
+    <value>Seit die Mauer steht, ist keine einzige Rübe verloren gegangen. Gute Arbeit, Bürger.</value>
+  </data>
+  <data name="Story_barnaby_after_walls_0" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Daily_pip_0" xml:space="preserve">
+    <value>Die Brise riecht heute nach Sommer. Oder nach Melonen!</value>
+  </data>
+  <data name="Daily_pip_1" xml:space="preserve">
+    <value>Ich habe mal einen Sonnenbarsch gefangen. Er hat mir zugezwinkert. Ich habe ihn freigelassen.</value>
+  </data>
+  <data name="Daily_pip_2" xml:space="preserve">
+    <value>Hast du die Nachtfische gesehen? Mondwelse kommen nur im Dunkeln heraus.</value>
+  </data>
+  <data name="Daily_pip_3" xml:space="preserve">
+    <value>Ich schreibe ein Lied über die Ladenbesitzerin. Es ist sehr kurz.</value>
+  </data>
+  <data name="Daily_pip_4" xml:space="preserve">
+    <value>Lass uns mal angeln gehen! Andere Jahreszeit, andere Fische~</value>
+  </data>
+  <data name="Daily_pip_5" xml:space="preserve">
+    <value>Liegst du auch manchmal einfach auf der Wiese und zählst Wolken? Ich bin bei 412.</value>
+  </data>
+  <data name="Story_pip_start" xml:space="preserve">
+    <value>Oh, hey! Hätte nicht gedacht, dass hier draußen jemand ist. Ich bin Pip. Ich gehe, wohin der Wind mich trägt.</value>
+  </data>
+  <data name="Story_pip_start_0" xml:space="preserve">
+    <value>Das klingt toll!</value>
+  </data>
+  <data name="Story_pip_start_1" xml:space="preserve">
+    <value>Ist das nicht einsam?</value>
+  </data>
+  <data name="Story_pip_start_2" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_pip_dream" xml:space="preserve">
+    <value>Eines Tages sehe ich die Wolkeninseln. Aber in der Kristallhöhle sitzt ein Schleimkönig, und an dem kommt keiner vorbei.</value>
+  </data>
+  <data name="Story_pip_dream_0" xml:space="preserve">
+    <value>Ich kümmere mich darum.</value>
+  </data>
+  <data name="Story_pip_dream_1" xml:space="preserve">
+    <value>Klingt gruselig.</value>
+  </data>
+  <data name="Story_pip_lonely" xml:space="preserve">
+    <value>Ein bisschen. Vielleicht wäre es mit jemandem zusammen weniger einsam?</value>
+  </data>
+  <data name="Story_pip_lonely_0" xml:space="preserve">
+    <value>Vielleicht komme ich mal mit.</value>
+  </data>
+  <data name="Story_pip_lonely_1" xml:space="preserve">
+    <value>Tschüss.</value>
+  </data>
+  <data name="Story_pip_again" xml:space="preserve">
+    <value>Schon wieder da? Die Höhle wartet immer noch, Held.</value>
+  </data>
+  <data name="Story_pip_again_0" xml:space="preserve">
+    <value>Erzähl mir von den Wolkeninseln.</value>
+  </data>
+  <data name="Story_pip_again_1" xml:space="preserve">
+    <value>Bis dann!</value>
+  </data>
+  <data name="Story_pip_islands" xml:space="preserve">
+    <value>Sie schweben über dem Meer, und jede Insel hat ihren eigenen Sonnenuntergang. Ich würde sie so gern jemandem zeigen.</value>
+  </data>
+  <data name="Story_pip_islands_0" xml:space="preserve">
+    <value>Hehe.</value>
+  </data>
+  <data name="Story_pip_brave" xml:space="preserve">
+    <value>Du hast den Schleimkönig besiegt?! ...Hey. Willst du mit mir die Wolkeninseln sehen? Diesmal wirklich.</value>
+  </data>
+  <data name="Story_pip_brave_0" xml:space="preserve">
+    <value>Los geht's. Sofort.</value>
+  </data>
+  <data name="Story_pip_brave_1" xml:space="preserve">
+    <value>Los geht's!</value>
+  </data>
+  <data name="Story_pip_brave_2" xml:space="preserve">
+    <value>Puffwell braucht mich.</value>
+  </data>
+  <data name="Story_pip_unsure" xml:space="preserve">
+    <value>Hmm, lern mich vielleicht erst ein bisschen besser kennen~</value>
+  </data>
+  <data name="Story_pip_unsure_0" xml:space="preserve">
+    <value>Okay.</value>
+  </data>
+  <data name="Story_pip_stay" xml:space="preserve">
+    <value>Ha, ich wusste, dass du das sagst. Das Angebot steht!</value>
+  </data>
+  <data name="Story_pip_stay_0" xml:space="preserve">
+    <value>Danke, Pip.</value>
+  </data>
+  <data name="Story_pip_after_run" xml:space="preserve">
+    <value>Schau dir diesen Sonnenuntergang an! Insel Nummer zweiundvierzig!</value>
+  </data>
+  <data name="Story_pip_after_run_0" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_pip_after_other" xml:space="preserve">
+    <value>Puffwell sieht glücklich aus. Vielleicht bleibe ich eine Weile.</value>
+  </data>
+  <data name="Story_pip_after_other_0" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Daily_willow_0" xml:space="preserve">
+    <value>Die Bäume flüstern, dass sich die Jahreszeit wendet.</value>
+  </data>
+  <data name="Daily_willow_1" xml:space="preserve">
+    <value>Kristalle wachsen langsamer als Rüben. Aber sie erinnern sich an mehr.</value>
+  </data>
+  <data name="Daily_willow_2" xml:space="preserve">
+    <value>Frostfische schwimmen nur, wenn die Teiche kalt sind. Geduld.</value>
+  </data>
+  <data name="Daily_willow_3" xml:space="preserve">
+    <value>In der Höhle regt sich etwas. Etwas... Verschlafenes.</value>
+  </data>
+  <data name="Daily_willow_4" xml:space="preserve">
+    <value>Ich habe deine Spende an die Sammeltafel in meinem Kopf gehängt.</value>
+  </data>
+  <data name="Daily_willow_5" xml:space="preserve">
+    <value>Suppe ist nur Tee, der sich sehr anstrengt. Das respektiere ich.</value>
+  </data>
+  <data name="Story_willow_start" xml:space="preserve">
+    <value>Pst... die Bäume hören zu. Ich bin Willow. Du riechst nach Glibber, Kleines.</value>
+  </data>
+  <data name="Story_willow_start_0" xml:space="preserve">
+    <value>Die Schleime sind überall!</value>
+  </data>
+  <data name="Story_willow_start_1" xml:space="preserve">
+    <value>Dein Hut ist so cool.</value>
+  </data>
+  <data name="Story_willow_hat" xml:space="preserve">
+    <value>Hehe. Er gehörte meiner Großmutter. Sie hat auch mit Schleimen gesprochen.</value>
+  </data>
+  <data name="Story_willow_hat_0" xml:space="preserve">
+    <value>Erzähl mir von den Schleimen.</value>
+  </data>
+  <data name="Story_willow_why" xml:space="preserve">
+    <value>Sie haben sich verirrt. Ihr König schläft in der Kristallhöhle, verflucht und grantig. Brich den Fluch, und sie kommen zur Ruhe.</value>
+  </data>
+  <data name="Story_willow_why_0" xml:space="preserve">
+    <value>Wie breche ich ihn?</value>
+  </data>
+  <data name="Story_willow_why_1" xml:space="preserve">
+    <value>Tschüss.</value>
+  </data>
+  <data name="Story_willow_how" xml:space="preserve">
+    <value>Lass den König platzen, sanft. Wenn er wieder zusammenwabbelt, ist seine Krone frei. Bring sie mir.</value>
+  </data>
+  <data name="Story_willow_how_0" xml:space="preserve">
+    <value>Mach ich!</value>
+  </data>
+  <data name="Story_willow_how_1" xml:space="preserve">
+    <value>Sanft?</value>
+  </data>
+  <data name="Story_willow_gently" xml:space="preserve">
+    <value>Sanft. Wie bei einer Kissenschlacht.</value>
+  </data>
+  <data name="Story_willow_gently_0" xml:space="preserve">
+    <value>Verstanden.</value>
+  </data>
+  <data name="Story_willow_again" xml:space="preserve">
+    <value>Der Wald erinnert sich an dich.</value>
+  </data>
+  <data name="Story_willow_again_0" xml:space="preserve">
+    <value>Kann ich bei irgendwas helfen?</value>
+  </data>
+  <data name="Story_willow_again_1" xml:space="preserve">
+    <value>Tschüss.</value>
+  </data>
+  <data name="Story_willow_herbs" xml:space="preserve">
+    <value>Ich habe alles, was ich brauche. Aber du hast gefragt, und das zählt.</value>
+  </data>
+  <data name="Story_willow_herbs_0" xml:space="preserve">
+    <value>Jederzeit.</value>
+  </data>
+  <data name="Story_willow_crown" xml:space="preserve">
+    <value>Die Krone des Königs! Der Fluch ist gebrochen. Gib sie den Schleimen zurück, dann haben sie endlich ihren König wieder.</value>
+  </data>
+  <data name="Story_willow_crown_0" xml:space="preserve">
+    <value>Gib den Schleimen die Krone zurück.</value>
+  </data>
+  <data name="Story_willow_crown_1" xml:space="preserve">
+    <value>Hier, nimm die Krone.</value>
+  </data>
+  <data name="Story_willow_crown_2" xml:space="preserve">
+    <value>Ich denk noch drüber nach.</value>
+  </data>
+  <data name="Story_willow_wary" xml:space="preserve">
+    <value>Hmm. Die Bäume kennen dich noch nicht gut. Besuch mich noch ein bisschen öfter.</value>
+  </data>
+  <data name="Story_willow_wary_0" xml:space="preserve">
+    <value>Okay.</value>
+  </data>
+  <data name="Story_willow_after_crown" xml:space="preserve">
+    <value>Hörst du das? Hüpfen. Fröhliches Hüpfen.</value>
+  </data>
+  <data name="Story_willow_after_crown_0" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+  <data name="Story_willow_after_other" xml:space="preserve">
+    <value>Der Wald ist ruhig. Das hast du gut gemacht, Kleines.</value>
+  </data>
+  <data name="Story_willow_after_other_0" xml:space="preserve">
+    <value>Tschüss!</value>
+  </data>
+</root>

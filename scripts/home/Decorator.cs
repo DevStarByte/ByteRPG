@@ -23,14 +23,14 @@ public partial class Decorator : CanvasLayer
         _bar = new PanelContainer { Position = new Vector2(150, 30), Size = new Vector2(320, 48), Visible = false, Theme = Ui.Cute(9) };
         _bar.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_bar);
-        StickerTab.For(_bar, "Decorating", Ui.Mint);
+        StickerTab.For(_bar, L.T("Deco_Title"), Ui.Mint);
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 2);
         _bar.AddChild(col);
         _items = new HFlowContainer();
         _items.AddThemeConstantOverride("separation", 3);
         col.AddChild(_items);
-        var hint = new Label { Text = "Click to place · R to rotate · right-click to pick up · B when you're done", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(290, 0) };
+        var hint = new Label { Text = L.T("Deco_Hint"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(290, 0) };
         hint.AddThemeFontSizeOverride("font_size", 8);
         hint.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
         col.AddChild(hint);
@@ -41,7 +41,7 @@ public partial class Decorator : CanvasLayer
 
     public void Toggle()
     {
-        if (!Active && !CanStart) { G.Chat.Add("You can decorate inside your own house (B).", Ui.Ink.Lightened(0.5f)); return; }
+        if (!Active && !CanStart) { G.Chat.Add(L.T("Deco_OwnHouse"), Ui.Ink.Lightened(0.5f)); return; }
         Active = !Active;
         _bar.Visible = Active;
         if (Active) Fill(); else ClearGhost();
@@ -54,7 +54,7 @@ public partial class Decorator : CanvasLayer
             .Where(b => ItemDef.Get(b.Key)?.Slot is "furniture" or "wallpaper" or "floor").OrderBy(b => ItemDef.Get(b.Key)!.Slot != "furniture").ToList();
         if (_item != null && furniture.All(f => f.Key != _item)) { _item = null; ClearGhost(); }
         if (furniture.Count == 0)
-            _items.AddChild(new Label { Text = "Nothing to decorate with. Craft furniture, wallpaper and floors at the workbench in town!",
+            _items.AddChild(new Label { Text = L.T("Deco_Nothing"),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(290, 0) });
         foreach (var (item, n) in furniture)
         {

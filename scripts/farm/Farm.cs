@@ -54,10 +54,10 @@ public partial class Farm : Node
     public string Prompt(string key)
     {
         if (!_here.TryGetValue(key, out var p) || Crop.Get(p.Crop) is not { } c)
-            return SeedToPlant(Me) is { } s ? $"[F] Plant {ItemDef.Get(s)?.Name}" :
-                (G.Loot.Bags.GetValueOrDefault(Me) ?? new()).Keys.Any(k => Crop.FromSeeds(k) != null) ? "Those seeds won't grow this season" : "Buy seeds at the shop to plant here";
-        if (p.Age >= c.Days) return $"[F] Harvest {c.Name}";
-        return p.Watered ? $"{c.Name}: day {p.Age + 1} of {c.Days}, watered" : $"[F] Water the {c.Name}";
+            return SeedToPlant(Me) is { } s ? L.T("Farm_Plant", ItemDef.Get(s)?.Name) :
+                (G.Loot.Bags.GetValueOrDefault(Me) ?? new()).Keys.Any(k => Crop.FromSeeds(k) != null) ? L.T("Farm_WrongSeason") : L.T("Farm_BuySeeds");
+        if (p.Age >= c.Days) return L.T("Farm_Harvest", c.Name);
+        return p.Watered ? L.T("Farm_Growing", c.Name, p.Age + 1, c.Days) : L.T("Farm_Water", c.Name);
     }
 
     // ---------- actions ----------
@@ -80,7 +80,7 @@ public partial class Farm : Node
         {
             seeds = seeds == "" ? SeedToPlant(id) ?? "" : seeds;
             if (Crop.FromSeeds(seeds) is not { } crop || G.Loot.Count(id, seeds) <= 0) return;
-            if (crop.Season != G.Sky.Season) { RpcId(id, nameof(Note), $"{crop.Name} only grows in {Calendar.Seasons[crop.Season]}."); return; }
+            if (crop.Season != G.Sky.Season) { RpcId(id, nameof(Note), L.Msg("Farm_OnlyIn", L.ItemRef(crop.Id), L.Ref("Season_" + Calendar.Seasons[crop.Season]))); return; }
             G.Loot.AddItem(id, seeds, -1);
             _plants[key] = new Plant(crop.Id, 0, G.Sky.Raining);
             Rpc(nameof(Did), key, "plant");
@@ -141,7 +141,7 @@ public partial class Farm : Node
         }
         GD.Print($"farm: {grew} of {_plants.Count} crops grew, {withered} withered");
         if (G.Sky.Raining) WaterAll();
-        if (withered > 0) Rpc(nameof(Note), $"{withered} crop{(withered == 1 ? "" : "s")} withered with the change of season.");
+        if (withered > 0) Rpc(nameof(Note), withered == 1 ? L.Msg("Farm_Withered1") : L.Msg("Farm_WitheredN", withered));
         Push();
     }
 

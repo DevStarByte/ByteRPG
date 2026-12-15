@@ -239,7 +239,7 @@ public partial class Slimes : Node3D
     void BossDown(Vector3 pos)
     {
         for (var i = 0; i < 4; i++) Fx.Stars(this, pos + new Vector3(i - 1.5f, 1, 0), Toon.Butter);
-        G.Chat.Add("The King Slime is defeated!", Toon.Butter);
+        G.Chat.Add(L.T("Game_KingDefeated"), Toon.Butter);
         Audio.Play("fanfare");
         GD.Print("boss defeated");
     }

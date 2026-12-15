@@ -27,7 +27,7 @@ public partial class Trade : CanvasLayer
         _panel = new PanelContainer { Position = new Vector2(90, 24), Size = new Vector2(300, 170), Visible = false, Theme = Ui.Cute(10) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
-        _tab = StickerTab.For(_panel, "Trade", Ui.Mint);
+        _tab = StickerTab.For(_panel, L.T("Trade_Title"), Ui.Mint);
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 0);
         _panel.AddChild(_rows);
@@ -40,7 +40,7 @@ public partial class Trade : CanvasLayer
         var me = G.Players.GetNodeOrNull<Player>(Me.ToString());
         var other = me == null ? null : G.Players.GetChildren().OfType<Player>()
             .Where(p => p != me && p.GlobalPosition.DistanceTo(me.GlobalPosition) < Range).OrderBy(p => p.GlobalPosition.DistanceTo(me.GlobalPosition)).FirstOrDefault();
-        if (other == null) { G.Chat.Add("Stand next to a friend to trade (T).", Toon.Ink.Lightened(0.5f)); return; }
+        if (other == null) { G.Chat.Add(L.T("Trade_NoFriend"), Toon.Ink.Lightened(0.5f)); return; }
         RpcId(1, nameof(Ask), other.PeerId);
         GetViewport().SetInputAsHandled();
     }
@@ -63,8 +63,8 @@ public partial class Trade : CanvasLayer
             return;
         }
         _invites[target] = from;
-        RpcId(target, nameof(Notice), $"{G.Roster[from].Name} wants to trade: stand close and press T");
-        RpcId(from, nameof(Notice), $"Asked {G.Roster[target].Name} to trade...");
+        RpcId(target, nameof(Notice), L.Msg("Trade_Wants", G.Roster[from].Name));
+        RpcId(from, nameof(Notice), L.Msg("Trade_Asked", G.Roster[target].Name));
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -93,26 +93,26 @@ public partial class Trade : CanvasLayer
         if (!(d.OkA && d.OkB)) { Push(); return; }
         // re-check both bags, then swap in one go
         bool Has(long who, Dictionary<string, int> o) => o.All(x => G.Loot.Count(who, x.Key) >= x.Value);
-        if (!Near(d.A, d.B) || !Has(d.A, d.OfferA) || !Has(d.B, d.OfferB)) { End("Trade failed: items changed"); return; }
+        if (!Near(d.A, d.B) || !Has(d.A, d.OfferA) || !Has(d.B, d.OfferB)) { End(L.Msg("Trade_Failed")); return; }
         foreach (var (item, n) in d.OfferA) { G.Loot.AddItem(d.A, item, -n); G.Loot.AddItem(d.B, item, n); }
         foreach (var (item, n) in d.OfferB) { G.Loot.AddItem(d.B, item, -n); G.Loot.AddItem(d.A, item, n); }
         GD.Print($"trade done {d.A} gave [{string.Join(",", d.OfferA.Select(x => $"{x.Key}:{x.Value}"))}] {d.B} gave [{string.Join(",", d.OfferB.Select(x => $"{x.Key}:{x.Value}"))}]");
-        End("Trade complete!");
+        End(L.Msg("Trade_Complete"));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Cancel()
     {
         var id = Sender();
-        if (Multiplayer.IsServer() && _deal is { } d && (id == d.A || id == d.B)) End("Trade cancelled");
+        if (Multiplayer.IsServer() && _deal is { } d && (id == d.A || id == d.B)) End(L.Msg("Trade_Cancelled"));
     }
 
     /// Host: a player left or walked away.
-    public void PeerLeft(long id) { _invites.Remove(id); if (_deal is { } d && (d.A == id || d.B == id)) End("Trade cancelled"); }
+    public void PeerLeft(long id) { _invites.Remove(id); if (_deal is { } d && (d.A == id || d.B == id)) End(L.Msg("Trade_Cancelled")); }
 
     public override void _Process(double delta)
     {
-        if (Multiplayer.IsServer() && _deal is { } d && !Near(d.A, d.B)) End("Trade cancelled: too far apart");
+        if (Multiplayer.IsServer() && _deal is { } d && !Near(d.A, d.B)) End(L.Msg("Trade_TooFar"));
     }
 
     void End(string msg)
@@ -154,11 +154,11 @@ public partial class Trade : CanvasLayer
     void Draw((long Partner, string[] MineK, int[] MineV, string[] TheirK, int[] TheirV, bool OkMe, bool OkThem) s)
     {
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
-        string List(string[] k, int[] v) => k.Length == 0 ? "nothing" : string.Join(", ", k.Zip(v, (a, b) => $"{ItemDef.Get(a)?.Name} x{b}"));
+        string List(string[] k, int[] v) => k.Length == 0 ? L.T("Trade_Nothing") : string.Join(", ", k.Zip(v, (a, b) => $"{ItemDef.Get(a)?.Name} x{b}"));
         var name = G.Roster.TryGetValue(s.Partner, out var r) ? r.Name : "?";
-        _tab.Text = $"Trade with {name}";
-        Line($"You give: {List(s.MineK, s.MineV)}{(s.OkMe ? "  ✓" : "")}", Toon.Ink);
-        Line($"You get: {List(s.TheirK, s.TheirV)}{(s.OkThem ? "  ✓" : "")}", Toon.Ink);
+        _tab.Text = L.T("Trade_With", name);
+        Line(L.T("Trade_YouGive", List(s.MineK, s.MineV)) + (s.OkMe ? "  ✓" : ""), Toon.Ink);
+        Line(L.T("Trade_YouGet", List(s.TheirK, s.TheirV)) + (s.OkThem ? "  ✓" : ""), Toon.Ink);
         var bag = new HFlowContainer();
         _rows.AddChild(bag);
         foreach (var (item, n) in G.Loot.Bags.GetValueOrDefault(Me) ?? new())
@@ -166,13 +166,13 @@ public partial class Trade : CanvasLayer
             var offered = s.MineK.Contains(item);
             var it = item;
             var step = item == "coin" ? 10 : 1; // coins go in tens
-            bag.AddChild(Btn(step > 1 ? $"+{step} Coins ({n})" : $"+{ItemDef.Get(item)?.Name} ({n})", () => Offer(it, step)));
+            bag.AddChild(Btn(step > 1 ? L.T("Trade_Coins", step, n) : $"+{ItemDef.Get(item)?.Name} ({n})", () => Offer(it, step)));
             if (offered) bag.AddChild(Btn("−", () => Offer(it, -step)));
         }
         var row = new HBoxContainer();
         _rows.AddChild(row);
-        row.AddChild(Btn(s.OkMe ? "Waiting..." : "Confirm", () => RpcId(1, nameof(Confirm))));
-        row.AddChild(Btn("Cancel", () => RpcId(1, nameof(Cancel))));
+        row.AddChild(Btn(s.OkMe ? L.T("Trade_Waiting") : L.T("Trade_Confirm"), () => RpcId(1, nameof(Confirm))));
+        row.AddChild(Btn(L.T("Trade_Cancel"), () => RpcId(1, nameof(Cancel))));
         _panel.Visible = true;
         _panel.ResetSize();
     }

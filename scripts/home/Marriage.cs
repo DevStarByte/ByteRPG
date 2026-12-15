@@ -41,7 +41,7 @@ public partial class Marriage : CanvasLayer
         col.AddChild(row);
         _yes = new Button { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _yes.Pressed += () => Answer(true);
-        var no = new Button { Text = "Not now", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var no = new Button { Text = L.T("Marry_NotNow"), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         no.Pressed += () => Answer(false);
         row.AddChild(_yes);
         row.AddChild(no);
@@ -57,33 +57,33 @@ public partial class Marriage : CanvasLayer
         var target = G.Players.GetChildren().OfType<Player>().Where(o => o != p && o.GlobalPosition.DistanceTo(p.GlobalPosition) < Range)
             .OrderBy(o => o.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault();
         var why =
-            SpouseOf(me.Name) != null ? "You're already married." :
-            target == null ? "Stand next to someone to give it to them." :
-            SpouseOf(target.PlayerName) != null ? $"{target.PlayerName} is already married." :
-            item == "bouquet" && SweetheartOf(me.Name) is { } s1 ? (s1 == target.PlayerName ? "You're already sweethearts!" : $"You're already sweethearts with {s1}.") :
-            item == "bouquet" && SweetheartOf(target.PlayerName) != null ? $"{target.PlayerName} already has a sweetheart." :
-            item == "pendant" && SweetheartOf(me.Name) != target.PlayerName ? $"Give {target.PlayerName} a Bouquet first: only sweethearts can propose." :
+            SpouseOf(me.Name) != null ? L.Msg("Marry_AlreadyMarried") :
+            target == null ? L.Msg("Marry_StandNext") :
+            SpouseOf(target.PlayerName) != null ? L.Msg("Marry_TargetMarried", target.PlayerName) :
+            item == "bouquet" && SweetheartOf(me.Name) is { } s1 ? (s1 == target.PlayerName ? L.Msg("Marry_AlreadySweethearts") : L.Msg("Marry_AlreadySweetheartsWith", s1)) :
+            item == "bouquet" && SweetheartOf(target.PlayerName) != null ? L.Msg("Marry_TargetHasSweetheart", target.PlayerName) :
+            item == "pendant" && SweetheartOf(me.Name) != target.PlayerName ? L.Msg("Marry_BouquetFirst", target.PlayerName) :
             null;
         if (why != null) { Tell(from, why); return; }
         _offers[target!.PeerId] = (from, item);
         RpcId(target.PeerId, nameof(Ask), from, me.Name, item);
-        Tell(from, item == "bouquet" ? $"You gave {target.PlayerName} a Bouquet..." : $"You offered {target.PlayerName} your Promise Pendant...");
+        Tell(from, item == "bouquet" ? L.Msg("Marry_GaveBouquet", target.PlayerName) : L.Msg("Marry_OfferedPendant", target.PlayerName));
     }
 
     void Tell(long id, string text) => RpcId(id, nameof(Note), text);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Note(string text) { G.Chat.Add(text, Ui.Bubblegum.Lightened(0.2f)); GD.Print($"note: {text}"); }
+    void Note(string text) { G.Chat.Add(text, Ui.Bubblegum.Lightened(0.2f)); GD.Print($"note: {L.Show(text)}"); }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Ask(long from, string name, string item)
     {
         (_from, _item) = (from, item);
-        _tab.Text = item == "bouquet" ? "A bouquet!" : "A proposal";
+        _tab.Text = item == "bouquet" ? L.T("Marry_BouquetTab") : L.T("Marry_ProposalTab");
         _question.Text = item == "bouquet"
-            ? $"{name} gives you a Bouquet. Do you want to be sweethearts?"
-            : $"{name} offers you a Promise Pendant. Do you want to marry {name} and share a home?";
-        _yes.Text = item == "bouquet" ? "Yes!" : "Say yes!";
+            ? L.T("Marry_BouquetAsk", name)
+            : L.T("Marry_PendantAsk", name);
+        _yes.Text = item == "bouquet" ? L.T("Marry_Yes") : L.T("Marry_SayYes");
         _popup.Visible = true;
         _popup.ResetSize();
     }
@@ -101,20 +101,20 @@ public partial class Marriage : CanvasLayer
         var me = Sender();
         if (!Multiplayer.IsServer() || !_offers.Remove(me, out var offer) || offer.From != from || offer.Item != item) return;
         if (!G.Roster.TryGetValue(from, out var a) || !G.Roster.TryGetValue(me, out var b) || G.Loot.Count(from, item) <= 0) return;
-        if (!yes) { Tell(from, $"{b.Name} said \"not now\"."); return; }
+        if (!yes) { Tell(from, L.Msg("Marry_SaidNotNow", b.Name)); return; }
         G.Loot.AddItem(from, item, -1);
         if (item == "bouquet")
         {
             if (SweetheartOf(a.Name) != null || SweetheartOf(b.Name) != null) return;
             Rpc(nameof(SetPair), "sweet", a.Name, b.Name);
-            Rpc(nameof(Celebrate), from, me, $"{a.Name} and {b.Name} are sweethearts now~", 1);
+            Rpc(nameof(Celebrate), from, me, L.Msg("Marry_Sweethearts", a.Name, b.Name), 1);
             return;
         }
         if (SpouseOf(a.Name) != null || SpouseOf(b.Name) != null || SweetheartOf(a.Name) != b.Name) return;
         G.Houses.MergeForWedding(a.Name, b.Name, me);
         Rpc(nameof(SetPair), "sweet", a.Name, "");
         Rpc(nameof(SetPair), "spouse", a.Name, b.Name);
-        Rpc(nameof(Celebrate), from, me, $"{a.Name} and {b.Name} just got married! Congratulations~", 4);
+        Rpc(nameof(Celebrate), from, me, L.Msg("Marry_Married", a.Name, b.Name), 4);
         GD.Print($"married: {a.Name} + {b.Name}");
     }
 
@@ -136,7 +136,7 @@ public partial class Marriage : CanvasLayer
     {
         G.Chat.Add(text, Ui.Bubblegum);
         Audio.Play(bursts > 1 ? "wedding" : "revive");
-        GD.Print(text);
+        GD.Print(L.Show(text));
         foreach (var p in new[] { P(a), P(b) }.OfType<Player>())
         {
             for (var i = 0; i < bursts; i++)
@@ -157,7 +157,7 @@ public partial class Marriage : CanvasLayer
         if (SpouseOf(r.Name) != null) G.Houses.SplitAfterSeparation(r.Name, partner);
         Rpc(nameof(SetPair), "spouse", r.Name, "");
         Rpc(nameof(SetPair), "sweet", r.Name, "");
-        Rpc(nameof(Note), $"{r.Name} and {partner} went their separate ways.");
+        Rpc(nameof(Note), L.Msg("Marry_Separated", r.Name, partner));
     }
 
     /// Host: send pairs to everyone (joiners, world load).

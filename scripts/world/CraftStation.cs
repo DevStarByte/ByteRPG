@@ -9,7 +9,7 @@ public partial class CraftStation : Prop
     public const float Range = 2.4f;
     [Export(PropertyHint.Enum, "pot,bench")] public string Kind { get => _kind; set { _kind = value; Rebuild(); } }
     string _kind = "pot";
-    public string Title => Kind == "pot" ? "Cooking Pot" : "Workbench";
+    public string Title => L.T(Kind == "pot" ? "Station_Pot" : "Station_Bench");
 
     protected override void Build(Node3D g)
     {

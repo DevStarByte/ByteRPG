@@ -16,7 +16,7 @@ public partial class MuseumUi : CanvasLayer
         _panel = new PanelContainer { Position = new Vector2(70, 22), Size = new Vector2(340, 150), Visible = false, Theme = Ui.Cute(9) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
-        StickerTab.For(_panel, "Collection", Toon.Lilac);
+        StickerTab.For(_panel, L.T("Museum_Title"), Toon.Lilac);
         var col = new VBoxContainer();
         _panel.AddChild(col);
         _progress = new Label { HorizontalAlignment = HorizontalAlignment.Right };
@@ -46,7 +46,7 @@ public partial class MuseumUi : CanvasLayer
         foreach (var c in _grid.GetChildren()) { _grid.RemoveChild(c); c.QueueFree(); }
         var me = Multiplayer.GetUniqueId();
         var museum = G.Villagers.Museum;
-        _progress.Text = $"{museum.Count} of {Villagers.Collectibles.Length} donated. +{Villagers.DonationReward} coins each. F closes.";
+        _progress.Text = L.T("Museum_Progress", museum.Count, Villagers.Collectibles.Length, Villagers.DonationReward);
         foreach (var item in Villagers.Collectibles)
         {
             var def = ItemDef.Get(item)!;
@@ -58,7 +58,7 @@ public partial class MuseumUi : CanvasLayer
             }
             else if (G.Loot.Count(me, item) > 0)
             {
-                var b = new Button { Text = $"Donate {def.Name}", CustomMinimumSize = new Vector2(108, 0), ClipText = true };
+                var b = new Button { Text = L.T("Museum_Donate", def.Name), CustomMinimumSize = new Vector2(108, 0), ClipText = true };
                 var it = item;
                 b.Pressed += () => G.Villagers.RequestDonate(it);
                 _grid.AddChild(b);

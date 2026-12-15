@@ -20,7 +20,7 @@ public partial class MuseumBoard : Prop
         Toon.Add(g, new PrismMesh { Size = new Vector3(2.3f, 0.4f, 0.3f) }, Toon.Lilac, Vector3.Up * 2.15f);
         g.AddChild(new Label3D
         {
-            Text = "Collection", Position = Vector3.Up * 2.75f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 26, OutlineSize = 8,
+            Text = L.T("Museum_Title"), Position = Vector3.Up * 2.75f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 26, OutlineSize = 8,
             PixelSize = 0.01f, Modulate = Toon.Lilac.Lightened(0.3f), OutlineModulate = Toon.Ink,
         });
         Solid(g, new BoxShape3D { Size = new Vector3(2.0f, 2, 0.3f) }, Vector3.Up * 1);

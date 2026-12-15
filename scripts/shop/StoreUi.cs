@@ -33,7 +33,7 @@ public partial class StoreUi : CanvasLayer
     public void Open(string mode)
     {
         Mode = mode;
-        _tab.Text = mode == "shop" ? $"Shop - {Calendar.Seasons[G.Sky.Season]} {Calendar.Day(G.Sky.DayCount)}" : "Sell Crate";
+        _tab.Text = mode == "shop" ? L.T("Store_ShopTab", L.Season(G.Sky.Season), Calendar.Day(G.Sky.DayCount)) : L.T("Sign_SellCrate");
         _panel.Visible = true;
         Refresh();
     }
@@ -47,20 +47,20 @@ public partial class StoreUi : CanvasLayer
         var coins = G.Loot.Count(me, "coin");
         if (Mode == "shop")
         {
-            Line($"You have {coins} coins. Stock changes every day. F closes.");
+            Line(L.T("Store_YouHave", coins));
             foreach (var (item, price) in Shop.Stock(G.Sky.DayCount))
             {
                 var def = ItemDef.Get(item)!;
-                var extra = Crop.FromSeeds(item) is { } c ? $"  ({c.Days} days{(c.Regrow > 0 ? $", regrows every {c.Regrow}" : "")})" : "";
+                var extra = Crop.FromSeeds(item) is { } c ? L.T("Store_SeedInfo", c.Days, c.Regrow > 0 ? L.T("Store_Regrows", c.Regrow) : "") : "";
                 var it = item;
                 Row($"{def.Name}{extra}", $"{price}", coins >= price, () => G.Shop.RequestBuy(it));
             }
         }
         else
         {
-            Line(G.Shop.Pending > 0 ? $"In the crate: {G.Shop.Pending} coins, paid tomorrow morning." : "Put things in: they're paid tomorrow morning. F closes.");
+            Line(G.Shop.Pending > 0 ? L.T("Store_InCrate", G.Shop.Pending) : L.T("Store_PutIn"));
             var bag = (G.Loot.Bags.GetValueOrDefault(me) ?? new()).Where(b => b.Key != "coin" && ItemDef.Get(b.Key)?.Value > 0).OrderBy(b => b.Key).ToList();
-            if (bag.Count == 0) Line("(nothing to sell)");
+            if (bag.Count == 0) Line(L.T("Store_NothingToSell"));
             foreach (var (item, n) in bag)
             {
                 var def = ItemDef.Get(item)!;
@@ -68,7 +68,7 @@ public partial class StoreUi : CanvasLayer
                 var row = Row($"{def.Name} x{n}", $"+{def.Value}", true, () => G.Shop.RequestSell(it, 1));
                 if (n > 1)
                 {
-                    var all = new Button { Text = $"All +{def.Value * n}" };
+                    var all = new Button { Text = L.T("Store_SellAll", def.Value * n) };
                     var count = n;
                     all.Pressed += () => G.Shop.RequestSell(it, count);
                     row.AddChild(all);

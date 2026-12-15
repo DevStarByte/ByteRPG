@@ -6,9 +6,9 @@ namespace ByteRPG;
 public record struct Look(int Species, int Color, int Hat, int Class, int Outfit = 0, int OutfitColor = 4, int Pet = 0)
 {
     public const int Size = 7;
-    public static readonly string[] SpeciesNames = { "Bear", "Bunny", "Cat", "Pup" };
-    public static readonly string[] HatNames = { "None", "Bow", "Flower", "Crown", "Sprout", "Beanie", "Witch hat" };
-    public static readonly string[] OutfitNames = { "None", "Scarf", "Overalls", "Cape", "Dress" };
+    public static string[] SpeciesNames => L.T("Look_Species").Split('|');
+    public static string[] HatNames => L.T("Look_Hats").Split('|');
+    public static string[] OutfitNames => L.T("Look_Outfits").Split('|');
     public Color AccentColor => Toon.PlayerColors[OutfitColor].Darkened(0.15f);
 
     public Color BodyColor => Toon.PlayerColors[Color];
@@ -29,8 +29,11 @@ public record struct Look(int Species, int Color, int Hat, int Class, int Outfit
 }
 
 /// Class stats. Attack behavior per class lives in Slimes.Attack.
-public record ClassDef(string Name, string Desc, int MaxHp, float Speed, float Damage, float Range, float Cooldown)
+public record ClassDef(string En, string EnDesc, int MaxHp, float Speed, float Damage, float Range, float Cooldown)
 {
+    public string Name => L.Or("Class_" + En, En);
+    public string Desc => L.Or("Class_" + En + "_Desc", EnDesc);
+
     public static readonly ClassDef[] All =
     {
         new("Guardian", "Sturdy sword fighter. Hits all around.", 120, 4.6f, 7f, 1.9f, 0.45f),

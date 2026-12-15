@@ -24,7 +24,7 @@ public partial class Duel : Node
         var me = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
         var other = me == null ? null : G.Players.GetChildren().OfType<Player>()
             .Where(p => p != me && p.GlobalPosition.DistanceTo(me.GlobalPosition) < AskRange).OrderBy(p => p.GlobalPosition.DistanceTo(me.GlobalPosition)).FirstOrDefault();
-        if (other == null) { G.Chat.Add("Stand next to a friend to challenge them (G).", Toon.Ink.Lightened(0.5f)); return; }
+        if (other == null) { G.Chat.Add(L.T("Duel_NoFriend"), Toon.Ink.Lightened(0.5f)); return; }
         RequestDuel(other.PeerId);
         GetViewport().SetInputAsHandled();
     }
@@ -46,7 +46,7 @@ public partial class Duel : Node
             return;
         }
         _invites[target] = from;
-        Rpc(nameof(Say), $"{G.Roster[from].Name} challenges {G.Roster[target].Name} to a duel! (G to accept)");
+        Rpc(nameof(Say), L.Msg("Duel_Challenge", G.Roster[from].Name, G.Roster[target].Name));
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -57,7 +57,7 @@ public partial class Duel : Node
     {
         (_a, _b) = (a, b);
         if (a == 0) return;
-        G.Chat.Add($"Duel: {G.Roster.GetValueOrDefault(a).Name} vs {G.Roster.GetValueOrDefault(b).Name}! Fight~", Toon.Peach);
+        G.Chat.Add(L.T("Duel_Start", G.Roster.GetValueOrDefault(a).Name, G.Roster.GetValueOrDefault(b).Name), Toon.Peach);
         Audio.Play("whistle");
         GD.Print("duel start");
     }
@@ -95,7 +95,7 @@ public partial class Duel : Node
         Rpc(nameof(SetDuel), 0L, 0L);
         foreach (var id in new[] { a, b }.Where(G.Hp.ContainsKey)) G.HealPlayer(id, 9999);
         var name = G.Roster.TryGetValue(winner, out var r) ? r.Name : "";
-        Rpc(nameof(Say), winner == 0 ? "The duel ended in a draw." : $"{name} wins the duel! Good game~");
+        Rpc(nameof(Say), winner == 0 ? L.Msg("Duel_Draw") : L.Msg("Duel_Wins", name));
         GD.Print(winner == 0 ? "duel draw" : $"duel won by {name}");
     }
 

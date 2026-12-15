@@ -7,9 +7,12 @@ namespace ByteRPG;
 /// Item table. Slot "" = material or consumable. Bonuses stack across equipped items.
 /// Food can also give a timed buff (BuffDmg / BuffSpeed for BuffSecs). Slot "furniture" items are placed in the home.
 /// Value: coins the sell crate pays for one (0 = can't be sold); the shop charges more (see Shop).
-public record ItemDef(string Id, string Name, string Slot, Color Color, float DmgPct = 0, int Hp = 0, float SpeedPct = 0, int Heal = 0, float DropChance = 0,
+public record ItemDef(string Id, string En, string Slot, Color Color, float DmgPct = 0, int Hp = 0, float SpeedPct = 0, int Heal = 0, float DropChance = 0,
     float BuffDmg = 0, float BuffSpeed = 0, float BuffSecs = 0, int Value = 0)
 {
+    /// Name in the player's language (Item_<id> in Resources/Strings.*.resx); En is the English name and the fallback.
+    public string Name => L.Or("Item_" + Id, En);
+
     public static readonly ItemDef[] All = new ItemDef[]
     {
         new("goo", "Slime Goo", "", Toon.Mint, DropChance: 0.55f, Value: 4),
@@ -62,8 +65,8 @@ public record ItemDef(string Id, string Name, string Slot, Color Color, float Dm
         new("soup", "Cozy Soup", "", Toon.Peach, Heal: 60, BuffDmg: 0.1f, BuffSpeed: 0.1f, BuffSecs: 90, Value: 220),
     }.Concat(Crop.All.SelectMany(c => new ItemDef[]
     {
-        new(c.Id, c.Name, "", c.Color, Heal: c.Heal, Value: c.Value),
-        new(c.Seeds, $"{c.Name} Seeds", "", c.Color.Lerp(new Color("#c9a27e"), 0.6f), Value: c.SeedPrice / 2),
+        new(c.Id, c.En, "", c.Color, Heal: c.Heal, Value: c.Value),
+        new(c.Seeds, $"{c.En} Seeds", "", c.Color.Lerp(new Color("#c9a27e"), 0.6f), Value: c.SeedPrice / 2),
     })).ToArray();
     static readonly Dictionary<string, ItemDef> ById = All.ToDictionary(i => i.Id);
     public static ItemDef? Get(string id) => ById.GetValueOrDefault(id);

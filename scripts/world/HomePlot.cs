@@ -29,6 +29,6 @@ public partial class HomePlot : Prop
         }
         Toon.Add(g, new BoxMesh { Size = new Vector3(1.2f, 0.5f, 0.08f) }, Toon.Pink, new Vector3(-h + 0.9f, 1.3f, h));
         Toon.Add(g, new BoxMesh { Size = new Vector3(0.08f, 1.1f, 0.08f) }, new Color("#c9a27e"), new Vector3(-h + 0.9f, 0.55f, h));
-        g.AddChild(new Label3D { Text = "Our Home", Position = new Vector3(-h + 0.9f, 1.3f, h + 0.05f), FontSize = 24, PixelSize = 0.008f, Modulate = Toon.Ink, OutlineSize = 0 });
+        g.AddChild(new Label3D { Text = L.T("Sign_OurHome"), Position = new Vector3(-h + 0.9f, 1.3f, h + 0.05f), FontSize = 24, PixelSize = 0.008f, Modulate = Toon.Ink, OutlineSize = 0 });
     }
 }

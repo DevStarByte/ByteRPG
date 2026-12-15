@@ -32,7 +32,7 @@ public partial class Portal : Prop
         g.AddChild(disc);
         g.AddChild(new Label3D
         {
-            Text = Label == "" ? "Portal" : $"→ {Label}", Position = Vector3.Up * 2.5f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Text = Label == "" ? L.T("Place_Portal") : $"→ {L.Place(Label)}", Position = Vector3.Up * 2.5f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 32, OutlineSize = 8, PixelSize = 0.01f, Modulate = Toon.Lilac.Lightened(0.4f), OutlineModulate = Toon.Ink,
         });
     }

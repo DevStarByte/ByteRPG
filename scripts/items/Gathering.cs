@@ -9,7 +9,7 @@ namespace ByteRPG;
 public partial class Gathering : Node
 {
     public const float Range = 2.0f, Cooldown = 120;
-    static readonly (string Group, string Verb)[] Kinds = { ("tree", "Shake the tree"), ("rock", "Tap the rock"), ("crystal", "Chip the crystal"), ("flowers", "Pick flowers") };
+    static readonly (string Group, string Verb)[] Kinds = { ("tree", "Gather_Tree"), ("rock", "Gather_Rock"), ("crystal", "Gather_Crystal"), ("flowers", "Gather_Flowers") };
     readonly Dictionary<string, double> _ready = new(); // host: node path -> time it can be gathered again
     readonly RandomNumberGenerator _rng = new();
     Game G => GetParent<Game>();

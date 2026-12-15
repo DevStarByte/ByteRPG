@@ -9,7 +9,7 @@ namespace ByteRPG;
 public partial class Sky : Node
 {
     public const double DayLength = 480; // seconds for a full day
-    public static readonly string[] WeatherNames = { "Clear", "Rain", "Blossom wind", "Falling leaves", "Snow" };
+    public static string[] WeatherNames => L.T("Weather_Names").Split('|');
     /// Weather each season can roll, with weights.
     static readonly (int Weather, float Weight)[][] SeasonWeather =
     {
@@ -168,7 +168,7 @@ public partial class Sky : Node
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (asleep) p?.Say("zzz");
         var name = p?.PlayerName ?? "?";
-        if (total > 1) G.Chat.Add(asleep ? $"{name} went to bed ({sleeping}/{total} sleeping)" : $"{name} got up", Toon.Lilac.Lightened(0.3f));
+        if (total > 1) G.Chat.Add(asleep ? L.T("Sky_WentToBed", name, sleeping, total) : L.T("Sky_GotUp", name), Toon.Lilac.Lightened(0.3f));
         GD.Print($"sleep: {name} {asleep} {sleeping}/{total}");
     }
 
