@@ -26,7 +26,8 @@ public partial class Slimes : Node3D
     int Party => Mathf.Max(1, G.Roster.Count);
     public static float HpMult(int party) => 1 + 0.35f * (party - 1);
     public static float DmgMult(int party) => 1 + 0.15f * (party - 1);
-    int CountFor(int party) => (G.World.Level?.SlimeCount ?? BaseCount) + 2 * (party - 1);
+    // a level with no slimes is a safe zone (town, farm, lane): it stays empty however big the party is
+    int CountFor(int party) => G.World.Level?.SlimeCount is 0 ? 0 : (G.World.Level?.SlimeCount ?? BaseCount) + 2 * (party - 1);
     readonly Dictionary<int, S> _s = new();
     readonly List<double> _respawns = new();
     readonly Dictionary<int, SlimeView> _views = new();

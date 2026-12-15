@@ -8,7 +8,7 @@ namespace ByteRPG;
 /// broadcasts them; peers animate between updates. A new day starts at 6:00 (Calendar.Morning) or when everyone sleeps.
 public partial class Sky : Node
 {
-    public const double DayLength = 480; // seconds for a full day
+    public const double DayLength = 24 * 60 * 1.5; // a full day: 1.5 real seconds per game minute (36 minutes)
     public static string[] WeatherNames => L.T("Weather_Names").Split('|');
 
     /// Weather each season can roll, with weights.
@@ -92,7 +92,7 @@ public partial class Sky : Node
             if (before < Calendar.Morning && Time >= Calendar.Morning) NewDay();
             if ((_weatherT -= delta) <= 0)
             {
-                _weatherT = _rng.RandfRange(90, 180);
+                _weatherT = _rng.RandfRange(400, 800); // a few weather changes a day
                 var was = Weather;
                 Weather = RollWeather();
                 Push();
@@ -128,7 +128,7 @@ public partial class Sky : Node
         DayCount++;
         Sleepers.Clear();
         Weather = RollWeather();
-        _weatherT = _rng.RandfRange(90, 180);
+        _weatherT = _rng.RandfRange(400, 800); // a few weather changes a day
         GD.Print($"new day: {Calendar.Date(DayCount)}, {WeatherNames[Weather]}");
         Push();
         DayStarted?.Invoke(Season != season);

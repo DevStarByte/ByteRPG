@@ -47,7 +47,11 @@ public partial class Gathering : Node
             "flowers" => "flower",
             _ => "crystal",
         };
-        if (item != "") { G.Loot.AddItem(id, item, 1); G.Pets.Count(id, "gather"); }
+        if (item != "")
+        {
+            G.Loot.AddItem(id, item, _rng.Randf() < 0.04f * G.Pets.Skill(id, Skills.Gathering) ? 2 : 1);
+            G.Pets.Count(id, "gather");
+        }
         Rpc(nameof(Shake), path);
         RpcId(id, nameof(Result), path, item);
     }

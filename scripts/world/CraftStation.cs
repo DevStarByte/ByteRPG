@@ -2,13 +2,13 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Cooking pot ("pot") or workbench ("bench"). Press F next to it to see its recipes.
+/// Cooking pot ("pot"), workbench ("bench") or anvil ("anvil"). Press F next to it to see its recipes.
 [Tool, GlobalClass]
 public partial class CraftStation : Prop
 {
     public const float Range = 2.4f;
 
-    [Export(PropertyHint.Enum, "pot,bench")]
+    [Export(PropertyHint.Enum, "pot,bench,anvil")]
     public string Kind
     {
         get => _kind;
@@ -20,7 +20,7 @@ public partial class CraftStation : Prop
     }
 
     string _kind = "pot";
-    public string Title => L.T(Kind == "pot" ? "Station_Pot" : "Station_Bench");
+    public string Title => L.T(Kind switch { "pot" => "Station_Pot", "anvil" => "Station_Anvil", _ => "Station_Bench" });
 
     protected override void Build(Node3D g)
     {
@@ -38,6 +38,18 @@ public partial class CraftStation : Prop
                 Toon.Add(g,
                     new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.05f, Height = 0.3f, RadialSegments = 5 },
                     wood, new Vector3(x, 0.1f, 0));
+        }
+        else if (Kind == "anvil")
+        {
+            var iron = new Color("#8f8aa8");
+            Toon.Add(g, new CylinderMesh { TopRadius = 0.32f, BottomRadius = 0.4f, Height = 0.5f, RadialSegments = 8 },
+                wood.Darkened(0.2f), Vector3.Up * 0.25f); // stump
+            Toon.Add(g, new BoxMesh { Size = new Vector3(0.9f, 0.3f, 0.4f) }, iron, Vector3.Up * 0.65f);
+            Toon.Add(g, new PrismMesh { Size = new Vector3(0.4f, 0.3f, 0.36f) }, iron,
+                new Vector3(0.6f, 0.68f, 0)).Rotation = new Vector3(0, 0, -Mathf.Pi / 2); // horn
+            Toon.Add(g, new BoxMesh { Size = new Vector3(0.12f, 0.12f, 0.4f) }, wood, new Vector3(-0.2f, 0.86f, 0.1f));
+            Toon.Add(g, new BoxMesh { Size = new Vector3(0.22f, 0.14f, 0.14f) }, Toon.Butter,
+                new Vector3(-0.2f, 0.86f, -0.12f)); // hammer head
         }
         else
         {

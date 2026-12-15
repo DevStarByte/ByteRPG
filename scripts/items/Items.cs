@@ -63,6 +63,66 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("salad", "Garden Salad", "", Toon.Mint, Heal: 50, BuffDmg: 0.1f, BuffSecs: 90, Value: 160),
         new("pie", "Pumpkin Pie", "", new Color("#ff9a3c"), Heal: 90, BuffDmg: 0.2f, BuffSecs: 90, Value: 380),
         new("soup", "Cozy Soup", "", Toon.Peach, Heal: 60, BuffDmg: 0.1f, BuffSpeed: 0.1f, BuffSecs: 90, Value: 220),
+        // tools: carried in the bag, they work on their own (see Tools)
+        new("net", "Bug Net", "tool", new Color("#d6f5e0")),
+        new("shovel", "Shovel", "tool", new Color("#c9a27e")),
+        new("can_copper", "Copper Watering Can", "tool", new Color("#e0a070")),
+        new("can_gold", "Gold Watering Can", "tool", Toon.Butter),
+        new("pick_copper", "Copper Pickaxe", "tool", new Color("#e0a070")),
+        new("pick_iron", "Iron Pickaxe", "tool", new Color("#c8cfe0")),
+        new("rod_copper", "Copper Fishing Rod", "tool", new Color("#e0a070")),
+        // the mine (see Mine)
+        new("copper_ore", "Copper Ore", "", new Color("#e0a070"), Value: 8),
+        new("iron_ore", "Iron Ore", "", new Color("#c8cfe0"), Value: 16),
+        new("gold_ore", "Gold Ore", "", Toon.Butter, Value: 30),
+        // gear tiers, made at the anvil
+        new("copper_sword", "Copper Sword", "weapon", new Color("#e0a070"), DmgPct: 0.25f, Value: 120),
+        new("iron_sword", "Iron Sword", "weapon", new Color("#c8cfe0"), DmgPct: 0.4f, Value: 260),
+        new("gold_sword", "Gold Sword", "weapon", Toon.Butter, DmgPct: 0.6f, Value: 520),
+        new("star_wand", "Star Wand", "weapon", Toon.Lilac.Lightened(0.2f), DmgPct: 0.45f, SpeedPct: 0.1f, Value: 600),
+        new("sweater", "Cozy Sweater", "outfit", Toon.Pink.Lightened(0.2f), Hp: 15, SpeedPct: 0.05f, Value: 90),
+        new("copper_vest", "Copper Vest", "outfit", new Color("#e0a070"), Hp: 25, Value: 110),
+        new("iron_vest", "Iron Vest", "outfit", new Color("#c8cfe0"), Hp: 45, Value: 240),
+        new("gold_vest", "Gold Vest", "outfit", Toon.Butter, Hp: 70, Value: 480),
+        // farm animals (see Animals)
+        new("egg", "Egg", "", Toon.Cream, Heal: 10, Value: 25),
+        new("golden_egg", "Golden Egg", "", Toon.Butter, Heal: 30, Value: 120),
+        new("milk", "Milk", "", Colors.White, Heal: 15, Value: 40),
+        new("wool", "Wool", "", Toon.Cream.Lightened(0.3f), Value: 50),
+        new("omelet", "Fluffy Omelet", "", Toon.Butter, Heal: 50, BuffDmg: 0.1f, BuffSecs: 90, Value: 110),
+        new("pancakes", "Berry Pancakes", "", Toon.Peach, Heal: 70, BuffSpeed: 0.15f, BuffSecs: 90, Value: 200),
+        new("cheese", "Little Cheese", "", Toon.Butter.Lightened(0.2f), Heal: 45, Value: 150),
+        new("wool_blanket", "Wool Blanket", "furniture", Toon.Cream, Value: 140),
+        // bugs (see Finds.Bugs) and fossils from digging spots
+        new("butterfly", "Pastel Butterfly", "", Toon.Pink.Lightened(0.2f), Value: 40),
+        new("ladybug", "Ladybug", "", new Color("#ff6f6f"), Value: 30),
+        new("firefly", "Firefly", "", Toon.Butter, Value: 60),
+        new("beetle", "Shiny Beetle", "", new Color("#7f8fd6"), Value: 70),
+        new("dragonfly", "Dragonfly", "", Toon.Sky, Value: 55),
+        new("cricket", "Cricket", "", Toon.Grass.Darkened(0.2f), Value: 45),
+        new("moth", "Moon Moth", "", Toon.Lilac, Value: 65),
+        new("frost_moth", "Frost Moth", "", new Color("#dff2ff"), Value: 90),
+        new("fossil_shell", "Spiral Shell Fossil", "", new Color("#e8d8c0"), Value: 80),
+        new("fossil_leaf", "Leaf Fossil", "", new Color("#c8d8b0"), Value: 80),
+        new("fossil_claw", "Tiny Claw Fossil", "", new Color("#d8c8b8"), Value: 120),
+        new("fossil_egg", "Fossil Egg", "", new Color("#e0d0c8"), Value: 150),
+        new("fossil_skull", "Little Skull Fossil", "", new Color("#ece4d8"), Value: 200),
+        // festivals, wishes and the traveling merchant
+        new("painted_egg", "Painted Egg", "", Toon.Mint.Lightened(0.2f), Value: 10),
+        new("star_fragment", "Star Fragment", "", Toon.Butter.Lightened(0.3f), Value: 100),
+        new("egg_basket", "Egg Basket", "furniture", Toon.Mint, Value: 150),
+        new("fish_trophy", "Fishing Trophy", "furniture", Toon.Butter, Value: 150),
+        new("blue_ribbon", "Blue Ribbon", "furniture", Toon.Sky, Value: 150),
+        new("star_lantern", "Star Lantern", "furniture", Toon.Butter.Lightened(0.2f), Value: 150),
+        new("teapot", "Teapot", "furniture", Toon.Mint.Lightened(0.1f), Value: 180),
+        new("music_box", "Music Box", "furniture", Toon.Pink, Value: 260),
+        new("globe", "Little Globe", "furniture", Toon.Sky, Value: 220),
+        new("slime_plush", "Slime Plush", "furniture", Toon.Mint, Value: 200),
+        // one-time lost things to bring back (see Events)
+        new("lost_scarf", "Mira's Scarf", "", Toon.Pink),
+        new("lost_hammer", "Barnaby's Hammer", "", new Color("#c9a27e")),
+        new("lost_kite", "Pip's Kite", "", Toon.Sky),
+        new("lost_locket", "Willow's Locket", "", Toon.Lilac),
     }.Concat(Crop.All.SelectMany(c => new ItemDef[]
     {
         new(c.Id, c.En, "", c.Color, Heal: c.Heal, Value: c.Value),
@@ -70,6 +130,6 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
     })).ToArray();
     static readonly Dictionary<string, ItemDef> ById = All.ToDictionary(i => i.Id);
     public static ItemDef? Get(string id) => ById.GetValueOrDefault(id);
-    public static readonly string[] Slots = { "weapon", "charm" };
+    public static readonly string[] Slots = { "weapon", "outfit", "charm" };
     public bool IsFood => Slot == "" && Heal > 0;
 }

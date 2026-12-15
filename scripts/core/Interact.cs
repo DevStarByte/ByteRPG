@@ -3,7 +3,8 @@ using Godot;
 
 namespace ByteRPG;
 
-/// One F key for everything nearby: NPCs first, then crafting stations, then fishing ponds. Also shows the prompt.
+/// One F key for everything nearby: NPCs first, then houses, shops and boards, the mine, animals and things on the
+/// ground, crafting stations, fields, ponds and trees. Also shows the prompt.
 public partial class Interact : Node
 {
     Game G => GetParent<Game>();
@@ -34,6 +35,8 @@ public partial class Interact : Node
             ? L.T("Prompt_WaitBite")
             : G.Downed.Contains(Multiplayer.GetUniqueId())
             ? L.T("Prompt_Down")
+            : G.Events.StarActive && G.World.Level is { Indoor: false }
+            ? L.T("Prompt_Wish")
             : DownedFriend(me) is { } f
             ? L.T("Prompt_Revive", f.PlayerName)
             : G.Story.NearestNpc(me.GlobalPosition) is { } npc
@@ -60,6 +63,26 @@ public partial class Interact : Node
             ? (G.MuseumUi.IsOpen
             ? ""
             : L.T("Prompt_Collection"))
+            : MenuOpen
+            ? ""
+            : G.Mine.OreNear(me.GlobalPosition) is { } ore
+            ? G.Mine.OrePrompt(ore)
+            : Mine.LadderNear(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_Ladder", G.Mine.Floor + 1)
+            : G.Animals.Near(me.GlobalPosition) is { } animal
+            ? G.Animals.Prompt(animal)
+            : Animals.GateNear(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_Pen")
+            : Requests.BoardNear(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_Board")
+            : Mail.BoxNear(GetTree(), me.GlobalPosition) != null
+            ? (G.Mail.Unread > 0 ? L.T("Prompt_MailN", G.Mail.Unread) : L.T("Prompt_Mail"))
+            : Festivals.BoothNear(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_Festival")
+            : Events.CartNear(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_Merchant")
+            : G.Finds.Near(me.GlobalPosition) is { } find
+            ? G.Finds.Prompt(find)
             : NearStation(me.GlobalPosition) is { } st
             ? (G.Craft.IsOpen ? "" : L.T("Prompt_Use", st.Title))
             : G.Farm.TileNear(me.GlobalPosition) is { } tile
@@ -78,7 +101,12 @@ public partial class Interact : Node
             G.Store.Close();
         if (G.MuseumUi.IsOpen && Shop.Near(GetTree(), "museum", me.GlobalPosition) == null)
             G.MuseumUi.Close();
+        if (G.List.IsOpen && !G.List.Near())
+            G.List.Close();
     }
+
+    /// A small menu (board, mail, pen, ...) is open; the quest log doesn't count, it stays open while you play.
+    bool MenuOpen => G.List.IsOpen && G.List.Id != "quests";
 
     double _emoteCd;
 
@@ -98,6 +126,10 @@ public partial class Interact : Node
             G.Fishing.Press();
         else if (G.Downed.Contains(Multiplayer.GetUniqueId()))
             return;
+        else if (G.Events.StarActive && G.World.Level is { Indoor: false })
+            G.Events.Wish();
+        else if (MenuOpen)
+            G.List.Close();
         else if (DownedFriend(me) is { } f)
             G.RequestRevive(f.PeerId);
         else if (G.Craft.IsOpen)
@@ -137,6 +169,24 @@ public partial class Interact : Node
             G.Store.Open("crate");
         else if (Shop.Near(GetTree(), "museum", me.GlobalPosition) != null)
             G.MuseumUi.Open();
+        else if (G.Mine.OreNear(me.GlobalPosition) is { } ore)
+            G.Mine.RequestMine(ore);
+        else if (Mine.LadderNear(GetTree(), me.GlobalPosition) != null)
+            G.Mine.RequestDescend();
+        else if (G.Animals.Near(me.GlobalPosition) is { } animal)
+            G.Animals.RequestPet(animal);
+        else if (Animals.GateNear(GetTree(), me.GlobalPosition) != null)
+            G.Animals.OpenMenu();
+        else if (Requests.BoardNear(GetTree(), me.GlobalPosition) != null)
+            G.Requests.OpenMenu();
+        else if (Mail.BoxNear(GetTree(), me.GlobalPosition) != null)
+            G.Mail.OpenMenu();
+        else if (Festivals.BoothNear(GetTree(), me.GlobalPosition) != null)
+            G.Festivals.OpenMenu();
+        else if (Events.CartNear(GetTree(), me.GlobalPosition) != null)
+            G.Events.OpenMerchant();
+        else if (G.Finds.Near(me.GlobalPosition) is { } find)
+            G.Finds.Request(find);
         else if (NearStation(me.GlobalPosition) is { } st)
             G.Craft.Open(st.Kind, st.Title);
         else if (G.Farm.TileNear(me.GlobalPosition) is { } tile)

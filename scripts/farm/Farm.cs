@@ -107,7 +107,7 @@ public partial class Farm : Node
         }
         else if (Crop.Get(p.Crop) is { } c && p.Age >= c.Days)
         {
-            var n = _rng.Randf() < 0.2f ? 2 : 1;
+            var n = _rng.Randf() < 0.2f + 0.05f * G.Pets.Skill(id, Skills.Farming) ? 2 : 1;
             G.Loot.AddItem(id, c.Id, n);
             if (c.Regrow > 0)
                 _plants[key] = p with { Age = c.Days - c.Regrow };
@@ -120,9 +120,19 @@ public partial class Farm : Node
         }
         else if (!p.Watered)
         {
-            _plants[key] = p with { Watered = true };
-            Rpc(nameof(Did), key, "water");
-            GD.Print($"watered {key}");
+            // a better watering can also waters the neighbours: a row of three, or a 3x3 square
+            var can = Tools.Can(G.Loot, id);
+            var (c0, reach) = (t.Plot.TileCenter(t.I), FarmPlot.Tile * 1.1f);
+            foreach (var (plot, i, k) in Tiles().Where(x => x.Plot == t.Plot).ToList())
+            {
+                var d = plot.TileCenter(i) - c0;
+                if (can == 0 ? k != key : Mathf.Abs(d.X) > reach || Mathf.Abs(d.Z) > (can == 2 ? reach : 0.1f)) continue;
+                if (!_plants.TryGetValue(k, out var q) || q.Watered) continue;
+                _plants[k] = q with { Watered = true };
+                Rpc(nameof(Did), k, "water");
+            }
+
+            GD.Print($"watered {key} (can {can})");
         }
         else
             return;

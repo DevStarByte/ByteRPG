@@ -29,10 +29,13 @@ public partial class Shop : Node
         var rng = new RandomNumberGenerator { Seed = (ulong)(dayCount * 7919 + 17) };
 
         IEnumerable<ItemDef> Pick(string slot, int n) =>
-            ItemDef.All.Where(i => i.Slot == slot && i.Value > 0).OrderBy(_ => rng.Randi()).Take(n);
+            ItemDef.All.Where(i => i.Slot == slot && i.Value > 0 && !Festivals.Prizes.Contains(i.Id) && !Events.Rare.Contains(i.Id))
+                .OrderBy(_ => rng.Randi()).Take(n); // festival prizes and the merchant's rare things aren't sold here
 
         foreach (var d in Pick("furniture", 4).Concat(Pick("wallpaper", 1)).Concat(Pick("floor", 1)))
             list.Add((d.Id, Mathf.CeilToInt(d.Value * 3 / 10f) * 10));
+        list.Add(("net", 150)); // the basic tools are always on the shelf
+        list.Add(("shovel", 150));
         return list;
     }
 

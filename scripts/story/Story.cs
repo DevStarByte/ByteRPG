@@ -150,6 +150,9 @@ public partial class Story : Node
     /// Host: send all story variables to everyone (also used to catch up late joiners).
     public void PushVars() => Rpc(nameof(SetVars), Vars.Keys.ToArray(), Vars.Values.ToArray());
 
+    /// Everyone: the story variables just arrived (windows that show them redraw).
+    public event System.Action? VarsChanged;
+
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void SetVars(string[] keys, int[] values)
     {
@@ -160,6 +163,7 @@ public partial class Story : Node
         }
 
         _ui.SetTracker(Tracker());
+        VarsChanged?.Invoke();
     }
 
     string Tracker() => string.Join("\n",

@@ -1539,4 +1539,556 @@ schlacht!</value>
   <data name="Story_willow_after_other_0" xml:space="preserve">
     <value>Tschüss!</value>
   </data>
+  <data name="Animal_chicken" xml:space="preserve">
+    <value>Huhn</value>
+  </data>
+  <data name="Animal_cow" xml:space="preserve">
+    <value>Kuh</value>
+  </data>
+  <data name="Animal_sheep" xml:space="preserve">
+    <value>Schaf</value>
+  </data>
+  <data name="Sign_Pen" xml:space="preserve">
+    <value>Tiergehege</value>
+  </data>
+  <data name="Pen_Title" xml:space="preserve">
+    <value>Tiergehege</value>
+  </data>
+  <data name="Pen_Room" xml:space="preserve">
+    <value>Tiere: {0} von {1} Plätzen</value>
+  </data>
+  <data name="Pen_Animal" xml:space="preserve">
+    <value>{0} {1}: {2}/{3} Herzen</value>
+  </data>
+  <data name="Pen_Collect" xml:space="preserve">
+    <value>Einsammeln</value>
+  </data>
+  <data name="Pen_BuyLine" xml:space="preserve">
+    <value>{0} für {1} Münzen</value>
+  </data>
+  <data name="Pen_Buy" xml:space="preserve">
+    <value>Kaufen</value>
+  </data>
+  <data name="Pen_Upgrade" xml:space="preserve">
+    <value>Größeres Gehege ({0} Plätze): {1}</value>
+  </data>
+  <data name="Pen_UpgradeButton" xml:space="preserve">
+    <value>Bauen</value>
+  </data>
+  <data name="Pen_Welcome" xml:space="preserve">
+    <value>{0} hat ein neues Tier auf den Hof gebracht: {1}! Streichle es jeden Tag~</value>
+  </data>
+  <data name="Pen_Upgraded" xml:space="preserve">
+    <value>{0} hat das Gehege vergrößert: jetzt ist Platz für {1} Tiere!</value>
+  </data>
+  <data name="Pen_Morning" xml:space="preserve">
+    <value>Die Hoftiere haben {0} Sachen im Gehege gelassen. Sammle sie am Tor ein!</value>
+  </data>
+  <data name="Prompt_Pet" xml:space="preserve">
+    <value>[F] {0} streicheln</value>
+  </data>
+  <data name="Prompt_AnimalHappy" xml:space="preserve">
+    <value>{0} ist heute glücklich ({1}/{2} Herzen)</value>
+  </data>
+  <data name="Prompt_Pen" xml:space="preserve">
+    <value>[F] Tiergehege</value>
+  </data>
+  <data name="Sign_Requests" xml:space="preserve">
+    <value>Bitten</value>
+  </data>
+  <data name="Board_Title" xml:space="preserve">
+    <value>Bitten-Brett</value>
+  </data>
+  <data name="Board_Intro" xml:space="preserve">
+    <value>Die Bitten von heute. Jeder darf helfen!</value>
+  </data>
+  <data name="Board_Line" xml:space="preserve">
+    <value>{0}: {1}x {2} → {3} Münzen, +1 Herz</value>
+  </data>
+  <data name="Board_Deliver" xml:space="preserve">
+    <value>Bringen</value>
+  </data>
+  <data name="Board_Done" xml:space="preserve">
+    <value>{0} hat {1} mit {2}x {3} geholfen! (+{4} Münzen)</value>
+  </data>
+  <data name="Prompt_Board" xml:space="preserve">
+    <value>[F] Bitten-Brett</value>
+  </data>
+  <data name="Festival_0" xml:space="preserve">
+    <value>Frühlings-Eiersuche</value>
+  </data>
+  <data name="Festival_1" xml:space="preserve">
+    <value>Sommer-Angelfest</value>
+  </data>
+  <data name="Festival_2" xml:space="preserve">
+    <value>Erntemarkt</value>
+  </data>
+  <data name="Festival_3" xml:space="preserve">
+    <value>Sternennacht</value>
+  </data>
+  <data name="Festival_How_0" xml:space="preserve">
+    <value>Überall in der Stadt sind bunte Eier versteckt! Bring 3 zum Stand für den Preis.</value>
+  </data>
+  <data name="Festival_How_1" xml:space="preserve">
+    <value>Zeig am Stand deinen schönsten Fisch für den Pokal und eine Belohnung.</value>
+  </data>
+  <data name="Festival_How_2" xml:space="preserve">
+    <value>Zeig am Stand deine schönste Ernte für das blaue Band und eine Belohnung.</value>
+  </data>
+  <data name="Festival_How_3" xml:space="preserve">
+    <value>Komm nach Sonnenuntergang zum Stand für ein Geschenk, und halte Ausschau nach Sternschnuppen!</value>
+  </data>
+  <data name="Festival_Today" xml:space="preserve">
+    <value>Heute ist {0}! {1}</value>
+  </data>
+  <data name="Festival_GotPrize" xml:space="preserve">
+    <value>Du hast den Preis ({0}) schon gewonnen. Viel Spaß~</value>
+  </data>
+  <data name="Festival_EggTrade" xml:space="preserve">
+    <value>Du hast {0} bunte Eier. 3 Eier → {1}</value>
+  </data>
+  <data name="Festival_Trade" xml:space="preserve">
+    <value>Tauschen</value>
+  </data>
+  <data name="Festival_EggSell" xml:space="preserve">
+    <value>Deine {0} Eier für je 25 Münzen verkaufen</value>
+  </data>
+  <data name="Festival_Sell" xml:space="preserve">
+    <value>Verkaufen</value>
+  </data>
+  <data name="Festival_NoFish" xml:space="preserve">
+    <value>Fang zuerst einen Fisch!</value>
+  </data>
+  <data name="Festival_NoCrop" xml:space="preserve">
+    <value>Ernte zuerst etwas!</value>
+  </data>
+  <data name="Festival_ShowLine" xml:space="preserve">
+    <value>{0} (+{1} Münzen)</value>
+  </data>
+  <data name="Festival_Show" xml:space="preserve">
+    <value>Zeigen</value>
+  </data>
+  <data name="Festival_StarGift" xml:space="preserve">
+    <value>Ein Geschenk für die Nacht: {0} und ein Sternensplitter</value>
+  </data>
+  <data name="Festival_Receive" xml:space="preserve">
+    <value>Annehmen</value>
+  </data>
+  <data name="Festival_ComeBack" xml:space="preserve">
+    <value>Die Geschenke gibt es nach Sonnenuntergang.</value>
+  </data>
+  <data name="Festival_Won" xml:space="preserve">
+    <value>{0} hat beim Fest gewonnen: {1}!</value>
+  </data>
+  <data name="Prompt_Festival" xml:space="preserve">
+    <value>[F] Feststand</value>
+  </data>
+  <data name="Sign_Mail" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="Mail_Title" xml:space="preserve">
+    <value>Deine Post</value>
+  </data>
+  <data name="Mail_Empty" xml:space="preserve">
+    <value>Gerade keine Briefe.</value>
+  </data>
+  <data name="Mail_FromTown" xml:space="preserve">
+    <value>die Stadt</value>
+  </data>
+  <data name="Mail_Ok" xml:space="preserve">
+    <value>Gelesen</value>
+  </data>
+  <data name="Mail_Take" xml:space="preserve">
+    <value>{0} nehmen</value>
+  </data>
+  <data name="Mail_YouGot" xml:space="preserve">
+    <value>Du hast Post! ({0} im Briefkasten)</value>
+  </data>
+  <data name="Prompt_Mail" xml:space="preserve">
+    <value>[F] Briefkasten</value>
+  </data>
+  <data name="Prompt_MailN" xml:space="preserve">
+    <value>[F] Briefkasten ({0} Briefe)</value>
+  </data>
+  <data name="Mail_welcome" xml:space="preserve">
+    <value>Willkommen in Puffwell! Ich hoffe, du fühlst dich hier bald zu Hause. Hier sind ein paar Samen für den Anfang~ ({0})</value>
+  </data>
+  <data name="Mail_hearts4" xml:space="preserve">
+    <value>Ich bin so froh, dass wir Freunde geworden sind. Ich habe das gesehen und an dich gedacht! ({0})</value>
+  </data>
+  <data name="Mail_hearts7" xml:space="preserve">
+    <value>Du gehörst zu meinen liebsten Freunden. Bitte nimm das, es ist eines meiner Lieblingsdinge. ({0})</value>
+  </data>
+  <data name="Mail_hello" xml:space="preserve">
+    <value>Wollte nur mal Hallo sagen! Ich hoffe, dein Tag ist gemütlich~ ({0})</value>
+  </data>
+  <data name="Mail_quest" xml:space="preserve">
+    <value>Könntest du mir bei etwas helfen? Drück J, um zu sehen, was ich brauche. ({0})</value>
+  </data>
+  <data name="Mail_festival_0" xml:space="preserve">
+    <value>Morgen ist die Frühlings-Eiersuche in der Stadt! Komm und finde die bunten Eier~ ({0})</value>
+  </data>
+  <data name="Mail_festival_1" xml:space="preserve">
+    <value>Morgen ist das Sommer-Angelfest! Bring deinen schönsten Fisch zum Stand. ({0})</value>
+  </data>
+  <data name="Mail_festival_2" xml:space="preserve">
+    <value>Morgen ist der Erntemarkt! Bring deine schönste Ernte zum Stand. ({0})</value>
+  </data>
+  <data name="Mail_festival_3" xml:space="preserve">
+    <value>Morgen ist Sternennacht! Komm nach Sonnenuntergang in die Stadt und wünsch dir was. ({0})</value>
+  </data>
+  <data name="Mail_lost_lost_scarf" xml:space="preserve">
+    <value>Oh nein, ich habe meinen Lieblingsschal irgendwo im Wald verloren ... wenn du ihn findest, bring ihn mir bitte zurück! ({0})</value>
+  </data>
+  <data name="Mail_lost_lost_hammer" xml:space="preserve">
+    <value>Mein guter Hammer ist mir auf der Wiese aus der Tasche gefallen. Hast du ihn gesehen? ({0})</value>
+  </data>
+  <data name="Mail_lost_lost_kite" xml:space="preserve">
+    <value>Der Wind hat meinen Drachen zum Hof geweht! Kannst du nach ihm suchen? ({0})</value>
+  </data>
+  <data name="Mail_lost_lost_locket" xml:space="preserve">
+    <value>Ich habe mein Medaillon in der Kristallhöhle verloren. Es bedeutet mir sehr viel ... ({0})</value>
+  </data>
+  <data name="Sign_Merchant" xml:space="preserve">
+    <value>Reisende Händlerin</value>
+  </data>
+  <data name="Merchant_Hello" xml:space="preserve">
+    <value>Oh, Kundschaft! Seltene Sachen von weit her, nur heute~</value>
+  </data>
+  <data name="Merchant_Line" xml:space="preserve">
+    <value>{0}: {1} Münzen</value>
+  </data>
+  <data name="Merchant_Buy" xml:space="preserve">
+    <value>Kaufen</value>
+  </data>
+  <data name="Merchant_Arrived" xml:space="preserve">
+    <value>Eine reisende Händlerin hat heute ihren Wagen in der Stadt aufgestellt!</value>
+  </data>
+  <data name="Prompt_Merchant" xml:space="preserve">
+    <value>[F] Reisende Händlerin</value>
+  </data>
+  <data name="Lost_News" xml:space="preserve">
+    <value>{0} hat etwas verloren: {1}, irgendwo in {2}.</value>
+  </data>
+  <data name="Lost_Returned" xml:space="preserve">
+    <value>{0} hat {1} das Fundstück zurückgebracht: {2}! (+2 Herzen, +{3} Münzen)</value>
+  </data>
+  <data name="Star_Falling" xml:space="preserve">
+    <value>Eine Sternschnuppe! Drück F und wünsch dir was!</value>
+  </data>
+  <data name="Star_Wished" xml:space="preserve">
+    <value>Du hast dir etwas gewünscht ... und ein Sternensplitter ist in deine Tasche gefallen!</value>
+  </data>
+  <data name="Prompt_Wish" xml:space="preserve">
+    <value>[F] Wünsch dir was!</value>
+  </data>
+  <data name="Prompt_Catch" xml:space="preserve">
+    <value>[F] {0} fangen</value>
+  </data>
+  <data name="Prompt_Dig" xml:space="preserve">
+    <value>[F] Graben</value>
+  </data>
+  <data name="Prompt_PickUpItem" xml:space="preserve">
+    <value>[F] {0} aufheben</value>
+  </data>
+  <data name="Find_NeedNet" xml:space="preserve">
+    <value>Ein Käfer! (kauf ein Käfernetz im Laden)</value>
+  </data>
+  <data name="Find_NeedShovel" xml:space="preserve">
+    <value>Hier glitzert etwas ... (kauf eine Schaufel im Laden)</value>
+  </data>
+  <data name="Find_GotAway" xml:space="preserve">
+    <value>Weggeflogen!</value>
+  </data>
+  <data name="Mine_Floor" xml:space="preserve">
+    <value>Das Bergwerk, Ebene {0}</value>
+  </data>
+  <data name="Mine_Checkpoint" xml:space="preserve">
+    <value>Ebene {0} ist ein Rastplatz: das Höhlenportal bringt dich jetzt hierher!</value>
+  </data>
+  <data name="Mine_NeedPick" xml:space="preserve">
+    <value>{0} (braucht eine bessere Spitzhacke)</value>
+  </data>
+  <data name="Prompt_Mine" xml:space="preserve">
+    <value>[F] {0} abbauen</value>
+  </data>
+  <data name="Prompt_Ladder" xml:space="preserve">
+    <value>[F] Hinunter zur Ebene {0}</value>
+  </data>
+  <data name="Sign_Ladder" xml:space="preserve">
+    <value>Leiter</value>
+  </data>
+  <data name="Place_Farm" xml:space="preserve">
+    <value>Hof</value>
+  </data>
+  <data name="Station_Anvil" xml:space="preserve">
+    <value>Amboss</value>
+  </data>
+  <data name="House_ExpandUp" xml:space="preserve">
+    <value>Obergeschoss vergrößern</value>
+  </data>
+  <data name="Quest_Log" xml:space="preserve">
+    <value>Aufgaben</value>
+  </data>
+  <data name="Quest_bloom" xml:space="preserve">
+    <value>Käfer und Blüten</value>
+  </data>
+  <data name="Quest_fishy" xml:space="preserve">
+    <value>Ein Fisch für Pip</value>
+  </data>
+  <data name="Quest_ore" xml:space="preserve">
+    <value>Ab ins Bergwerk</value>
+  </data>
+  <data name="Quest_crystals" xml:space="preserve">
+    <value>Kristalljagd</value>
+  </data>
+  <data name="Quest_farmer" xml:space="preserve">
+    <value>Kleine Bäuerin, kleiner Bauer</value>
+  </data>
+  <data name="Quest_fossils" xml:space="preserve">
+    <value>Alte Knochen</value>
+  </data>
+  <data name="Quest_smith" xml:space="preserve">
+    <value>Ein Gefallen für den Schmied</value>
+  </data>
+  <data name="Quest_stargazer" xml:space="preserve">
+    <value>Sternengucker</value>
+  </data>
+  <data name="Quest_Bring" xml:space="preserve">
+    <value>Bring {2} {0}x {1}</value>
+  </data>
+  <data name="Quest_Floor" xml:space="preserve">
+    <value>Erreiche Ebene {0} im Bergwerk</value>
+  </data>
+  <data name="Quest_Do_bug" xml:space="preserve">
+    <value>Fang {0} Käfer</value>
+  </data>
+  <data name="Quest_Do_fish" xml:space="preserve">
+    <value>Fang {0} Fische</value>
+  </data>
+  <data name="Quest_Do_slime" xml:space="preserve">
+    <value>Besiege {0} Schleime</value>
+  </data>
+  <data name="Quest_Do_harvest" xml:space="preserve">
+    <value>Ernte {0}-mal</value>
+  </data>
+  <data name="Quest_Do_pet_animal" xml:space="preserve">
+    <value>Streichle {0}-mal Hoftiere</value>
+  </data>
+  <data name="Quest_Do_dig" xml:space="preserve">
+    <value>Grab {0} Stellen aus</value>
+  </data>
+  <data name="Quest_New" xml:space="preserve">
+    <value>Neue Aufgabe von {0}: {1}! (J)</value>
+  </data>
+  <data name="Quest_HandedIn" xml:space="preserve">
+    <value>{0} abgegeben ({1}/{2})</value>
+  </data>
+  <data name="Quest_Step" xml:space="preserve">
+    <value>Aufgabe „{0}“: weiter zum nächsten Schritt! (J)</value>
+  </data>
+  <data name="Quest_Done" xml:space="preserve">
+    <value>Aufgabe geschafft: {0}! {1} dankt euch allen: {2}</value>
+  </data>
+  <data name="Quest_Locked" xml:space="preserve">
+    <value>{0} weitere Aufgaben öffnen sich, wenn du Freunde in der Stadt findest.</value>
+  </data>
+  <data name="Skill_farming" xml:space="preserve">
+    <value>Landwirtschaft</value>
+  </data>
+  <data name="Skill_fishing" xml:space="preserve">
+    <value>Angeln</value>
+  </data>
+  <data name="Skill_gathering" xml:space="preserve">
+    <value>Sammeln</value>
+  </data>
+  <data name="Skill_combat" xml:space="preserve">
+    <value>Kampf</value>
+  </data>
+  <data name="Skill_Up" xml:space="preserve">
+    <value>{0} ist jetzt Stufe {1}! {2}</value>
+  </data>
+  <data name="Perk_Farming" xml:space="preserve">
+    <value>{0}% Chance auf doppelte Ernte.</value>
+  </data>
+  <data name="Perk_Fishing" xml:space="preserve">
+    <value>Mehr Zeit zum Einholen, und seltene Fische beißen öfter (+{0}%).</value>
+  </data>
+  <data name="Perk_Gathering" xml:space="preserve">
+    <value>{0}% Chance auf ein Extra von Bäumen, Steinen und Erz.</value>
+  </data>
+  <data name="Perk_Combat" xml:space="preserve">
+    <value>+{0}% Schaden.</value>
+  </data>
+  <data name="Bag_Skills" xml:space="preserve">
+    <value>Fähigkeiten: {0}</value>
+  </data>
+  <data name="Slot_outfit" xml:space="preserve">
+    <value>Kleidung</value>
+  </data>
+  <data name="Hint_Tool" xml:space="preserve">
+    <value>  (wirkt in der Tasche)</value>
+  </data>
+  <data name="Loot_ToolHint" xml:space="preserve">
+    <value>Werkzeuge wirken von selbst, solange du sie dabeihast.</value>
+  </data>
+  <data name="Item_net" xml:space="preserve">
+    <value>Käfernetz</value>
+  </data>
+  <data name="Item_shovel" xml:space="preserve">
+    <value>Schaufel</value>
+  </data>
+  <data name="Item_can_copper" xml:space="preserve">
+    <value>Kupfer-Gießkanne</value>
+  </data>
+  <data name="Item_can_gold" xml:space="preserve">
+    <value>Gold-Gießkanne</value>
+  </data>
+  <data name="Item_pick_copper" xml:space="preserve">
+    <value>Kupfer-Spitzhacke</value>
+  </data>
+  <data name="Item_pick_iron" xml:space="preserve">
+    <value>Eisen-Spitzhacke</value>
+  </data>
+  <data name="Item_rod_copper" xml:space="preserve">
+    <value>Kupfer-Angel</value>
+  </data>
+  <data name="Item_copper_ore" xml:space="preserve">
+    <value>Kupfererz</value>
+  </data>
+  <data name="Item_iron_ore" xml:space="preserve">
+    <value>Eisenerz</value>
+  </data>
+  <data name="Item_gold_ore" xml:space="preserve">
+    <value>Golderz</value>
+  </data>
+  <data name="Item_copper_sword" xml:space="preserve">
+    <value>Kupferschwert</value>
+  </data>
+  <data name="Item_iron_sword" xml:space="preserve">
+    <value>Eisenschwert</value>
+  </data>
+  <data name="Item_gold_sword" xml:space="preserve">
+    <value>Goldschwert</value>
+  </data>
+  <data name="Item_star_wand" xml:space="preserve">
+    <value>Sternenstab</value>
+  </data>
+  <data name="Item_sweater" xml:space="preserve">
+    <value>Kuschelpulli</value>
+  </data>
+  <data name="Item_copper_vest" xml:space="preserve">
+    <value>Kupferweste</value>
+  </data>
+  <data name="Item_iron_vest" xml:space="preserve">
+    <value>Eisenweste</value>
+  </data>
+  <data name="Item_gold_vest" xml:space="preserve">
+    <value>Goldweste</value>
+  </data>
+  <data name="Item_egg" xml:space="preserve">
+    <value>Ei</value>
+  </data>
+  <data name="Item_golden_egg" xml:space="preserve">
+    <value>Goldenes Ei</value>
+  </data>
+  <data name="Item_milk" xml:space="preserve">
+    <value>Milch</value>
+  </data>
+  <data name="Item_wool" xml:space="preserve">
+    <value>Wolle</value>
+  </data>
+  <data name="Item_omelet" xml:space="preserve">
+    <value>Flauschiges Omelett</value>
+  </data>
+  <data name="Item_pancakes" xml:space="preserve">
+    <value>Beerenpfannkuchen</value>
+  </data>
+  <data name="Item_cheese" xml:space="preserve">
+    <value>Kleiner Käse</value>
+  </data>
+  <data name="Item_wool_blanket" xml:space="preserve">
+    <value>Wolldecke</value>
+  </data>
+  <data name="Item_butterfly" xml:space="preserve">
+    <value>Pastell-Schmetterling</value>
+  </data>
+  <data name="Item_ladybug" xml:space="preserve">
+    <value>Marienkäfer</value>
+  </data>
+  <data name="Item_firefly" xml:space="preserve">
+    <value>Glühwürmchen</value>
+  </data>
+  <data name="Item_beetle" xml:space="preserve">
+    <value>Glanzkäfer</value>
+  </data>
+  <data name="Item_dragonfly" xml:space="preserve">
+    <value>Libelle</value>
+  </data>
+  <data name="Item_cricket" xml:space="preserve">
+    <value>Grille</value>
+  </data>
+  <data name="Item_moth" xml:space="preserve">
+    <value>Mondmotte</value>
+  </data>
+  <data name="Item_frost_moth" xml:space="preserve">
+    <value>Frostmotte</value>
+  </data>
+  <data name="Item_fossil_shell" xml:space="preserve">
+    <value>Schneckenfossil</value>
+  </data>
+  <data name="Item_fossil_leaf" xml:space="preserve">
+    <value>Blattfossil</value>
+  </data>
+  <data name="Item_fossil_claw" xml:space="preserve">
+    <value>Krallenfossil</value>
+  </data>
+  <data name="Item_fossil_egg" xml:space="preserve">
+    <value>Fossiles Ei</value>
+  </data>
+  <data name="Item_fossil_skull" xml:space="preserve">
+    <value>Kleines Schädelfossil</value>
+  </data>
+  <data name="Item_painted_egg" xml:space="preserve">
+    <value>Buntes Ei</value>
+  </data>
+  <data name="Item_star_fragment" xml:space="preserve">
+    <value>Sternensplitter</value>
+  </data>
+  <data name="Item_egg_basket" xml:space="preserve">
+    <value>Eierkorb</value>
+  </data>
+  <data name="Item_fish_trophy" xml:space="preserve">
+    <value>Angelpokal</value>
+  </data>
+  <data name="Item_blue_ribbon" xml:space="preserve">
+    <value>Blaues Band</value>
+  </data>
+  <data name="Item_star_lantern" xml:space="preserve">
+    <value>Sternenlaterne</value>
+  </data>
+  <data name="Item_teapot" xml:space="preserve">
+    <value>Teekanne</value>
+  </data>
+  <data name="Item_music_box" xml:space="preserve">
+    <value>Spieluhr</value>
+  </data>
+  <data name="Item_globe" xml:space="preserve">
+    <value>Kleiner Globus</value>
+  </data>
+  <data name="Item_slime_plush" xml:space="preserve">
+    <value>Schleim-Plüschtier</value>
+  </data>
+  <data name="Item_lost_scarf" xml:space="preserve">
+    <value>Miras Schal</value>
+  </data>
+  <data name="Item_lost_hammer" xml:space="preserve">
+    <value>Barnabys Hammer</value>
+  </data>
+  <data name="Item_lost_kite" xml:space="preserve">
+    <value>Pips Drachen</value>
+  </data>
+  <data name="Item_lost_locket" xml:space="preserve">
+    <value>Willows Medaillon</value>
+  </data>
 </root>

@@ -22,10 +22,11 @@ public partial class Fishing : Node
 
     static bool Night(double time) => time < 0.25 || time > 0.8;
 
-    /// Host: roll a catch for this season and time of day.
-    string Catch(int season, double time)
+    /// Host: roll a catch for this season and time of day. Luck makes the rare fish (golden, koi) likelier.
+    string Catch(int season, double time, float luck)
     {
-        var can = Catches.Where(c => (c.Seasons >> season & 1) == 1 && (c.When == 0 || (c.When == 2) == Night(time))).ToList();
+        var can = Catches.Where(c => (c.Seasons >> season & 1) == 1 && (c.When == 0 || (c.When == 2) == Night(time)))
+            .Select(c => (c.Item, Weight: c.Item is "golden_fish" or "koi" ? c.Weight * luck : c.Weight)).ToList();
         var r = _rng.Randf() * can.Sum(c => c.Weight);
         foreach (var c in can) if ((r -= c.Weight) <= 0) return c.Item;
         return "fish";
@@ -63,7 +64,7 @@ public partial class Fishing : Node
         Biting = true;
         if (P(Multiplayer.GetUniqueId()) is { } p) Fx.Number(G, p.GlobalPosition + Vector3.Up * 2, "!", Toon.Butter);
         Audio.Play("bite");
-        GetTree().CreateTimer(Window + 0.3).Timeout += () => { if (Biting) { Biting = Waiting = false; G.Chat.Add(L.T("Fish_GotAway"), Toon.Ink.Lightened(0.5f)); } };
+        GetTree().CreateTimer(Window + 1.0).Timeout += () => { if (Biting) { Biting = Waiting = false; G.Chat.Add(L.T("Fish_GotAway"), Toon.Ink.Lightened(0.5f)); } };
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -71,8 +72,11 @@ public partial class Fishing : Node
     {
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
-        var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + Window && P(id) is { } p && NearestSpot(GetTree(), p.GlobalPosition) != null;
-        var item = ok ? Catch(G.Sky.Season, G.Sky.Time) : "";
+        // fishing skill and the copper rod give more time to react and better luck
+        var (skill, rod) = (G.Pets.Skill(id, Skills.Fishing), Tools.Rod(G.Loot, id));
+        var window = Window + 0.04 * skill + (rod ? 0.3 : 0);
+        var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + window && P(id) is { } p && NearestSpot(GetTree(), p.GlobalPosition) != null;
+        var item = ok ? Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0)) : "";
         if (item != "") { G.Loot.AddItem(id, item, 1); G.Pets.Count(id, "fish"); }
         RpcId(id, nameof(Result), item);
     }

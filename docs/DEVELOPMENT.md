@@ -26,6 +26,7 @@ With Steam running, **Host** opens a friends-only Steam lobby and the game traff
     tests/coop_test.sh    # headless host + 2 bots: join, chat, combat
     tests/story_test.sh   # story links, reachable endings, dead ends
     tests/life_test.sh    # host + client bots: shop, farm, sleep, sell crate, collection, gifts
+    tests/cozy_test.sh    # host + client bots: mail, bugs, digging, requests, animals, the Mine, anvil, festival, merchant, stars
     tests/lang_test.sh    # every language has every string, item name and story line
     tests/steam_test.sh   # the Steam co-op path without Steam (--fake-steam, UDP on this machine)
 

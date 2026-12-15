@@ -181,6 +181,45 @@ public partial class Home : Node3D
                 Toon.Add(n, new SphereMesh { Radius = 0.09f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Toon.Butter, new Vector3(0.15f, 1f, 0.04f), false);
                 Toon.Add(n, new BoxMesh { Size = new Vector3(0.05f, 0.9f, 0.05f) }, wood.Darkened(0.2f), new Vector3(0, 0.45f, -0.15f)).Rotation = new Vector3(0.3f, 0, 0);
                 break;
+            case "wool_blanket":
+                Toon.Add(n, new BoxMesh { Size = new Vector3(1.2f, 0.08f, 0.9f) }, Toon.Cream, Vector3.Up * 0.05f, false);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(1.2f, 0.09f, 0.18f) }, Toon.Pink.Lightened(0.2f), new Vector3(0, 0.06f, 0.2f), false);
+                break;
+            case "egg_basket":
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.32f, BottomRadius = 0.24f, Height = 0.25f, RadialSegments = 10 }, wood, Vector3.Up * 0.12f);
+                foreach (var (x, z, c) in new[] { (-0.1f, 0f, Toon.Mint), (0.12f, 0.05f, Toon.Pink), (0f, -0.12f, Toon.Butter) })
+                    Toon.Add(n, new SphereMesh { Radius = 0.09f, Height = 0.24f, RadialSegments = 8, Rings = 4 }, c, new Vector3(x, 0.32f, z));
+                break;
+            case "fish_trophy" or "blue_ribbon":
+                var gold = item == "fish_trophy" ? Toon.Butter : Toon.Sky;
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.4f, 0.15f, 0.3f) }, wood.Darkened(0.2f), Vector3.Up * 0.08f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.06f, Height = 0.35f, RadialSegments = 8 }, gold, Vector3.Up * 0.33f);
+                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.24f, RadialSegments = 8, Rings = 4 }, gold.Lightened(0.2f), Vector3.Up * 0.6f);
+                break;
+            case "star_lantern":
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.1f, Height = 1.2f, RadialSegments = 6 }, wood, Vector3.Up * 0.6f);
+                Toon.Add(n, new PrismMesh { Size = new Vector3(0.4f, 0.4f, 0.12f) }, Toon.Butter.Lightened(0.2f), Vector3.Up * 1.35f);
+                break;
+            case "teapot":
+                Toon.Add(n, new SphereMesh { Radius = 0.22f, Height = 0.36f, RadialSegments = 10, Rings = 5 }, Toon.Mint.Lightened(0.1f), Vector3.Up * 0.2f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.05f, Height = 0.25f, RadialSegments = 6 }, Toon.Mint, new Vector3(0.25f, 0.25f, 0)).Rotation = new Vector3(0, 0, -0.8f);
+                Toon.Add(n, new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 6, Rings = 3 }, Toon.Pink, Vector3.Up * 0.4f);
+                break;
+            case "music_box":
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.5f, 0.3f, 0.35f) }, Toon.Pink, Vector3.Up * 0.15f);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.52f, 0.06f, 0.37f) }, Toon.Butter, Vector3.Up * 0.32f);
+                Toon.Add(n, new SphereMesh { Radius = 0.07f, Height = 0.14f, RadialSegments = 6, Rings = 3 }, Toon.Cream, Vector3.Up * 0.42f);
+                break;
+            case "globe":
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.18f, Height = 0.2f, RadialSegments = 8 }, wood, Vector3.Up * 0.1f);
+                Toon.Add(n, new SphereMesh { Radius = 0.25f, Height = 0.5f, RadialSegments = 10, Rings = 6 }, Toon.Sky, Vector3.Up * 0.45f);
+                Toon.Add(n, new SphereMesh { Radius = 0.12f, Height = 0.15f, RadialSegments = 6, Rings = 3 }, Toon.Mint, new Vector3(0.12f, 0.52f, 0.12f), false);
+                break;
+            case "slime_plush":
+                Toon.Add(n, new SphereMesh { Radius = 0.3f, Height = 0.4f, RadialSegments = 10, Rings = 5 }, Toon.Mint, Vector3.Up * 0.2f);
+                foreach (var x in new[] { -0.1f, 0.1f })
+                    Toon.Add(n, new SphereMesh { Radius = 0.035f, Height = 0.07f, RadialSegments = 6, Rings = 3 }, Toon.Ink, new Vector3(x, 0.26f, 0.27f), false);
+                break;
             default: // table
                 Toon.Add(n, new BoxMesh { Size = new Vector3(1.1f, 0.08f, 0.7f) }, wood, Vector3.Up * 0.6f);
                 foreach (var (x, z) in new[] { (-0.45f, -0.25f), (0.45f, -0.25f), (-0.45f, 0.25f), (0.45f, 0.25f) })

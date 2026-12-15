@@ -231,12 +231,14 @@ public partial class Main : Node3D
         _menu.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
 
-    /// Debug bot: walk to the nearest slime and attack it.
+    /// Debug bot: walk to the nearest slime and attack it. The town is a safe zone, so the host takes the party to the meadow.
     async void FightBot()
     {
         while (IsInstanceValid(this))
         {
             await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+            if (_game != null && Multiplayer.IsServer() && _game.World.Level?.SlimeCount == 0)
+                _game.RequestTravel("res://levels/Meadow.tscn");
             var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
             // the whole party goes for the slime nearest the host, like friends fighting together (shared XP range)
             var leader = _game?.Players.GetNodeOrNull<Player>("1") ?? me;
@@ -347,6 +349,19 @@ public partial class Main : Node3D
             GetTree().CreateTimer(3.5).Timeout += () =>
             {
                 if (Multiplayer.IsServer()) _game?.Farm.DebugDemo();
+            };
+        if (Has("--animals")) // screenshots: a full pen (host)
+            GetTree().CreateTimer(1).Timeout += () =>
+            {
+                if (_game == null || !Multiplayer.IsServer()) return;
+                foreach (var (kind, n) in new[] { ("chicken", 3), ("cow", 2), ("sheep", 2) }) _game.Story.Vars["animals_" + kind] = n;
+                _game.Story.Vars["merchant_day"] = _game.Sky.DayCount;
+                _game.Story.PushVars();
+            };
+        if (Has("--cozy-bot"))
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                if (_game != null) _game.AddChild(new CozyBot { G = _game });
             };
         if (Has("--life-bot"))
             GetTree().CreateTimer(0.5).Timeout += () =>

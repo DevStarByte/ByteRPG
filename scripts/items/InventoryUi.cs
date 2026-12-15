@@ -74,6 +74,7 @@ public partial class InventoryUi : CanvasLayer
             _rows.AddChild(b);
         }
         if (pets.NextGoal() is { } next) Line(L.T("Bag_NextPet", Pets.Hint(next, pets.MyStats)), Toon.Ink.Lightened(0.3f));
+        Line(L.T("Bag_Skills", Skills.Summary(pets.MyStats)), Toon.Mint.Darkened(0.45f));
         // friendship with the villagers
         Line(L.T("Bag_Hearts", string.Join("  ", Story.Data.Npcs.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
         // shrink to fit, and keep it on screen: long names grow it to the left, a full bag upwards
@@ -85,6 +86,7 @@ public partial class InventoryUi : CanvasLayer
         d.Id == "bouquet" ? L.T("Hint_Bouquet") :
         d.Id == "pendant" ? L.T("Hint_Pendant") :
         d.Slot == "furniture" ? L.T("Hint_Furniture") :
+        d.Slot == "tool" ? L.T("Hint_Tool") :
         Crop.FromSeeds(d.Id) is { } c ? L.T("Hint_Seeds", L.Season(c.Season)) :
         d.Slot is "wallpaper" or "floor" ? L.T("Hint_Decor") :
         d.Heal > 0 ? L.T("Hint_Eat", d.Heal) : d.DmgPct > 0 ? L.T("Hint_Dmg", d.DmgPct) : d.Hp > 0 ? L.T("Hint_Hp", d.Hp) : d.SpeedPct > 0 ? L.T("Hint_Speed", d.SpeedPct) : "";

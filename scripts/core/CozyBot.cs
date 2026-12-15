@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+
+namespace ByteRPG;
+
+/// Debug bot for the cozy-mix loop (`--cozy-bot`, used by tests/cozy_test.sh): mail, the shop's tools, a bug and a
+/// dig spot, the request board, farm animals over a night, the mine (ore and the ladder), the anvil, a skill level,
+/// a festival, the traveling merchant and a shooting star. The host gives itself what it needs; a client bot
+/// reports what reached it.
+public partial class CozyBot : Node
+{
+    public Game G = null!;
+    Player? Me => G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
+    long Id => Multiplayer.GetUniqueId();
+
+    public override async void _Ready()
+    {
+        await Wait(2);
+        if (!Multiplayer.IsServer())
+        {
+            // everyone has to be in bed for the night to end: go to bed whenever the host does
+            var slept = -1;
+            for (var t = 0.0; t < 36; t += 0.3)
+            {
+                await Wait(0.3);
+                if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount || G.World.Current != "res://levels/Farm.tscn") continue;
+                slept = G.Sky.DayCount;
+                await GoTo("bed");
+                G.Sky.RequestSleep();
+            }
+
+            GD.Print($"bot client: animals {G.Story.Vars.GetValueOrDefault("animals_chicken")}, deepest {G.Story.Vars.GetValueOrDefault("mine_deepest")}, " +
+                     $"quests open {Quests.All.Count(q => G.Story.Vars.GetValueOrDefault("q_" + q.Id) > 0)}, mail {G.Mail.Unread}");
+            return;
+        }
+
+        G.Loot.AddItem(1, "coin", 6000);
+
+        // mail: the welcome letter, with seeds
+        await GoTo("mailbox");
+        GD.Print($"bot: mail {G.Mail.Unread}");
+        G.Mail.DebugTakeAll();
+        await Wait(0.5);
+        GD.Print($"bot: mail after taking {G.Mail.Unread}");
+
+        // the shop always has a net and a shovel
+        await GoTo("shop");
+        G.Shop.RequestBuy("net");
+        G.Shop.RequestBuy("shovel");
+        await Wait(0.5);
+
+        // catch a bug (they can get away, so try a few times) and dig a sparkly spot
+        for (var i = 0; i < 6 && !Finds.Bugs.Any(b => G.Loot.Count(Id, b.Item) > 0) &&
+                        G.Finds.Here.FirstOrDefault(f => f.Kind == "bug") is { } bug; i++)
+        {
+            Teleport(bug.Pos);
+            await Wait(0.3);
+            G.Finds.Request(bug);
+            await Wait(0.4);
+        }
+
+        if (G.Finds.Here.FirstOrDefault(f => f.Kind == "dig") is { } dig)
+        {
+            Teleport(dig.Pos);
+            await Wait(0.3);
+            G.Finds.Request(dig);
+            await Wait(0.4);
+        }
+
+        // the request board: bring what the first request asks for
+        var req = Requests.Today(G.Sky.DayCount)[0];
+        G.Loot.AddItem(1, req.Item, req.N);
+        await GoTo("request_board");
+        G.Requests.DebugDeliver(0);
+        await Wait(0.5);
+
+        // the anvil: a copper pickaxe from ore
+        G.Loot.AddItem(1, "copper_ore", 5);
+        var anvil = G.GetTree().GetNodesInGroup("station").OfType<CraftStation>().First(s => s.Kind == "anvil");
+        Teleport(anvil.GlobalPosition + new Vector3(0, 0, 1.4f));
+        await Wait(0.3);
+        G.Loot.RequestCraft("pick_copper");
+        await Wait(0.5);
+        GD.Print($"bot: pickaxe tier {Tools.Pick(G.Loot, Id)}");
+
+        // a skill level from fishing
+        G.Pets.Count(1, "fish", 10);
+        await Wait(0.3);
+
+        // farm animals: buy a chicken, pet it, sleep, collect its egg
+        G.RequestTravel("res://levels/Farm.tscn");
+        await Wait(2);
+        await GoTo("animal_pen_gate");
+        G.Animals.DebugBuy("chicken");
+        await Wait(0.8);
+        var pen = G.GetTree().GetNodesInGroup("animal_pen").OfType<Node3D>().First();
+        for (var i = 0; i < 20 && G.Animals.Near(Me!.GlobalPosition) is null; i++)
+        {
+            var chicken = pen.GetChildren().OfType<Node3D>().LastOrDefault(); // the newest child is the chicken
+            if (chicken != null) Teleport(chicken.GlobalPosition);
+            await Wait(0.1);
+        }
+
+        if (G.Animals.Near(Me!.GlobalPosition) is { } a) G.Animals.RequestPet(a);
+        await Wait(0.5);
+        await Sleep();
+        await GoTo("animal_pen_gate");
+        G.Animals.DebugCollect();
+        await Wait(0.5);
+        GD.Print($"bot: eggs {G.Loot.Count(Id, "egg") + G.Loot.Count(Id, "golden_egg")}");
+
+        // the mine: break an ore rock, take the ladder down
+        G.RequestTravel(Mine.Path);
+        await Wait(2);
+        var ore = G.GetTree().GetNodesInGroup("ore").OfType<Node3D>().FirstOrDefault(o => (int)o.GetMeta("tier") == 0);
+        if (ore != null)
+        {
+            Teleport(ore.GlobalPosition + new Vector3(0, 0, 1.2f));
+            await Wait(0.3);
+            if (G.Mine.OreNear(Me!.GlobalPosition) is { } near) G.Mine.RequestMine(near);
+            await Wait(0.5);
+        }
+
+        await GoTo("ladder");
+        G.Mine.RequestDescend();
+        await Wait(3.5); // travel has a short cooldown
+        GD.Print($"bot: mine floor {G.Mine.Floor}, deepest {G.Story.Vars.GetValueOrDefault("mine_deepest")}");
+
+        // a festival: jump to the spring egg hunt in town and trade three eggs for the prize
+        G.Sky.DayCount = Festivals.Day - 1; // spring, day 8
+        G.Sky.Push();
+        G.RequestTravel("res://levels/Town.tscn");
+        await Wait(2.5);
+        GD.Print($"bot: festival eggs hidden {G.Finds.Here.Count(f => f.Kind == "egg")}");
+        G.Loot.AddItem(1, "painted_egg", 3);
+        await GoTo("festival");
+        G.Festivals.DebugAct("");
+        await Wait(0.5);
+
+        // the traveling merchant (made to visit today)
+        G.Story.Set("merchant_day", G.Sky.DayCount);
+        await Wait(1.5);
+        await GoTo("merchant");
+        G.Events.DebugBuy(Events.Stock(G.Sky.DayCount)[0].Item);
+        await Wait(0.5);
+
+        // a shooting star
+        G.Sky.Time = 0.9;
+        G.Sky.Push();
+        G.Events.DebugStar();
+        await Wait(0.3);
+        G.Events.Wish();
+        await Wait(0.5);
+        GD.Print($"bot: star fragments {G.Loot.Count(Id, "star_fragment")}");
+        GD.Print($"bot: quests {string.Join(",", Quests.All.Select(q => $"{q.Id}:{G.Story.Vars.GetValueOrDefault("q_" + q.Id)}/{G.Story.Vars.GetValueOrDefault("qp_" + q.Id)}"))}");
+        GD.Print("bot: cozy done");
+    }
+
+    async Task Sleep()
+    {
+        G.Sky.Time = 0.8;
+        G.Sky.Push();
+        await GoTo("bed");
+        var day = G.Sky.DayCount;
+        G.Sky.RequestSleep();
+        for (var i = 0; i < 30 && G.Sky.DayCount == day; i++) await Wait(0.3); // everyone has to be in bed
+        await Wait(0.5);
+    }
+
+    async Task GoTo(string group)
+    {
+        var target = G.GetTree().GetNodesInGroup(group).OfType<Node3D>().First(n => n.IsInsideTree());
+        Teleport(target.GlobalPosition + target.GlobalBasis.Z * 1.3f);
+        await Wait(0.4);
+    }
+
+    void Teleport(Vector3 at) => G.Teleport(at with { Y = 0 });
+    Task Wait(double s) => ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout).ToTask();
+}

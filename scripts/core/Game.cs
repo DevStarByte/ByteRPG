@@ -35,6 +35,15 @@ public partial class Game : Node3D
     public readonly Shop Shop = new() { Name = "Shop" };
     public readonly Villagers Villagers = new() { Name = "Villagers" };
     public readonly Pets Pets = new() { Name = "Pets" };
+    public readonly Finds Finds = new() { Name = "Finds" };
+    public readonly Animals Animals = new() { Name = "Animals" };
+    public readonly Requests Requests = new() { Name = "Requests" };
+    public readonly Festivals Festivals = new() { Name = "Festivals" };
+    public readonly Mail Mail = new() { Name = "Mail" };
+    public readonly Events Events = new() { Name = "Events" };
+    public readonly Quests Quests = new() { Name = "Quests" };
+    public readonly Mine Mine = new() { Name = "Mine" };
+    public ListUi List = null!;
     public StoreUi Store = null!;
     public MuseumUi MuseumUi = null!;
     public readonly World World = new();
@@ -50,7 +59,8 @@ public partial class Game : Node3D
     public int MaxHp(long id) =>
         Mathf.RoundToInt(Roster[id].Look.ClassDef.MaxHp * (1 + 0.1f * (Lv(id) - 1))) + Loot.BonusHp(id);
 
-    public float DamageMult(long id) => (1 + 0.08f * (Lv(id) - 1)) * Loot.DamageMult(id);
+    public float DamageMult(long id) =>
+        (1 + 0.08f * (Lv(id) - 1)) * Loot.DamageMult(id) * (1 + 0.02f * Pets.Skill(id, Skills.Combat));
     public void RefreshHud() => _hud.Refresh(this);
     public void Fade(double secs) => _hud.Fade(secs);
 
@@ -132,6 +142,15 @@ public partial class Game : Node3D
         AddChild(Shop);
         AddChild(Villagers);
         AddChild(Pets);
+        AddChild(Finds);
+        AddChild(Animals);
+        AddChild(Requests);
+        AddChild(Festivals);
+        AddChild(Mail);
+        AddChild(Events);
+        AddChild(Quests);
+        AddChild(Mine);
+        AddChild(List = new ListUi { G = this });
         AddChild(Store = new StoreUi { G = this });
         AddChild(MuseumUi = new MuseumUi { G = this });
         AddChild(new InventoryUi { Loot = Loot });
@@ -187,7 +206,7 @@ public partial class Game : Node3D
                 Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor, h.Value.Tier)).ToList(),
                 new Dictionary<string, string>(Marriage.Spouses), new Dictionary<string, string>(Marriage.Sweethearts),
                 Sky.DayCount, Sky.Time, Farm.Export(), Shop.Export(),
-                new Dictionary<string, string>(Villagers.Museum)));
+                new Dictionary<string, string>(Villagers.Museum), Mail.Export()));
     }
 
     /// Host: restore story, furniture and the party's level from the world save.
@@ -202,6 +221,7 @@ public partial class Game : Node3D
         Farm.Import(w.Crops ?? new());
         Shop.Import(w.Crate ?? new());
         Villagers.Import(w.Museum ?? new());
+        Mail.Import(w.Mail ?? new());
         Houses.Import((w.Houses ?? new()).Where(h => h.Plot is >= 0 and < 8 && h.Owner != "")
             .Select(h => (
                 h.Plot, new HouseStyle(
@@ -216,7 +236,7 @@ public partial class Game : Node3D
             ))
         );
         if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
-            Rpc(nameof(Travel), w.Level);
+            Rpc(nameof(Travel), w.Level, Mine.Checkpoint);
         else
         {
             Home.SyncAll();
@@ -262,7 +282,7 @@ public partial class Game : Node3D
         if (name.Length > MaxName) name = name[..MaxName];
         if (name == "") name = "Bun";
         if (World.Current != World.LevelPath && id != 1)
-            RpcId(id, nameof(Travel), World.Current); // late joiner: load the party's level first
+            RpcId(id, nameof(Travel), World.Current, Mine.Floor); // late joiner: load the party's level first
         CharacterSave? saved = null;
         try
         {
@@ -277,6 +297,7 @@ public partial class Game : Node3D
         Hp[id] = MaxHp(id);
         GD.Print($"joined: {name} (peer {id})");
         PushRoster();
+        Mail.Joined(id);
     }
 
     // Poses go through Game, which exists on every peer before any player does, so an update that
@@ -299,13 +320,25 @@ public partial class Game : Node3D
         if (!Multiplayer.IsServer() || now < _travelCd || !path.StartsWith("res://levels/") || !ResourceLoader.Exists(path))
             return;
         _travelCd = now + 3;
-        Rpc(nameof(Travel), path);
+        Rpc(nameof(Travel), path, path == Mine.Path ? Mine.Checkpoint : 0); // the cave portal: the last checkpoint
+    }
+
+    /// Host: take the whole party somewhere (a mine floor is part of the trip).
+    public void TravelTo(string path, int floor = 0)
+    {
+        _travelCd = Time.GetTicksMsec() / 1000.0 + 3;
+        Rpc(nameof(Travel), path, floor);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Travel(string path)
+    void Travel(string path, int floor)
     {
+        Mine.Floor = Mathf.Max(1, floor); // before the level loads: MineFloor lays out this floor
         World.Load(path);
+        Finds.ClearViews();
+        Animals.LevelLoaded();
+        Mine.Arrived();
+        List.Close();
         Slimes.ResetLevel();
         Home.ClearViews();
         Farm.ClearViews();
@@ -318,6 +351,11 @@ public partial class Game : Node3D
         if (Multiplayer.IsServer())
             Home.CallDeferred(Home.MethodName.SyncAll); // after the new level's HomePlot is in the tree
         if (Multiplayer.IsServer()) Loot.ClearDrops();
+        if (Multiplayer.IsServer())
+            GetTree().CreateTimer(0.3).Timeout += () =>
+            {
+                if (IsInstanceValid(Finds)) Finds.OnLevel(); // once the new level's colliders are in the physics space
+            };
         var i = 0;
         foreach (var p in Players.GetChildren().Cast<Player>())
         {
@@ -558,6 +596,7 @@ public partial class Game : Node3D
             Farm.Push();
             Villagers.Push();
             Sky.Push();
+            Finds.Push();
         }
 
         Rpc(nameof(SetRoster), ids, ids.Select(i => Roster[i].Name).ToArray(), ids.SelectMany(i => Roster[i].Look.Pack()).ToArray());

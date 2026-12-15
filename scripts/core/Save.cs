@@ -20,6 +20,7 @@ public record CharacterSave(
 
 /// The host's world: story progress, home furniture and where the party was.
 /// Day/Time: the calendar. Crops: the farm. Crate: coins waiting for players who weren't there at payout. Museum: item -> donor.
+/// Mail: player name -> letters waiting at the mailbox (see Mail).
 public record WorldSave(
     Dictionary<string, int> Vars,
     List<FurnitureSave> Furniture,
@@ -31,7 +32,8 @@ public record WorldSave(
     double Time = 0.3,
     List<CropSave>? Crops = null,
     Dictionary<string, int>? Crate = null,
-    Dictionary<string, string>? Museum = null
+    Dictionary<string, string>? Museum = null,
+    Dictionary<string, List<string>>? Mail = null
 );
 
 public record CropSave(string Tile, string Crop, int Age, bool Watered);

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Cozy-mix self-check: a host bot runs through mail, tools, bugs and digging, the request board, the anvil, skills,
+# farm animals over a night, the mine, a festival, the traveling merchant and a shooting star, while a joining bot
+# checks that the animals, the mine depth, the quests and its own mail reach it.
+# Usage: tests/cozy_test.sh   (needs godot-mono on PATH, or GODOT=path, and UDP port 7777 free)
+set -u
+cd "$(dirname "$0")/.."
+GODOT=${GODOT:-godot-mono}
+LOG=$(mktemp -d)
+dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
+
+$GODOT --headless --path . -- --no-save --lang en --host --name Cozy --cozy-bot --quit-in 42 >"$LOG/host.log" 2>&1 &
+sleep 2
+$GODOT --headless --path . -- --no-save --lang en --join 127.0.0.1 --name Friend --cozy-bot --quit-in 40 >"$LOG/c1.log" 2>&1 &
+wait
+
+fail=0
+check() { if grep -qE "$2" "$LOG/$1"; then echo "ok   $1: $3"; else echo "FAIL $1: $3"; fail=1; fi; }
+check host.log "bot: mail [1-9]" "a welcome letter waits at the mailbox"
+check host.log "bot: mail after taking 0" "taking the letters empties the mailbox"
+check host.log "bought net for" "buys a bug net at the shop"
+check host.log "found bug [a-z_]+ x1" "catches a bug"
+check host.log "found dig [a-z_]+ x[0-9]+" "digs up a sparkly spot"
+check host.log "request done: " "fulfills a request on the board"
+check host.log "bot: pickaxe tier 1" "makes a copper pickaxe at the anvil"
+check host.log "skill up: fishing 1" "fishing goes up a skill level"
+check host.log "bought chicken \(1\)" "buys a chicken"
+check host.log "petted chicken 0: hearts 1" "pets the chicken"
+check host.log "animals made 1 things" "the petted chicken lays an egg overnight"
+check host.log "bot: eggs 1" "collects the egg at the pen"
+check host.log "mined [a-z_]+ x[0-9]+ on floor 1" "breaks an ore rock in the mine"
+check host.log "bot: mine floor 2, deepest 2" "takes the ladder down to floor 2"
+check host.log "bot: festival eggs hidden 12" "eggs are hidden in town on the egg hunt"
+check host.log "festival prize egg_basket" "trades painted eggs for the festival prize"
+check host.log "merchant sold [a-z_]+ for" "buys from the traveling merchant"
+check host.log "bot: star fragments 1" "wishes on a shooting star"
+check host.log "quest open: bloom" "a quest opens"
+check host.log "bot: quests bloom:1/1" "catching a bug counts for the quest"
+check c1.log "bot client: animals 1, deepest 2, quests open [1-9]" "a client sees the animals, the mine and the quests"
+check c1.log "mail [1-9]" "a client gets its own welcome letter"
+errs=$(grep -hE "ERROR|Exception" "$LOG"/*.log | grep -v "max channels" | sort -u)
+if [ -n "$errs" ]; then echo "FAIL errors in logs:"; echo "$errs" | head -20; fail=1; else echo "ok   no errors"; fi
+[ $fail = 0 ] && echo PASS || echo "logs in $LOG"
+exit $fail

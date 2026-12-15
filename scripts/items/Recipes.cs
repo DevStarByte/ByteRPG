@@ -3,7 +3,8 @@ using System.Linq;
 
 namespace ByteRPG;
 
-/// What each station makes. Station "pot" = cooking, "bench" = crafting.
+/// What each station makes. Station "pot" = cooking, "bench" = crafting, "anvil" = tools and gear from ore.
+/// Coins count like any other item, and an upgrade uses up the tool it improves.
 public record Recipe(string Id, string Station, string Output, Dictionary<string, int> Needs)
 {
     public static readonly Recipe[] All =
@@ -49,6 +50,23 @@ public record Recipe(string Id, string Station, string Output, Dictionary<string
         new("floor_stone", "bench", "floor_stone", new() { ["stone"] = 3 }),
         new("floor_crystal", "bench", "floor_crystal", new() { ["crystal"] = 2 }),
         new("floor_pink", "bench", "floor_pink", new() { ["goo"] = 3, ["berry"] = 1 }),
+        new("omelet", "pot", "omelet", new() { ["egg"] = 2 }),
+        new("pancakes", "pot", "pancakes", new() { ["egg"] = 1, ["milk"] = 1, ["berry"] = 1 }),
+        new("cheese", "pot", "cheese", new() { ["milk"] = 2 }),
+        new("sweater", "bench", "sweater", new() { ["wool"] = 3 }),
+        new("wool_blanket", "bench", "wool_blanket", new() { ["wool"] = 2, ["wood"] = 1 }),
+        new("can_copper", "anvil", "can_copper", new() { ["coin"] = 300, ["copper_ore"] = 6 }),
+        new("can_gold", "anvil", "can_gold", new() { ["can_copper"] = 1, ["coin"] = 1000, ["gold_ore"] = 6 }),
+        new("pick_copper", "anvil", "pick_copper", new() { ["coin"] = 200, ["copper_ore"] = 5 }),
+        new("pick_iron", "anvil", "pick_iron", new() { ["pick_copper"] = 1, ["coin"] = 600, ["iron_ore"] = 5 }),
+        new("rod_copper", "anvil", "rod_copper", new() { ["coin"] = 300, ["copper_ore"] = 4, ["fish"] = 1 }),
+        new("copper_sword", "anvil", "copper_sword", new() { ["copper_ore"] = 6, ["wood"] = 2 }),
+        new("iron_sword", "anvil", "iron_sword", new() { ["copper_sword"] = 1, ["iron_ore"] = 6 }),
+        new("gold_sword", "anvil", "gold_sword", new() { ["iron_sword"] = 1, ["gold_ore"] = 6 }),
+        new("copper_vest", "anvil", "copper_vest", new() { ["copper_ore"] = 5, ["goo"] = 3 }),
+        new("iron_vest", "anvil", "iron_vest", new() { ["copper_vest"] = 1, ["iron_ore"] = 5 }),
+        new("gold_vest", "anvil", "gold_vest", new() { ["iron_vest"] = 1, ["gold_ore"] = 5 }),
+        new("star_wand", "anvil", "star_wand", new() { ["star_fragment"] = 3, ["gold_ore"] = 2 }),
     };
     public static Recipe? Get(string id) => All.FirstOrDefault(r => r.Id == id);
 }

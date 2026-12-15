@@ -18,9 +18,10 @@ public partial class Villagers : Node
     double _greetT;
     Game G => GetParent<Game>();
 
-    /// Everything the collection board takes: every fish but the boot, every crop, and crystal shards.
+    /// Everything the collection board takes: every fish but the boot, every crop, crystal shards, every bug and fossil.
     public static readonly string[] Collectibles = Fishing.Catches.Select(c => c.Item).Where(i => i != "boot")
-        .Concat(Crop.All.Select(c => c.Id)).Append("crystal").ToArray();
+        .Concat(Crop.All.Select(c => c.Id)).Append("crystal")
+        .Concat(Finds.Bugs.Select(b => b.Item)).Concat(Finds.Fossils).ToArray();
 
     public override void _Ready()
     {
@@ -40,6 +41,8 @@ public partial class Villagers : Node
     {
         if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
             G.Story.NearestNpc(p.GlobalPosition) is not { } npcId) return false;
+        if (G.Quests.TryHandIn(id, npcId, item) || G.Events.TryReturn(id, npcId, item)) return true; // not a gift
+        if (item.StartsWith("lost_")) return true; // someone else's lost thing: keep it
         var npc = Story.Data.Npc(npcId);
         var name = G.Roster[id].Name;
         if (!_gifted.Add($"{name}|{npcId}"))
@@ -54,8 +57,10 @@ public partial class Villagers : Node
             npc.Dislikes?.Contains(item) == true ? -1 : 1;
         var bday = Birthday(npc, G.Sky.DayCount);
         var change = bday && tier > 0 ? tier * 2 : tier;
-        var hearts = Mathf.Clamp(Hearts(G.Story.Vars, npcId) + change, 0, MaxHearts);
+        var before = Hearts(G.Story.Vars, npcId);
+        var hearts = Mathf.Clamp(before + change, 0, MaxHearts);
         G.Story.Vars[$"hearts_{npcId}"] = hearts;
+        G.Mail.HeartsChanged(id, npcId, before, hearts);
         if (hearts >= MaxHearts && npc.Thanks is { } thanks && ItemDef.Get(thanks) != null &&
             !G.Story.Vars.ContainsKey($"thanked_{npcId}"))
         {
@@ -65,6 +70,7 @@ public partial class Villagers : Node
         }
 
         G.Story.PushVars();
+        G.Quests.Check();
         if (tier > 0) G.Pets.Count(id, "gift"); // a disliked gift doesn't win anyone over
         Rpc(nameof(Gifted), npcId, name, item, tier, bday, hearts);
         GD.Print($"gift {item} to {npcId} by {name}: tier {tier}, hearts {hearts}");

@@ -55,7 +55,7 @@ public partial class Pets : Node
     /// Host: a player joined with this save. Returns their look, minus a pet they haven't befriended.
     public Look Restore(long id, CharacterSave? saved, Look look)
     {
-        _stats[id] = (saved?.Stats ?? new()).Where(s => Pet.Goals.Any(g => g.Stat == s.Key))
+        _stats[id] = (saved?.Stats ?? new()).Where(s => Pet.Goals.Any(g => g.Stat == s.Key) || Skills.Stats.Contains(s.Key))
             .ToDictionary(s => s.Key, s => Mathf.Clamp(s.Value, 0, 1_000_000));
         _owned[id] = Owned(saved);
         Sync(id);
@@ -68,11 +68,19 @@ public partial class Pets : Node
         _owned.Remove(id);
     }
 
-    /// Host: a player did something that counts toward a pet.
+    /// Host: a player's skill level (Skills.Farming, ...).
+    public int Skill(long id, int skill) => _stats.TryGetValue(id, out var s) ? Skills.Level(s, skill) : 0;
+
+    /// Host: a player did something that counts toward a pet, a skill and the party's quests.
     public void Count(long id, string stat, int n = 1)
     {
         if (!Multiplayer.IsServer() || !_stats.TryGetValue(id, out var stats) || !G.Roster.ContainsKey(id)) return;
+        var before = Enumerable.Range(0, Skills.All.Length).Select(k => Skills.Level(stats, k)).ToArray();
         stats[stat] = stats.GetValueOrDefault(stat) + n;
+        for (var k = 0; k < Skills.All.Length; k++)
+            if (Skills.Level(stats, k) > before[k])
+                RpcId(id, nameof(SkillUp), k, Skills.Level(stats, k));
+        G.Quests.OnStat(stat, n);
         var owned = _owned[id];
         foreach (var pet in Reached(stats).Where(p => owned.Add(p)).ToList())
         {
@@ -105,6 +113,14 @@ public partial class Pets : Node
         G.Chat.Add(me ? L.T("Pet_BefriendedYou", Pet.Names[pet]) : L.T("Pet_Befriended", name, Pet.Names[pet]),
             Toon.Pink.Darkened(0.2f));
         if (me) Audio.Play("levelup");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void SkillUp(int skill, int level)
+    {
+        G.Chat.Add(L.T("Skill_Up", Skills.Name(skill), level, Skills.Perk(skill, level)), Toon.Butter);
+        Audio.Play("levelup");
+        GD.Print($"skill up: {Skills.All[skill].Id} {level}");
     }
 
     /// Bag: switch to the next pet I've befriended (or none).

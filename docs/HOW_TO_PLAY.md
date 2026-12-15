@@ -16,6 +16,7 @@
 |---|---|---|
 | Interact (talk, fish, gather, cook, craft, farm, shop, sleep, revive, enter houses) | F | A / Cross |
 | Open / close bag | I or Tab | Y / Triangle |
+| Quest log | J | — |
 | Pick a dialogue answer | 1–4 or click | — |
 | Chat | Enter (type, Enter again to send) | Back / Select |
 | Settings (also language: English / Deutsch) / leave game | Esc | — |
@@ -88,7 +89,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 ## Days, seasons and village life
 
-- **Days and seasons:** the clock and date are in the top right. A day lasts 8 minutes; a new one starts at 6:00 am. There are four seasons (Spring, Summer, Autumn, Winter) of 14 days each. Each season has its own weather (blossom wind in spring, falling leaves in autumn, snow in winter), tree colors and fish.
+- **Days and seasons:** the clock and date are in the top right. Time passes at one game minute every 1.5 seconds, so a whole day takes 36 minutes; a new one starts at 6:00 am. There are four seasons (Spring, Summer, Autumn, Winter) of 14 days each. Each season has its own weather (blossom wind in spring, falling leaves in autumn, snow in winter), tree colors and fish.
 - **Sleeping:** from 6 pm on, press F next to a bed (the bed by the farm cabin, or any bed you placed) to sleep until morning. With friends, everyone has to be in bed; press F again to get up.
 - **Coins:** shown in the top right and in your bag. New characters start with 200. Coins are saved with your character and can be traded (in tens).
 - **Shop (town plaza, east):** this season's seeds, plus a few pieces of furniture, wallpaper and flooring that change every day.
@@ -109,7 +110,26 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Seasonal fish:** Pond Carp (spring, summer), Blossom Koi (spring days), Sunny Perch (summer days), Maple Salmon (autumn), Misty Trout (autumn, winter), Frost Fish (winter), Moon Catfish (any night), plus Fish, Golden Fish and the Old Boot all year.
 - **Gifts:** open your bag next to Mira, Barnaby, Pip or Willow and click an item to give it. One gift per villager per day. Loved gifts give 3 hearts, liked 2, anything else 1, and disliked ones cost a heart. Birthday gifts count double, and the morning message tells you whose birthday it is. At 10 hearts a villager gives you something special. Hearts are listed at the bottom of your bag.
 - **Small talk:** walk up to a villager and they'll say something new every day.
-- **Collection board (town plaza, west):** donate one of every fish, every crop and a crystal shard. Each donation earns 25 coins and shows who brought it.
+- **Collection board (town plaza, west):** donate one of every fish, every crop, bug and fossil, and a crystal shard. Each donation earns 25 coins and shows who brought it.
+
+## Farm animals, festivals and little surprises
+
+- **Farm animals (pen on the farm):** press F at the pen gate to buy chickens (400), cows (900) and sheep (800). Pet each animal with F once a day. Petted animals leave an egg, milk or wool by morning, and they slowly get more hearts. A very happy chicken sometimes lays a golden egg. Collect everything at the gate, where you can also make the pen bigger (4, then 8, then 12 animals). Cook omelets, pancakes and cheese, or make a sweater and a wool blanket at the workbench.
+- **Request board (town plaza):** three villager requests every day. Bring what they ask for to earn coins and a heart.
+- **Mailbox (south of the town plaza):** villagers write when you become friends, send gifts, and remind you about festivals. Take the gifts out with F.
+- **Bugs and digging:** buy a bug net and a shovel at the shop (they work from your bag). Bugs flutter around outdoors and change with the season and time of day. Sparkly spots in town, the meadow, the forest and on the farm hide fossils, coins and seeds; three new ones appear every morning.
+- **Festivals (day 8 of every season, booth on the plaza):** Spring Egg Hunt (find painted eggs around town), Summer Fishing Derby (show a fish), Harvest Fair (show a crop) and Star Night (come after sunset). Each festival gives a prize you can only win there. You get a letter the day before.
+- **Traveling merchant:** on some random days a cart shows up in town with rare furniture and seeds from other seasons.
+- **Lost things:** now and then a villager loses something special and the news tells you where. Bring it back for coins and 2 hearts. Each one only happens once.
+- **Shooting stars:** on clear nights, look up. Press F when one falls to make a wish, and a star fragment lands in your bag.
+
+## Quests, the Mine and skills
+
+- **Quests (J):** villagers ask for help with small multi-step quests: catch bugs, dig fossils, bring ore, reach a floor of the Mine. More quests open up as you make friends. Everyone online gets the reward.
+- **The Mine (portal at the back of the crystal cave):** take the ladder down floor by floor. Break ore rocks with F: copper near the top, iron and gold deeper (iron needs a copper pickaxe, gold an iron one). Slimes get tougher the deeper you go. Every 5th floor is a checkpoint the cave portal brings you back to.
+- **Anvil (town plaza, west):** pickaxes, watering cans that water a row (copper) or a 3×3 square (gold), a better fishing rod, and copper, iron and gold swords and vests. Each tier is made from the one before, plus ore.
+- **Skills:** farming, fishing, gathering and combat level up (to 10) as you do them. Each level gives a small perk: more double harvests, more time and rarer fish, extra items, more damage. Your skills are listed in your bag.
+- **House:** after the second floor you can make the upstairs bigger at your mailbox (25 wood, 8 iron ore, 3000 coins).
 
 ## Playing together
 
@@ -129,7 +149,7 @@ Walk into a **portal** to travel. The whole group goes together.
 
 Cozy Lane ← Puffwell Town → Blossom Meadow (Snowball Field to the east, Sunny Farm to the south) → Whisper Forest → Crystal Cave (King Slime boss)
 
-Each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
+Puffwell Town, Cozy Lane, Sunny Farm and Snowball Field are safe: no slimes there, however many friends join. Slimes live in the meadow, the forest, the cave and the Mine, and each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
 
 ## Story
 

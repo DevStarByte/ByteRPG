@@ -32,13 +32,16 @@ public partial class Houses : Node3D
 
     public static Vector3 UpOrigin(int plot) => RoomOrigin(plot) + new Vector3(0, 0, 60);
 
-    /// Tier 0: 8x6 room. Tier 1: 12x8. Tier 2: 12x8 plus an 8x6 upstairs room.
+    /// Tier 0: 8x6 room. Tier 1: 12x8. Tier 2: 12x8 plus an 8x6 upstairs room. Tier 3: the upstairs grows to 12x8.
     public static (float W, float D) MainSize(int tier) => tier >= 1 ? (12f, 8f) : (RoomW, RoomD);
+
+    public static (float W, float D) UpSize(int tier) => tier >= 3 ? (12f, 8f) : (RoomW, RoomD);
 
     public static readonly (string Label, Dictionary<string, int> Cost)[] Expansions =
     {
         ("House_ExpandRoom", new() { ["wood"] = 10, ["stone"] = 6 }),
         ("House_ExpandFloor", new() { ["wood"] = 15, ["stone"] = 10, ["crystal"] = 2 }),
+        ("House_ExpandUp", new() { ["wood"] = 25, ["iron_ore"] = 8, ["coin"] = 3000 }),
     };
 
     int Tier(int plot) => Styles.TryGetValue(plot, out var s) ? s.Tier : 0;
@@ -50,14 +53,18 @@ public partial class Houses : Node3D
         return RoomOrigin(plot) + new Vector3(w / 2 - 1.3f, 0, -d / 2 + 1.3f);
     }
 
-    static Vector3 StairsDown(int plot) => UpOrigin(plot) + new Vector3(RoomW / 2 - 1.3f, 0, RoomD / 2 - 1.3f);
+    Vector3 StairsDown(int plot)
+    {
+        var (w, d) = UpSize(Tier(plot));
+        return UpOrigin(plot) + new Vector3(w / 2 - 1.3f, 0, d / 2 - 1.3f);
+    }
 
     public IEnumerable<Area> Areas => Styles.Where(s => _rooms.ContainsKey(s.Key)).SelectMany(s =>
     {
         var (w, d) = MainSize(s.Value.Tier);
         var main = new Area(s.Key, RoomOrigin(s.Key), w, d, false);
         return s.Value.Tier >= 2
-            ? new[] { main, new Area(s.Key, UpOrigin(s.Key), RoomW, RoomD, true) }
+            ? new[] { main, new Area(s.Key, UpOrigin(s.Key), UpSize(s.Value.Tier).W, UpSize(s.Value.Tier).D, true) }
             : new[] { main };
     });
 
@@ -254,7 +261,8 @@ public partial class Houses : Node3D
         room.Position = RoomOrigin(plot);
         if (s.Tier >= 2)
         {
-            var up = PlayerHouse.BuildRoom(s, RoomW, RoomD, upstairs: true);
+            var (uw, ud) = UpSize(s.Tier);
+            var up = PlayerHouse.BuildRoom(s, uw, ud, upstairs: true);
             up.Position = UpOrigin(plot) - RoomOrigin(plot); // child of the main room so both go away together
             room.AddChild(up);
         }

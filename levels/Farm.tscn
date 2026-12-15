@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/world/FarmPlot.cs" id="FarmPlot"]
 [ext_resource type="Script" path="res://scripts/world/SellCrate.cs" id="SellCrate"]
 [ext_resource type="Script" path="res://scripts/world/SleepSpot.cs" id="SleepSpot"]
+[ext_resource type="Script" path="res://scripts/world/AnimalPen.cs" id="AnimalPen"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -86,6 +87,10 @@ Roof = Color(1, 0.7, 0.75, 1)
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 14, 0, -14.5)
 script = ExtResource("SleepSpot")
 Blanket = Color(0.8392157, 0.7607843, 1, 1)
+
+[node name="AnimalPen" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -13)
+script = ExtResource("AnimalPen")
 
 [node name="Pond" type="Node3D" parent="."]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -15, 0, 13)

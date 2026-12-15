@@ -290,3 +290,9 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.00
 script = ExtResource("Portal")
 Target = "res://levels/Forest.tscn"
 Label = "Forest"
+
+[node name="PortalMine" type="Node3D" parent="Portals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 18)
+script = ExtResource("Portal")
+Target = "res://levels/Mine.tscn"
+Label = "Mine"

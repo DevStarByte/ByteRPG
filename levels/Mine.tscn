@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
+[ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
+[ext_resource type="Script" path="res://scripts/world/MineFloor.cs" id="MineFloor"]
+[ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.0941, 0.0824, 0.1490, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4392, 0.3922, 0.6275, 1)
+ambient_light_energy = 1.4
+fog_enabled = true
+fog_light_color = Color(0.0941, 0.0824, 0.1490, 1)
+fog_density = 0.012
+
+[node name="Mine" type="Node3D"]
+script = ExtResource("Level")
+Title = "The Mine"
+Difficulty = 1.2
+SlimeCount = 4
+Indoor = true
+Music = "cave"
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(0.7882, 0.7216, 1.0000, 1)
+light_energy = 0.3
+shadow_enabled = false
+directional_shadow_max_distance = 40.0
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)
+
+[node name="Ground" type="Node3D" parent="."]
+script = ExtResource("TownGround")
+GroundColor = Color(0.4196, 0.3843, 0.5098, 1)
+Paths = false
+
+[node name="Floor" type="Node3D" parent="."]
+script = ExtResource("MineFloor")
+
+[node name="PortalUp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24.5)
+script = ExtResource("Portal")
+Target = "res://levels/Cave.tscn"
+Label = "Cave"

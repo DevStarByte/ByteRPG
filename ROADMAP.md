@@ -81,6 +81,21 @@
 - A collection board for every fish and crop, with who donated what
 - Self-check: a host and client bot run a whole day loop (tests/life_test.sh)
 
+## Milestone 9: a cozy mix of farm sim, life sim and RPG
+- Farm animals: chickens, cows and sheep in a pen on the farm; pet them daily for hearts, collect eggs, milk and wool; upgrade the pen for more animals
+- Festivals on set days each season: egg hunt, fishing derby, harvest fair, star night, each with a prize
+- Request board in town: three villager requests a day for coins and hearts
+- Tools: watering cans that water more tiles, pickaxes for deeper ore, a better fishing rod, made at the anvil from ore
+- Bug catching with a net (seasonal bugs, day and night ones) and digging spots with a shovel (fossils, coins, seeds); both fill the collection board
+- Mail: a mailbox in town with letters from villagers (hearts milestones, birthdays, festivals), some with gifts
+- Cozy surprises: a traveling merchant on random days, one-time lost items to return, shooting stars to wish on at night
+- Quests: a quest log (J) with multi-step villager quests and rewards
+- The Mine: floors to go down with ladders, ore by depth, tougher slimes, a checkpoint every 5 floors
+- Gear tiers: copper, iron and gold weapons and outfits made from ore at the anvil
+- Skills: farming, fishing, gathering and combat level up as you play and give small perks
+- House: a third expansion, a bigger upstairs room
+- Self-check: a bot runs through the new loop (tests/cozy_test.sh)
+
 ## Never
 - Dedicated servers, accounts, matchmaking
 

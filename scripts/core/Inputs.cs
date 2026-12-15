@@ -29,6 +29,7 @@ public static class Inputs
         Key("trade", Godot.Key.T);
         Key("duel", Godot.Key.G);
         Key("decorate", Godot.Key.B);
+        Key("quests", Godot.Key.J);
         Key("emote_0", Godot.Key.Z);
         Button("emote_0", JoyButton.DpadUp);
         Key("emote_1", Godot.Key.X);
