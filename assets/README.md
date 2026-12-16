@@ -2,6 +2,18 @@
 
 Art and audio go here, grouped by kind: `characters/`, `hats/`, `pets/`, `props/`, `textures/`, `audio/`.
 Use `.glb` for models (export from Blender with "Apply Modifiers"), `.png` for textures, `.ogg` for sound.
+
+## Props
+
+A town prop (mailbox, sell crate, shop stall, ...) uses `props/<ClassName>.glb` instead of its code-built look when that file exists. Only the look changes: the collider, sign label, particles and what the prop does stay in code (`scripts/world/<ClassName>.cs`), so keep a new model about the same size.
+
+- Edit one: open the `.glb` in Blender, change it, export it back over the same file.
+- Colors: each material's base color is used, drawn in the toon style. A material named `noline` gets no outline (for small details).
+- Go back to the code look: delete the `.glb`.
+- Export code looks again: `godot-mono --headless --path . --script tools/export_props.gd`, then `--import`. It never overwrites a file.
+
+Exported now: AnimalPen, ArenaSign, FishingSpot, FlowerPatch, Mailbox, MuseumBoard, RequestBoard, SellCrate, ShopStall, TownFountain. Props that change with settings, seasons, state or random seeds (Rock, TownTree, FarmPlot, FestivalBooth, Maker, Portal, ...) stay in code; dropping a `.glb` for one still works, but then it has one fixed look.
+
 Characters are still placeholder shapes built in code; the model loading rules will be documented here once that pipeline exists.
 
 ## Audio

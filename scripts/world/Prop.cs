@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
@@ -20,6 +22,41 @@ public partial class Prop : Node3D
         _gen = new Node3D { Name = "_generated" };
         AddChild(_gen);
         Build(_gen);
+        UseModel(_gen);
+    }
+
+    /// Model file that replaces this prop's look: res://assets/props/<ClassName>.glb (see assets/README.md).
+    public string ModelPath => $"res://assets/props/{GetType().Name}.glb";
+
+    /// If the model file exists, it takes the place of the meshes Build made; colliders, labels, particles and groups
+    /// stay. A prop that built no meshes (a pop-up prop on an off day) stays empty.
+    void UseModel(Node3D g)
+    {
+        if (!ResourceLoader.Exists(ModelPath)) return;
+        var meshes = Looks(g).ToList();
+        if (meshes.Count == 0) return;
+        foreach (var m in meshes) m.Free();
+        var model = GD.Load<PackedScene>(ModelPath).Instantiate<Node3D>();
+        foreach (var mi in model.FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>())
+            for (var s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+            {
+                // material name "noline" (set by tools/export_props.gd) means no outline, like Toon.Add(..., false)
+                var src = mi.GetActiveMaterial(s);
+                var albedo = (src as BaseMaterial3D)?.AlbedoColor ?? Colors.White;
+                mi.SetSurfaceOverrideMaterial(s, Toon.Mat(albedo, src?.ResourceName != "noline"));
+            }
+        g.AddChild(model);
+    }
+
+    /// The meshes Build made for looks: not ones inside a collider or area.
+    static IEnumerable<MeshInstance3D> Looks(Node n)
+    {
+        foreach (var c in n.GetChildren())
+        {
+            if (c is CollisionObject3D) continue;
+            if (c is MeshInstance3D mi) yield return mi;
+            foreach (var m in Looks(c)) yield return m;
+        }
     }
 
     protected virtual void Build(Node3D g)
