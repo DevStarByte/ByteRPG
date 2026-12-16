@@ -53,5 +53,5 @@ check c1.log "mail [1-9]" "a client gets its own welcome letter"
 check c1.log "projects built 1, juniper here True" "a client sees the finished project and the newcomer"
 errs=$(grep -hE "ERROR|Exception" "$LOG"/*.log | grep -v "max channels" | sort -u)
 if [ -n "$errs" ]; then echo "FAIL errors in logs:"; echo "$errs" | head -20; fail=1; else echo "ok   no errors"; fi
-[ $fail = 0 ] && echo PASS || echo "logs in $LOG"
+[ $fail = 0 ] && echo PASS || { echo "logs in $LOG"; for f in "$LOG"/*.log; do echo "--- $f"; tail -60 "$f"; done; }
 exit $fail
