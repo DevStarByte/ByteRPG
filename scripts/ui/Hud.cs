@@ -7,13 +7,6 @@ public partial class Hud : CanvasLayer
 {
     VBoxContainer _list = null!;
 
-    // UI is laid out for a fixed 480x270 canvas (stretch aspect "keep" letterboxes other window shapes).
-    // shortcut: anchor HUD pieces to screen edges instead if letterboxing ever bothers players
-    readonly ColorRect _xpBack = new()
-        { Position = new Vector2(0, 268), Size = new Vector2(480, 2), Color = Toon.Ink with { A = 0.5f } };
-
-    readonly ColorRect _xp = new() { Position = new Vector2(0, 268), Size = new Vector2(0, 2), Color = Toon.Butter };
-
     // top right: date, clock, weather and coins
     Label _date = null!, _clock = null!, _coins = null!;
     PanelContainer _panel = null!;
@@ -27,8 +20,6 @@ public partial class Hud : CanvasLayer
         _list = new VBoxContainer { Position = new Vector2(6, 6), Theme = new Theme { DefaultFontSize = 10 } };
         _list.AddThemeConstantOverride("separation", 1);
         AddChild(_list);
-        AddChild(_xpBack);
-        AddChild(_xp);
         // top right: a sticker panel tinted by season (sky clock, date, time and weather), coins below it
         var corner = new VBoxContainer { Theme = new Theme { DefaultFontSize = 9 } };
         corner.AddThemeConstantOverride("separation", 2);
@@ -107,14 +98,8 @@ public partial class Hud : CanvasLayer
             };
             Ui.StyleBar(bar, hp * 3 < max ? Ui.Bubblegum.Darkened(0.15f) : Ui.Mint);
             row.AddChild(bar);
-            _list.AddChild(row);
-        }
 
-        // own XP bar along the bottom edge
-        var me = Multiplayer.GetUniqueId();
-        if (g.Levels.TryGetValue(me, out var l))
-        {
-            _xp.Size = new Vector2(480f * l.Xp / Game.XpToNext(l.Lv), 2);
+            _list.AddChild(row);
         }
     }
 }

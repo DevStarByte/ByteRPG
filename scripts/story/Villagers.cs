@@ -116,7 +116,8 @@ public partial class Villagers : Node
         if (!G.Story.Npcs.TryGetValue(npcId, out var spot)) return;
         var l = new Label3D
         {
-            Text = text.Length > 48 ? text[..48] + "..." : text, Position = Vector3.Up * 2.1f,
+            // bottom-anchored so wrapped lines grow up, away from the name tag at 1.75
+            Text = FirstSentence(text), Position = Vector3.Up * 2.0f, VerticalAlignment = VerticalAlignment.Bottom,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 18,
             OutlineSize = 6, PixelSize = 0.01f, Modulate = Colors.White, OutlineModulate = Toon.Ink, NoDepthTest = true,
             Width = 420, AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -129,6 +130,10 @@ public partial class Villagers : Node
             if (IsInstanceValid(l)) l.QueueFree();
         };
     }
+
+    /// A bubble is a quick glance: only the first sentence ("Hi. How are you?" -> "Hi."), closing quotes kept.
+    static string FirstSentence(string text) =>
+        System.Text.RegularExpressions.Regex.Match(text, @"^.+?[.!?…][""“”»«']*(?=\s|$)").Value is { Length: > 0 } s ? s : text;
 
     /// Today's small-talk line (Daily_<npc>_<n> in the .resx, else the English line from the story file).
     string DailyLine(string npcId, string[] lines)
