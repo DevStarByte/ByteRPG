@@ -53,7 +53,7 @@ public partial class Animals : Node
     /// The animal right next to me, if any.
     public (string Kind, int I)? Near(Vector3 at)
     {
-        var best = _views.Where(v => IsInstanceValid(v.View) && (v.View.GlobalPosition with { Y = at.Y }).DistanceTo(at) < PetReach)
+        var best = _views.Where(v => IsInstanceValid(v.View) && v.View.IsInsideTree() && (v.View.GlobalPosition with { Y = at.Y }).DistanceTo(at) < PetReach)
             .OrderBy(v => v.View.GlobalPosition.DistanceTo(at)).FirstOrDefault();
         return best.View == null ? null : (best.Kind, best.I);
     }
@@ -92,7 +92,7 @@ public partial class Animals : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Petted(string kind, int i)
     {
-        if (_views.FirstOrDefault(v => v.Kind == kind && v.I == i).View is not { } v || !IsInstanceValid(v)) return;
+        if (_views.FirstOrDefault(v => v.Kind == kind && v.I == i).View is not { } v || !IsInstanceValid(v) || !v.IsInsideTree()) return;
         Fx.Number(G, v.GlobalPosition + Vector3.Up * 1.4f, "<3", Toon.Pink);
         Audio.PlayAt(v.GlobalPosition, "gift");
         var t = v.CreateTween(); // a happy little hop
