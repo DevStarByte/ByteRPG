@@ -71,6 +71,8 @@ public partial class Pet : Node3D
         if (!IsInstanceValid(Owner_)) { QueueFree(); return; }
         // trail a bit behind and to the side of the owner's facing
         var target = Owner_.GlobalPosition + Owner_.Chibi.GlobalBasis * new Vector3(0.8f, 0, 0.9f);
+        Visible = Owner_.Visible;
+        if (target.DistanceTo(GlobalPosition) > 50) GlobalPosition = target; // the owner went to another level
         var step = target - GlobalPosition;
         step.Y = 0;
         var moving = step.Length() > 0.25f;

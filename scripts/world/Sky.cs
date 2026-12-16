@@ -169,7 +169,7 @@ public partial class Sky : Node
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
         if (!G.Roster.ContainsKey(id) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
-            Beds.Near(GetTree(), p.GlobalPosition) == null || !Beds.Bedtime(Time)) return;
+            Beds.Near(GetTree(), p.GlobalPosition) == null && !G.Home.BedNear(p.GlobalPosition) || !Beds.Bedtime(Time)) return;
         if (!Sleepers.Add(id))
         {
             Sleepers.Remove(id);

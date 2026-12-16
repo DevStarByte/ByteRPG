@@ -8,6 +8,7 @@ namespace ByteRPG;
 /// from the floor number, so every peer builds the same floor. Break ore rocks (a better pickaxe for iron and gold),
 /// take the ladder down; slimes get tougher the deeper you go. Every 5th floor is a checkpoint: the cave portal
 /// brings you back there. The floor travels with Game.Travel; the deepest floor is story var mine_deepest.
+/// Everyone down the mine is on the same floor: the cave portal joins them, and the ladder takes them all.
 public partial class Mine : Node
 {
     public const string Path = "res://levels/Mine.tscn";
@@ -31,11 +32,10 @@ public partial class Mine : Node
         return roll < gold ? ("gold_ore", 2) : roll < gold + iron ? ("iron_ore", 1) : roll < 0.8f ? ("copper_ore", 0) : ("stone", 0);
     }
 
-    /// Everyone: the party arrived on a floor.
-    public void Arrived()
+    /// Host: a floor was just loaded.
+    public void Loaded()
     {
         _mined.Clear();
-        if (!Multiplayer.IsServer() || G.World.Current != Path) return;
         if (Floor > G.Story.Vars.GetValueOrDefault("mine_deepest"))
         {
             G.Story.Set("mine_deepest", Floor);
@@ -97,10 +97,10 @@ public partial class Mine : Node
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Descend()
     {
-        if (!Multiplayer.IsServer() || G.World.Current != Path) return;
+        if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || LadderNear(GetTree(), p.GlobalPosition) == null) return;
+        if (G.LevelOf(id) != Path || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || LadderNear(GetTree(), p.GlobalPosition) == null) return;
         G.TravelTo(Path, Floor + 1);
     }
 

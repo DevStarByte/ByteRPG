@@ -106,8 +106,14 @@ public partial class LifeBot : Node
             await Wait(0.3);
             var report = $"bot client: date {Calendar.Date(G.Sky.DayCount)}, collection {G.Villagers.Museum.Count}, hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}";
             if (report != said) GD.Print(said = report);
-            if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount ||
-                G.World.Current != "res://levels/Farm.tscn") continue;
+            if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount) continue;
+            if (G.World.Current != "res://levels/Farm.tscn") // nobody takes us along: walk to the farm ourselves
+            {
+                G.RequestTravel("res://levels/Farm.tscn");
+                await Wait(1);
+                continue;
+            }
+
             if (G.Sky.InBed.Contains(Multiplayer.GetUniqueId()))
             {
                 slept = G.Sky.DayCount; // the host counted us
@@ -142,7 +148,7 @@ public partial class LifeBot : Node
 
     async Task GoTo(string group)
     {
-        var target = G.GetTree().GetNodesInGroup(group).OfType<Node3D>().First(n => n.IsInsideTree());
+        var target = G.GetTree().GetNodesInGroup(group).OfType<Node3D>().First(n => n.IsInsideTree() && G.World.At(n.GlobalPosition) == G.World.Current);
         Teleport(target.GlobalPosition + target.GlobalBasis.Z * 1.3f);
         await Wait(0.4);
     }

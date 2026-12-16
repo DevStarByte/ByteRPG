@@ -13,23 +13,24 @@ public partial class Slimes : Node3D
     class S
     {
         public int Id;
+        public string Level = "";
         public Vector3 Pos, Goal;
         public float Hp, Max, Size = 1;
         public bool Boss;
         public double Cd, Think, Slam = 4;
     }
 
-    bool _bossSpawned;
-    float Difficulty => G.World.Level?.Difficulty ?? 1;
+    readonly HashSet<string> _bossSpawned = new();
+    float Difficulty(string level) => G.World.LevelNode(level)?.Difficulty ?? 1;
 
-    // Scaling per extra player: +35% slime HP, +15% contact damage, +2 slimes.
-    int Party => Mathf.Max(1, G.Roster.Count);
+    // Scaling per extra player in that level: +35% slime HP, +15% contact damage, +2 slimes.
+    int Party(string level) => Mathf.Max(1, G.PeersIn(level).Count());
     public static float HpMult(int party) => 1 + 0.35f * (party - 1);
     public static float DmgMult(int party) => 1 + 0.15f * (party - 1);
     // a level with no slimes is a safe zone (town, farm, lane): it stays empty however big the party is
-    int CountFor(int party) => G.World.Level?.SlimeCount is 0 ? 0 : (G.World.Level?.SlimeCount ?? BaseCount) + 2 * (party - 1);
+    int CountFor(string level) => G.World.LevelNode(level)?.SlimeCount is 0 ? 0 : (G.World.LevelNode(level)?.SlimeCount ?? BaseCount) + 2 * (Party(level) - 1);
     readonly Dictionary<int, S> _s = new();
-    readonly List<double> _respawns = new();
+    readonly List<(double T, string Level)> _respawns = new();
     readonly Dictionary<int, SlimeView> _views = new();
     readonly Dictionary<long, double> _lastAttack = new();
     readonly RandomNumberGenerator _rng = new();
@@ -42,12 +43,15 @@ public partial class Slimes : Node3D
     {
         if (!Multiplayer.IsServer())
             return;
-        foreach (var t in _respawns.Where(t => t <= Now).ToList())
-            _respawns.Remove(t);
-        while (_s.Count(x => !x.Value.Boss) + _respawns.Count < CountFor(Party))
-            Spawn();
-        if (!_bossSpawned && G.World.BossSpawn is { } b)
-            SpawnBoss(b);
+        _respawns.RemoveAll(r => r.T <= Now);
+        foreach (var level in G.World.Loaded.Where(l => G.PeersIn(l).Any()).ToList())
+        {
+            while (_s.Values.Count(x => !x.Boss && x.Level == level) + _respawns.Count(r => r.Level == level) < CountFor(level))
+                Spawn(level);
+            if (!_bossSpawned.Contains(level) && G.World.BossSpawnOf(level) is { } b)
+                SpawnBoss(b, level);
+        }
+
         var players = G.Players.GetChildren().Cast<Player>().ToList();
         foreach (var s in _s.Values.ToList())
             Think(s, players, delta);
@@ -59,26 +63,28 @@ public partial class Slimes : Node3D
         Rpc(nameof(State), list.Select(s => s.Id).ToArray(), list.Select(s => s.Pos).ToArray(), list.Select(s => s.Hp / s.Max).ToArray(), list.Select(s => s.Size).ToArray());
     }
 
-    void Spawn()
+    void Spawn(string level)
     {
         Vector3 p;
+        var (o, spawn) = (World.Origin(level), G.World.SpawnOf(level));
         do { // keep the arrival point clear so players don't land in a pile of slimes
             var a = _rng.RandfRange(0, Mathf.Tau);
-            p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * _rng.RandfRange(8, World.Edge - 3);
-        } while (p.DistanceTo(World.Spawn) < 10);
+            p = o + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * _rng.RandfRange(8, World.Edge - 3);
+        } while (p.DistanceTo(spawn) < 10);
 
-        var max = BaseHp * HpMult(Party) * Difficulty;
-        var s = new S { Id = _next++, Pos = p, Goal = p, Hp = max, Max = max };
+        var max = BaseHp * HpMult(Party(level)) * Difficulty(level);
+        var s = new S { Id = _next++, Level = level, Pos = p, Goal = p, Hp = max, Max = max };
         _s[s.Id] = s;
     }
 
     /// The King Slime: big, slow, slams the ground. Spawns once per visit to a level with a BossSpawn.
-    void SpawnBoss(Vector3 at)
+    void SpawnBoss(Vector3 at, string level)
     {
-        _bossSpawned = true;
-        var max = 320 * HpMult(Party) * Difficulty;
+        _bossSpawned.Add(level);
+        var max = 320 * HpMult(Party(level)) * Difficulty(level);
         var s = new S {
             Id = _next++,
+            Level = level,
             Pos = at,
             Goal = at,
             Hp = max,
@@ -97,12 +103,17 @@ public partial class Slimes : Node3D
             Damage(b, b.Hp + 1);
     }
 
-    /// Host and peers: the party changed level.
-    public void ResetLevel()
+    /// Host: nobody is in this level any more; its slimes (and boss) start over on the next visit.
+    public void ResetLevel(string level)
     {
-        _s.Clear();
-        _respawns.Clear();
-        _bossSpawned = false;
+        foreach (var s in _s.Values.Where(s => s.Level == level).ToList()) _s.Remove(s.Id);
+        _respawns.RemoveAll(r => r.Level == level);
+        _bossSpawned.Remove(level);
+    }
+
+    /// Everyone: I changed level; the new level's slimes come with the next state.
+    public void ClearViews()
+    {
         foreach (var v in _views.Values)
             v.QueueFree();
         _views.Clear();
@@ -125,12 +136,13 @@ public partial class Slimes : Node3D
         var speed = s.Boss ? 1.3f : Speed;
         if (to.Length() > 0.8f * s.Size)
             Move(s, to.Normalized() * speed * (dist < Sight * s.Size ? 1 : 0.5f) * (float)delta);
-        s.Pos = new Vector3(Mathf.Clamp(s.Pos.X, -World.Edge + 1, World.Edge - 1), 0,
+        var o = World.Origin(s.Level);
+        s.Pos = new Vector3(Mathf.Clamp(s.Pos.X, o.X - World.Edge + 1, o.X + World.Edge - 1), 0,
             Mathf.Clamp(s.Pos.Z, -World.Edge + 1, World.Edge - 1));
         if (near != null && dist < 0.95f * s.Size && s.Cd <= 0)
         {
             s.Cd = 1.2;
-            G.HurtPlayer(near.PeerId, Mathf.RoundToInt(BaseContact * DmgMult(Party) * Difficulty * (s.Boss ? 2 : 1)));
+            G.HurtPlayer(near.PeerId, Mathf.RoundToInt(BaseContact * DmgMult(Party(s.Level)) * Difficulty(s.Level) * (s.Boss ? 2 : 1)));
         }
 
         if (s.Boss && near != null && dist < 7 && (s.Slam -= delta) <= 0)
@@ -138,7 +150,7 @@ public partial class Slimes : Node3D
             s.Slam = 5;
             Rpc(nameof(SlamFx), s.Pos);
             foreach (var p in players.Where(p => p.GlobalPosition.DistanceTo(s.Pos) < 4 && !G.Downed.Contains(p.PeerId)))
-                G.HurtPlayer(p.PeerId, Mathf.RoundToInt(14 * DmgMult(Party) * Difficulty));
+                G.HurtPlayer(p.PeerId, Mathf.RoundToInt(14 * DmgMult(Party(s.Level)) * Difficulty(s.Level)));
         }
     }
 
@@ -186,6 +198,7 @@ public partial class Slimes : Node3D
 
         for (var i = 0; i < ids.Length; i++)
         {
+            if (G.World.At(pos[i]) != G.World.Current) continue; // a friend's fight in another level
             if (!_views.TryGetValue(ids[i], out var v))
             {
                 v = _views[ids[i]] = new SlimeView(ids[i], size[i]) { Position = pos[i] };
@@ -295,11 +308,11 @@ public partial class Slimes : Node3D
         G.Story.OnPop();
         if (by != 0)
             G.Pets.Count(by, "slime");
-        G.GiveXp(s.Pos, s.Boss ? 150 : Mathf.RoundToInt(XpPerSlime * Difficulty));
+        G.GiveXp(s.Pos, s.Boss ? 150 : Mathf.RoundToInt(XpPerSlime * Difficulty(s.Level)));
         G.Loot.RollDrops(s.Pos);
         if (!s.Boss)
         {
-            _respawns.Add(Now + 8);
+            _respawns.Add((Now + 8, s.Level));
             return;
         }
 

@@ -47,7 +47,7 @@ public partial class Arena : CanvasLayer
         if (!Multiplayer.IsServer() || Active) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        var ids = G.Roster.Keys.ToArray(); // the whole party plays (everyone travels together)
+        var ids = G.PeersIn(G.LevelOf(id)).ToArray(); // everyone in the level of whoever started it plays
         if (ids.Length < 2)
         {
             RpcId(id, nameof(Say), L.Msg("Arena_NeedTwo"));

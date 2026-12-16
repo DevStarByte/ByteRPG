@@ -3,7 +3,7 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Walk into it to take the whole party to Target (a level scene). The host decides; everyone travels together.
+/// Walk into it to go to Target (a level scene). Only you go: friends can be in other levels (the host allows it).
 [Tool, GlobalClass]
 public partial class Portal : Prop
 {

@@ -30,7 +30,7 @@ public partial class NpcSpot : PopUpProp
     public override void _Process(double delta)
     {
         base._Process(delta);
-        if (Engine.IsEditorHint() || Game(this) is not { } g || g.World.Current != Town || !Shown) return;
+        if (Engine.IsEditorHint() || Game(this) is not { } g || g.World.At(GlobalPosition) != Town || !Shown) return;
         _home ??= Transform;
         var target = Target(g, _home.Value.Origin);
         var to = (target - Position) with { Y = 0 };

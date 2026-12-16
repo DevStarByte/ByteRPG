@@ -39,11 +39,11 @@ public partial class Festivals : Node
     }
 
     /// Host: a level was loaded; on the egg hunt, hide the eggs in town (once).
-    public void OnLevel()
+    public void OnLevel(string level)
     {
-        if (Today(G.Sky.DayCount) && G.Sky.Season == 0 && G.World.Current == "res://levels/Town.tscn" &&
+        if (Today(G.Sky.DayCount) && G.Sky.Season == 0 && level == "res://levels/Town.tscn" &&
             !G.Finds.Made($"{G.Sky.DayCount}|eggs"))
-            for (var i = 0; i < 12; i++) G.Finds.Add("egg", "painted_egg", G.World.Current);
+            for (var i = 0; i < 12; i++) G.Finds.Add("egg", "painted_egg", level);
     }
 
     bool Got(string name) => G.Story.Vars.ContainsKey($"fest_{G.Sky.DayCount}_{name}");

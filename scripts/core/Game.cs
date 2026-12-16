@@ -213,7 +213,7 @@ public partial class Game : Node3D
                 new Dictionary<string, string>(Villagers.Museum), Mail.Export()));
     }
 
-    /// Host: restore story, furniture and the party's level from the world save.
+    /// Host: restore story, furniture and the host's level from the world save.
     void LoadWorld()
     {
         if (Save.LoadWorld() is not { } w) return;
@@ -240,7 +240,7 @@ public partial class Game : Node3D
             ))
         );
         if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
-            Rpc(nameof(Travel), w.Level, Mine.Checkpoint);
+            Move(1, w.Level, Mine.Checkpoint);
         else
         {
             Home.SyncAll();
@@ -269,6 +269,7 @@ public partial class Game : Node3D
         Story.PeerLeft(id);
         Sky.PeerLeft(id);
         Pets.PeerLeft(id);
+        if (Where.Remove(id, out var was)) Sweep(was);
         // short delay: when several players quit together, don't send to peers that are mid-disconnect
         GetTree().CreateTimer(0.3).Timeout += () =>
         {
@@ -285,8 +286,9 @@ public partial class Game : Node3D
         name = name.StripEdges();
         if (name.Length > MaxName) name = name[..MaxName];
         if (name == "") name = "Bun";
+        Where[id] = World.Current; // a joiner starts where the host is
         if (World.Current != World.LevelPath && id != 1)
-            RpcId(id, nameof(Travel), World.Current, Mine.Floor); // late joiner: load the party's level first
+            RpcId(id, nameof(Travel), World.Current, Mine.Floor);
         CharacterSave? saved = null;
         try
         {
@@ -312,7 +314,13 @@ public partial class Game : Node3D
     void Pose(Vector3 pos, float rot, bool walking) =>
         Players.GetNodeOrNull<Player>(Multiplayer.GetRemoteSenderId().ToString())?.ApplyPose(pos, rot, walking);
 
-    double _travelCd;
+    /// Host: which level each player is in. Players go places on their own, like farmhands in Stardew Valley.
+    public readonly Dictionary<long, string> Where = new();
+
+    public string LevelOf(long id) => Where.GetValueOrDefault(id, World.Current);
+    public IEnumerable<long> PeersIn(string level) => Roster.Keys.Where(id => LevelOf(id) == level);
+
+    readonly Dictionary<long, double> _travelCd = new();
 
     /// Local player stepped into a portal.
     public void RequestTravel(string path) => RpcId(1, nameof(TravelRequest), path);
@@ -320,55 +328,99 @@ public partial class Game : Node3D
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void TravelRequest(string path)
     {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
         var now = Time.GetTicksMsec() / 1000.0;
-        if (!Multiplayer.IsServer() || now < _travelCd || !path.StartsWith("res://levels/") || !ResourceLoader.Exists(path))
+        if (now < _travelCd.GetValueOrDefault(id) || !path.StartsWith("res://levels/") || !ResourceLoader.Exists(path))
             return;
-        _travelCd = now + 3;
-        Rpc(nameof(Travel), path, path == Mine.Path ? Mine.Checkpoint : 0); // the cave portal: the last checkpoint
+        _travelCd[id] = now + 3;
+        // the cave portal: join friends already down the mine, else the last checkpoint
+        var floor = path != Mine.Path ? 0 : World.Has(Mine.Path) && PeersIn(Mine.Path).Any() ? Mine.Floor : Mine.Checkpoint;
+        Move(id, path, floor);
     }
 
-    /// Host: take the whole party somewhere (a mine floor is part of the trip).
+    /// Host: take everyone in the mine to another floor (the floor is a fresh copy of the mine level).
     public void TravelTo(string path, int floor = 0)
     {
-        _travelCd = Time.GetTicksMsec() / 1000.0 + 3;
-        Rpc(nameof(Travel), path, floor);
+        var who = PeersIn(path).ToList();
+        Sweep(path, force: true);
+        foreach (var id in who)
+        {
+            _travelCd[id] = Time.GetTicksMsec() / 1000.0 + 3;
+            Move(id, path, floor);
+        }
+    }
+
+    /// Host: send one player to a level, loading it here first if nobody is there yet.
+    void Move(long id, string path, int floor)
+    {
+        var old = LevelOf(id);
+        Where[id] = path;
+        if (path == Mine.Path && !World.Has(path)) Mine.Floor = Mathf.Max(1, floor);
+        if (World.Ensure(path)) LevelReady(path);
+        // the host's copy jumps now, so per-level updates already count this player as there
+        if (id != 1 && Players.GetNodeOrNull<Player>(id.ToString()) is { } p) p.Snap(World.SpawnOf(path));
+        RpcId(id, nameof(Travel), path, Mine.Floor);
+        if (old != path) Sweep(old);
+        CallDeferred(MethodName.CatchUp, id);
+    }
+
+    /// Host: a level was just loaded here.
+    void LevelReady(string path)
+    {
+        if (path == Mine.Path) Mine.Loaded();
+        Houses.CallDeferred(Houses.MethodName.Rebuild); // the town's plots carry the house rooms
+        Sky.LevelLoaded();
+        Story.CallDeferred(Story.MethodName.RefreshNpcs); // the host checks talk range against every level's villagers
+        GetTree().CreateTimer(0.3).Timeout += () =>
+        {
+            if (IsInstanceValid(Finds) && World.Has(path)) Finds.OnLevel(path); // once its colliders are in the physics space
+        };
+    }
+
+    /// Host: unload a level nobody is in any more (the host's own level stays, unless forced for a fresh mine floor).
+    void Sweep(string level, bool force = false)
+    {
+        if (!force && (level == "" || level == World.Current || PeersIn(level).Any())) return;
+        Slimes.ResetLevel(level);
+        Loot.ClearDrops(level);
+        World.Unload(level, force);
+        Story.CallDeferred(Story.MethodName.RefreshNpcs);
+    }
+
+    /// Host: what a player who just arrived somewhere needs to see there.
+    void CatchUp(long id)
+    {
+        if (!Roster.ContainsKey(id)) return;
+        Farm.Push();
+        Home.SyncTo(id);
+        Loot.SyncDrops(id);
+        Finds.Push();
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Travel(string path, int floor)
     {
         Mine.Floor = Mathf.Max(1, floor); // before the level loads: MineFloor lays out this floor
+        if (!Multiplayer.IsServer() && path == World.Current) World.Unload(path, force: true); // the next mine floor
         World.Load(path);
         Finds.ClearViews();
         Animals.LevelLoaded();
-        Mine.Arrived();
         List.Close();
-        Slimes.ResetLevel();
+        Slimes.ClearViews();
         Home.ClearViews();
         Farm.ClearViews();
         Sky.LevelLoaded();
         Store.Close();
         MuseumUi.Close();
         Houses.CallDeferred(Houses.MethodName.Rebuild); // after the new level's plots are in the tree
-        if (Multiplayer.IsServer())
-            Farm.CallDeferred(Farm.MethodName.Push); // after the new level's FarmPlots are in the tree
-        if (Multiplayer.IsServer())
-            Home.CallDeferred(Home.MethodName.SyncAll); // after the new level's HomePlot is in the tree
-        if (Multiplayer.IsServer()) Loot.ClearDrops();
-        if (Multiplayer.IsServer())
-            GetTree().CreateTimer(0.3).Timeout += () =>
-            {
-                if (IsInstanceValid(Finds)) Finds.OnLevel(); // once the new level's colliders are in the physics space
-            };
-        var i = 0;
-        foreach (var p in Players.GetChildren().Cast<Player>())
+        if (Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } me)
         {
-            var spot = World.Spawn + new Vector3((i++ % 4 - 1.5f) * 1.2f, 0, 0);
-            if (p.Cam != null)
-            {
-                p.GlobalPosition = spot;
-                _cam.GlobalPosition = spot;
-            }
+            var spot = World.Spawn + new Vector3((me.GetIndex() % 4 - 1.5f) * 1.2f, 0, 0);
+            me.GlobalPosition = spot;
+            me.Velocity = Vector3.Zero;
+            _cam.GlobalPosition = spot;
         }
 
         Story.CallDeferred(Story.MethodName.RefreshNpcs);

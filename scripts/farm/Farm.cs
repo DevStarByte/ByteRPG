@@ -38,7 +38,7 @@ public partial class Farm : Node
             .Where(p => p.IsInsideTree() && !p.IsQueuedForDeletion())
             .SelectMany(p => Enumerable.Range(0, p.Count).Select(i => (p, i, Key(p, i))));
 
-    string Key(FarmPlot p, int i) => $"{G.World.Current}|{p.Name}|{i}";
+    string Key(FarmPlot p, int i) => $"{G.World.At(p.GlobalPosition)}|{p.Name}|{i}";
 
     /// The tile under/next to a position, if any.
     public (FarmPlot Plot, int I, string Key)? TileNear(Vector3 at)
@@ -284,12 +284,15 @@ public partial class Farm : Node
 
     // ---------- sync and views ----------
 
-    /// Host: send the current level's plants to everyone (after changes, level loads and joins).
+    /// Host: send each player the plants of the level they are in (after changes, level loads and joins).
     public void Push()
     {
-        var prefix = G.World.Current + "|";
-        var here = _plants.Where(p => p.Key.StartsWith(prefix)).ToList();
-        Rpc(nameof(SetPlants), here.Select(p => p.Key).ToArray(), here.Select(p => p.Value.Crop).ToArray(), here.Select(p => p.Value.Age).ToArray(), here.Select(p => p.Value.Watered ? 1 : 0).ToArray());
+        foreach (var id in G.Roster.Keys)
+        {
+            var prefix = G.LevelOf(id) + "|";
+            var here = _plants.Where(p => p.Key.StartsWith(prefix)).ToList();
+            RpcId(id, nameof(SetPlants), here.Select(p => p.Key).ToArray(), here.Select(p => p.Value.Crop).ToArray(), here.Select(p => p.Value.Age).ToArray(), here.Select(p => p.Value.Watered ? 1 : 0).ToArray());
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -313,7 +316,7 @@ public partial class Farm : Node
 
     void Redraw()
     {
-        foreach (var (plot, i, key) in Tiles())
+        foreach (var (plot, i, key) in Tiles().Where(t => t.Key.StartsWith(G.World.Current + "|")))
         {
             if (!_views.TryGetValue(key, out var v) || !IsInstanceValid(v))
             {

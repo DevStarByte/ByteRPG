@@ -241,13 +241,13 @@ public partial class Main : Node3D
         _menu.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
 
-    /// Debug bot: walk to the nearest slime and attack it. The town is a safe zone, so the host takes the party to the meadow.
+    /// Debug bot: walk to the nearest slime and attack it. The town is a safe zone, so every bot walks to the meadow.
     async void FightBot()
     {
         while (IsInstanceValid(this))
         {
             await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
-            if (_game != null && Multiplayer.IsServer() && _game.World.Level?.SlimeCount == 0)
+            if (_game != null && _game.World.Level?.SlimeCount == 0)
                 _game.RequestTravel("res://levels/Meadow.tscn");
             var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
             // the whole party goes for the slime nearest the host, like friends fighting together (shared XP range)

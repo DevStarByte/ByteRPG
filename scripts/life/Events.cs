@@ -105,10 +105,10 @@ public partial class Events : Node
     }
 
     /// Host: a level was loaded; a lost thing waits there until somebody picks it up.
-    public void OnLevel()
+    public void OnLevel(string level)
     {
-        foreach (var l in Lost.Where(l => Vars.GetValueOrDefault(l.Item) == 1 && l.Level == G.World.Current))
-            if (!G.Finds.AnyHere("lost", l.Item))
+        foreach (var l in Lost.Where(l => Vars.GetValueOrDefault(l.Item) == 1 && l.Level == level))
+            if (!G.Finds.AnyIn(level, "lost", l.Item))
                 G.Finds.Add("lost", l.Item, l.Level);
     }
 
@@ -141,7 +141,8 @@ public partial class Events : Node
         _starCheck = 0;
         var night = G.Sky.Time > 0.8 || G.Sky.Time < 0.2;
         var chance = Festivals.Today(G.Sky.DayCount) && G.Sky.Season == 3 ? 0.6f : G.Projects.Built("well") ? 0.25f : 0.12f;
-        if (!night || G.Sky.Weather != 0 || G.World.Level is not { Indoor: false } || StarActive || _rng.Randf() > chance) return;
+        var outside = G.Roster.Keys.Any(id => G.World.LevelNode(G.LevelOf(id)) is { Indoor: false }); // somebody can see the sky
+        if (!night || G.Sky.Weather != 0 || !outside || StarActive || _rng.Randf() > chance) return;
         _wished.Clear();
         Rpc(nameof(Star), _rng.Randf());
     }
@@ -153,7 +154,7 @@ public partial class Events : Node
         Audio.Play("sparkle");
         GD.Print("shooting star");
         // a bright streak across the sky in front of the camera
-        if (G.GetViewport().GetCamera3D() is not { } cam) return;
+        if (G.GetViewport().GetCamera3D() is not { } cam || G.World.Level is not { Indoor: false }) return;
         var basis = cam.GlobalBasis;
         var from = cam.GlobalPosition - basis.Z * 30 + basis.Y * 14 + basis.X * (seed * 24 - 12);
         var star = new MeshInstance3D

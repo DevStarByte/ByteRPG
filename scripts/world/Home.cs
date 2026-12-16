@@ -14,14 +14,14 @@ public partial class Home : Node3D
     int _next;
     Game G => GetParent<Game>();
 
-    public HomePlot? Plot => GetTree().GetNodesInGroup("home_plot").OfType<HomePlot>().FirstOrDefault(p => p.IsInsideTree());
+    HomePlot? PlotAt(Vector3 at) => GetTree().GetNodesInGroup("home_plot").OfType<HomePlot>().FirstOrDefault(p => p.IsInsideTree() && p.Contains(at));
 
     /// Host: called from Loot.Use for furniture items. Returns false if the player isn't inside the home.
     public bool Place(long id, string item)
     {
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
-        if (p == null || Plot is not { } plot || !plot.Contains(p.GlobalPosition)) return false;
-        var piece = new Piece(_next++, item, p.GlobalPosition with { Y = 0 } - p.Chibi.GlobalBasis.Z * 0.9f, p.Chibi.Rotation.Y, G.World.Current, p.PlayerName);
+        if (p == null || PlotAt(p.GlobalPosition) is not { } plot) return false;
+        var piece = new Piece(_next++, item, p.GlobalPosition with { Y = 0 } - p.Chibi.GlobalBasis.Z * 0.9f, p.Chibi.Rotation.Y, G.LevelOf(id), p.PlayerName);
         if (!plot.Contains(piece.Pos)) piece = piece with { Pos = p.GlobalPosition with { Y = 0 } };
         _pieces[piece.Id] = piece;
         Rpc(nameof(Placed), piece.Id, piece.Item, piece.Pos, piece.Rot, piece.Level);
@@ -40,7 +40,7 @@ public partial class Home : Node3D
         if (id == 0) id = 1;
         if (ItemDef.Get(item)?.Slot != "furniture" || G.Loot.Count(id, item) <= 0 || !MayDecorate(id, pos)) return;
         G.Loot.AddItem(id, item, -1);
-        var piece = new Piece(_next++, item, pos with { Y = 0 }, Mathf.Snapped(rot, Mathf.Pi / 2), G.World.Current, G.Roster[id].Name);
+        var piece = new Piece(_next++, item, pos with { Y = 0 }, Mathf.Snapped(rot, Mathf.Pi / 2), G.LevelOf(id), G.Roster[id].Name);
         _pieces[piece.Id] = piece;
         Rpc(nameof(Placed), piece.Id, piece.Item, piece.Pos, piece.Rot, piece.Level);
         GD.Print($"decorated {item} at {pos.Snapped(Vector3.One * 0.1f)}");
@@ -71,14 +71,17 @@ public partial class Home : Node3D
         G.Loot.AddItem(id, piece.Item, 1);
     }
 
-    public List<FurnitureSave> Export() => _pieces.Values.Select(p => new FurnitureSave(p.Item, p.Pos.X, p.Pos.Y, p.Pos.Z, p.Rot, p.Level, p.Placer)).ToList();
+    /// Saved positions are inside the level (as if it sat at the origin), so they survive levels moving around.
+    public List<FurnitureSave> Export() => _pieces.Values.Select(p => (p, at: p.Pos - World.Origin(p.Level)))
+        .Select(x => new FurnitureSave(x.p.Item, x.at.X, x.at.Y, x.at.Z, x.p.Rot, x.p.Level, x.p.Placer)).ToList();
 
     /// Host: furniture from the world save (sent to everyone by SyncAll).
     public void Import(List<FurnitureSave> list)
     {
         foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot == "furniture"))
         {
-            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z), f.Rot, f.Level ?? "res://levels/Town.tscn", f.Placer ?? "");
+            var level = f.Level ?? "res://levels/Town.tscn";
+            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z) + World.Origin(level), f.Rot, level, f.Placer ?? "");
             _pieces[p.Id] = p;
         }
     }
@@ -96,6 +99,15 @@ public partial class Home : Node3D
 
     /// Host: (re)send all furniture, e.g. to a new joiner or after returning to the level with the home.
     public void SyncAll() { foreach (var x in _pieces.Values) Rpc(nameof(Placed), x.Id, x.Item, x.Pos, x.Rot, x.Level); }
+
+    /// Host: (re)send the furniture of the level a player just arrived in.
+    public void SyncTo(long id)
+    {
+        foreach (var x in _pieces.Values.Where(x => x.Level == G.LevelOf(id))) RpcId(id, nameof(Placed), x.Id, x.Item, x.Pos, x.Rot, x.Level);
+    }
+
+    /// Host: a placed bed near the position (its view may only exist on the sleeper's screen).
+    public bool BedNear(Vector3 at) => _pieces.Values.Any(x => x.Item.StartsWith("bed_") && (x.Pos with { Y = at.Y }).DistanceTo(at) < Beds.Range);
 
     /// Everyone: the level changed, so the old views are gone with it.
     public void ClearViews() { foreach (var v in _views.Values) v.QueueFree(); _views.Clear(); }
@@ -232,7 +244,8 @@ public partial class Home : Node3D
     /// Debug: place everything furniture-like in the host's bag at a few spots in the plot.
     public void DebugFurnish()
     {
-        if (Plot is not { } plot || G.Players.GetNodeOrNull<Player>("1") is not { } p) return;
+        if (GetTree().GetNodesInGroup("home_plot").OfType<HomePlot>().FirstOrDefault(p => p.IsInsideTree()) is not { } plot ||
+            G.Players.GetNodeOrNull<Player>("1") is not { } p) return;
         var i = 0;
         foreach (var item in (G.Loot.Bags.GetValueOrDefault(1) ?? new()).Keys.Where(k => ItemDef.Get(k)?.Slot == "furniture").ToList())
         {

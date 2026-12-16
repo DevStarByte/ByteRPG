@@ -108,15 +108,20 @@ public partial class Player : CharacterBody3D
     /// Pose from the owning peer, routed through Game.Pose.
     public void ApplyPose(Vector3 pos, float rot, bool walking)
     {
-        if (!_synced) GlobalPosition = pos;
+        if (!_synced || pos.DistanceTo(_target) > 50) GlobalPosition = pos; // first pose, or a trip to another level
         _synced = true;
         _target = pos;
         _targetRot = rot;
         Chibi.Walking = walking;
     }
 
+    /// Host: this remote player just went to another level.
+    public void Snap(Vector3 to) => GlobalPosition = _target = to;
+
     void FollowSync(double delta)
     {
+        var w = GetParent().GetParent<Game>().World;
+        Visible = w.At(GlobalPosition) == w.Current; // friends in other levels aren't drawn here
         if (!_synced) return;
         var k = 1 - Mathf.Exp(-12 * (float)delta);
         GlobalPosition = GlobalPosition.Lerp(_target, k);

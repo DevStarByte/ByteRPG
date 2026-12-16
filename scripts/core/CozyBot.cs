@@ -20,12 +20,20 @@ public partial class CozyBot : Node
         await Wait(2);
         if (!Multiplayer.IsServer())
         {
-            // everyone has to be in bed for the night to end: go to bed whenever the host does
+            // everyone has to be in bed for the night to end: walk to the farm on our own and go to bed whenever the host does
             var slept = -1;
-            for (var t = 0.0; t < 36; t += 0.3)
+            var end = Time.GetTicksMsec() / 1000.0 + 36;
+            while (Time.GetTicksMsec() / 1000.0 < end)
             {
                 await Wait(0.3);
-                if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount || G.World.Current != "res://levels/Farm.tscn") continue;
+                if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount || !G.Sky.InBed.Contains(1)) continue;
+                if (G.World.Current != "res://levels/Farm.tscn")
+                {
+                    G.RequestTravel("res://levels/Farm.tscn");
+                    await Wait(1);
+                    continue;
+                }
+
                 slept = G.Sky.DayCount;
                 await GoTo("bed");
                 G.Sky.RequestSleep();
@@ -214,7 +222,7 @@ public partial class CozyBot : Node
 
     async Task GoTo(string group)
     {
-        var target = G.GetTree().GetNodesInGroup(group).OfType<Node3D>().First(n => n.IsInsideTree());
+        var target = G.GetTree().GetNodesInGroup(group).OfType<Node3D>().First(n => n.IsInsideTree() && G.World.At(n.GlobalPosition) == G.World.Current);
         Teleport(target.GlobalPosition + target.GlobalBasis.Z * 1.3f);
         await Wait(0.4);
     }

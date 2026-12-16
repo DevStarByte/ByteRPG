@@ -6,7 +6,7 @@ namespace ByteRPG;
 
 /// Little things lying around the world that you pick up with F: bugs (need a net), sparkly dig spots (need a
 /// shovel, new every morning), painted eggs on the spring festival and one-time lost items (see Events).
-/// The host owns them all, in every level, and sends the current level's to everyone.
+/// The host owns them all, in every level, and sends each player the ones in the level they are in.
 public partial class Finds : Node
 {
     public const float Reach = 1.4f, BugsPerLevel = 5;
@@ -41,13 +41,13 @@ public partial class Finds : Node
         if (!Multiplayer.IsServer()) return;
         GetTree().CreateTimer(0.5).Timeout += () =>
         {
-            if (IsInstanceValid(this)) OnLevel(); // the first level
+            if (IsInstanceValid(this)) OnLevel(G.World.Current); // the first level
         };
         G.Sky.DayStarted += _ =>
         {
             foreach (var f in _all.Values.Where(f => f.Kind is "dig" or "egg").ToList()) _all.Remove(f.Id);
             _made.Clear();
-            OnLevel();
+            foreach (var level in G.World.Loaded.ToList()) OnLevel(level);
         };
     }
 
@@ -57,39 +57,39 @@ public partial class Finds : Node
     // ---------- spawning (host) ----------
 
     /// Host: a level was loaded (or a new day began): today's dig spots, fresh bugs, festival eggs, lost items.
-    public void OnLevel()
+    public void OnLevel(string level)
     {
-        var level = G.World.Current;
-        if (G.World.Level is { Indoor: false } && DigLevels.Contains(level) && _made.Add($"{G.Sky.DayCount}|{level}|dig"))
+        if (G.World.LevelNode(level) is { Indoor: false } && DigLevels.Contains(level) && _made.Add($"{G.Sky.DayCount}|{level}|dig"))
             for (var i = 0; i < 3; i++) Add("dig", "", level);
-        foreach (var f in _all.Values.Where(f => f.Kind == "bug" && f.Level != level).ToList()) _all.Remove(f.Id); // they flew off
+        foreach (var f in _all.Values.Where(f => f.Kind == "bug" && !G.World.Has(f.Level)).ToList()) _all.Remove(f.Id); // they flew off
         TopUpBugs();
-        G.Festivals.OnLevel();
-        G.Events.OnLevel();
+        G.Festivals.OnLevel(level);
+        G.Events.OnLevel(level);
         Push();
     }
 
-    /// Host: put something at a free random spot in the current level.
+    /// Host: put something at a free random spot in a level.
     public void Add(string kind, string item, string level)
     {
-        var f = new Find(_next++, kind, item, level, FreeSpot());
+        var f = new Find(_next++, kind, item, level, FreeSpot(level));
         _all[f.Id] = f;
     }
 
-    public bool AnyHere(string kind, string item = "") =>
-        _all.Values.Any(f => f.Level == G.World.Current && f.Kind == kind && (item == "" || f.Item == item));
+    public bool AnyIn(string level, string kind, string item = "") =>
+        _all.Values.Any(f => f.Level == level && f.Kind == kind && (item == "" || f.Item == item));
 
     public bool Made(string key) => !_made.Add(key);
 
-    /// A random spot in the current level that isn't inside a house, tree or rock, away from where players arrive.
-    Vector3 FreeSpot()
+    /// A random spot in a level that isn't inside a house, tree or rock, away from where players arrive.
+    Vector3 FreeSpot(string level)
     {
         var space = G.GetWorld3D().DirectSpaceState;
-        var p = Vector3.Zero;
+        var (o, spawn) = (World.Origin(level), G.World.SpawnOf(level));
+        var p = o;
         for (var tries = 0; tries < 30; tries++)
         {
-            p = new Vector3(_rng.RandfRange(-World.Edge + 4, World.Edge - 4), 0, _rng.RandfRange(-World.Edge + 4, World.Edge - 4));
-            if (p.DistanceTo(World.Spawn) < 5) continue;
+            p = o + new Vector3(_rng.RandfRange(-World.Edge + 4, World.Edge - 4), 0, _rng.RandfRange(-World.Edge + 4, World.Edge - 4));
+            if (p.DistanceTo(spawn) < 5) continue;
             var q = new PhysicsShapeQueryParameters3D
             {
                 Shape = _probe, Transform = new Transform3D(Basis.Identity, p + Vector3.Up * 0.8f),
@@ -101,17 +101,15 @@ public partial class Finds : Node
         return p;
     }
 
-    /// Host: keep a few bugs that fit the season and time of day flying around outdoor levels.
+    /// Host: keep a few bugs that fit the season and time of day flying around the outdoor levels players are in.
     void TopUpBugs()
     {
-        var level = G.World.Current;
-        foreach (var f in _all.Values.Where(f => f.Kind == "bug" && f.Level == level &&
-                                                 !Fits(Bugs.First(b => b.Item == f.Item), G.Sky.Season, G.Sky.Time)).ToList())
+        foreach (var f in _all.Values.Where(f => f.Kind == "bug" && !Fits(Bugs.First(b => b.Item == f.Item), G.Sky.Season, G.Sky.Time)).ToList())
             _all.Remove(f.Id);
-        if (G.World.Level is not { Indoor: false }) return;
         var fit = Bugs.Where(b => Fits(b, G.Sky.Season, G.Sky.Time)).ToList();
-        while (fit.Count > 0 && _all.Values.Count(f => f.Kind == "bug" && f.Level == level) < BugsPerLevel)
-            Add("bug", fit[_rng.RandiRange(0, fit.Count - 1)].Item, level);
+        foreach (var level in G.World.Loaded.Where(l => G.World.LevelNode(l) is { Indoor: false }).ToList())
+            while (fit.Count > 0 && _all.Values.Count(f => f.Kind == "bug" && f.Level == level) < BugsPerLevel)
+                Add("bug", fit[_rng.RandiRange(0, fit.Count - 1)].Item, level);
     }
 
     public override void _Process(double delta)
@@ -148,13 +146,13 @@ public partial class Finds : Node
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        if (!_all.TryGetValue(findId, out var f) || f.Level != G.World.Current ||
+        if (!_all.TryGetValue(findId, out var f) || f.Level != G.LevelOf(id) ||
             G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
             (f.Pos with { Y = 0 }).DistanceTo(p.GlobalPosition with { Y = 0 }) > Reach + 1) return;
         if (f.Kind == "bug" && G.Loot.Count(id, "net") <= 0 || f.Kind == "dig" && G.Loot.Count(id, "shovel") <= 0) return;
         if (f.Kind == "bug" && _rng.Randf() < 0.15f) // it got away: it lands somewhere else
         {
-            _all[f.Id] = f with { Pos = FreeSpot() };
+            _all[f.Id] = f with { Pos = FreeSpot(f.Level) };
             RpcId(id, nameof(Result), f.Pos, "", 0);
             Push();
             return;
@@ -198,12 +196,15 @@ public partial class Finds : Node
 
     // ---------- sync and views ----------
 
-    /// Host: send the current level's finds to everyone (after changes, level loads and joins).
+    /// Host: send each player the finds in the level they are in (after changes, level loads and joins).
     public void Push()
     {
-        var here = _all.Values.Where(f => f.Level == G.World.Current).ToList();
-        Rpc(nameof(SetFinds), here.Select(f => f.Id).ToArray(), here.Select(f => f.Kind).ToArray(),
-            here.Select(f => f.Item).ToArray(), here.Select(f => f.Pos).ToArray());
+        foreach (var id in G.Roster.Keys)
+        {
+            var here = _all.Values.Where(f => f.Level == G.LevelOf(id)).ToList();
+            RpcId(id, nameof(SetFinds), here.Select(f => f.Id).ToArray(), here.Select(f => f.Kind).ToArray(),
+                here.Select(f => f.Item).ToArray(), here.Select(f => f.Pos).ToArray());
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

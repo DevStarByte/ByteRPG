@@ -52,11 +52,20 @@ public partial class Loot : Node3D
         Rpc(nameof(Spawned), d.Id, d.Item, d.Pos);
     }
 
-    /// Host: the party changed level; remove every drop.
-    public void ClearDrops()
+    /// Host: nobody is in this level any more; its drops go away.
+    public void ClearDrops(string level)
     {
-        foreach (var id in _drops.Keys) Rpc(nameof(Gone), id);
-        _drops.Clear();
+        foreach (var d in _drops.Values.Where(d => G.World.At(d.Pos) == level).ToList())
+        {
+            _drops.Remove(d.Id);
+            Rpc(nameof(Gone), d.Id);
+        }
+    }
+
+    /// Host: show a player who just arrived the drops lying around there.
+    public void SyncDrops(long id)
+    {
+        foreach (var d in _drops.Values) RpcId(id, nameof(Spawned), d.Id, d.Item, d.Pos);
     }
 
     public override void _Process(double delta)
@@ -119,7 +128,7 @@ public partial class Loot : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Spawned(int id, string item, Vector3 pos)
     {
-        if (_views.ContainsKey(id) || ItemDef.Get(item) is not { } def) return;
+        if (_views.ContainsKey(id) || ItemDef.Get(item) is not { } def || G.World.At(pos) != G.World.Current) return;
         var v = new Node3D { Position = pos + Vector3.Up * 0.35f };
         var mesh = def.Slot == ""
             ? (PrimitiveMesh)new SphereMesh { Radius = 0.16f, Height = 0.32f, RadialSegments = 8, Rings = 4 }
