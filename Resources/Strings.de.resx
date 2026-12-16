@@ -2306,7 +2306,7 @@ schlacht!</value>
     <value>{0} findet statt</value>
   </data>
   <data name="Today_Merchant" xml:space="preserve">
-    <value>der fahrende Händler ist in der Stadt</value>
+    <value>die reisende Händlerin ist in der Stadt</value>
   </data>
   <data name="Today_Makers" xml:space="preserve">
     <value>{0} Hofmaschinen sind fertig</value>

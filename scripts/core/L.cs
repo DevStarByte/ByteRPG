@@ -89,7 +89,7 @@ public static class L
                 .Concat(n.Nodes.SelectMany(x => new[] { $"Story_{n.Id}_{x.Key}" }
                     .Concat((x.Value.Choices ?? Array.Empty<Choice>()).Select((_, i) => $"Story_{n.Id}_{x.Key}_{i}"))
                 ))
-            ));
+            )).ToHashSet();
         foreach (var (code, _) in Languages.Where(l => l.Code != "en"))
         {
             if (Set(code) is not { } tr)
@@ -110,6 +110,8 @@ public static class L
                     errors.Add($"{code}: {key} has {{{Holes(t)}}}, English has {{{Holes(text)}}}");
                 if (text.Count(c => c == '|') != t.Count(c => c == '|'))
                     errors.Add($"{code}: {key} needs {text.Count(c => c == '|') + 1} entries split by |");
+                // story text holds {name} slots filled by StoryFile.Fill, not string.Format
+                if (!storyKeys.Contains(key))
                 try
                 {
                     string.Format(CultureInfo.GetCultureInfo(code), t, 1, 2, 3, 4, 5, 6);
