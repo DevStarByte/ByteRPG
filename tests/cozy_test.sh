@@ -13,6 +13,10 @@ dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 $GODOT --headless --path . -- --no-save --lang en --port $PORT --host --name Cozy --cozy-bot --quit-in 42 >"$LOG/host.log" 2>&1 &
 sleep 2
 $GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Friend --cozy-bot --quit-in 40 >"$LOG/c1.log" 2>&1 &
+# greenhouse: the last night of spring with every crop planted (--farm-demo), with and without all town projects
+season() { $GODOT --headless --path . -- --no-save --lang en --port $((PORT + $1)) --solo --travel "res://levels/Farm.tscn@1" --farm-demo $2 --day 13 --time 0.247 --quit-in 12 >"$LOG/season$1.log" 2>&1; }
+season 1 "" &
+season 2 --projects &
 wait
 
 fail=0
@@ -35,6 +39,8 @@ check host.log "sprinkler placed at .*Field0\\|1" "sets a sprinkler down next to
 check host.log "farm: [0-9]+ of [0-9]+ crops grew, 0 withered, 1 sprinkled" "the sprinkler waters the crop overnight"
 check host.log "today: festival False, merchant (True|False), makers 2, ripe 0" "the morning summary counts the ready jar and loom"
 check host.log "bot: preserves 3" "takes three jars of strawberry preserves the next morning"
+check season1.log "farm: [0-9]+ of [0-9]+ crops grew, [1-9][0-9]* withered" "out-of-season crops wither when summer starts"
+check season2.log "farm: [0-9]+ of [0-9]+ crops grew, 0 withered" "with the greenhouse built nothing withers"
 check host.log "maker Loom1: filled wool x2" "puts wool on the loom"
 check host.log "bot: cloth 2" "takes two soft cloths off the loom the next morning"
 check host.log "bot: requests 3, with bell tower 4" "the bell tower adds a fourth daily request"
