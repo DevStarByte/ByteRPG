@@ -35,7 +35,14 @@ public record NpcDef(
     int[]? Birthday = null,
     string[]? Daily = null,
     string? Thanks = null,
-    string? MovesIn = null); // a town project id: this villager moves to Puffwell the morning after it is built
+    string? MovesIn = null, // a town project id: this villager moves to Puffwell the morning after it is built
+    string? Home = null, // their house in Town (a node under Houses), see Routine
+    ScheduleRule[]? Schedule = null);
+
+/// One way a villager's day can go: the first rule whose When tokens all match today is used (see Routine).
+/// Plan entries are "hour place", e.g. "9:30 pond": from that hour they walk there. Before the first entry and
+/// after "home" they are indoors.
+public record ScheduleRule(string[] Plan, string[]? When = null);
 
 public record EndingDef(string Id, string Title, string Text);
 

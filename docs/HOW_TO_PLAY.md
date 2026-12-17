@@ -112,7 +112,8 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 - **Farm cooking (pot):** Strawberry Jam (3 strawberries), Garden Salad (turnip, tomato, apple), Pumpkin Pie (pumpkin, 2 berries), Cozy Soup (2 carrots, snow radish).
 - **Seasonal fish:** Pond Carp (spring, summer), Blossom Koi (spring days), Sunny Perch (summer days), Maple Salmon (autumn), Misty Trout (autumn, winter), Frost Fish (winter), Moon Catfish (any night), plus Fish, Golden Fish and the Old Boot all year.
-- **Gifts:** open your bag next to Mira, Barnaby, Pip or Willow and click an item to give it. One gift per villager per day. Loved gifts give 3 hearts, liked 2, anything else 1, and disliked ones cost a heart. Birthday gifts count double, and the morning message tells you whose birthday it is. At 10 hearts a villager gives you something special. Hearts are listed at the bottom of your bag.
+- **Villagers' days:** everyone in Puffwell lives in their own house and keeps a routine that depends on the weekday, season and weather. Hazel fishes in the rain, Bramble takes Mondays off, Nimbus only comes out in the evening. Indoors they can't be talked to, so look for them around town.
+- **Gifts:** open your bag next to a villager and click an item to give it. One gift per villager per day. Loved gifts give 3 hearts, liked 2, anything else 1, and disliked ones cost a heart. Birthday gifts count double, and the morning message tells you whose birthday it is. At 10 hearts a villager gives you something special. Hearts are listed at the bottom of your bag.
 - **Small talk:** walk up to a villager and they'll say something new every day.
 - **Collection board (town plaza, west):** donate one of every fish, every crop, bug and fossil, and a crystal shard. Each donation earns 25 coins and shows who brought it.
 

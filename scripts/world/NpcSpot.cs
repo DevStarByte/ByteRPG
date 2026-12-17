@@ -4,9 +4,9 @@ using Godot;
 namespace ByteRPG;
 
 /// Where a story NPC stands. NpcId must match an "id" in data/story/slice.json; the look and name come from there.
-/// A newcomer (movesIn) only stands here once they have moved to town. In town, villagers keep a little day of their
-/// own (see Target): home in the morning, out to the plaza, a chat with a neighbour after lunch, home in the evening.
-/// It follows the clock, so every player sees the same thing without sending anything.
+/// A newcomer (movesIn) only stands here once they have moved to town. In town, villagers with a schedule live it
+/// (see Routine): they leave their house, walk the roads to places, visit friends and go home, by weekday, season
+/// and weather. It follows the clock, so every player sees the same thing without sending anything.
 [Tool, GlobalClass]
 public partial class NpcSpot : PopUpProp
 {
@@ -23,9 +23,6 @@ public partial class NpcSpot : PopUpProp
 
     string _id = "";
     Chibi? _chibi;
-    Transform3D? _home;
-    const float Plaza = 6.2f, Speed = 1.6f;
-    const string Town = "res://levels/Town.tscn";
 
     /// Off the story's NPC list right away, so nothing reads a freed spot before the deferred RefreshNpcs.
     public override void _ExitTree()
@@ -37,46 +34,62 @@ public partial class NpcSpot : PopUpProp
     public override void _Process(double delta)
     {
         base._Process(delta);
-        if (Engine.IsEditorHint() || Game(this) is not { } g || g.World.At(GlobalPosition) != Town || !Shown) return;
-        _home ??= Transform;
-        var target = Target(g, _home.Value.Origin);
-        var to = (target - Position) with { Y = 0 };
-        var walk = to.Length() > 0.05f && g.Story.TalkingTo != NpcId;
-        if (_chibi != null) _chibi.Walking = walk;
-        if (walk)
+        if (Engine.IsEditorHint() || Game(this) is not { } g || g.World.At(GlobalPosition) != Routine.Town || !Shown) return;
+        if (Story.Data.Npcs.FirstOrDefault(n => n.Id == NpcId) is not { Schedule: not null } def || Owner is not Node3D level)
+            return;
+        var plan = Routine.Plan(def, g.Sky.DayCount, g.Sky.Weather);
+        var (from, to, walked) = Routine.At(plan, g.Sky.Time * 24);
+        var key = $"{g.Sky.DayCount}|{g.Sky.Weather}|{from}|{to}";
+        if (key != _pathKey)
         {
-            Position += to.Normalized() * Mathf.Min(to.Length(), Speed * (float)delta);
-            Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, Mathf.Atan2(-to.X, -to.Z), 0.2f), 0);
+            _pathKey = key;
+            _roads ??= new Roads(level.GetNode<TownGround>("Ground").Edge, level.GetNode<TownGround>("Ground").Ring);
+            _path = _roads.Path(Spot(level, def, from), Spot(level, def, to));
         }
-        else if (g.Story.TalkingTo != NpcId) // standing still: at home as placed, out in town facing the fountain
+
+        var (pos, dir, done) = Roads.Along(_path!, walked);
+        var inside = done && to == "home";
+        var talking = g.Story.TalkingTo == NpcId;
+        if (inside && !talking) // indoors: out of sight, and the collider tucked inside the house
         {
-            var face = target.DistanceTo(_home.Value.Origin) < 0.1f ? _home.Value.Basis.GetEuler().Y : Mathf.Atan2(target.X, target.Z);
-            Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, face, 0.1f), 0);
+            Visible = false;
+            Position = level.GetNode<Node3D>($"Houses/{def.Home}").Position;
+            return;
         }
+
+        var step = (pos - Position) with { Y = 0 };
+        if (!Visible || step.Length() > 6) Position = pos; // just stepped out, or the level was just loaded
+        else if (!talking) Position += step.LimitLength(Routine.Speed * 2 * (float)delta); // twice as fast catches up after a chat
+        Visible = true;
+        var walking = !talking && step.Length() > 0.05f;
+        if (_chibi != null) _chibi.Walking = walking;
+        if (talking) return;
+        // walking: face the way; standing at a place: face its middle, so friends at the same place face each other
+        var face = walking || to.StartsWith("home") ? dir : Mark(level, to) - Position;
+        if (face.LengthSquared() > 0.001f)
+            Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, Mathf.Atan2(-face.X, -face.Z), 0.15f), 0);
     }
 
-    /// Where this villager wants to be now. Each has a spot on a ring around the fountain, on the side of their home;
-    /// after lunch neighbours on the ring (in pairs) meet halfway between their spots. Rain keeps everyone home.
-    Vector3 Target(Game g, Vector3 home)
+    Roads? _roads;
+    string _pathKey = "";
+    System.Collections.Generic.List<Vector3>? _path;
+
+    /// Level-local point where this villager stands at a place: outside a front door, or around a marker (each
+    /// villager on their own side of it, so a crowd forms a little circle).
+    Vector3 Spot(Node3D level, NpcDef def, string place)
     {
-        var h = g.Sky.Time * 24;
-        if (h < 9 || h >= 19 || g.Sky.Raining || Festivals.Today(g.Sky.DayCount)) return home;
-        var ring = g.GetTree().GetNodesInGroup("npc_spot").OfType<NpcSpot>()
-            .Where(s => s._home != null && s.Shown && Story.Data.Npcs.Any(n => n.Id == s.NpcId))
-            .OrderBy(s => Angle(s._home!.Value.Origin)).ToList();
-        var k = ring.IndexOf(this);
-        var mine = Angle(home);
-        if (h < 12 || h >= 16 || k < 0 || ring.Count < 2 || (ring.Count % 2 == 1 && k == ring.Count - 1)) return Point(mine, 0);
-        var other = Angle(ring[k ^ 1]._home!.Value.Origin);
-        var mid = mine + Mathf.AngleDifference(mine, other) / 2;
-        return Point(mid, (k % 2 == 0 ? -1 : 1) * 0.55f);
+        if (place.StartsWith("home"))
+        {
+            var owner = place.Length > 5 ? Story.Data.Npc(place[5..]) : def;
+            var house = level.GetNode<Node3D>($"Houses/{owner.Home}");
+            return house.Transform * new Vector3(place.Length > 5 ? 0.9f : 0, 0, 2.4f);
+        }
+
+        var a = GD.Hash(NpcId) % 360 * Mathf.Pi / 180;
+        return Mark(level, place) + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 1.1f;
     }
 
-    static float Angle(Vector3 p) => Mathf.Atan2(p.Z, p.X);
-
-    /// A point on the plaza ring at angle a, nudged sideways along the ring.
-    static Vector3 Point(float a, float side) =>
-        new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Plaza + new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)) * side;
+    static Vector3 Mark(Node3D level, string place) => level.GetNode<Node3D>($"Places/{place}").Position;
 
     protected override bool ShowNow(Game g) => Story.Data.Npcs.FirstOrDefault(n => n.Id == NpcId) is not { } n || Story.Here(g.Story.Vars, n);
     static StoryFile? _story;

@@ -38,6 +38,19 @@ public partial class TownGround : Prop
         }
     }
 
+    /// Radius of a ring road around the town (0 = none). Roads (villagers' walking) follows the same layout.
+    [Export]
+    public float Ring
+    {
+        get => _ring;
+        set
+        {
+            _ring = value;
+            Rebuild();
+        }
+    }
+
+    float _ring;
     float _edge = World.Edge;
     Color _color = Toon.Grass;
     bool _paths = true;
@@ -64,6 +77,7 @@ public partial class TownGround : Prop
                 false);
             Toon.Add(g, new BoxMesh { Size = new Vector3(Edge * 2, 0.03f, 2.4f) }, Toon.Path, new Vector3(0, 0.015f, 0),
                 false);
+            if (Ring > 0) g.AddChild(RingRoad(Ring, 1.2f));
         }
 
         Decorate(g, ground, GetParentOrNull<Level>()?.Indoor == true);
@@ -77,6 +91,22 @@ public partial class TownGround : Prop
                 pos);
     }
 
+    /// A flat ring strip, 2*half wide, at street height.
+    static MeshInstance3D RingRoad(float r, float half)
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        st.SetNormal(Vector3.Up);
+        for (var i = 0; i < 96; i++)
+        {
+            Vector3 P(int k, float rr) => new Vector3(Mathf.Cos(k * Mathf.Tau / 96), 0, Mathf.Sin(k * Mathf.Tau / 96)) * rr + Vector3.Up * 0.012f;
+            Vector3 a = P(i, r - half), b = P(i, r + half), c = P(i + 1, r - half), d = P(i + 1, r + half);
+            foreach (var v in new[] { a, b, c, b, d, c }) st.AddVertex(v);
+        }
+
+        return new MeshInstance3D { Mesh = st.Commit(), MaterialOverride = Toon.Mat(Toon.Path, false) };
+    }
+
     /// Looks only, no colliders: soft color patches, grass tufts (pebbles indoors), flowers and a ring of hills
     /// (rock walls indoors) just past the invisible walls. Seeded by the level's name so every player sees the same.
     void Decorate(Node3D g, Color ground, bool indoor)
@@ -84,9 +114,10 @@ public partial class TownGround : Prop
         var rng = new RandomNumberGenerator { Seed = (uint)GD.Hash(GetParent()?.Name ?? "") };
         var snowy = ground.S < 0.15f && ground.V > 0.85f; // white, not just bright: pale meadow green is bright too
         float R(float a, float b) => rng.RandfRange(a, b);
-        bool OnPath(float x, float z) => Paths && (x * x + z * z < 30 || Mathf.Abs(x) < 1.5f || Mathf.Abs(z) < 1.5f);
+        bool OnPath(float x, float z) => Paths && (x * x + z * z < 30 || Mathf.Abs(x) < 1.5f || Mathf.Abs(z) < 1.5f ||
+            Ring > 0 && Mathf.Abs(Mathf.Sqrt(x * x + z * z) - Ring) < 1.5f);
 
-        for (var i = 0; i < 16; i++)
+        for (var i = 0; i < 16 * Edge * Edge / (World.Edge * World.Edge); i++)
         {
             var r = R(2.5f, 6);
             Toon.Add(g, new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.001f, RadialSegments = 24 },
@@ -135,6 +166,7 @@ public partial class TownGround : Prop
     void Scatter(Node3D g, PrimitiveMesh mesh, Color c, int clusters, int per, RandomNumberGenerator rng,
         System.Func<float, float, bool> skip, float y = 0)
     {
+        clusters = (int)(clusters * Edge * Edge / (World.Edge * World.Edge)); // same density on a bigger ground
         mesh.Material = Toon.Mat(c, false);
         var mm = new MultiMesh
             { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = clusters * per };

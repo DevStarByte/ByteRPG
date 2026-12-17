@@ -459,6 +459,51 @@
         "Did you water your crops? Rain does it for you, you know~",
         "A gift a day keeps the grumpy away! That's what Grandma said.",
         "Grandma lit the lantern every Snowball Eve. I'd love to keep that going."
+      ],
+      "home": "House1",
+      "schedule": [
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": [
+            "7 museum",
+            "13 home",
+            "15 museum",
+            "19 home"
+          ]
+        },
+        {
+          "when": [
+            "sun"
+          ],
+          "plan": [
+            "7 pond",
+            "11 plaza",
+            "15 home:juniper",
+            "18 home"
+          ]
+        },
+        {
+          "when": [
+            "spring"
+          ],
+          "plan": [
+            "7 garden",
+            "11 plaza",
+            "14 board",
+            "18 home"
+          ]
+        },
+        {
+          "plan": [
+            "7 plaza",
+            "12 shop",
+            "14 plaza",
+            "16 garden",
+            "18 home"
+          ]
+        }
       ]
     },
     {
@@ -676,6 +721,44 @@
         "I've been told I should 'relax'. I am relaxing. Very hard.",
         "A well-built shelf is a thing of beauty. Like a well-built wall. Or a pie.",
         "If anyone needs a dinner guest, I am available. For security reasons."
+      ],
+      "home": "House3",
+      "schedule": [
+        {
+          "when": [
+            "weekend"
+          ],
+          "plan": [
+            "9 plaza",
+            "11 shop",
+            "13 home",
+            "16 fountain",
+            "20 home"
+          ]
+        },
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": [
+            "7 meadow_gate",
+            "10 plaza",
+            "12 home",
+            "16 plaza",
+            "19 home"
+          ]
+        },
+        {
+          "plan": [
+            "7 meadow_gate",
+            "9 statue",
+            "11 farm_gate",
+            "13 plaza",
+            "15 forge",
+            "17 lookout",
+            "20 home"
+          ]
+        }
       ]
     },
     {
@@ -1142,6 +1225,37 @@
         "A bouquet fixes almost anything. Almost!",
         "I planted one seed upside down. Let's see what happens.",
         "Rain is just the sky watering my garden for me. How kind!"
+      ],
+      "home": "House5",
+      "schedule": [
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": [
+            "7 garden",
+            "17 home"
+          ]
+        },
+        {
+          "when": [
+            "winter"
+          ],
+          "plan": [
+            "10 market",
+            "13 home",
+            "15 museum",
+            "18 home"
+          ]
+        },
+        {
+          "plan": [
+            "7 garden",
+            "12 plaza",
+            "14 garden",
+            "19 home"
+          ]
+        }
       ]
     },
     {
@@ -1223,6 +1337,27 @@
         "I tried slime jelly once. Very bouncy. Not for me.",
         "The market is busiest right after breakfast. Or during breakfast.",
         "Pumpkin pie in autumn is the best thing about the whole year."
+      ],
+      "home": "House4",
+      "schedule": [
+        {
+          "when": [
+            "mon"
+          ],
+          "plan": [
+            "10 plaza",
+            "14 pond",
+            "18 home"
+          ]
+        },
+        {
+          "plan": [
+            "6:30 market",
+            "14 fountain",
+            "16 market",
+            "19 home"
+          ]
+        }
       ]
     },
     {
@@ -1303,6 +1438,739 @@
         "I wished for a friend in Puffwell. Then you said hi.",
         "Rainy nights are for sleeping. Clear nights are for wishing.",
         "Fireflies are just tiny stars that got lost. Be nice to them."
+      ],
+      "home": "House2",
+      "schedule": [
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": []
+        },
+        {
+          "plan": [
+            "11 museum",
+            "14 home",
+            "20 well",
+            "23 home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hazel",
+      "name": "Hazel",
+      "look": [
+        4,
+        2,
+        7,
+        0,
+        1,
+        5,
+        0,
+        2,
+        2,
+        0
+      ],
+      "entry": [
+        {
+          "if": [
+            "met_hazel"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Shh, the fish are thinking. I'm Hazel. Been fishing this pond since before the fountain had water in it.",
+          "choices": [
+            {
+              "text": "Any tips for a beginner?",
+              "set": {
+                "met_hazel": 1
+              },
+              "add": {
+                "friend_hazel": 1
+              }
+            },
+            {
+              "text": "Fish don't think.",
+              "set": {
+                "met_hazel": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "Rain coming, I can feel it in my tail. Best fishing weather there is.",
+          "choices": [
+            {
+              "text": "I'll grab my rod!"
+            }
+          ]
+        }
+      },
+      "loves": [
+        "golden_fish",
+        "sushi",
+        "catfish"
+      ],
+      "likes": [
+        "fish",
+        "carp",
+        "trout",
+        "salmon",
+        "soup"
+      ],
+      "dislikes": [
+        "flower",
+        "jelly"
+      ],
+      "birthday": [
+        1,
+        10
+      ],
+      "thanks": "rod_copper",
+      "daily": [
+        "Rainy days, fish bite. Sunny days, I nap. Simple.",
+        "Caught a boot this morning. Third one. I'm starting a collection.",
+        "Moon Catfish come out at night. So do I, sometimes.",
+        "Don't tell Pip, but I've got a secret fishing spot."
+      ],
+      "home": "House6",
+      "schedule": [
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": [
+            "6 pond",
+            "18 home"
+          ]
+        },
+        {
+          "when": [
+            "winter"
+          ],
+          "plan": [
+            "10 pond",
+            "13 home",
+            "16 fountain",
+            "18 home"
+          ]
+        },
+        {
+          "when": [
+            "sun"
+          ],
+          "plan": [
+            "9 plaza",
+            "12 home:bramble",
+            "14 pond",
+            "19 home"
+          ]
+        },
+        {
+          "plan": [
+            "6 pond",
+            "11 shop",
+            "13 pond",
+            "17 riverbank",
+            "19 home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quill",
+      "name": "Quill",
+      "look": [
+        5,
+        6,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "entry": [
+        {
+          "if": [
+            "met_quill"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Oh! A visitor. I'm Quill. I look after the collection board and teach the little ones their letters. Mostly Poppy.",
+          "choices": [
+            {
+              "text": "What are you reading?",
+              "set": {
+                "met_quill": 1
+              },
+              "add": {
+                "friend_quill": 1
+              }
+            },
+            {
+              "text": "Is there a quiz?",
+              "set": {
+                "met_quill": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "Every fossil is a letter from a very old friend. Bring me more letters!",
+          "choices": [
+            {
+              "text": "I'll keep digging."
+            }
+          ]
+        }
+      },
+      "loves": [
+        "globe",
+        "music_box",
+        "star_lantern"
+      ],
+      "likes": [
+        "picture",
+        "teapot",
+        "apple",
+        "fossil_shell"
+      ],
+      "dislikes": [
+        "goo",
+        "boot"
+      ],
+      "birthday": [
+        2,
+        2
+      ],
+      "thanks": "picture",
+      "daily": [
+        "I read that slimes are mostly water. And mostly bounce.",
+        "Poppy asked why the sky is blue. I said 'pastel'. She accepted it.",
+        "Weekends are for gardens. Weekdays are for footnotes.",
+        "A good teapot is a library for tea."
+      ],
+      "home": "House8",
+      "schedule": [
+        {
+          "when": [
+            "weekend"
+          ],
+          "plan": [
+            "10 garden",
+            "13 plaza",
+            "16 home"
+          ]
+        },
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": [
+            "8 museum",
+            "20 home"
+          ]
+        },
+        {
+          "plan": [
+            "8 museum",
+            "12 plaza",
+            "13 museum",
+            "18 board",
+            "19 home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marigold",
+      "name": "Marigold",
+      "look": [
+        0,
+        6,
+        2,
+        0,
+        5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "entry": [
+        {
+          "if": [
+            "met_marigold"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Hello, dear! I'm Marigold, Puffwell's herb doctor. Scraped knee? Grumpy tummy? I have a tea for that.",
+          "choices": [
+            {
+              "text": "Do you have a tea for sleepy?",
+              "set": {
+                "met_marigold": 1
+              },
+              "add": {
+                "friend_marigold": 1
+              }
+            },
+            {
+              "text": "I'm never sick.",
+              "set": {
+                "met_marigold": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "Drink something warm today, dear. Doctor's orders.",
+          "choices": [
+            {
+              "text": "Yes, Doctor."
+            }
+          ]
+        }
+      },
+      "loves": [
+        "salad",
+        "teapot",
+        "bouquet"
+      ],
+      "likes": [
+        "flower",
+        "apple",
+        "milk",
+        "berry"
+      ],
+      "dislikes": [
+        "goo",
+        "boot"
+      ],
+      "birthday": [
+        1,
+        6
+      ],
+      "thanks": "teapot",
+      "daily": [
+        "Chamomile from the picnic meadow is the best. Don't tell Juniper.",
+        "Poppy says she's not tired. Poppy is always tired by seven.",
+        "Saturdays I sell herb bundles at the market.",
+        "Rainy days are for drying herbs and reading Quill's books."
+      ],
+      "home": "House11",
+      "schedule": [
+        {
+          "when": [
+            "sat"
+          ],
+          "plan": [
+            "9 market",
+            "12 plaza",
+            "17 home"
+          ]
+        },
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": [
+            "9 museum",
+            "12 home"
+          ]
+        },
+        {
+          "plan": [
+            "8 picnic",
+            "11 garden",
+            "14 plaza",
+            "17 shop",
+            "19 home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poppy",
+      "name": "Poppy",
+      "look": [
+        3,
+        0,
+        8,
+        0,
+        6,
+        3,
+        0,
+        1,
+        0,
+        4
+      ],
+      "entry": [
+        {
+          "if": [
+            "met_poppy"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Hi hi hi! I'm Poppy! I'm seven and a half! Do you wanna race? I'm super fast. Mom says too fast.",
+          "choices": [
+            {
+              "text": "Ready, set, go!",
+              "set": {
+                "met_poppy": 1
+              },
+              "add": {
+                "friend_poppy": 1
+              }
+            },
+            {
+              "text": "Maybe later, Poppy.",
+              "set": {
+                "met_poppy": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "I found a bug that looks like Barnaby! It's got a little helmet. Okay, it's a beetle.",
+          "choices": [
+            {
+              "text": "Let me see!"
+            }
+          ]
+        }
+      },
+      "loves": [
+        "slime_plush",
+        "pancakes",
+        "butterfly"
+      ],
+      "likes": [
+        "jelly",
+        "berry",
+        "ladybug",
+        "apple"
+      ],
+      "dislikes": [
+        "salad",
+        "stone"
+      ],
+      "birthday": [
+        0,
+        9
+      ],
+      "thanks": "slime_plush",
+      "daily": [
+        "Quill says school is fun. I say recess is fun.",
+        "Snow day! Snow day! SNOW DAY!",
+        "I'm gonna be a guard like Barnaby. Or a slime. Haven't decided.",
+        "Puddles are the best part of rain."
+      ],
+      "home": "House11",
+      "schedule": [
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": [
+            "9 pond",
+            "10 home",
+            "15 home:quill",
+            "17 home"
+          ]
+        },
+        {
+          "when": [
+            "snow"
+          ],
+          "plan": [
+            "9 plaza",
+            "16 home"
+          ]
+        },
+        {
+          "when": [
+            "weekend"
+          ],
+          "plan": [
+            "8 farm_gate",
+            "11 pond",
+            "14 fountain",
+            "18 home"
+          ]
+        },
+        {
+          "plan": [
+            "8 museum",
+            "13 plaza",
+            "15 pond",
+            "18 home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gus",
+      "name": "Gus",
+      "look": [
+        2,
+        4,
+        5,
+        0,
+        2,
+        7,
+        0,
+        0,
+        3,
+        0
+      ],
+      "entry": [
+        {
+          "if": [
+            "met_gus"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Name's Gus. I fix things. Hinges, fences, Barnaby's helmet. Mostly Barnaby's helmet.",
+          "choices": [
+            {
+              "text": "Can you fix my heart? Kidding.",
+              "set": {
+                "met_gus": 1
+              },
+              "add": {
+                "friend_gus": 1
+              }
+            },
+            {
+              "text": "Nothing's broken!",
+              "set": {
+                "met_gus": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "Hear that? That's the sound of a good hammer. Very soothing.",
+          "choices": [
+            {
+              "text": "Very soothing."
+            }
+          ]
+        }
+      },
+      "loves": [
+        "iron_ore",
+        "gold_ore",
+        "stew"
+      ],
+      "likes": [
+        "copper_ore",
+        "stone",
+        "wood",
+        "omelet"
+      ],
+      "dislikes": [
+        "flower",
+        "jam"
+      ],
+      "birthday": [
+        3,
+        7
+      ],
+      "thanks": "lost_hammer",
+      "daily": [
+        "A good anvil hums when you hit it right.",
+        "Sundays I fish with Hazel. She talks less than me. Perfect.",
+        "Snow makes the forge feel extra warm.",
+        "Bring me ore, I'll make you something nice. Probably."
+      ],
+      "home": "House14",
+      "schedule": [
+        {
+          "when": [
+            "sun"
+          ],
+          "plan": [
+            "11 pond",
+            "15 fountain",
+            "19 home"
+          ]
+        },
+        {
+          "plan": [
+            "7 forge",
+            "12 market",
+            "13 forge",
+            "18 statue",
+            "20 home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "look": [
+        1,
+        4,
+        1,
+        0,
+        3,
+        6,
+        0,
+        3,
+        0,
+        0
+      ],
+      "entry": [
+        {
+          "if": [
+            "met_iris"
+          ],
+          "goto": "again"
+        },
+        {
+          "goto": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Hold still, you're in my painting! Oh, sorry. I'm Iris. I paint Puffwell, one season at a time.",
+          "choices": [
+            {
+              "text": "Can I see?",
+              "set": {
+                "met_iris": 1
+              },
+              "add": {
+                "friend_iris": 1
+              }
+            },
+            {
+              "text": "Please don't paint me.",
+              "set": {
+                "met_iris": 1
+              }
+            }
+          ]
+        },
+        "again": {
+          "text": "The light today is perfect. Pink at the edges. Can you see it?",
+          "choices": [
+            {
+              "text": "I see it now!"
+            }
+          ]
+        }
+      },
+      "loves": [
+        "picture",
+        "butterfly",
+        "star_fragment"
+      ],
+      "likes": [
+        "flower",
+        "feather",
+        "jam",
+        "dragonfly"
+      ],
+      "dislikes": [
+        "boot",
+        "goo"
+      ],
+      "birthday": [
+        2,
+        11
+      ],
+      "thanks": "picture",
+      "daily": [
+        "Summer at the pond, autumn in the picnic meadow. Every season has its spot.",
+        "I ran out of pink. Tragic. Puffwell is mostly pink.",
+        "Wind blows my canvas away. Windy days I paint indoors.",
+        "Rain makes everything look like watercolor. I just watch."
+      ],
+      "home": "House17",
+      "schedule": [
+        {
+          "when": [
+            "windy"
+          ],
+          "plan": [
+            "10 museum",
+            "15 home"
+          ]
+        },
+        {
+          "when": [
+            "rain"
+          ],
+          "plan": []
+        },
+        {
+          "when": [
+            "summer"
+          ],
+          "plan": [
+            "9 pond",
+            "13 plaza",
+            "15 pond",
+            "19 home"
+          ]
+        },
+        {
+          "when": [
+            "autumn"
+          ],
+          "plan": [
+            "9 picnic",
+            "13 plaza",
+            "15 orchard",
+            "18 home"
+          ]
+        },
+        {
+          "plan": [
+            "9 garden",
+            "12 plaza",
+            "15 statue",
+            "18 home"
+          ]
+        }
       ]
     }
   ],
