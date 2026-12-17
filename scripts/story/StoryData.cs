@@ -55,6 +55,14 @@ public record StoryFile(
 
     public NpcDef Npc(string id) => Npcs.First(n => n.Id == id);
 
+    /// The node a conversation with this NPC starts at: the first entry whose conditions hold.
+    public string Start(string npcId, IReadOnlyDictionary<string, int> vars) =>
+        Npc(npcId).Entry.First(e => Ok(e.If, vars)).Goto;
+
+    /// The ending talking to this NPC leads to right now, if any (the first visible ending choice of its start node).
+    public string? EndingFor(string npcId, IReadOnlyDictionary<string, int> vars) =>
+        Npc(npcId).Nodes[Start(npcId, vars)].Choices?.FirstOrDefault(c => c.Ending != null && Ok(c.If, vars))?.Ending;
+
     static readonly Regex Cmp = new(@"^(\w+)\s*(>=|<=|==|>|<)\s*(-?\d+)$");
 
     public static bool Ok(string[]? conds, IReadOnlyDictionary<string, int> vars) => conds == null || conds.All(c =>

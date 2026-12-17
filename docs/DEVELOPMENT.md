@@ -66,7 +66,9 @@ A level's root uses `scripts/world/Level.cs` and needs three children: `Environm
 
 ## Writing story
 
-All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Each NPC also has village-life data: `loves`, `likes` and `dislikes` (item ids for gifts), `birthday` (`[season 0-3, day]`), `daily` (small talk) and `thanks` (the item they give at 10 hearts). Story conditions can read `hearts_<npc>` and `museum_complete`. Run `tests/story_test.sh` after editing.
+All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Each NPC also has village-life data: `loves`, `likes` and `dislikes` (item ids for gifts), `birthday` (`[season 0-3, day]`), `daily` (small talk) and `thanks` (the item they give at 10 hearts). Story conditions can read `hearts_<npc>`, `museum_complete`, `museum_count` and `season` (0-3). Run `tests/story_test.sh` after editing.
+
+The main story, *The Heart of Puffwell*, keeps its choices in three variables: `spring_focus` (Mira, spring: 1 farm, 2 meadow, 3 cozy), `festival_plan` (Barnaby's meeting, summer or later: 1 fortify, 2 picnic, 3 trail) and `crystal_choice` (Pip, after the King Slime: 1 plaza, 2 greenhouse, 3 lanterns, 4 mercy). On Snowball Eve (winter) Mira's entry list picks the ending: the first matching line wins, so its order is the priority. `tests/story_test.sh` checks that every ending comes out for the right variables; `--story-ending "season=3,festival_plan=1,crystal_choice=2"` prints the ending for a set of variables.
 
 ## Translations
 

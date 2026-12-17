@@ -248,6 +248,7 @@ public partial class Villagers : Node
         G.Loot.AddItem(id, "coin", DonationReward);
         var name = G.Roster[id].Name;
         Rpc(nameof(Donated), item, name);
+        G.Story.Set("museum_count", Museum.Count);
         if (Museum.Count == Collectibles.Length) G.Story.Set("museum_complete", 1);
         GD.Print($"donated {item} by {name} ({Museum.Count}/{Collectibles.Length})");
     }

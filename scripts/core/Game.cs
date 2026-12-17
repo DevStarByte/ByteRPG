@@ -218,6 +218,8 @@ public partial class Game : Node3D
     {
         if (Save.LoadWorld() is not { } w) return;
         foreach (var (k, v) in w.Vars ?? new()) Story.Vars[k] = v;
+        Story.Vars["season"] = Calendar.Season(w.Day);
+        Story.Vars["museum_count"] = w.Museum?.Count ?? 0; // saves from before the var
         Story.PushVars();
         Home.Import(w.Furniture ?? new());
         Marriage.Import(w.Spouses ?? new(), w.Sweethearts ?? new());

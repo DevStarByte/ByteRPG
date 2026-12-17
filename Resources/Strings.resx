@@ -1644,450 +1644,6 @@ fight!</value>
   <data name="Item_snow_radish_seeds" xml:space="preserve">
     <value>Snow Radish Seeds</value>
   </data>
-  <data name="Ending_slime_friends_Title" xml:space="preserve">
-    <value>Slime Friends</value>
-  </data>
-  <data name="Ending_slime_friends_Text" xml:space="preserve">
-    <value>Mira's friendship tea fills the fountain. That night the slimes bounce through the festival lanterns, and nobody pops anybody ever again. Even Barnaby wears a slime hat. (He denies it.)</value>
-  </data>
-  <data name="Ending_safe_walls_Title" xml:space="preserve">
-    <value>Safe Walls</value>
-  </data>
-  <data name="Ending_safe_walls_Text" xml:space="preserve">
-    <value>Barnaby's goo wall wobbles up around Puffwell. The turnips are safe, the slimes bounce off it harmlessly, and Mira waves at them through the gaps every morning.</value>
-  </data>
-  <data name="Ending_runaway_Title" xml:space="preserve">
-    <value>Run Away Together</value>
-  </data>
-  <data name="Ending_runaway_Text" xml:space="preserve">
-    <value>You and Pip hop the morning breeze to the cloud islands. Every island has its own sunset, and you see all of them. Puffwell gets a postcard every week.</value>
-  </data>
-  <data name="Ending_crystal_crown_Title" xml:space="preserve">
-    <value>The Crystal Crown</value>
-  </data>
-  <data name="Ending_crystal_crown_Text" xml:space="preserve">
-    <value>Willow sets the crown back on the King Slime's wobbly head. The curse fades, the slimes calm down, and once a year they parade through Puffwell in a very bouncy line.</value>
-  </data>
-  <data name="Ending_grand_festival_Title" xml:space="preserve">
-    <value>The Grand Festival</value>
-  </data>
-  <data name="Ending_grand_festival_Text" xml:space="preserve">
-    <value>Mira brews the tea, Barnaby builds a stage, Willow lights the lanterns and Pip plays the flute. Slimes, chibis and one very proud King dance until sunrise. Everyone is friends. Everyone.</value>
-  </data>
-  <data name="Tracker_0" xml:space="preserve">
-    <value>Slime goo: {goo}/5</value>
-  </data>
-  <data name="Tracker_1" xml:space="preserve">
-    <value>Bring the goo to Mira or Barnaby</value>
-  </data>
-  <data name="Tracker_2" xml:space="preserve">
-    <value>Defeat the King Slime in the Crystal Cave</value>
-  </data>
-  <data name="Daily_mira_0" xml:space="preserve">
-    <value>The flowers are extra bouncy today. Or is that the slimes?</value>
-  </data>
-  <data name="Daily_mira_1" xml:space="preserve">
-    <value>Have you tried the strawberries? Plant them in spring, they keep coming back!</value>
-  </data>
-  <data name="Daily_mira_2" xml:space="preserve">
-    <value>I'm brewing a new tea. Something with petals... and maybe a turnip.</value>
-  </data>
-  <data name="Daily_mira_3" xml:space="preserve">
-    <value>Did you water your crops? Rain does it for you, you know~</value>
-  </data>
-  <data name="Daily_mira_4" xml:space="preserve">
-    <value>A gift a day keeps the grumpy away! That's what Grandma said.</value>
-  </data>
-  <data name="Daily_mira_5" xml:space="preserve">
-    <value>The shop has new things every morning. I can't resist...</value>
-  </data>
-  <data name="Story_mira_start" xml:space="preserve">
-    <value>Oh! A new face in Puffwell~ I'm Mira. I look after the flowers... and lately, the slimes.</value>
-  </data>
-  <data name="Story_mira_start_0" xml:space="preserve">
-    <value>The slimes? Aren't they dangerous?</value>
-  </data>
-  <data name="Story_mira_start_1" xml:space="preserve">
-    <value>Slimes are adorable!</value>
-  </data>
-  <data name="Story_mira_start_2" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Story_mira_slimes" xml:space="preserve">
-    <value>They wobbled out of the old fountain one morning. Barnaby wants them gone, but I think they're just lost.</value>
-  </data>
-  <data name="Story_mira_slimes_0" xml:space="preserve">
-    <value>How can I help?</value>
-  </data>
-  <data name="Story_mira_slimes_1" xml:space="preserve">
-    <value>Barnaby's right. Pests are pests.</value>
-  </data>
-  <data name="Story_mira_ask" xml:space="preserve">
-    <value>When slimes pop they leave a puff of goo, and they wobble back together later! Bring me 5 goo and I'll brew a friendship tea.</value>
-  </data>
-  <data name="Story_mira_ask_0" xml:space="preserve">
-    <value>Leave it to me!</value>
-  </data>
-  <data name="Story_mira_ask_1" xml:space="preserve">
-    <value>Maybe later.</value>
-  </data>
-  <data name="Story_mira_sad" xml:space="preserve">
-    <value>Oh... I see. Well, the flowers still like you.</value>
-  </data>
-  <data name="Story_mira_sad_0" xml:space="preserve">
-    <value>Bye.</value>
-  </data>
-  <data name="Story_mira_waiting" xml:space="preserve">
-    <value>How's the goo hunt? You've got {goo} of 5.</value>
-  </data>
-  <data name="Story_mira_waiting_0" xml:space="preserve">
-    <value>I picked you some flowers!</value>
-  </data>
-  <data name="Story_mira_waiting_1" xml:space="preserve">
-    <value>Working on it!</value>
-  </data>
-  <data name="Story_mira_flowers" xml:space="preserve">
-    <value>For me?! They're perfect. You're sweet, you know that?</value>
-  </data>
-  <data name="Story_mira_flowers_0" xml:space="preserve">
-    <value>Hehe.</value>
-  </data>
-  <data name="Story_mira_goo_done" xml:space="preserve">
-    <value>Five goo puffs! With this tea the slimes could live with us... but Barnaby wants the goo for his slime wall.</value>
-  </data>
-  <data name="Story_mira_goo_done_0" xml:space="preserve">
-    <value>Let's throw a festival for everyone!</value>
-  </data>
-  <data name="Story_mira_goo_done_1" xml:space="preserve">
-    <value>Brew the tea. Slimes belong in Puffwell too.</value>
-  </data>
-  <data name="Story_mira_goo_done_2" xml:space="preserve">
-    <value>Brew the tea!</value>
-  </data>
-  <data name="Story_mira_goo_done_3" xml:space="preserve">
-    <value>Let me talk to Barnaby first.</value>
-  </data>
-  <data name="Story_mira_unsure" xml:space="preserve">
-    <value>Hmm... I'm not sure you really believe in them yet. Spend a little more time with me?</value>
-  </data>
-  <data name="Story_mira_unsure_0" xml:space="preserve">
-    <value>Okay.</value>
-  </data>
-  <data name="Story_mira_after_friends" xml:space="preserve">
-    <value>Look at them bounce with the kids! Thank you, really~</value>
-  </data>
-  <data name="Story_mira_after_friends_0" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Story_mira_after_walls" xml:space="preserve">
-    <value>The wall is... sturdy. I still wave to them every morning.</value>
-  </data>
-  <data name="Story_mira_after_walls_0" xml:space="preserve">
-    <value>Bye.</value>
-  </data>
-  <data name="Daily_barnaby_0" xml:space="preserve">
-    <value>Patrol report: zero slimes in the plaza. One suspicious turnip.</value>
-  </data>
-  <data name="Daily_barnaby_1" xml:space="preserve">
-    <value>A guard needs a hearty breakfast. Stew. Always stew.</value>
-  </data>
-  <data name="Daily_barnaby_2" xml:space="preserve">
-    <value>Stack your wood neatly, citizen. Order starts at home.</value>
-  </data>
-  <data name="Daily_barnaby_3" xml:space="preserve">
-    <value>I've been told I should 'relax'. I am relaxing. Very hard.</value>
-  </data>
-  <data name="Daily_barnaby_4" xml:space="preserve">
-    <value>The sell crate is perfectly safe. I check it twice a night.</value>
-  </data>
-  <data name="Daily_barnaby_5" xml:space="preserve">
-    <value>Winter is coming... the fish get colder. Good for fishing, they say.</value>
-  </data>
-  <data name="Story_barnaby_start" xml:space="preserve">
-    <value>Halt! Er... hello. Captain Barnaby, Puffwell Guard. Mind the slimes, citizen.</value>
-  </data>
-  <data name="Story_barnaby_start_0" xml:space="preserve">
-    <value>What's the deal with the slimes?</value>
-  </data>
-  <data name="Story_barnaby_start_1" xml:space="preserve">
-    <value>Yes, Captain!</value>
-  </data>
-  <data name="Story_barnaby_salute" xml:space="preserve">
-    <value>Ha! Finally, someone with manners.</value>
-  </data>
-  <data name="Story_barnaby_salute_0" xml:space="preserve">
-    <value>What's the deal with the slimes?</value>
-  </data>
-  <data name="Story_barnaby_salute_1" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Story_barnaby_deal" xml:space="preserve">
-    <value>They bounce into gardens and nibble Mira's turnips! With enough goo I could build a slime-proof wall around town.</value>
-  </data>
-  <data name="Story_barnaby_deal_0" xml:space="preserve">
-    <value>I'll gather goo for you!</value>
-  </data>
-  <data name="Story_barnaby_deal_1" xml:space="preserve">
-    <value>Mira thinks they're just lost.</value>
-  </data>
-  <data name="Story_barnaby_thanks" xml:space="preserve">
-    <value>Splendid! Five goo should do. Pop 'em, they wobble back anyway.</value>
-  </data>
-  <data name="Story_barnaby_thanks_0" xml:space="preserve">
-    <value>On it!</value>
-  </data>
-  <data name="Story_barnaby_grump" xml:space="preserve">
-    <value>Mira thinks everything is just lost. Including my patience.</value>
-  </data>
-  <data name="Story_barnaby_grump_0" xml:space="preserve">
-    <value>...Okay.</value>
-  </data>
-  <data name="Story_barnaby_waiting" xml:space="preserve">
-    <value>Goo count: {goo} of 5. Keep at it!</value>
-  </data>
-  <data name="Story_barnaby_waiting_0" xml:space="preserve">
-    <value>Need help with patrol, Captain?</value>
-  </data>
-  <data name="Story_barnaby_waiting_1" xml:space="preserve">
-    <value>Working on it!</value>
-  </data>
-  <data name="Story_barnaby_patrol" xml:space="preserve">
-    <value>You walked the whole fence line? Good work, citizen!</value>
-  </data>
-  <data name="Story_barnaby_patrol_0" xml:space="preserve">
-    <value>Anytime.</value>
-  </data>
-  <data name="Story_barnaby_goo_done" xml:space="preserve">
-    <value>Five goo! The wall goes up by sundown. Shall I start building?</value>
-  </data>
-  <data name="Story_barnaby_goo_done_0" xml:space="preserve">
-    <value>Build the wall. Puffwell stays safe.</value>
-  </data>
-  <data name="Story_barnaby_goo_done_1" xml:space="preserve">
-    <value>Build it!</value>
-  </data>
-  <data name="Story_barnaby_goo_done_2" xml:space="preserve">
-    <value>Wait, let me talk to Mira.</value>
-  </data>
-  <data name="Story_barnaby_distrust" xml:space="preserve">
-    <value>Hmph. I barely know you. Help around town a bit more first.</value>
-  </data>
-  <data name="Story_barnaby_distrust_0" xml:space="preserve">
-    <value>Fine.</value>
-  </data>
-  <data name="Story_barnaby_after_friends" xml:space="preserve">
-    <value>These slimes... are acceptable. Do not tell anyone about the hat.</value>
-  </data>
-  <data name="Story_barnaby_after_friends_0" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Story_barnaby_after_walls" xml:space="preserve">
-    <value>Not a single turnip lost since the wall went up. Good work, citizen.</value>
-  </data>
-  <data name="Story_barnaby_after_walls_0" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Daily_pip_0" xml:space="preserve">
-    <value>The breeze smells like summer today. Or like melons!</value>
-  </data>
-  <data name="Daily_pip_1" xml:space="preserve">
-    <value>I caught a Sunny Perch once. It winked at me. I let it go.</value>
-  </data>
-  <data name="Daily_pip_2" xml:space="preserve">
-    <value>Have you seen the night fish? Moon Catfish only come out after dark.</value>
-  </data>
-  <data name="Daily_pip_3" xml:space="preserve">
-    <value>I'm writing a song about the shop lady. It's very short.</value>
-  </data>
-  <data name="Daily_pip_4" xml:space="preserve">
-    <value>Let's go fishing sometime! Different seasons, different fish~</value>
-  </data>
-  <data name="Daily_pip_5" xml:space="preserve">
-    <value>Do you ever just lie in the meadow and count clouds? I'm at 412.</value>
-  </data>
-  <data name="Story_pip_start" xml:space="preserve">
-    <value>Oh hey! Didn't expect anyone out here. I'm Pip. I go wherever the wind blows.</value>
-  </data>
-  <data name="Story_pip_start_0" xml:space="preserve">
-    <value>That sounds amazing!</value>
-  </data>
-  <data name="Story_pip_start_1" xml:space="preserve">
-    <value>Isn't that lonely?</value>
-  </data>
-  <data name="Story_pip_start_2" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Story_pip_dream" xml:space="preserve">
-    <value>Someday I'll see the cloud islands. But there's a King Slime in the Crystal Cave, and nobody gets past it.</value>
-  </data>
-  <data name="Story_pip_dream_0" xml:space="preserve">
-    <value>I'll take care of it.</value>
-  </data>
-  <data name="Story_pip_dream_1" xml:space="preserve">
-    <value>Sounds scary.</value>
-  </data>
-  <data name="Story_pip_lonely" xml:space="preserve">
-    <value>A little. Maybe it'd be less lonely with a buddy?</value>
-  </data>
-  <data name="Story_pip_lonely_0" xml:space="preserve">
-    <value>Maybe I could come along sometime.</value>
-  </data>
-  <data name="Story_pip_lonely_1" xml:space="preserve">
-    <value>Bye.</value>
-  </data>
-  <data name="Story_pip_again" xml:space="preserve">
-    <value>Back again? The cave's still waiting, hero.</value>
-  </data>
-  <data name="Story_pip_again_0" xml:space="preserve">
-    <value>Tell me about the cloud islands.</value>
-  </data>
-  <data name="Story_pip_again_1" xml:space="preserve">
-    <value>See you!</value>
-  </data>
-  <data name="Story_pip_islands" xml:space="preserve">
-    <value>They float above the sea, and every island has its own sunset. I'd love to show someone.</value>
-  </data>
-  <data name="Story_pip_islands_0" xml:space="preserve">
-    <value>Hehe.</value>
-  </data>
-  <data name="Story_pip_brave" xml:space="preserve">
-    <value>You beat the King Slime?! ...Hey. Want to see the cloud islands with me? For real this time.</value>
-  </data>
-  <data name="Story_pip_brave_0" xml:space="preserve">
-    <value>Let's go. Right now.</value>
-  </data>
-  <data name="Story_pip_brave_1" xml:space="preserve">
-    <value>Let's go!</value>
-  </data>
-  <data name="Story_pip_brave_2" xml:space="preserve">
-    <value>Puffwell needs me.</value>
-  </data>
-  <data name="Story_pip_unsure" xml:space="preserve">
-    <value>Hmm, maybe get to know me a little first~</value>
-  </data>
-  <data name="Story_pip_unsure_0" xml:space="preserve">
-    <value>Okay.</value>
-  </data>
-  <data name="Story_pip_stay" xml:space="preserve">
-    <value>Ha, I knew you'd say that. The offer stands!</value>
-  </data>
-  <data name="Story_pip_stay_0" xml:space="preserve">
-    <value>Thanks, Pip.</value>
-  </data>
-  <data name="Story_pip_after_run" xml:space="preserve">
-    <value>Look at that sunset! Island number forty-two!</value>
-  </data>
-  <data name="Story_pip_after_run_0" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Story_pip_after_other" xml:space="preserve">
-    <value>Puffwell looks happy. Maybe I'll stick around a while.</value>
-  </data>
-  <data name="Story_pip_after_other_0" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Daily_willow_0" xml:space="preserve">
-    <value>The trees whisper that the season is turning.</value>
-  </data>
-  <data name="Daily_willow_1" xml:space="preserve">
-    <value>Crystals grow slower than turnips. But they remember more.</value>
-  </data>
-  <data name="Daily_willow_2" xml:space="preserve">
-    <value>Frost Fish only swim when the ponds are cold. Patience.</value>
-  </data>
-  <data name="Daily_willow_3" xml:space="preserve">
-    <value>Something stirs in the cave. Something... sleepy.</value>
-  </data>
-  <data name="Daily_willow_4" xml:space="preserve">
-    <value>I hung your donation on the collection board in my mind.</value>
-  </data>
-  <data name="Daily_willow_5" xml:space="preserve">
-    <value>Soup is just tea that is trying very hard. I respect it.</value>
-  </data>
-  <data name="Story_willow_start" xml:space="preserve">
-    <value>Shh... the trees are listening. I am Willow. You smell of goo, little one.</value>
-  </data>
-  <data name="Story_willow_start_0" xml:space="preserve">
-    <value>The slimes are everywhere!</value>
-  </data>
-  <data name="Story_willow_start_1" xml:space="preserve">
-    <value>Your hat is so cool.</value>
-  </data>
-  <data name="Story_willow_hat" xml:space="preserve">
-    <value>Hehe. It was my grandmother's. She talked to slimes too.</value>
-  </data>
-  <data name="Story_willow_hat_0" xml:space="preserve">
-    <value>Tell me about the slimes.</value>
-  </data>
-  <data name="Story_willow_why" xml:space="preserve">
-    <value>They are lost. Their king sleeps in the Crystal Cave, cursed and cranky. Break the curse and they will calm.</value>
-  </data>
-  <data name="Story_willow_why_0" xml:space="preserve">
-    <value>How do I break it?</value>
-  </data>
-  <data name="Story_willow_why_1" xml:space="preserve">
-    <value>Bye.</value>
-  </data>
-  <data name="Story_willow_how" xml:space="preserve">
-    <value>Pop the King, gently. When he wobbles back together, his crown will be free. Bring it to me.</value>
-  </data>
-  <data name="Story_willow_how_0" xml:space="preserve">
-    <value>I'll do it!</value>
-  </data>
-  <data name="Story_willow_how_1" xml:space="preserve">
-    <value>Gently?</value>
-  </data>
-  <data name="Story_willow_gently" xml:space="preserve">
-    <value>Gently. Like a pillow fight.</value>
-  </data>
-  <data name="Story_willow_gently_0" xml:space="preserve">
-    <value>Got it.</value>
-  </data>
-  <data name="Story_willow_again" xml:space="preserve">
-    <value>The forest remembers you.</value>
-  </data>
-  <data name="Story_willow_again_0" xml:space="preserve">
-    <value>Can I help with anything?</value>
-  </data>
-  <data name="Story_willow_again_1" xml:space="preserve">
-    <value>Bye.</value>
-  </data>
-  <data name="Story_willow_herbs" xml:space="preserve">
-    <value>I have everything I need. But you asked, and that counts.</value>
-  </data>
-  <data name="Story_willow_herbs_0" xml:space="preserve">
-    <value>Anytime.</value>
-  </data>
-  <data name="Story_willow_crown" xml:space="preserve">
-    <value>The King's crown! The curse is broken. Return it to the slimes, and they will finally have their king back.</value>
-  </data>
-  <data name="Story_willow_crown_0" xml:space="preserve">
-    <value>Return the crown to the slimes.</value>
-  </data>
-  <data name="Story_willow_crown_1" xml:space="preserve">
-    <value>Here, take the crown.</value>
-  </data>
-  <data name="Story_willow_crown_2" xml:space="preserve">
-    <value>Let me think about it.</value>
-  </data>
-  <data name="Story_willow_wary" xml:space="preserve">
-    <value>Hmm. The trees don't know you well yet. Visit me a little more.</value>
-  </data>
-  <data name="Story_willow_wary_0" xml:space="preserve">
-    <value>Okay.</value>
-  </data>
-  <data name="Story_willow_after_crown" xml:space="preserve">
-    <value>Do you hear that? Bouncing. Happy bouncing.</value>
-  </data>
-  <data name="Story_willow_after_crown_0" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
-  <data name="Story_willow_after_other" xml:space="preserve">
-    <value>The forest is calm. You did well, little one.</value>
-  </data>
-  <data name="Story_willow_after_other_0" xml:space="preserve">
-    <value>Bye!</value>
-  </data>
   <data name="Item_net" xml:space="preserve">
     <value>Bug Net</value>
   </data>
@@ -2357,5 +1913,488 @@ fight!</value>
   </data>
   <data name="Item_jar_snow_radish" xml:space="preserve">
     <value>Snow Radish Preserves</value>
+  </data>
+  <data name="Story_mira_start" xml:space="preserve">
+    <value>Oh, hello! Have you seen the Seasonal Lantern? It's gone all dim and chilly.</value>
+  </data>
+  <data name="Story_mira_start_0" xml:space="preserve">
+    <value>What happened to it?</value>
+  </data>
+  <data name="Story_mira_start_1" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Story_mira_tale" xml:space="preserve">
+    <value>Its Springseed Crystal is gone. Pip swears the King Slime swallowed it. Not to be mean... it's just very shiny.</value>
+  </data>
+  <data name="Story_mira_tale_0" xml:space="preserve">
+    <value>How do we warm Puffwell up again?</value>
+  </data>
+  <data name="Story_mira_plan" xml:space="preserve">
+    <value>Grandma said a town stays warm when its neighbors do. Where should we start this spring?</value>
+  </data>
+  <data name="Story_mira_plan_0" xml:space="preserve">
+    <value>Let's grow the best farm in Puffwell.</value>
+  </data>
+  <data name="Story_mira_plan_1" xml:space="preserve">
+    <value>The meadow could use some love.</value>
+  </data>
+  <data name="Story_mira_plan_2" xml:space="preserve">
+    <value>Let's make Cozy Lane cozy again.</value>
+  </data>
+  <data name="Story_mira_plan_3" xml:space="preserve">
+    <value>Let me think about it.</value>
+  </data>
+  <data name="Story_mira_chose_farm" xml:space="preserve">
+    <value>Seeds, sun and stubbornness! I'll press the first sprout in my journal.</value>
+  </data>
+  <data name="Story_mira_chose_farm_0" xml:space="preserve">
+    <value>Deal!</value>
+  </data>
+  <data name="Story_mira_chose_meadow" xml:space="preserve">
+    <value>The wildflowers will be so happy. And so will Barnaby's patrol route.</value>
+  </data>
+  <data name="Story_mira_chose_meadow_0" xml:space="preserve">
+    <value>Deal!</value>
+  </data>
+  <data name="Story_mira_chose_cozy" xml:space="preserve">
+    <value>Cozy Lane! Flower boxes, little lanterns, maybe a bench or two~</value>
+  </data>
+  <data name="Story_mira_chose_cozy_0" xml:space="preserve">
+    <value>Deal!</value>
+  </data>
+  <data name="Story_mira_idle_farm" xml:space="preserve">
+    <value>Every turnip you grow makes the lantern flicker a little brighter. I'm sure of it!</value>
+  </data>
+  <data name="Story_mira_idle_farm_0" xml:space="preserve">
+    <value>Growing strong!</value>
+  </data>
+  <data name="Story_mira_idle_meadow" xml:space="preserve">
+    <value>I found a new wildflower in the meadow today. It's already in my journal~</value>
+  </data>
+  <data name="Story_mira_idle_meadow_0" xml:space="preserve">
+    <value>Lovely!</value>
+  </data>
+  <data name="Story_mira_idle_cozy" xml:space="preserve">
+    <value>Cozy Lane looks warmer every day. Someone even put a flower box on the mailbox!</value>
+  </data>
+  <data name="Story_mira_idle_cozy_0" xml:space="preserve">
+    <value>That was me.</value>
+  </data>
+  <data name="Story_mira_journal" xml:space="preserve">
+    <value>Can I show you something? My pressed-flower journal. Grandma started it, one flower every season.</value>
+  </data>
+  <data name="Story_mira_journal_0" xml:space="preserve">
+    <value>It's beautiful.</value>
+  </data>
+  <data name="Story_mira_journal_2" xml:space="preserve">
+    <value>Nobody asks about the old traditions anymore. Thank you for asking.</value>
+  </data>
+  <data name="Story_mira_journal_2_0" xml:space="preserve">
+    <value>I'd love to learn them.</value>
+  </data>
+  <data name="Story_mira_eve_golden" xml:space="preserve">
+    <value>Snowball Eve! The lantern is glowing gold, like a harvest moon. Shall we light it together?</value>
+  </data>
+  <data name="Story_mira_eve_golden_0" xml:space="preserve">
+    <value>Light the lantern!</value>
+  </data>
+  <data name="Story_mira_eve_meadow" xml:space="preserve">
+    <value>Snowball Eve! Barnaby has lined up the whole Puffwell Guard. All two of them. Ready?</value>
+  </data>
+  <data name="Story_mira_eve_meadow_0" xml:space="preserve">
+    <value>Light the lantern!</value>
+  </data>
+  <data name="Story_mira_eve_cafe" xml:space="preserve">
+    <value>Snowball Eve! Willow brought cocoa for everyone. The whole lane smells like cinnamon.</value>
+  </data>
+  <data name="Story_mira_eve_cafe_0" xml:space="preserve">
+    <value>Light the lantern!</value>
+  </data>
+  <data name="Story_mira_eve_hearth" xml:space="preserve">
+    <value>Snowball Eve! A quiet one this year. Just us, the snow and the lantern. Ready?</value>
+  </data>
+  <data name="Story_mira_eve_hearth_0" xml:space="preserve">
+    <value>Light the lantern!</value>
+  </data>
+  <data name="Story_mira_eve_crowned" xml:space="preserve">
+    <value>Snowball Eve! Everyone's here... wait. Is that a tiny slime with a crown? It's carrying a flower!</value>
+  </data>
+  <data name="Story_mira_eve_crowned_0" xml:space="preserve">
+    <value>Let it through.</value>
+  </data>
+  <data name="Story_mira_after" xml:space="preserve">
+    <value>The lantern's warm again. My journal has a whole new chapter, thanks to you~</value>
+  </data>
+  <data name="Story_mira_after_0" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Story_mira_after_crowned" xml:space="preserve">
+    <value>Our little mascot watered my flowers today. With its whole body.</value>
+  </data>
+  <data name="Story_mira_after_crowned_0" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Daily_mira_0" xml:space="preserve">
+    <value>The lantern flickered this morning. I think it likes it when we say hello to each other.</value>
+  </data>
+  <data name="Daily_mira_1" xml:space="preserve">
+    <value>Spring tea is just petals and patience. Mostly patience.</value>
+  </data>
+  <data name="Daily_mira_2" xml:space="preserve">
+    <value>Have you tried the strawberries? Plant them in spring, they keep coming back!</value>
+  </data>
+  <data name="Daily_mira_3" xml:space="preserve">
+    <value>Did you water your crops? Rain does it for you, you know~</value>
+  </data>
+  <data name="Daily_mira_4" xml:space="preserve">
+    <value>A gift a day keeps the grumpy away! That's what Grandma said.</value>
+  </data>
+  <data name="Daily_mira_5" xml:space="preserve">
+    <value>Grandma lit the lantern every Snowball Eve. I'd love to keep that going.</value>
+  </data>
+  <data name="Story_barnaby_start" xml:space="preserve">
+    <value>Halt! Er... hello. Captain Barnaby, Puffwell Guard. The lantern is dim, but my vigilance is not!</value>
+  </data>
+  <data name="Story_barnaby_start_0" xml:space="preserve">
+    <value>At ease, Captain.</value>
+  </data>
+  <data name="Story_barnaby_start_1" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Story_barnaby_at_ease" xml:space="preserve">
+    <value>At ease? A guard is never at ease. ...Unless there's soup. Is there soup?</value>
+  </data>
+  <data name="Story_barnaby_at_ease_0" xml:space="preserve">
+    <value>Not right now.</value>
+  </data>
+  <data name="Story_barnaby_soon" xml:space="preserve">
+    <value>Summer brings the Puffwell Festival! I am already planning it. Dramatically.</value>
+  </data>
+  <data name="Story_barnaby_soon_0" xml:space="preserve">
+    <value>Can't wait!</value>
+  </data>
+  <data name="Story_barnaby_meeting" xml:space="preserve">
+    <value>Citizen! Emergency festival meeting! Willow, Pip and I each have a plan. You break the tie.</value>
+  </data>
+  <data name="Story_barnaby_meeting_0" xml:space="preserve">
+    <value>Your plan: banners and watch posts in the meadow!</value>
+  </data>
+  <data name="Story_barnaby_meeting_1" xml:space="preserve">
+    <value>Willow's plan: a picnic on Cozy Lane.</value>
+  </data>
+  <data name="Story_barnaby_meeting_2" xml:space="preserve">
+    <value>Pip's plan: a lantern trail to the cave.</value>
+  </data>
+  <data name="Story_barnaby_meeting_3" xml:space="preserve">
+    <value>Let me think about it.</value>
+  </data>
+  <data name="Story_barnaby_plan_fortify" xml:space="preserve">
+    <value>Banners! Watch posts! A very small drum! Puffwell has never been so safe.</value>
+  </data>
+  <data name="Story_barnaby_plan_fortify_0" xml:space="preserve">
+    <value>Hooray!</value>
+  </data>
+  <data name="Story_barnaby_plan_picnic" xml:space="preserve">
+    <value>A picnic. Fine. I shall guard the sandwiches with my life.</value>
+  </data>
+  <data name="Story_barnaby_plan_picnic_0" xml:space="preserve">
+    <value>Thanks, Captain.</value>
+  </data>
+  <data name="Story_barnaby_plan_trail" xml:space="preserve">
+    <value>A trail of lanterns into slime country? Bold. I'll walk at the front. Bravely.</value>
+  </data>
+  <data name="Story_barnaby_plan_trail_0" xml:space="preserve">
+    <value>Lead the way!</value>
+  </data>
+  <data name="Story_barnaby_idle_fortify" xml:space="preserve">
+    <value>The meadow banners are up! A slime waved at me. I waved back. Professionally.</value>
+  </data>
+  <data name="Story_barnaby_idle_fortify_0" xml:space="preserve">
+    <value>Good work!</value>
+  </data>
+  <data name="Story_barnaby_idle_festival" xml:space="preserve">
+    <value>The festival plan is in motion. I have inspected every lantern twice.</value>
+  </data>
+  <data name="Story_barnaby_idle_festival_0" xml:space="preserve">
+    <value>Thank you, Captain.</value>
+  </data>
+  <data name="Story_barnaby_dinner" xml:space="preserve">
+    <value>Citizen, a confession. On patrol I smell everyone's dinner... and nobody ever asks me in.</value>
+  </data>
+  <data name="Story_barnaby_dinner_0" xml:space="preserve">
+    <value>Come to dinner tonight!</value>
+  </data>
+  <data name="Story_barnaby_dinner_1" xml:space="preserve">
+    <value>Maybe another time.</value>
+  </data>
+  <data name="Story_barnaby_dinner_yes" xml:space="preserve">
+    <value>Truly?! I shall bring a stew. And my good helmet!</value>
+  </data>
+  <data name="Story_barnaby_dinner_yes_0" xml:space="preserve">
+    <value>See you tonight!</value>
+  </data>
+  <data name="Story_barnaby_after" xml:space="preserve">
+    <value>Puffwell is safe, warm and well fed. My finest patrol yet.</value>
+  </data>
+  <data name="Story_barnaby_after_0" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Daily_barnaby_0" xml:space="preserve">
+    <value>Patrol report: zero slimes in the plaza. One suspicious turnip.</value>
+  </data>
+  <data name="Daily_barnaby_1" xml:space="preserve">
+    <value>A guard needs a hearty breakfast. Stew. Always stew.</value>
+  </data>
+  <data name="Daily_barnaby_2" xml:space="preserve">
+    <value>I checked the lantern at dawn. Still dim. Still guarded.</value>
+  </data>
+  <data name="Daily_barnaby_3" xml:space="preserve">
+    <value>I've been told I should 'relax'. I am relaxing. Very hard.</value>
+  </data>
+  <data name="Daily_barnaby_4" xml:space="preserve">
+    <value>A well-built shelf is a thing of beauty. Like a well-built wall. Or a pie.</value>
+  </data>
+  <data name="Daily_barnaby_5" xml:space="preserve">
+    <value>If anyone needs a dinner guest, I am available. For security reasons.</value>
+  </data>
+  <data name="Story_pip_start" xml:space="preserve">
+    <value>Special delivery! Oh wait, you're not a mailbox. I'm Pip, Puffwell's courier. Fastest legs in the meadow!</value>
+  </data>
+  <data name="Story_pip_start_0" xml:space="preserve">
+    <value>Any news?</value>
+  </data>
+  <data name="Story_pip_start_1" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Story_pip_news" xml:space="preserve">
+    <value>Hot rumor: the King Slime swallowed the Springseed Crystal! It was shiny and warm. Who could resist?</value>
+  </data>
+  <data name="Story_pip_news_0" xml:space="preserve">
+    <value>I'll go get it back.</value>
+  </data>
+  <data name="Story_pip_news_1" xml:space="preserve">
+    <value>Poor King, he must have a tummy ache.</value>
+  </data>
+  <data name="Story_pip_brave" xml:space="preserve">
+    <value>Be gentle with him, okay? He's not mean. Just very round.</value>
+  </data>
+  <data name="Story_pip_brave_0" xml:space="preserve">
+    <value>Promise.</value>
+  </data>
+  <data name="Story_pip_tummy" xml:space="preserve">
+    <value>Ha! Right? A warm crystal in a cold cave. I'd swallow it too. Maybe.</value>
+  </data>
+  <data name="Story_pip_tummy_0" xml:space="preserve">
+    <value>Hehe.</value>
+  </data>
+  <data name="Story_pip_rumor" xml:space="preserve">
+    <value>New rumor: the King Slime hums lullabies to the crystal. Still in the Crystal Cave, still very round.</value>
+  </data>
+  <data name="Story_pip_rumor_0" xml:space="preserve">
+    <value>I'm on it.</value>
+  </data>
+  <data name="Story_pip_crystal" xml:space="preserve">
+    <value>The King hiccuped and out popped the Springseed Crystal! Now he's napping. Where should it go?</value>
+  </data>
+  <data name="Story_pip_crystal_0" xml:space="preserve">
+    <value>Back in the plaza lantern.</value>
+  </data>
+  <data name="Story_pip_crystal_1" xml:space="preserve">
+    <value>Mira's greenhouse, to warm the crops.</value>
+  </data>
+  <data name="Story_pip_crystal_2" xml:space="preserve">
+    <value>Little lanterns for Cozy Lane.</value>
+  </data>
+  <data name="Story_pip_crystal_3" xml:space="preserve">
+    <value>The King looked so cold... give it back to him.</value>
+  </data>
+  <data name="Story_pip_crystal_4" xml:space="preserve">
+    <value>Let me think about it.</value>
+  </data>
+  <data name="Story_pip_c_plaza" xml:space="preserve">
+    <value>Classic! I'll deliver it myself. Express service!</value>
+  </data>
+  <data name="Story_pip_c_plaza_0" xml:space="preserve">
+    <value>Thanks, Pip!</value>
+  </data>
+  <data name="Story_pip_c_greenhouse" xml:space="preserve">
+    <value>Mira's going to cry happy tears. I'll run it over right now!</value>
+  </data>
+  <data name="Story_pip_c_greenhouse_0" xml:space="preserve">
+    <value>Thanks, Pip!</value>
+  </data>
+  <data name="Story_pip_c_lanterns" xml:space="preserve">
+    <value>Tiny lanterns on every door! I call delivering the first one.</value>
+  </data>
+  <data name="Story_pip_c_lanterns_0" xml:space="preserve">
+    <value>Thanks, Pip!</value>
+  </data>
+  <data name="Story_pip_c_mercy" xml:space="preserve">
+    <value>Really? ...Yeah. Everybody deserves to be warm. Puffwell will find another way.</value>
+  </data>
+  <data name="Story_pip_c_mercy_0" xml:space="preserve">
+    <value>We will.</value>
+  </data>
+  <data name="Story_pip_idle" xml:space="preserve">
+    <value>I found a pebble that looks exactly like the King Slime. Want to see? ...It's just round.</value>
+  </data>
+  <data name="Story_pip_idle_0" xml:space="preserve">
+    <value>It's perfect.</value>
+  </data>
+  <data name="Story_pip_treehouse" xml:space="preserve">
+    <value>Can I tell you a secret? I want a treehouse post office. With a slide. For urgent mail.</value>
+  </data>
+  <data name="Story_pip_treehouse_0" xml:space="preserve">
+    <value>That's the best idea ever.</value>
+  </data>
+  <data name="Story_pip_treehouse_yes" xml:space="preserve">
+    <value>Right?! I'll pay you in shiny pebbles. I have SO many.</value>
+  </data>
+  <data name="Story_pip_treehouse_yes_0" xml:space="preserve">
+    <value>Deal.</value>
+  </data>
+  <data name="Story_pip_after" xml:space="preserve">
+    <value>Delivery for Puffwell: one warm winter, signed by everybody!</value>
+  </data>
+  <data name="Story_pip_after_0" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Daily_pip_0" xml:space="preserve">
+    <value>Rumor of the day: Barnaby practices his salute in the mirror. Twice.</value>
+  </data>
+  <data name="Daily_pip_1" xml:space="preserve">
+    <value>I found a pebble shaped like a heart! Well. Like a potato. A heart potato.</value>
+  </data>
+  <data name="Daily_pip_2" xml:space="preserve">
+    <value>Have you seen the night fish? Moon Catfish only come out after dark.</value>
+  </data>
+  <data name="Daily_pip_3" xml:space="preserve">
+    <value>Crystals from the cave are the shiniest. Just saying. In case you have one.</value>
+  </data>
+  <data name="Daily_pip_4" xml:space="preserve">
+    <value>Different seasons, different fish! I keep a list. It's mostly doodles.</value>
+  </data>
+  <data name="Daily_pip_5" xml:space="preserve">
+    <value>Ran the whole meadow twice today. Delivered one letter. Worth it.</value>
+  </data>
+  <data name="Story_willow_start" xml:space="preserve">
+    <value>Mind the sawdust. I'm Willow. I make chairs, tables and bread. Not at the same time. Usually.</value>
+  </data>
+  <data name="Story_willow_start_0" xml:space="preserve">
+    <value>What are you working on?</value>
+  </data>
+  <data name="Story_willow_start_1" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Story_willow_work" xml:space="preserve">
+    <value>A bench for the plaza. The lantern's dim, so people need somewhere to sit and complain about it.</value>
+  </data>
+  <data name="Story_willow_work_0" xml:space="preserve">
+    <value>Very practical.</value>
+  </data>
+  <data name="Story_willow_idle" xml:space="preserve">
+    <value>The oven's warm and the wood is dry. That's all I ask of a day.</value>
+  </data>
+  <data name="Story_willow_idle_0" xml:space="preserve">
+    <value>Sounds nice.</value>
+  </data>
+  <data name="Story_willow_idle_picnic" xml:space="preserve">
+    <value>Picnic plans. I'm baking forty sandwiches. Barnaby asked for forty-one.</value>
+  </data>
+  <data name="Story_willow_idle_picnic_0" xml:space="preserve">
+    <value>Classic Barnaby.</value>
+  </data>
+  <data name="Story_willow_cafe" xml:space="preserve">
+    <value>Don't tell anyone. I'd like to open a little café on Cozy Lane. Bread, cocoa, chairs I built myself.</value>
+  </data>
+  <data name="Story_willow_cafe_0" xml:space="preserve">
+    <value>Puffwell needs that café.</value>
+  </data>
+  <data name="Story_willow_cafe_1" xml:space="preserve">
+    <value>Your secret's safe with me.</value>
+  </data>
+  <data name="Story_willow_cafe_yes" xml:space="preserve">
+    <value>Hm. Then I'll start sanding the counter. Slowly. Like a professional.</value>
+  </data>
+  <data name="Story_willow_cafe_yes_0" xml:space="preserve">
+    <value>Can't wait.</value>
+  </data>
+  <data name="Story_willow_after" xml:space="preserve">
+    <value>Winter bread is the best bread. Everything tastes better when the town is warm.</value>
+  </data>
+  <data name="Story_willow_after_0" xml:space="preserve">
+    <value>Bye!</value>
+  </data>
+  <data name="Daily_willow_0" xml:space="preserve">
+    <value>Good wood is like a good friend. Dry, steady, and it doesn't splinter.</value>
+  </data>
+  <data name="Daily_willow_1" xml:space="preserve">
+    <value>Autumn is pie season. The other seasons are waiting for pie season.</value>
+  </data>
+  <data name="Daily_willow_2" xml:space="preserve">
+    <value>I built a chair with three legs. It's a stool now. Plans change.</value>
+  </data>
+  <data name="Daily_willow_3" xml:space="preserve">
+    <value>Soup is just tea that is trying very hard. I respect it.</value>
+  </data>
+  <data name="Daily_willow_4" xml:space="preserve">
+    <value>The bread rose nicely today. So did I. Eventually.</value>
+  </data>
+  <data name="Daily_willow_5" xml:space="preserve">
+    <value>Cozy Lane gets the morning sun. Good spot for... things. Never mind.</value>
+  </data>
+  <data name="Ending_golden_harvest_Title" xml:space="preserve">
+    <value>Golden Harvest</value>
+  </data>
+  <data name="Ending_golden_harvest_Text" xml:space="preserve">
+    <value>The lantern glows like a harvest moon. Mira's greenhouse hums all winter, and by spring Puffwell has more turnips than it knows what to do with. Mira presses the first sprout in her journal.</value>
+  </data>
+  <data name="Ending_meadow_watch_Title" xml:space="preserve">
+    <value>Meadow Watch</value>
+  </data>
+  <data name="Ending_meadow_watch_Text" xml:space="preserve">
+    <value>Banners flutter over the meadow, and the Puffwell Guard grows to six very proud members. Every patrol ends at someone's dinner table. Barnaby has never been happier.</value>
+  </data>
+  <data name="Ending_cozy_cafe_Title" xml:space="preserve">
+    <value>Cozy Lane Café</value>
+  </data>
+  <data name="Ending_cozy_cafe_Text" xml:space="preserve">
+    <value>Willow's café opens on Cozy Lane with mismatched chairs and warm cinnamon bread. The lantern glows through the window, and the whole town has a new favorite spot.</value>
+  </data>
+  <data name="Ending_quiet_hearth_Title" xml:space="preserve">
+    <value>Quiet Hearth</value>
+  </data>
+  <data name="Ending_quiet_hearth_Text" xml:space="preserve">
+    <value>No fireworks this year, just warm windows and snow on every roof. Neighbors wave, soup gets shared, and the lantern glows softly all winter. Sometimes that's the best kind of magic.</value>
+  </data>
+  <data name="Ending_crowned_neighbor_Title" xml:space="preserve">
+    <value>Crowned Neighbor</value>
+  </data>
+  <data name="Ending_crowned_neighbor_Text" xml:space="preserve">
+    <value>The King Slime's little one hops to the plaza and sets a flower at the lantern. It blazes up, bright and warm. The tiny crowned slime stays as Puffwell's mascot, and everyone finds a Slime Plush in the mail.</value>
+  </data>
+  <data name="Tracker_0" xml:space="preserve">
+    <value>Talk to Mira about the dim Seasonal Lantern</value>
+  </data>
+  <data name="Tracker_1" xml:space="preserve">
+    <value>Summer: Barnaby plans the festival</value>
+  </data>
+  <data name="Tracker_2" xml:space="preserve">
+    <value>Barnaby calls a festival meeting in town</value>
+  </data>
+  <data name="Tracker_3" xml:space="preserve">
+    <value>Get the Springseed Crystal back from the King Slime</value>
+  </data>
+  <data name="Tracker_4" xml:space="preserve">
+    <value>Tell Pip in the meadow about the crystal</value>
+  </data>
+  <data name="Tracker_5" xml:space="preserve">
+    <value>Snowball Eve comes in winter. Make friends until then!</value>
+  </data>
+  <data name="Tracker_6" xml:space="preserve">
+    <value>Snowball Eve: meet Mira at the lantern</value>
+  </data>
+  <data name="Mail_crowned" xml:space="preserve">
+    <value>Our new mascot wanted you to have this. It squeaks when you hug it! ({0})</value>
   </data>
 </root>

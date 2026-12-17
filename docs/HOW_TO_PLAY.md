@@ -158,4 +158,4 @@ Puffwell Town, Cozy Lane, Sunny Farm and Snowball Field are safe: no slimes ther
 
 ## Story
 
-Talk to **Mira** and **Barnaby** in town, **Pip** in the meadow and **Willow** in the forest. Your answers change how much they like you and which paths open up. There are **5 endings**, one of them secret. Whoever is talking picks the answers, and everyone else sees the conversation live.
+The Seasonal Lantern has gone dim since the King Slime swallowed its warm Springseed Crystal. Talk to **Mira** and **Barnaby** in town, **Pip** in the meadow and **Willow** in the forest. Pick where Puffwell starts in spring, plan the summer festival, decide where the crystal goes, and make friends: on Snowball Eve in winter, Mira lights the lantern, and your choices and friendships decide how it ends. The whole server shares one story. There are **5 endings**, one of them secret. Whoever is talking picks the answers, and everyone else sees the conversation live.

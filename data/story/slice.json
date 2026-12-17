@@ -1,67 +1,89 @@
 {
   "endings": [
     {
-      "id": "slime_friends",
-      "title": "Slime Friends",
-      "text": "Mira's friendship tea fills the fountain. That night the slimes bounce through the festival lanterns, and nobody pops anybody ever again. Even Barnaby wears a slime hat. (He denies it.)"
+      "id": "golden_harvest",
+      "title": "Golden Harvest",
+      "text": "The lantern glows like a harvest moon. Mira's greenhouse hums all winter, and by spring Puffwell has more turnips than it knows what to do with. Mira presses the first sprout in her journal."
     },
     {
-      "id": "safe_walls",
-      "title": "Safe Walls",
-      "text": "Barnaby's goo wall wobbles up around Puffwell. The turnips are safe, the slimes bounce off it harmlessly, and Mira waves at them through the gaps every morning."
+      "id": "meadow_watch",
+      "title": "Meadow Watch",
+      "text": "Banners flutter over the meadow, and the Puffwell Guard grows to six very proud members. Every patrol ends at someone's dinner table. Barnaby has never been happier."
     },
     {
-      "id": "runaway",
-      "title": "Run Away Together",
-      "text": "You and Pip hop the morning breeze to the cloud islands. Every island has its own sunset, and you see all of them. Puffwell gets a postcard every week."
+      "id": "cozy_cafe",
+      "title": "Cozy Lane Café",
+      "text": "Willow's café opens on Cozy Lane with mismatched chairs and warm cinnamon bread. The lantern glows through the window, and the whole town has a new favorite spot."
     },
     {
-      "id": "crystal_crown",
-      "title": "The Crystal Crown",
-      "text": "Willow sets the crown back on the King Slime's wobbly head. The curse fades, the slimes calm down, and once a year they parade through Puffwell in a very bouncy line."
+      "id": "quiet_hearth",
+      "title": "Quiet Hearth",
+      "text": "No fireworks this year, just warm windows and snow on every roof. Neighbors wave, soup gets shared, and the lantern glows softly all winter. Sometimes that's the best kind of magic."
     },
     {
-      "id": "grand_festival",
-      "title": "The Grand Festival",
-      "text": "Mira brews the tea, Barnaby builds a stage, Willow lights the lanterns and Pip plays the flute. Slimes, chibis and one very proud King dance until sunrise. Everyone is friends. Everyone."
+      "id": "crowned_neighbor",
+      "title": "Crowned Neighbor",
+      "text": "The King Slime's little one hops to the plaza and sets a flower at the lantern. It blazes up, bright and warm. The tiny crowned slime stays as Puffwell's mascot, and everyone finds a Slime Plush in the mail."
     }
   ],
   "trackers": [
     {
       "if": [
-        "quest_goo",
-        "!ending",
-        "goo<5"
+        "!spring_focus",
+        "!finale_done"
       ],
-      "text": "Slime goo: {goo}/5"
+      "text": "Talk to Mira about the dim Seasonal Lantern"
     },
     {
       "if": [
-        "goo>=5",
-        "!ending"
+        "spring_focus",
+        "!festival_plan",
+        "season==0"
       ],
-      "text": "Bring the goo to Mira or Barnaby"
+      "text": "Summer: Barnaby plans the festival"
     },
     {
       "if": [
-        "!boss_down",
-        "!ending",
-        "met_pip"
+        "spring_focus",
+        "!festival_plan",
+        "season>=1"
       ],
-      "text": "Defeat the King Slime in the Crystal Cave"
-    }
-  ],
-  "onPop": [
+      "text": "Barnaby calls a festival meeting in town"
+    },
     {
       "if": [
-        "quest_goo",
-        "goo<5"
+        "spring_focus",
+        "!boss_down"
       ],
-      "add": {
-        "goo": 1
-      }
+      "text": "Get the Springseed Crystal back from the King Slime"
+    },
+    {
+      "if": [
+        "boss_down",
+        "!crystal_choice"
+      ],
+      "text": "Tell Pip in the meadow about the crystal"
+    },
+    {
+      "if": [
+        "festival_plan",
+        "crystal_choice",
+        "season<3",
+        "!finale_done"
+      ],
+      "text": "Snowball Eve comes in winter. Make friends until then!"
+    },
+    {
+      "if": [
+        "festival_plan",
+        "crystal_choice",
+        "season==3",
+        "!finale_done"
+      ],
+      "text": "Snowball Eve: meet Mira at the lantern"
     }
   ],
+  "onPop": [],
   "npcs": [
     {
       "id": "mira",
@@ -79,27 +101,135 @@
       "entry": [
         {
           "if": [
-            "ending_slime_friends"
+            "ending_crowned_neighbor"
           ],
-          "goto": "after_friends"
+          "goto": "after_crowned"
         },
         {
           "if": [
-            "ending_safe_walls"
+            "finale_done"
           ],
-          "goto": "after_walls"
+          "goto": "after"
         },
         {
           "if": [
-            "goo>=5"
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "crystal_choice==4",
+            "hearts_mira>=8",
+            "hearts_barnaby>=8",
+            "hearts_pip>=8",
+            "hearts_willow>=8",
+            "museum_count>=15"
           ],
-          "goto": "goo_done"
+          "goto": "eve_crowned"
         },
         {
           "if": [
-            "quest_goo"
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "crystal_choice==2"
           ],
-          "goto": "waiting"
+          "goto": "eve_golden"
+        },
+        {
+          "if": [
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "spring_focus==1",
+            "hearts_mira>=6"
+          ],
+          "goto": "eve_golden"
+        },
+        {
+          "if": [
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "festival_plan==1"
+          ],
+          "goto": "eve_meadow"
+        },
+        {
+          "if": [
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "hearts_barnaby>=6"
+          ],
+          "goto": "eve_meadow"
+        },
+        {
+          "if": [
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "festival_plan==2"
+          ],
+          "goto": "eve_cafe"
+        },
+        {
+          "if": [
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "spring_focus==3"
+          ],
+          "goto": "eve_cafe"
+        },
+        {
+          "if": [
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done",
+            "hearts_willow>=6"
+          ],
+          "goto": "eve_cafe"
+        },
+        {
+          "if": [
+            "season==3",
+            "festival_plan",
+            "crystal_choice",
+            "!finale_done"
+          ],
+          "goto": "eve_hearth"
+        },
+        {
+          "if": [
+            "hearts_mira>=4",
+            "!mira_journal"
+          ],
+          "goto": "journal"
+        },
+        {
+          "if": [
+            "spring_focus==1"
+          ],
+          "goto": "idle_farm"
+        },
+        {
+          "if": [
+            "spring_focus==2"
+          ],
+          "goto": "idle_meadow"
+        },
+        {
+          "if": [
+            "spring_focus==3"
+          ],
+          "goto": "idle_cozy"
         },
         {
           "goto": "start"
@@ -107,157 +237,204 @@
       ],
       "nodes": {
         "start": {
-          "text": "Oh! A new face in Puffwell~ I'm Mira. I look after the flowers... and lately, the slimes.",
+          "text": "Oh, hello! Have you seen the Seasonal Lantern? It's gone all dim and chilly.",
           "choices": [
             {
-              "text": "The slimes? Aren't they dangerous?",
-              "goto": "slimes"
-            },
-            {
-              "text": "Slimes are adorable!",
-              "add": {
-                "friend_mira": 1
-              },
-              "goto": "slimes"
+              "text": "What happened to it?",
+              "goto": "tale"
             },
             {
               "text": "Bye!"
             }
           ]
         },
-        "slimes": {
-          "text": "They wobbled out of the old fountain one morning. Barnaby wants them gone, but I think they're just lost.",
+        "tale": {
+          "text": "Its Springseed Crystal is gone. Pip swears the King Slime swallowed it. Not to be mean... it's just very shiny.",
           "choices": [
             {
-              "text": "How can I help?",
-              "goto": "ask"
-            },
-            {
-              "text": "Barnaby's right. Pests are pests.",
-              "add": {
-                "friend_mira": -1,
-                "friend_barnaby": 1
-              },
-              "goto": "sad"
+              "text": "How do we warm Puffwell up again?",
+              "goto": "plan"
             }
           ]
         },
-        "ask": {
-          "text": "When slimes pop they leave a puff of goo, and they wobble back together later! Bring me 5 goo and I'll brew a friendship tea.",
+        "plan": {
+          "text": "Grandma said a town stays warm when its neighbors do. Where should we start this spring?",
           "choices": [
             {
-              "text": "Leave it to me!",
+              "text": "Let's grow the best farm in Puffwell.",
               "set": {
-                "quest_goo": 1
+                "spring_focus": 1
               },
-              "add": {
-                "friend_mira": 1
-              }
+              "goto": "chose_farm"
             },
             {
-              "text": "Maybe later."
-            }
-          ]
-        },
-        "sad": {
-          "text": "Oh... I see. Well, the flowers still like you.",
-          "choices": [
-            {
-              "text": "Bye."
-            }
-          ]
-        },
-        "waiting": {
-          "text": "How's the goo hunt? You've got {goo} of 5.",
-          "choices": [
-            {
-              "text": "I picked you some flowers!",
-              "if": [
-                "!gift_mira"
-              ],
+              "text": "The meadow could use some love.",
               "set": {
-                "gift_mira": 1
+                "spring_focus": 2
               },
-              "add": {
-                "friend_mira": 1
+              "goto": "chose_meadow"
+            },
+            {
+              "text": "Let's make Cozy Lane cozy again.",
+              "set": {
+                "spring_focus": 3
               },
-              "goto": "flowers"
+              "goto": "chose_cozy"
             },
             {
-              "text": "Working on it!"
+              "text": "Let me think about it."
             }
           ]
         },
-        "flowers": {
-          "text": "For me?! They're perfect. You're sweet, you know that?",
+        "chose_farm": {
+          "text": "Seeds, sun and stubbornness! I'll press the first sprout in my journal.",
           "choices": [
             {
-              "text": "Hehe."
+              "text": "Deal!"
             }
           ]
         },
-        "goo_done": {
-          "text": "Five goo puffs! With this tea the slimes could live with us... but Barnaby wants the goo for his slime wall.",
+        "chose_meadow": {
+          "text": "The wildflowers will be so happy. And so will Barnaby's patrol route.",
           "choices": [
             {
-              "text": "Let's throw a festival for everyone!",
-              "if": [
-                "friend_mira>=2",
-                "friend_barnaby>=2",
-                "friend_pip>=2",
-                "friend_willow>=2",
-                "boss_down"
-              ],
-              "ending": "grand_festival"
-            },
-            {
-              "text": "Brew the tea. Slimes belong in Puffwell too.",
-              "if": [
-                "friend_mira>=2"
-              ],
-              "ending": "slime_friends"
-            },
-            {
-              "text": "Brew the tea!",
-              "if": [
-                "friend_mira<2"
-              ],
-              "goto": "unsure"
-            },
-            {
-              "text": "Let me talk to Barnaby first."
+              "text": "Deal!"
             }
           ]
         },
-        "unsure": {
-          "text": "Hmm... I'm not sure you really believe in them yet. Spend a little more time with me?",
+        "chose_cozy": {
+          "text": "Cozy Lane! Flower boxes, little lanterns, maybe a bench or two~",
           "choices": [
             {
-              "text": "Okay."
+              "text": "Deal!"
             }
           ]
         },
-        "after_friends": {
-          "text": "Look at them bounce with the kids! Thank you, really~",
+        "idle_farm": {
+          "text": "Every turnip you grow makes the lantern flicker a little brighter. I'm sure of it!",
+          "choices": [
+            {
+              "text": "Growing strong!"
+            }
+          ]
+        },
+        "idle_meadow": {
+          "text": "I found a new wildflower in the meadow today. It's already in my journal~",
+          "choices": [
+            {
+              "text": "Lovely!"
+            }
+          ]
+        },
+        "idle_cozy": {
+          "text": "Cozy Lane looks warmer every day. Someone even put a flower box on the mailbox!",
+          "choices": [
+            {
+              "text": "That was me."
+            }
+          ]
+        },
+        "journal": {
+          "text": "Can I show you something? My pressed-flower journal. Grandma started it, one flower every season.",
+          "choices": [
+            {
+              "text": "It's beautiful.",
+              "set": {
+                "mira_journal": 1
+              },
+              "goto": "journal_2"
+            }
+          ]
+        },
+        "journal_2": {
+          "text": "Nobody asks about the old traditions anymore. Thank you for asking.",
+          "choices": [
+            {
+              "text": "I'd love to learn them."
+            }
+          ]
+        },
+        "eve_golden": {
+          "text": "Snowball Eve! The lantern is glowing gold, like a harvest moon. Shall we light it together?",
+          "choices": [
+            {
+              "text": "Light the lantern!",
+              "set": {
+                "finale_done": 1
+              },
+              "ending": "golden_harvest"
+            }
+          ]
+        },
+        "eve_meadow": {
+          "text": "Snowball Eve! Barnaby has lined up the whole Puffwell Guard. All two of them. Ready?",
+          "choices": [
+            {
+              "text": "Light the lantern!",
+              "set": {
+                "finale_done": 1
+              },
+              "ending": "meadow_watch"
+            }
+          ]
+        },
+        "eve_cafe": {
+          "text": "Snowball Eve! Willow brought cocoa for everyone. The whole lane smells like cinnamon.",
+          "choices": [
+            {
+              "text": "Light the lantern!",
+              "set": {
+                "finale_done": 1
+              },
+              "ending": "cozy_cafe"
+            }
+          ]
+        },
+        "eve_hearth": {
+          "text": "Snowball Eve! A quiet one this year. Just us, the snow and the lantern. Ready?",
+          "choices": [
+            {
+              "text": "Light the lantern!",
+              "set": {
+                "finale_done": 1
+              },
+              "ending": "quiet_hearth"
+            }
+          ]
+        },
+        "eve_crowned": {
+          "text": "Snowball Eve! Everyone's here... wait. Is that a tiny slime with a crown? It's carrying a flower!",
+          "choices": [
+            {
+              "text": "Let it through.",
+              "set": {
+                "finale_done": 1
+              },
+              "ending": "crowned_neighbor"
+            }
+          ]
+        },
+        "after": {
+          "text": "The lantern's warm again. My journal has a whole new chapter, thanks to you~",
           "choices": [
             {
               "text": "Bye!"
             }
           ]
         },
-        "after_walls": {
-          "text": "The wall is... sturdy. I still wave to them every morning.",
+        "after_crowned": {
+          "text": "Our little mascot watered my flowers today. With its whole body.",
           "choices": [
             {
-              "text": "Bye."
+              "text": "Bye!"
             }
           ]
         }
       },
       "loves": [
         "bouquet",
-        "jam",
-        "koi"
+        "teapot",
+        "jam"
       ],
       "likes": [
         "flower",
@@ -276,12 +453,12 @@
       ],
       "thanks": "wallpaper_berry",
       "daily": [
-        "The flowers are extra bouncy today. Or is that the slimes?",
+        "The lantern flickered this morning. I think it likes it when we say hello to each other.",
+        "Spring tea is just petals and patience. Mostly patience.",
         "Have you tried the strawberries? Plant them in spring, they keep coming back!",
-        "I'm brewing a new tea. Something with petals... and maybe a turnip.",
         "Did you water your crops? Rain does it for you, you know~",
         "A gift a day keeps the grumpy away! That's what Grandma said.",
-        "The shop has new things every morning. I can't resist..."
+        "Grandma lit the lantern every Snowball Eve. I'd love to keep that going."
       ]
     },
     {
@@ -300,27 +477,42 @@
       "entry": [
         {
           "if": [
-            "ending_slime_friends"
+            "finale_done"
           ],
-          "goto": "after_friends"
+          "goto": "after"
         },
         {
           "if": [
-            "ending_safe_walls"
+            "spring_focus",
+            "!festival_plan",
+            "season>=1"
           ],
-          "goto": "after_walls"
+          "goto": "meeting"
         },
         {
           "if": [
-            "goo>=5"
+            "hearts_barnaby>=4",
+            "!barnaby_dinner"
           ],
-          "goto": "goo_done"
+          "goto": "dinner"
         },
         {
           "if": [
-            "quest_goo"
+            "festival_plan==1"
           ],
-          "goto": "waiting"
+          "goto": "idle_fortify"
+        },
+        {
+          "if": [
+            "festival_plan"
+          ],
+          "goto": "idle_festival"
+        },
+        {
+          "if": [
+            "spring_focus"
+          ],
+          "goto": "soon"
         },
         {
           "goto": "start"
@@ -328,140 +520,127 @@
       ],
       "nodes": {
         "start": {
-          "text": "Halt! Er... hello. Captain Barnaby, Puffwell Guard. Mind the slimes, citizen.",
+          "text": "Halt! Er... hello. Captain Barnaby, Puffwell Guard. The lantern is dim, but my vigilance is not!",
           "choices": [
             {
-              "text": "What's the deal with the slimes?",
-              "goto": "deal"
-            },
-            {
-              "text": "Yes, Captain!",
-              "add": {
-                "friend_barnaby": 1
-              },
-              "goto": "salute"
-            }
-          ]
-        },
-        "salute": {
-          "text": "Ha! Finally, someone with manners.",
-          "choices": [
-            {
-              "text": "What's the deal with the slimes?",
-              "goto": "deal"
+              "text": "At ease, Captain.",
+              "goto": "at_ease"
             },
             {
               "text": "Bye!"
             }
           ]
         },
-        "deal": {
-          "text": "They bounce into gardens and nibble Mira's turnips! With enough goo I could build a slime-proof wall around town.",
+        "at_ease": {
+          "text": "At ease? A guard is never at ease. ...Unless there's soup. Is there soup?",
           "choices": [
             {
-              "text": "I'll gather goo for you!",
+              "text": "Not right now."
+            }
+          ]
+        },
+        "soon": {
+          "text": "Summer brings the Puffwell Festival! I am already planning it. Dramatically.",
+          "choices": [
+            {
+              "text": "Can't wait!"
+            }
+          ]
+        },
+        "meeting": {
+          "text": "Citizen! Emergency festival meeting! Willow, Pip and I each have a plan. You break the tie.",
+          "choices": [
+            {
+              "text": "Your plan: banners and watch posts in the meadow!",
               "set": {
-                "quest_goo": 1
+                "festival_plan": 1
               },
-              "add": {
-                "friend_barnaby": 1
-              },
-              "goto": "thanks"
+              "goto": "plan_fortify"
             },
             {
-              "text": "Mira thinks they're just lost.",
-              "add": {
-                "friend_barnaby": -1
-              },
-              "goto": "grump"
-            }
-          ]
-        },
-        "thanks": {
-          "text": "Splendid! Five goo should do. Pop 'em, they wobble back anyway.",
-          "choices": [
-            {
-              "text": "On it!"
-            }
-          ]
-        },
-        "grump": {
-          "text": "Mira thinks everything is just lost. Including my patience.",
-          "choices": [
-            {
-              "text": "...Okay."
-            }
-          ]
-        },
-        "waiting": {
-          "text": "Goo count: {goo} of 5. Keep at it!",
-          "choices": [
-            {
-              "text": "Need help with patrol, Captain?",
-              "if": [
-                "!help_barnaby"
-              ],
+              "text": "Willow's plan: a picnic on Cozy Lane.",
               "set": {
-                "help_barnaby": 1
+                "festival_plan": 2
               },
-              "add": {
-                "friend_barnaby": 1
+              "goto": "plan_picnic"
+            },
+            {
+              "text": "Pip's plan: a lantern trail to the cave.",
+              "set": {
+                "festival_plan": 3
               },
-              "goto": "patrol"
+              "goto": "plan_trail"
             },
             {
-              "text": "Working on it!"
+              "text": "Let me think about it."
             }
           ]
         },
-        "patrol": {
-          "text": "You walked the whole fence line? Good work, citizen!",
+        "plan_fortify": {
+          "text": "Banners! Watch posts! A very small drum! Puffwell has never been so safe.",
           "choices": [
             {
-              "text": "Anytime."
+              "text": "Hooray!"
             }
           ]
         },
-        "goo_done": {
-          "text": "Five goo! The wall goes up by sundown. Shall I start building?",
+        "plan_picnic": {
+          "text": "A picnic. Fine. I shall guard the sandwiches with my life.",
           "choices": [
             {
-              "text": "Build the wall. Puffwell stays safe.",
-              "if": [
-                "friend_barnaby>=2"
-              ],
-              "ending": "safe_walls"
+              "text": "Thanks, Captain."
+            }
+          ]
+        },
+        "plan_trail": {
+          "text": "A trail of lanterns into slime country? Bold. I'll walk at the front. Bravely.",
+          "choices": [
+            {
+              "text": "Lead the way!"
+            }
+          ]
+        },
+        "idle_fortify": {
+          "text": "The meadow banners are up! A slime waved at me. I waved back. Professionally.",
+          "choices": [
+            {
+              "text": "Good work!"
+            }
+          ]
+        },
+        "idle_festival": {
+          "text": "The festival plan is in motion. I have inspected every lantern twice.",
+          "choices": [
+            {
+              "text": "Thank you, Captain."
+            }
+          ]
+        },
+        "dinner": {
+          "text": "Citizen, a confession. On patrol I smell everyone's dinner... and nobody ever asks me in.",
+          "choices": [
+            {
+              "text": "Come to dinner tonight!",
+              "set": {
+                "barnaby_dinner": 1
+              },
+              "goto": "dinner_yes"
             },
             {
-              "text": "Build it!",
-              "if": [
-                "friend_barnaby<2"
-              ],
-              "goto": "distrust"
-            },
-            {
-              "text": "Wait, let me talk to Mira."
+              "text": "Maybe another time."
             }
           ]
         },
-        "distrust": {
-          "text": "Hmph. I barely know you. Help around town a bit more first.",
+        "dinner_yes": {
+          "text": "Truly?! I shall bring a stew. And my good helmet!",
           "choices": [
             {
-              "text": "Fine."
+              "text": "See you tonight!"
             }
           ]
         },
-        "after_friends": {
-          "text": "These slimes... are acceptable. Do not tell anyone about the hat.",
-          "choices": [
-            {
-              "text": "Bye!"
-            }
-          ]
-        },
-        "after_walls": {
-          "text": "Not a single turnip lost since the wall went up. Good work, citizen.",
+        "after": {
+          "text": "Puffwell is safe, warm and well fed. My finest patrol yet.",
           "choices": [
             {
               "text": "Bye!"
@@ -471,15 +650,15 @@
       },
       "loves": [
         "stew",
-        "pie",
-        "blade"
+        "omelet",
+        "shelf"
       ],
       "likes": [
-        "wood",
-        "stone",
+        "soup",
+        "pancakes",
+        "table",
         "pumpkin",
-        "carrot",
-        "fish"
+        "carrot"
       ],
       "dislikes": [
         "flower",
@@ -493,10 +672,10 @@
       "daily": [
         "Patrol report: zero slimes in the plaza. One suspicious turnip.",
         "A guard needs a hearty breakfast. Stew. Always stew.",
-        "Stack your wood neatly, citizen. Order starts at home.",
+        "I checked the lantern at dawn. Still dim. Still guarded.",
         "I've been told I should 'relax'. I am relaxing. Very hard.",
-        "The sell crate is perfectly safe. I check it twice a night.",
-        "Winter is coming... the fish get colder. Good for fishing, they say."
+        "A well-built shelf is a thing of beauty. Like a well-built wall. Or a pie.",
+        "If anyone needs a dinner guest, I am available. For security reasons."
       ]
     },
     {
@@ -514,27 +693,35 @@
       "entry": [
         {
           "if": [
-            "ending_runaway"
+            "finale_done"
           ],
-          "goto": "after_run"
+          "goto": "after"
         },
         {
           "if": [
-            "ending"
+            "boss_down",
+            "!crystal_choice"
           ],
-          "goto": "after_other"
+          "goto": "crystal"
         },
         {
           "if": [
-            "boss_down"
+            "hearts_pip>=4",
+            "!pip_treehouse"
           ],
-          "goto": "brave"
+          "goto": "treehouse"
+        },
+        {
+          "if": [
+            "crystal_choice"
+          ],
+          "goto": "idle"
         },
         {
           "if": [
             "met_pip"
           ],
-          "goto": "again"
+          "goto": "rumor"
         },
         {
           "goto": "start"
@@ -542,136 +729,155 @@
       ],
       "nodes": {
         "start": {
-          "text": "Oh hey! Didn't expect anyone out here. I'm Pip. I go wherever the wind blows.",
+          "text": "Special delivery! Oh wait, you're not a mailbox. I'm Pip, Puffwell's courier. Fastest legs in the meadow!",
           "choices": [
             {
-              "text": "That sounds amazing!",
+              "text": "Any news?",
               "set": {
                 "met_pip": 1
               },
-              "add": {
-                "friend_pip": 1
-              },
-              "goto": "dream"
-            },
-            {
-              "text": "Isn't that lonely?",
-              "set": {
-                "met_pip": 1
-              },
-              "goto": "lonely"
+              "goto": "news"
             },
             {
               "text": "Bye!"
             }
           ]
         },
-        "dream": {
-          "text": "Someday I'll see the cloud islands. But there's a King Slime in the Crystal Cave, and nobody gets past it.",
+        "news": {
+          "text": "Hot rumor: the King Slime swallowed the Springseed Crystal! It was shiny and warm. Who could resist?",
           "choices": [
             {
-              "text": "I'll take care of it.",
-              "add": {
-                "friend_pip": 1
-              }
+              "text": "I'll go get it back.",
+              "goto": "brave"
             },
             {
-              "text": "Sounds scary."
+              "text": "Poor King, he must have a tummy ache.",
+              "goto": "tummy"
             }
           ]
         },
-        "lonely": {
-          "text": "A little. Maybe it'd be less lonely with a buddy?",
+        "brave": {
+          "text": "Be gentle with him, okay? He's not mean. Just very round.",
           "choices": [
             {
-              "text": "Maybe I could come along sometime.",
-              "add": {
-                "friend_pip": 1
-              }
-            },
-            {
-              "text": "Bye."
+              "text": "Promise."
             }
           ]
         },
-        "again": {
-          "text": "Back again? The cave's still waiting, hero.",
-          "choices": [
-            {
-              "text": "Tell me about the cloud islands.",
-              "if": [
-                "!pip_islands"
-              ],
-              "set": {
-                "pip_islands": 1
-              },
-              "add": {
-                "friend_pip": 1
-              },
-              "goto": "islands"
-            },
-            {
-              "text": "See you!"
-            }
-          ]
-        },
-        "islands": {
-          "text": "They float above the sea, and every island has its own sunset. I'd love to show someone.",
+        "tummy": {
+          "text": "Ha! Right? A warm crystal in a cold cave. I'd swallow it too. Maybe.",
           "choices": [
             {
               "text": "Hehe."
             }
           ]
         },
-        "brave": {
-          "text": "You beat the King Slime?! ...Hey. Want to see the cloud islands with me? For real this time.",
+        "rumor": {
+          "text": "New rumor: the King Slime hums lullabies to the crystal. Still in the Crystal Cave, still very round.",
           "choices": [
             {
-              "text": "Let's go. Right now.",
-              "if": [
-                "friend_pip>=2"
-              ],
-              "ending": "runaway"
+              "text": "I'm on it."
+            }
+          ]
+        },
+        "crystal": {
+          "text": "The King hiccuped and out popped the Springseed Crystal! Now he's napping. Where should it go?",
+          "choices": [
+            {
+              "text": "Back in the plaza lantern.",
+              "set": {
+                "crystal_choice": 1
+              },
+              "goto": "c_plaza"
             },
             {
-              "text": "Let's go!",
-              "if": [
-                "friend_pip<2"
-              ],
-              "goto": "unsure"
+              "text": "Mira's greenhouse, to warm the crops.",
+              "set": {
+                "crystal_choice": 2
+              },
+              "goto": "c_greenhouse"
             },
             {
-              "text": "Puffwell needs me.",
-              "goto": "stay"
+              "text": "Little lanterns for Cozy Lane.",
+              "set": {
+                "crystal_choice": 3
+              },
+              "goto": "c_lanterns"
+            },
+            {
+              "text": "The King looked so cold... give it back to him.",
+              "set": {
+                "crystal_choice": 4
+              },
+              "goto": "c_mercy"
+            },
+            {
+              "text": "Let me think about it."
             }
           ]
         },
-        "unsure": {
-          "text": "Hmm, maybe get to know me a little first~",
+        "c_plaza": {
+          "text": "Classic! I'll deliver it myself. Express service!",
           "choices": [
             {
-              "text": "Okay."
+              "text": "Thanks, Pip!"
             }
           ]
         },
-        "stay": {
-          "text": "Ha, I knew you'd say that. The offer stands!",
+        "c_greenhouse": {
+          "text": "Mira's going to cry happy tears. I'll run it over right now!",
           "choices": [
             {
-              "text": "Thanks, Pip."
+              "text": "Thanks, Pip!"
             }
           ]
         },
-        "after_run": {
-          "text": "Look at that sunset! Island number forty-two!",
+        "c_lanterns": {
+          "text": "Tiny lanterns on every door! I call delivering the first one.",
           "choices": [
             {
-              "text": "Bye!"
+              "text": "Thanks, Pip!"
             }
           ]
         },
-        "after_other": {
-          "text": "Puffwell looks happy. Maybe I'll stick around a while.",
+        "c_mercy": {
+          "text": "Really? ...Yeah. Everybody deserves to be warm. Puffwell will find another way.",
+          "choices": [
+            {
+              "text": "We will."
+            }
+          ]
+        },
+        "idle": {
+          "text": "I found a pebble that looks exactly like the King Slime. Want to see? ...It's just round.",
+          "choices": [
+            {
+              "text": "It's perfect."
+            }
+          ]
+        },
+        "treehouse": {
+          "text": "Can I tell you a secret? I want a treehouse post office. With a slide. For urgent mail.",
+          "choices": [
+            {
+              "text": "That's the best idea ever.",
+              "set": {
+                "pip_treehouse": 1
+              },
+              "goto": "treehouse_yes"
+            }
+          ]
+        },
+        "treehouse_yes": {
+          "text": "Right?! I'll pay you in shiny pebbles. I have SO many.",
+          "choices": [
+            {
+              "text": "Deal."
+            }
+          ]
+        },
+        "after": {
+          "text": "Delivery for Puffwell: one warm winter, signed by everybody!",
           "choices": [
             {
               "text": "Bye!"
@@ -680,16 +886,17 @@
         }
       },
       "loves": [
-        "sushi",
-        "melon",
+        "crystal",
+        "pancakes",
         "golden_fish"
       ],
       "likes": [
-        "apple",
         "sunfish",
-        "tomato",
-        "berry",
-        "feather"
+        "koi",
+        "salmon",
+        "icefish",
+        "jelly",
+        "berry"
       ],
       "dislikes": [
         "stone",
@@ -701,12 +908,12 @@
       ],
       "thanks": "picture",
       "daily": [
-        "The breeze smells like summer today. Or like melons!",
-        "I caught a Sunny Perch once. It winked at me. I let it go.",
+        "Rumor of the day: Barnaby practices his salute in the mirror. Twice.",
+        "I found a pebble shaped like a heart! Well. Like a potato. A heart potato.",
         "Have you seen the night fish? Moon Catfish only come out after dark.",
-        "I'm writing a song about the shop lady. It's very short.",
-        "Let's go fishing sometime! Different seasons, different fish~",
-        "Do you ever just lie in the meadow and count clouds? I'm at 412."
+        "Crystals from the cave are the shiniest. Just saying. In case you have one.",
+        "Different seasons, different fish! I keep a list. It's mostly doodles.",
+        "Ran the whole meadow twice today. Delivered one letter. Worth it."
       ]
     },
     {
@@ -724,27 +931,28 @@
       "entry": [
         {
           "if": [
-            "ending_crystal_crown"
+            "finale_done"
           ],
-          "goto": "after_crown"
+          "goto": "after"
         },
         {
           "if": [
-            "ending"
+            "hearts_willow>=4",
+            "!willow_cafe"
           ],
-          "goto": "after_other"
+          "goto": "cafe"
         },
         {
           "if": [
-            "boss_down"
+            "festival_plan==2"
           ],
-          "goto": "crown"
+          "goto": "idle_picnic"
         },
         {
           "if": [
             "met_willow"
           ],
-          "goto": "again"
+          "goto": "idle"
         },
         {
           "goto": "start"
@@ -752,140 +960,72 @@
       ],
       "nodes": {
         "start": {
-          "text": "Shh... the trees are listening. I am Willow. You smell of goo, little one.",
+          "text": "Mind the sawdust. I'm Willow. I make chairs, tables and bread. Not at the same time. Usually.",
           "choices": [
             {
-              "text": "The slimes are everywhere!",
+              "text": "What are you working on?",
               "set": {
                 "met_willow": 1
               },
-              "goto": "why"
+              "goto": "work"
             },
-            {
-              "text": "Your hat is so cool.",
-              "set": {
-                "met_willow": 1
-              },
-              "add": {
-                "friend_willow": 1
-              },
-              "goto": "hat"
-            }
-          ]
-        },
-        "hat": {
-          "text": "Hehe. It was my grandmother's. She talked to slimes too.",
-          "choices": [
-            {
-              "text": "Tell me about the slimes.",
-              "goto": "why"
-            }
-          ]
-        },
-        "why": {
-          "text": "They are lost. Their king sleeps in the Crystal Cave, cursed and cranky. Break the curse and they will calm.",
-          "choices": [
-            {
-              "text": "How do I break it?",
-              "goto": "how"
-            },
-            {
-              "text": "Bye."
-            }
-          ]
-        },
-        "how": {
-          "text": "Pop the King, gently. When he wobbles back together, his crown will be free. Bring it to me.",
-          "choices": [
-            {
-              "text": "I'll do it!",
-              "add": {
-                "friend_willow": 1
-              }
-            },
-            {
-              "text": "Gently?",
-              "goto": "gently"
-            }
-          ]
-        },
-        "gently": {
-          "text": "Gently. Like a pillow fight.",
-          "choices": [
-            {
-              "text": "Got it."
-            }
-          ]
-        },
-        "again": {
-          "text": "The forest remembers you.",
-          "choices": [
-            {
-              "text": "Can I help with anything?",
-              "if": [
-                "!help_willow"
-              ],
-              "set": {
-                "help_willow": 1
-              },
-              "add": {
-                "friend_willow": 1
-              },
-              "goto": "herbs"
-            },
-            {
-              "text": "Bye."
-            }
-          ]
-        },
-        "herbs": {
-          "text": "I have everything I need. But you asked, and that counts.",
-          "choices": [
-            {
-              "text": "Anytime."
-            }
-          ]
-        },
-        "crown": {
-          "text": "The King's crown! The curse is broken. Return it to the slimes, and they will finally have their king back.",
-          "choices": [
-            {
-              "text": "Return the crown to the slimes.",
-              "if": [
-                "friend_willow>=2"
-              ],
-              "ending": "crystal_crown"
-            },
-            {
-              "text": "Here, take the crown.",
-              "if": [
-                "friend_willow<2"
-              ],
-              "goto": "wary"
-            },
-            {
-              "text": "Let me think about it."
-            }
-          ]
-        },
-        "wary": {
-          "text": "Hmm. The trees don't know you well yet. Visit me a little more.",
-          "choices": [
-            {
-              "text": "Okay."
-            }
-          ]
-        },
-        "after_crown": {
-          "text": "Do you hear that? Bouncing. Happy bouncing.",
-          "choices": [
             {
               "text": "Bye!"
             }
           ]
         },
-        "after_other": {
-          "text": "The forest is calm. You did well, little one.",
+        "work": {
+          "text": "A bench for the plaza. The lantern's dim, so people need somewhere to sit and complain about it.",
+          "choices": [
+            {
+              "text": "Very practical."
+            }
+          ]
+        },
+        "idle": {
+          "text": "The oven's warm and the wood is dry. That's all I ask of a day.",
+          "choices": [
+            {
+              "text": "Sounds nice."
+            }
+          ]
+        },
+        "idle_picnic": {
+          "text": "Picnic plans. I'm baking forty sandwiches. Barnaby asked for forty-one.",
+          "choices": [
+            {
+              "text": "Classic Barnaby."
+            }
+          ]
+        },
+        "cafe": {
+          "text": "Don't tell anyone. I'd like to open a little café on Cozy Lane. Bread, cocoa, chairs I built myself.",
+          "choices": [
+            {
+              "text": "Puffwell needs that café.",
+              "set": {
+                "willow_cafe": 1
+              },
+              "goto": "cafe_yes"
+            },
+            {
+              "text": "Your secret's safe with me.",
+              "set": {
+                "willow_cafe": 1
+              }
+            }
+          ]
+        },
+        "cafe_yes": {
+          "text": "Hm. Then I'll start sanding the counter. Slowly. Like a professional.",
+          "choices": [
+            {
+              "text": "Can't wait."
+            }
+          ]
+        },
+        "after": {
+          "text": "Winter bread is the best bread. Everything tastes better when the town is warm.",
           "choices": [
             {
               "text": "Bye!"
@@ -894,16 +1034,16 @@
         }
       },
       "loves": [
-        "crystal_lamp",
-        "crystal",
+        "wood",
+        "pie",
         "soup"
       ],
       "likes": [
-        "snow_radish",
-        "trout",
-        "salmon",
+        "stone",
+        "wool",
         "apple",
-        "clover"
+        "pumpkin",
+        "salmon"
       ],
       "dislikes": [
         "goo",
@@ -913,14 +1053,14 @@
         3,
         12
       ],
-      "thanks": "floor_crystal",
+      "thanks": "floor_wood",
       "daily": [
-        "The trees whisper that the season is turning.",
-        "Crystals grow slower than turnips. But they remember more.",
-        "Frost Fish only swim when the ponds are cold. Patience.",
-        "Something stirs in the cave. Something... sleepy.",
-        "I hung your donation on the collection board in my mind.",
-        "Soup is just tea that is trying very hard. I respect it."
+        "Good wood is like a good friend. Dry, steady, and it doesn't splinter.",
+        "Autumn is pie season. The other seasons are waiting for pie season.",
+        "I built a chair with three legs. It's a stool now. Plans change.",
+        "Soup is just tea that is trying very hard. I respect it.",
+        "The bread rose nicely today. So did I. Eventually.",
+        "Cozy Lane gets the morning sun. Good spot for... things. Never mind."
       ]
     },
     {
@@ -1182,6 +1322,8 @@
     "hearts_bramble",
     "thanked_bramble",
     "hearts_nimbus",
-    "thanked_nimbus"
+    "thanked_nimbus",
+    "season",
+    "museum_count"
   ]
 }

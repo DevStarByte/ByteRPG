@@ -42,6 +42,22 @@ public partial class Main : Node3D
             return;
         }
 
+        // --story-ending "season=3,crystal_choice=4;season=2": which ending Mira's Snowball Eve gives for each var set
+        if (Has("--story-ending"))
+        {
+            var story = StoryFile.Load();
+            foreach (var set in Arg("--story-ending", "").Split(';'))
+            {
+                var vars = new Dictionary<string, int>();
+                foreach (var kv in set.Split(',', System.StringSplitOptions.RemoveEmptyEntries).Select(kv => kv.Split('=')))
+                    vars[kv[0]] = kv[1].ToInt(); // later values win, so a case can override a shared base
+                GD.Print($"story ending [{set}]: {story.EndingFor("mira", vars) ?? "none"}");
+            }
+
+            GetTree().Quit();
+            return;
+        }
+
         if (Has("--check-lang"))
         {
             var errors = L.Check(StoryFile.Load("res://data/story/slice.json"));

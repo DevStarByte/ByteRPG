@@ -28,6 +28,7 @@ public partial class Story : Node
         _ui.Picked = i => RpcId(1, nameof(Choose), i);
         RefreshNpcs();
         _ui.SetTracker(Tracker());
+        if (Multiplayer.IsServer()) G.Sky.DayStarted += _ => Set("season", G.Sky.Season); // story acts follow the seasons
     }
 
     /// NPCs are the NpcSpots placed in the current level; call again after the level changes.
@@ -74,9 +75,8 @@ public partial class Story : Node
         var id = Sender();
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (p == null || p.GlobalPosition.DistanceTo(Npcs[npcId].GlobalPosition) > TalkRange + 1) return;
-        var entry = Data.Npc(npcId).Entry.First(e => StoryFile.Ok(e.If, Vars));
         _speaker = id;
-        ShowNode(npcId, entry.Goto);
+        ShowNode(npcId, Data.Start(npcId, Vars));
     }
 
     void ShowNode(string npcId, string node)
@@ -120,6 +120,7 @@ public partial class Story : Node
         GD.Print($"chose {npcId}/{_node}: {c.Text}");
         PushVars();
         if (c.Ending != null) Rpc(nameof(Ending), c.Ending);
+        if (c.Ending == "crowned_neighbor") G.Mail.SendAll("crowned", "mira", "slime_plush"); // the secret ending's keepsake
         if (c.Goto != null && c.Ending == null) ShowNode(npcId, c.Goto);
         else Rpc(nameof(Closed));
     }
