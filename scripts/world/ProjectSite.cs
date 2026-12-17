@@ -9,7 +9,7 @@ public partial class ProjectSite : PopUpProp
 {
     string _project = "garden";
 
-    [Export(PropertyHint.Enum, "garden,well,market,lamps,statue")]
+    [Export(PropertyHint.Enum, "garden,well,market,lamps,statue,greenhouse,belltower")]
     public string Project
     {
         get => _project;
@@ -40,6 +40,8 @@ public partial class ProjectSite : PopUpProp
             case "market": Market(g); break;
             case "lamps": Lamps(g); break;
             case "statue": Statue(g); break;
+            case "greenhouse": Greenhouse(g); break;
+            case "belltower": BellTower(g); break;
         }
     }
 
@@ -125,6 +127,36 @@ public partial class ProjectSite : PopUpProp
             g.AddChild(new OmniLight3D { Position = at + Vector3.Up * 2.4f, LightColor = new Color("#ffd9a0"), LightEnergy = 1.6f, OmniRange = 5.5f });
             Solid(g, new CylinderShape3D { Radius = 0.12f, Height = 2.4f }, at + Vector3.Up * 1.2f);
         }
+    }
+
+    /// An open wooden frame under a pale glass roof (the toon shader has no see-through), green rows inside.
+    void Greenhouse(Node3D g)
+    {
+        Toon.Add(g, new BoxMesh { Size = new Vector3(3.2f, 0.2f, 2.4f) }, Wood, Vector3.Up * 0.1f);
+        Toon.Add(g, new PrismMesh { Size = new Vector3(3.3f, 0.8f, 2.5f) }, new Color("#cfeeff"), Vector3.Up * 2.1f);
+        foreach (var x in new[] { -1.5f, 0f, 1.5f })
+        foreach (var z in new[] { -1.1f, 1.1f })
+            Toon.Add(g, new BoxMesh { Size = new Vector3(0.08f, 1.6f, 0.08f) }, Wood.Darkened(0.15f), new Vector3(x, 0.9f, z));
+        foreach (var z in new[] { -0.5f, 0.5f }) // planted rows
+        for (var i = 0; i < 5; i++)
+            Toon.Add(g, new SphereMesh { Radius = 0.16f, Height = 0.26f, RadialSegments = 6, Rings = 3 },
+                i % 2 == 0 ? Toon.Grass.Darkened(0.1f) : Toon.Pink, new Vector3(-1.1f + i * 0.55f, 0.35f, z));
+        Solid(g, new BoxShape3D { Size = new Vector3(3.2f, 2f, 2.4f) }, Vector3.Up * 1f);
+    }
+
+    /// A tall stone tower with an open top and a golden bell.
+    void BellTower(Node3D g)
+    {
+        var stone = new Color("#d8d0e8");
+        Toon.Add(g, new BoxMesh { Size = new Vector3(1.6f, 3f, 1.6f) }, stone, Vector3.Up * 1.5f);
+        Toon.Add(g, new BoxMesh { Size = new Vector3(0.5f, 0.9f, 0.06f) }, Wood.Darkened(0.2f), new Vector3(0, 0.45f, 0.81f)); // door
+        foreach (var x in new[] { -0.7f, 0.7f })
+        foreach (var z in new[] { -0.7f, 0.7f })
+            Toon.Add(g, new BoxMesh { Size = new Vector3(0.2f, 1.2f, 0.2f) }, stone, new Vector3(x, 3.6f, z));
+        Toon.Add(g, new PrismMesh { Size = new Vector3(1.9f, 0.9f, 1.9f) }, Toon.Pink, Vector3.Up * 4.65f);
+        Toon.Add(g, new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.38f, Height = 0.6f, RadialSegments = 10 }, Toon.Butter.Darkened(0.05f), Vector3.Up * 3.6f);
+        Toon.Add(g, new SphereMesh { Radius = 0.08f, Height = 0.16f, RadialSegments = 6, Rings = 3 }, Toon.Butter.Darkened(0.2f), Vector3.Up * 3.25f);
+        Solid(g, new BoxShape3D { Size = new Vector3(1.6f, 3f, 1.6f) }, Vector3.Up * 1.5f);
     }
 
     void Statue(Node3D g)

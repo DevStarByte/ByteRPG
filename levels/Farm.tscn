@@ -333,3 +333,13 @@ Kind = "press"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.1, 0, -3)
 script = ExtResource("Maker")
 Kind = "press"
+
+[node name="Loom1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -5)
+script = ExtResource("Maker")
+Kind = "loom"
+
+[node name="Smoker1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -5)
+script = ExtResource("Maker")
+Kind = "smoker"

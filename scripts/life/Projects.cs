@@ -6,7 +6,7 @@ namespace ByteRPG;
 
 /// Town projects: the long goal the whole world works toward together. Each project waits as a roped-off building
 /// site in town (see ProjectSite); anyone brings a few of the things it needs whenever they have them, and when it
-/// is full it gets built for good and gives the town a small perk. The statue needs the other four first.
+/// is full it gets built for good and gives the town a small perk. The statue needs the other four first; the greenhouse and the bell tower open after the statue.
 /// Story variables hold everything, so it saves with the world: proj_<id>_<item> = brought so far, project_<id> = 1
 /// once built. The host decides.
 public partial class Projects : Node
@@ -21,6 +21,9 @@ public partial class Projects : Node
         new("lamps", new[] { ("wood", 20), ("iron_ore", 10), ("coin", 500) }, new string[0]),
         new("statue", new[] { ("gold_ore", 10), ("crystal", 5), ("coin", 1000) },
             new[] { "garden", "well", "market", "lamps" }),
+        // the second tier opens once the statue stands
+        new("greenhouse", new[] { ("wood", 40), ("crystal", 8), ("iron_ore", 15), ("coin", 1500) }, new[] { "statue" }),
+        new("belltower", new[] { ("stone", 40), ("gold_ore", 8), ("copper_ore", 10), ("coin", 1500) }, new[] { "statue" }),
     };
 
     Game G => GetParent<Game>();

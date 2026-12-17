@@ -1751,7 +1751,7 @@ schlacht!</value>
     <value>{0}: fertig! Die ganze Stadt jubelt.</value>
   </data>
   <data name="Project_TownDone" xml:space="preserve">
-    <value>{0}: Sie steht auf dem Platz! Puffwell ist vollständig. Danke an alle!</value>
+    <value>{0}: Sie steht auf dem Platz! Danke an alle! In der Stadt warten zwei neue Baustellen.</value>
   </data>
   <data name="Story_juniper_start" xml:space="preserve">
     <value>Hallo, hallo! Ich bin Juniper. Ich habe den neuen Garten gesehen und musste einfach herziehen. Die Blumenbeete brauchen jemanden, der sich um sie kümmert!</value>
@@ -2667,5 +2667,35 @@ schlacht!</value>
   </data>
   <data name="Farmhands_None" xml:space="preserve">
     <value>Noch keine Farmhelfer.</value>
+  </data>
+  <data name="Project_greenhouse" xml:space="preserve">
+    <value>Gewächshaus</value>
+  </data>
+  <data name="Project_belltower" xml:space="preserve">
+    <value>Glockenturm</value>
+  </data>
+  <data name="Project_greenhouse_Perk" xml:space="preserve">
+    <value>Ein Glashaus für die Stadt. Pflanzen auf der Farm welken nicht mehr, wenn die Jahreszeit wechselt.</value>
+  </data>
+  <data name="Project_belltower_Perk" xml:space="preserve">
+    <value>Die Glocke ruft alle zum Brett: jeden Tag ein Auftrag mehr von den Dorfbewohnern.</value>
+  </data>
+  <data name="Maker_Loom" xml:space="preserve">
+    <value>Webstuhl</value>
+  </data>
+  <data name="Maker_Smoker" xml:space="preserve">
+    <value>Räucherofen</value>
+  </data>
+  <data name="Maker_NeedLoom" xml:space="preserve">
+    <value>{0}: nimmt Wolle</value>
+  </data>
+  <data name="Maker_NeedSmoker" xml:space="preserve">
+    <value>{0}: nimmt Fisch (keine seltenen)</value>
+  </data>
+  <data name="Item_cloth" xml:space="preserve">
+    <value>Weicher Stoff</value>
+  </data>
+  <data name="Item_smoked_fish" xml:space="preserve">
+    <value>Räucherfisch</value>
   </data>
 </root>
