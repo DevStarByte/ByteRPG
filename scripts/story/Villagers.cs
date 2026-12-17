@@ -273,6 +273,7 @@ public partial class Villagers : Node
             var line = Birthday(npc, G.Sky.DayCount) ? L.T("Villager_MyBirthday") : DailyLine(id, lines);
             Bubble(id, line);
             Audio.PlayAt(spot.GlobalPosition, "blip", -4);
+            GD.Print($"small talk {id}: {line}");
         }
     }
 

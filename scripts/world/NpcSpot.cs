@@ -43,7 +43,8 @@ public partial class NpcSpot : PopUpProp
         if (key != _pathKey)
         {
             _pathKey = key;
-            _roads ??= new Roads(level.GetNode<TownGround>("Ground").Edge, level.GetNode<TownGround>("Ground").Ring);
+            var ground = level.GetNode<TownGround>("Ground");
+            _roads ??= new Roads(ground.Edge, ground.Ring);
             _path = _roads.Path(Spot(level, def, from), Spot(level, def, to));
         }
 
@@ -68,6 +69,15 @@ public partial class NpcSpot : PopUpProp
         var face = walking || to.StartsWith("home") ? dir : Mark(level, to) - Position;
         if (face.LengthSquared() > 0.001f)
             Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, Mathf.Atan2(-face.X, -face.Z), 0.15f), 0);
+    }
+
+    /// The walk from one place to another, in global coordinates (VillageBot checks it doesn't cross anything).
+    public System.Collections.Generic.List<Vector3> Leg(NpcDef def, string from, string to)
+    {
+        var level = (Node3D)Owner;
+        var ground = level.GetNode<TownGround>("Ground");
+        _roads ??= new Roads(ground.Edge, ground.Ring);
+        return _roads.Path(Spot(level, def, from), Spot(level, def, to)).Select(level.ToGlobal).ToList();
     }
 
     Roads? _roads;
