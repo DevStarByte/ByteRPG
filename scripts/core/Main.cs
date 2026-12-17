@@ -22,13 +22,8 @@ public partial class Main : Node3D
         Inputs.Setup();
         Ui.InstallFonts();
         Save.Enabled = !Has("--no-save");
-        if (Save.LoadCharacter() is { } c)
-        {
-            Menu.LastName = c.Name;
-            Menu.LastLook = Look.Unpack(c.Look);
-        }
-
-        Settings.Load();
+        Settings.Load(); // first: it picks the save slot
+        Menu.LoadLast();
         L.Use(Arg("--lang", Settings.Language)); // --lang en|de overrides the setting (tests use en)
         AddChild(new Audio { Name = "Audio" });
         Settings.Apply(GetTree());
@@ -252,7 +247,7 @@ public partial class Main : Node3D
         _title?.QueueFree();
         _title = null;
         _menu?.QueueFree();
-        _menu = new Menu { Status = status, Start = StartGame, Back = ShowTitle };
+        _menu = new Menu { Status = status, Start = StartGame, Back = ShowTitle, SlotChanged = () => ShowCreator(status) };
         AddChild(_menu);
         _menu.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
@@ -480,8 +475,12 @@ public partial class Main : Node3D
                     _game.Slimes.RequestAttack(d.Normalized());
                 }
             };
-        if (Has("--settings"))
-            GetTree().CreateTimer(1).Timeout += () => OpenSettings(_game != null);
+        if (Has("--settings") || Has("--controls"))
+            GetTree().CreateTimer(1).Timeout += () =>
+            {
+                OpenSettings(_game != null);
+                if (Has("--controls")) _settings!.ShowControls();
+            };
         if (Has("--endings"))
             GetTree().CreateTimer(1).Timeout += OpenEndings;
         if (Has("--claim"))

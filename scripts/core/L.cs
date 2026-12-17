@@ -54,7 +54,7 @@ public static class L
             ? s
             : Set("en") is { } en && en.TryGetValue(key, out s) ? s : null;
 
-    public static string T(string key) => Get(key) ?? key;
+    public static string T(string key) => Get(key)?.Replace("[F]", Inputs.InteractHint) ?? key; // prompts follow a rebound interact key
     public static string T(string key, params object?[] args) => string.Format(Culture, T(key), args);
 
     /// The translation of key, or fallback when no language has one (story text, data-driven names).

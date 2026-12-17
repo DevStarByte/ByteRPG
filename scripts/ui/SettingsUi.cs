@@ -35,17 +35,17 @@ public partial class SettingsUi : Control
         Toggle(toggles, L.T("Settings_Fullscreen"), Settings.Fullscreen, v => Settings.Fullscreen = v);
         Toggle(toggles, L.T("Settings_VSync"), Settings.VSync, v => Settings.VSync = v);
         Toggle(toggles, L.T("Settings_Shadows"), Settings.Shadows, v => Settings.Shadows = v);
-        Toggle(toggles, L.T("Settings_InvertCamera"), Settings.InvertCamera, v => Settings.InvertCamera = v);
         Toggle(toggles, L.T("Settings_ShowFps"), Settings.ShowFps, v => Settings.ShowFps = v);
         Slider(col, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v,
             v => $"{v:P0}");
-        Slider(col, L.T("Settings_CameraSpeed"), Settings.CameraSpeed, 0.25f, 3, 0.05f, v => Settings.CameraSpeed = v,
-            v => $"{v:0.00}x");
+        Slider(col, L.T("Settings_Master"), Settings.MasterVolume, 0, 1, 0.05f, v => Settings.MasterVolume = v,
+            v => $"{v:P0}");
         Slider(col, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v,
             v => $"{v:P0}");
         Slider(col, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v,
             v => $"{v:P0}");
         Language(col);
+        FpsAndControls(col);
 
         if (Invite != null) // in a Steam game: the overlay's invite dialog
         {
@@ -116,6 +116,41 @@ public partial class SettingsUi : Control
         TreeExiting += () => Updater.Changed -= Show;
     }
 
+    static readonly int[] FpsSteps = { 0, 30, 60, 120, 144 };
+
+    /// One row: the FPS limit (cycles on click) and the button to the controls panel.
+    void FpsAndControls(VBoxContainer col)
+    {
+        var row = new HBoxContainer();
+        col.AddChild(row);
+        string FpsText() => L.T("Settings_MaxFps", Settings.MaxFps == 0 ? L.T("Settings_Unlimited") : Settings.MaxFps);
+        var fps = new Button { Text = FpsText(), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        fps.Pressed += () =>
+        {
+            Settings.MaxFps = FpsSteps[(Array.IndexOf(FpsSteps, Settings.MaxFps) + 1) % FpsSteps.Length];
+            fps.Text = FpsText();
+            Changed();
+        };
+        row.AddChild(fps);
+        var controls = new Button { Text = L.T("Settings_Controls"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        controls.Pressed += () => ShowControls(controls);
+        row.AddChild(controls);
+    }
+
+    public void ShowControls(Button? from = null)
+    {
+        var hidden = GetChildren().OfType<CanvasItem>().Where(c => c.Visible && c is not ColorRect).ToList(); // keep the dim
+        foreach (var c in hidden) c.Visible = false;
+        var ui = new ControlsUi { Host = this };
+        ui.Closed = () =>
+        {
+            ui.QueueFree();
+            foreach (var c in hidden) c.Visible = true;
+            from?.GrabFocus();
+        };
+        AddChild(ui);
+    }
+
     void Changed()
     {
         Settings.Save();
@@ -145,7 +180,7 @@ public partial class SettingsUi : Control
         row.AddChild(b);
     }
 
-    void Toggle(Container col, string label, bool value, Action<bool> set)
+    internal void Toggle(Container col, string label, bool value, Action<bool> set)
     {
         var c = new CheckButton { Text = label, ButtonPressed = value, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         c.AddThemeColorOverride("font_color", Toon.Ink);
@@ -162,7 +197,7 @@ public partial class SettingsUi : Control
         col.AddChild(c);
     }
 
-    void Slider(VBoxContainer col, string label, float value, float min, float max, float step, Action<float> set,
+    internal void Slider(VBoxContainer col, string label, float value, float min, float max, float step, Action<float> set,
         Func<float, string> fmt)
     {
         var row = new HBoxContainer();

@@ -62,6 +62,10 @@ public partial class Pets : Node
         return _owned[id].Contains(look.Pet) ? look : look with { Pet = 0 };
     }
 
+    /// Host: a player's pet and skill progress, for saving their character.
+    public (Dictionary<string, int> Stats, int[] Pets)? Progress(long id) =>
+        _stats.TryGetValue(id, out var s) ? (new(s), _owned[id].OrderBy(p => p).ToArray()) : null;
+
     public void PeerLeft(long id)
     {
         _stats.Remove(id);

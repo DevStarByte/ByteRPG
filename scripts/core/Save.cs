@@ -21,6 +21,7 @@ public record CharacterSave(
 /// The host's world: story progress, home furniture and where the party was.
 /// Day/Time: the calendar. Crops: the farm. Crate: coins waiting for players who weren't there at payout. Museum: item -> donor.
 /// Mail: player name -> letters waiting at the mailbox (see Mail).
+/// Farmhands: friends' characters made in this world, by "steam:<id>" or "name:<name>" (see Game.Register).
 public record WorldSave(
     Dictionary<string, int> Vars,
     List<FurnitureSave> Furniture,
@@ -33,7 +34,8 @@ public record WorldSave(
     List<CropSave>? Crops = null,
     Dictionary<string, int>? Crate = null,
     Dictionary<string, string>? Museum = null,
-    Dictionary<string, List<string>>? Mail = null
+    Dictionary<string, List<string>>? Mail = null,
+    Dictionary<string, CharacterSave>? Farmhands = null
 );
 
 public record CropSave(string Tile, string Crop, int Age, bool Watered);
@@ -68,8 +70,13 @@ public static class Save
     public const int MaxCoins = 9_999_999;
     public const int StarterCoins = 200;
 
-    const string CharacterPath = "user://character.json";
-    const string WorldPath = "user://world.json";
+    /// Which save the character and world are read from and written to; endings are shared by all slots.
+    public static int Slot = 1;
+
+    // slot 1 keeps the original file names, so saves from before slots existed load as slot 1
+    static string SlotPath(int slot, string name) => slot == 1 ? $"user://{name}.json" : $"user://slot{slot}_{name}.json";
+    static string CharacterPath => SlotPath(Slot, "character");
+    static string WorldPath => SlotPath(Slot, "world");
     const string EndingsPath = "user://endings.json";
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, IncludeFields = true };
@@ -108,6 +115,14 @@ public static class Save
     }
 
     public static CharacterSave? LoadCharacter() => Read<CharacterSave>(CharacterPath);
+    public static CharacterSave? PeekCharacter(int slot) => Read<CharacterSave>(SlotPath(slot, "character"));
+
+    /// Every slot that has a character saved, in order (no limit, like Stardew's load list).
+    public static List<int> UsedSlots() =>
+        DirAccess.GetFilesAt("user://").Select(f => f == "character.json" ? 1
+                : f.StartsWith("slot") && f.EndsWith("_character.json") && int.TryParse(f[4..f.IndexOf('_')], out var n) ? n
+                : 0)
+            .Where(n => n > 0).Distinct().Order().ToList();
     public static void SaveCharacter(CharacterSave c) => Write(CharacterPath, c);
     public static WorldSave? LoadWorld() => Read<WorldSave>(WorldPath);
     public static void SaveWorld(WorldSave w) => Write(WorldPath, w);

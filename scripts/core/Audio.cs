@@ -49,7 +49,7 @@ public partial class Audio : Node
     /// Called at start and whenever the volume sliders move.
     public static void ApplyVolumes()
     {
-        foreach (var (name, v) in new[] { ("Music", Settings.MusicVolume), ("Sfx", Settings.SfxVolume) })
+        foreach (var (name, v) in new[] { ("Master", Settings.MasterVolume), ("Music", Settings.MusicVolume), ("Sfx", Settings.SfxVolume) })
         {
             var i = AudioServer.GetBusIndex(name);
             if (i < 0) continue;

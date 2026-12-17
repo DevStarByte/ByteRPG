@@ -168,7 +168,7 @@ public partial class Game : Node3D
         if (Multiplayer.IsServer())
         {
             LoadWorld();
-            Register(_myName, _myLook.Pack(), MyProgress());
+            Register(_myName, _myLook.Pack(), MyProgress(), Steam.Me.ToString());
         }
 
         var autosave = new Timer { WaitTime = 30, Autostart = true };
@@ -186,31 +186,48 @@ public partial class Game : Node3D
         Multiplayer.ServerDisconnected -= OnHostLeft;
     }
 
-    void OnConnected() => RpcId(1, nameof(Register), _myName, _myLook.Pack(), MyProgress());
+    void OnConnected() => RpcId(1, nameof(Register), _myName, _myLook.Pack(), MyProgress(), Steam.Me.ToString());
 
     /// My saved level, bag and gear, sent to the host when joining (empty for a new character).
     static string MyProgress() => System.Text.Json.JsonSerializer.Serialize(Save.LoadCharacter());
 
-    /// Everyone saves their own character; the host also saves the world. Runs every 30s, on leave and on quit.
+    // host: friends' characters kept in this world (like Stardew's farmhands), and which key each peer has
+    readonly Dictionary<string, CharacterSave> _farmhands = new();
+    readonly Dictionary<long, string> _farmhandKey = new();
+
+    /// A player's character as it is now; stats and pets come from Pets (the host's copy or my own).
+    CharacterSave? Snapshot(long id, Dictionary<string, int> stats, int[] pets) =>
+        Roster.TryGetValue(id, out var r) && Levels.TryGetValue(id, out var lv)
+            ? new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
+                new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(id) ?? new()),
+                new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(id) ?? new()), stats, pets)
+            : null;
+
+    /// Host: copy a friend's character into the world's farmhands (before they leave, and on every save).
+    void KeepFarmhand(long id)
+    {
+        if (_farmhandKey.TryGetValue(id, out var key) && Pets.Progress(id) is { } p && Snapshot(id, p.Stats, p.Pets) is { } c)
+            _farmhands[key] = c;
+    }
+
+    /// The host saves their own character and the world, friends' characters included; a friend's game saves
+    /// nothing, since their character lives in the host's world. Runs every 30s, on leave and on quit.
     long _me;
 
     bool _isHost;
 
     public void SaveNow()
     {
-        var me = _me;
-        if (Roster.TryGetValue(me, out var r) && Levels.TryGetValue(me, out var lv))
-            Save.SaveCharacter(new CharacterSave(r.Name, r.Look.Pack(), lv.Lv, lv.Xp,
-                new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(me) ?? new()),
-                new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(me) ?? new()),
-                new Dictionary<string, int>(Pets.MyStats), Pets.MyPets.OrderBy(p => p).ToArray())
-            );
-        if (_isHost)
-            Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current,
+        if (!_isHost) return;
+        if (Snapshot(_me, new Dictionary<string, int>(Pets.MyStats), Pets.MyPets.OrderBy(p => p).ToArray()) is { } mine)
+            Save.SaveCharacter(mine);
+        foreach (var id in _farmhandKey.Keys) KeepFarmhand(id);
+        Save.SaveWorld(new WorldSave(new Dictionary<string, int>(Story.Vars), Home.Export(), World.Current,
                 Houses.Styles.Select(h => new HouseSave(h.Key, h.Value.Owner, h.Value.Wall, h.Value.Roof, h.Value.Door, h.Value.Round, h.Value.Wallpaper, h.Value.Floor, h.Value.Tier)).ToList(),
                 new Dictionary<string, string>(Marriage.Spouses), new Dictionary<string, string>(Marriage.Sweethearts),
                 Sky.DayCount, Sky.Time, Farm.Export(), Shop.Export(),
-                new Dictionary<string, string>(Villagers.Museum), Mail.Export()));
+                new Dictionary<string, string>(Villagers.Museum), Mail.Export(),
+                new Dictionary<string, CharacterSave>(_farmhands)));
     }
 
     /// Host: restore story, furniture and the host's level from the world save.
@@ -228,6 +245,7 @@ public partial class Game : Node3D
         Shop.Import(w.Crate ?? new());
         Villagers.Import(w.Museum ?? new());
         Mail.Import(w.Mail ?? new());
+        foreach (var (k, c) in w.Farmhands ?? new()) _farmhands[k] = c;
         Houses.Import((w.Houses ?? new()).Where(h => h.Plot is >= 0 and < 8 && h.Owner != "")
             .Select(h => (
                 h.Plot, new HouseStyle(
@@ -260,7 +278,10 @@ public partial class Game : Node3D
 
     void OnPeerLeft(long id)
     {
-        if (!Multiplayer.IsServer() || !Roster.Remove(id)) return;
+        if (!Multiplayer.IsServer() || !Roster.ContainsKey(id)) return;
+        KeepFarmhand(id); // while their bag and stats are still here
+        _farmhandKey.Remove(id);
+        Roster.Remove(id);
         Hp.Remove(id);
         Levels.Remove(id);
         Downed.Remove(id);
@@ -280,7 +301,7 @@ public partial class Game : Node3D
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Register(string name, int[] look, string progress)
+    void Register(string name, int[] look, string progress, string steamId)
     {
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
@@ -297,6 +318,21 @@ public partial class Game : Node3D
             saved = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(progress);
         }
         catch (System.Text.Json.JsonException) { }
+
+        // a friend who already has a character in this world gets it back, whatever they picked in their menu;
+        // otherwise they bring the character from their own save, and from now on this world keeps it
+        if (id != 1)
+        {
+            var key = steamId is "" or "0" ? $"name:{name.ToLowerInvariant()}" : $"steam:{steamId}";
+            _farmhandKey[id] = key;
+            if (_farmhands.TryGetValue(key, out var kept))
+            {
+                saved = kept;
+                name = kept.Name;
+                look = kept.Look;
+                GD.Print($"farmhand back: {name} ({key})");
+            }
+        }
 
         Roster[id] = (name, Pets.Restore(id, saved, Look.Unpack(look))); // a pet comes along only once befriended
         var (lvl, xp, bag, gear) = Save.Sanitize(saved);

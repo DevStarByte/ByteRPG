@@ -227,6 +227,12 @@ fight!</value>
   <data name="Menu_Class" xml:space="preserve">
     <value>Class</value>
   </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Menu_SaveEmpty" xml:space="preserve">
+    <value>empty</value>
+  </data>
   <data name="Menu_Solo" xml:space="preserve">
     <value>Solo</value>
   </data>
@@ -2396,5 +2402,77 @@ fight!</value>
   </data>
   <data name="Mail_crowned" xml:space="preserve">
     <value>Our new mascot wanted you to have this. It squeaks when you hug it! ({0})</value>
+  </data>
+  <data name="Settings_Controls" xml:space="preserve">
+    <value>Controls</value>
+  </data>
+  <data name="Settings_Master" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Settings_MaxFps" xml:space="preserve">
+    <value>FPS limit: {0}</value>
+  </data>
+  <data name="Settings_Unlimited" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Controls_Press" xml:space="preserve">
+    <value>press…</value>
+  </data>
+  <data name="Controls_Reset" xml:space="preserve">
+    <value>Defaults</value>
+  </data>
+  <data name="Action_move_forward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="Action_move_back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Action_move_left" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Action_move_right" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Action_cam_left" xml:space="preserve">
+    <value>Turn left</value>
+  </data>
+  <data name="Action_cam_right" xml:space="preserve">
+    <value>Turn right</value>
+  </data>
+  <data name="Action_attack" xml:space="preserve">
+    <value>Use / hit</value>
+  </data>
+  <data name="Action_interact" xml:space="preserve">
+    <value>Interact</value>
+  </data>
+  <data name="Action_inventory" xml:space="preserve">
+    <value>Bag</value>
+  </data>
+  <data name="Action_quests" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="Action_chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Action_trade" xml:space="preserve">
+    <value>Trade</value>
+  </data>
+  <data name="Action_duel" xml:space="preserve">
+    <value>Duel</value>
+  </data>
+  <data name="Action_decorate" xml:space="preserve">
+    <value>Decorate</value>
+  </data>
+  <data name="Action_emote_0" xml:space="preserve">
+    <value>Emote 1</value>
+  </data>
+  <data name="Action_emote_1" xml:space="preserve">
+    <value>Emote 2</value>
+  </data>
+  <data name="Action_emote_2" xml:space="preserve">
+    <value>Emote 3</value>
+  </data>
+  <data name="Action_emote_3" xml:space="preserve">
+    <value>Emote 4</value>
   </data>
 </root>

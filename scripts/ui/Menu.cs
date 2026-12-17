@@ -10,7 +10,7 @@ namespace ByteRPG;
 public partial class Menu : Control
 {
     public Action<string, string, Look, string>? Start; // mode, name, look, ip
-    public Action? Back;
+    public Action? Back, SlotChanged;
     public string Status = "";
     public static string LastName = "Bun";
     public static Look LastLook;
@@ -25,6 +25,14 @@ public partial class Menu : Control
     readonly CharacterSave? _save = Save.LoadCharacter();
     HashSet<int> _pets = new();
     bool Locked(int pet) => pet != 0 && !_pets.Contains(pet);
+
+    /// Name and look from the current save slot (a fresh default character if the slot is empty).
+    public static void LoadLast()
+    {
+        var c = Save.LoadCharacter();
+        LastName = c?.Name ?? "Bun";
+        LastLook = c != null ? Look.Unpack(c.Look) : default;
+    }
 
     public override void _Ready()
     {
@@ -50,6 +58,22 @@ public partial class Menu : Control
             status.AddThemeColorOverride("font_color", new Color("#c0446e"));
             box.AddChild(status);
         }
+
+        // every saved slot, the current one even if not saved yet, and one fresh slot at the end for a new game
+        var used = Save.UsedSlots();
+        var slotIds = used.Append(Save.Slot).Append(used.Count == 0 ? 1 : used.Max() + 1).Distinct().Order().ToArray();
+        var slots = slotIds.Select(i => $"{i} · {Save.PeekCharacter(i)?.Name ?? L.T("Menu_SaveEmpty")}").ToArray();
+        // on its own sticker above the preview: the left panel has no room left (270px tall UI)
+        var slotSticker = new PanelContainer { Position = new Vector2(250, 14), CustomMinimumSize = new Vector2(220, 0) };
+        slotSticker.AddThemeStyleboxOverride("panel", Ui.Sticker(Ui.Paper with { A = 0.94f }, 10, 3, 8, 3));
+        AddChild(slotSticker);
+        slotSticker.AddChild(Cycler(L.T("Menu_Save"), slots, () => Array.IndexOf(slotIds, Save.Slot), v =>
+        {
+            Save.Slot = slotIds[v];
+            Settings.Save();
+            LoadLast();
+            CallDeferred(nameof(Reopen)); // rebuild everything (pets, stats) from the new slot
+        }));
 
         _name = new LineEdit
             { PlaceholderText = L.T("Menu_NamePlaceholder"), MaxLength = Game.MaxName, Text = LastName };
@@ -185,7 +209,7 @@ public partial class Menu : Control
             AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("#b9a8e0"),
             AmbientLightEnergy = 0.55f
         };
-        var cam = new Camera3D { Position = new Vector3(0, 1.2f, 3.9f), Fov = 40, Environment = env };
+        var cam = new Camera3D { Position = new Vector3(0, 1.4f, 5.2f), Fov = 40, Environment = env };
         vp.AddChild(cam);
         cam.LookAt(new Vector3(0, 0.75f, 0));
         var sun = new DirectionalLight3D { LightColor = new Color("#fff4e0"), LightEnergy = 1.1f };
@@ -263,6 +287,8 @@ public partial class Menu : Control
         b.Pressed += a;
         return b;
     }
+
+    void Reopen() => SlotChanged?.Invoke();
 
     void Go(string mode)
     {

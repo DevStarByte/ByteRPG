@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
@@ -40,6 +41,54 @@ public static class Inputs
         Button("emote_3", JoyButton.DpadLeft);
         Key("chat", Godot.Key.Enter);
         Button("chat", JoyButton.Back);
+    }
+
+    /// Actions a player can put on another key (keyboard only; gamepad buttons stay fixed), in menu order.
+    public static readonly string[] Rebindable =
+    {
+        "move_forward", "move_back", "move_left", "move_right", "cam_left", "cam_right", "attack", "interact",
+        "inventory", "quests", "chat", "trade", "duel", "decorate", "emote_0", "emote_1", "emote_2", "emote_3"
+    };
+
+    /// The first keyboard key of an action (None if it has none).
+    public static Key KeyOf(string a) =>
+        InputMap.ActionGetEvents(a).OfType<InputEventKey>().FirstOrDefault()?.PhysicalKeycode ?? Godot.Key.None;
+
+    /// How a key is labelled on this keyboard layout, e.g. "F" or "Space".
+    public static string Name(Key k) =>
+        k == Godot.Key.None ? "-"
+        : OS.GetKeycodeString(DisplayServer.GetName() == "headless" ? k : DisplayServer.KeyboardGetKeycodeFromPhysical(k)); // headless has no layout
+
+    /// "[F]" in prompts, with whatever key interact is on.
+    public static string InteractHint => $"[{Name(KeyOf("interact"))}]";
+
+    /// Put action a on key k alone (its mouse and gamepad inputs stay). An action that had k gets a's old key.
+    public static void Bind(string a, Key k)
+    {
+        var old = KeyOf(a);
+        foreach (var other in Rebindable)
+            if (other != a && KeyOf(other) == k)
+            {
+                SetKey(other, old);
+                Settings.Keys[other] = old;
+            }
+
+        SetKey(a, k);
+        Settings.Keys[a] = k;
+    }
+
+    static void SetKey(string a, Key k)
+    {
+        foreach (var e in InputMap.ActionGetEvents(a).OfType<InputEventKey>()) InputMap.ActionEraseEvent(a, e);
+        if (k != Godot.Key.None) InputMap.ActionAddEvent(a, new InputEventKey { PhysicalKeycode = k });
+    }
+
+    /// Back to the keys above.
+    public static void ResetKeys()
+    {
+        Settings.Keys.Clear();
+        InputMap.LoadFromProjectSettings();
+        Setup();
     }
 
     static void Ensure(string a)

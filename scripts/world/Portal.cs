@@ -32,6 +32,7 @@ public partial class Portal : Prop
     string _target = "", _label = "";
     static double _cooldownUntil;
     MeshInstance3D? _ring;
+    CpuParticles3D? _sparks;
 
     protected override void Build(Node3D g)
     {
@@ -41,7 +42,7 @@ public partial class Portal : Prop
         foreach (var x in new[] { -0.75f, 0.75f }) // two stones the ring rests on
             Toon.Add(g, new SphereMesh { Radius = 0.3f, Height = 0.4f, RadialSegments = 12, Rings = 6 },
                 new Color("#c8bfd6"), new Vector3(x, 0.12f, 0));
-        g.AddChild(new CpuParticles3D
+        g.AddChild(_sparks = new CpuParticles3D
         {
             Amount = 16, Lifetime = 1.6, Position = Vector3.Up * 0.3f,
             EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(0.8f, 0.1f, 0.2f),
@@ -65,9 +66,8 @@ public partial class Portal : Prop
                     ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
                 }
             },
-            Position = Vector3.Up * 1.1f, Rotation = new Vector3(Mathf.Pi / 2, 0, 0),
         };
-        g.AddChild(disc);
+        _ring.AddChild(disc); // spins with the ring; the torus and the cylinder share their local Y axis
         g.AddChild(new Label3D
         {
             Text = Label == "" ? L.T("Place_Portal") : $"→ {L.Place(Label)}", Position = Vector3.Up * 2.5f,
@@ -80,7 +80,10 @@ public partial class Portal : Prop
     public override void _Process(double delta)
     {
         if (_ring != null)
+        {
             _ring.Rotation = _ring.Rotation with { Y = _ring.Rotation.Y + (float)delta * 0.8f }; // slow spin
+            if (_sparks != null) _sparks.Rotation = _sparks.Rotation with { Y = _ring.Rotation.Y }; // sparks rise along the ring
+        }
         if (Engine.IsEditorHint() || Target == "") return;
         var now = Time.GetTicksMsec() / 1000.0;
         if (now < _cooldownUntil) return;

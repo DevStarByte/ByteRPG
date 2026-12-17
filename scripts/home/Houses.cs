@@ -335,18 +335,46 @@ public static class PlayerHouse
         Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.2f, d) }, floor, new Vector3(0, -0.1f, 0), false);
         Toon.Add(r, new BoxMesh { Size = new Vector3(w + 6, 0.1f, d + 6) }, Toon.Ink.Lightened(0.55f),
             new Vector3(0, -0.3f, 0), false); // soft "outside" around the room
-        Toon.Add(r, new BoxMesh { Size = new Vector3(w, hgt, 0.2f) }, wall, new Vector3(0, hgt / 2, -d / 2));
+        // each wall is its own node with a camera-layer body, so FollowCam hides it when it blocks the view
+        Node3D Wall(Vector3 size, Vector3 pos, Color c)
+        {
+            var g = new Node3D { Position = pos };
+            r.AddChild(g);
+            Toon.Add(g, new BoxMesh { Size = size }, c, Vector3.Zero);
+            var cb = new StaticBody3D { CollisionLayer = FollowCam.CameraLayer, CollisionMask = 0 };
+            cb.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+            g.AddChild(cb);
+            return g;
+        }
+
+        var back = Wall(new Vector3(w, hgt, 0.2f), new Vector3(0, hgt / 2, -d / 2), wall);
         foreach (var x in new[] { -w / 2, w / 2 })
-            Toon.Add(r, new BoxMesh { Size = new Vector3(0.2f, hgt, d) }, wall.Darkened(0.05f),
-                new Vector3(x, hgt / 2, 0));
-        Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.25f, 0.25f) }, Toon.PlayerColors[s.Roof].Darkened(0.1f),
-            new Vector3(0, hgt, -d / 2)); // trim in roof color
+            Wall(new Vector3(0.2f, hgt, d), new Vector3(x, hgt / 2, 0), wall.Darkened(0.05f));
+        // front wall: downstairs it has the door you came in by (you still leave by the mat in front of it)
+        var front = Wall(new Vector3(w, hgt, 0.2f), new Vector3(0, hgt / 2, d / 2), wall);
+        if (!upstairs)
+        {
+            front.GetChild<MeshInstance3D>(0).Visible = false; // swap the solid wall for pieces around a doorway
+            float gap = 1.1f, top = 1.6f, side = w / 2 - gap / 2;
+            foreach (var x in new[] { -1f, 1f })
+                Toon.Add(front, new BoxMesh { Size = new Vector3(side, hgt, 0.2f) }, wall,
+                    new Vector3(x * (gap / 2 + side / 2), 0, 0));
+            Toon.Add(front, new BoxMesh { Size = new Vector3(gap, hgt - top, 0.2f) }, wall,
+                new Vector3(0, top + (hgt - top) / 2 - hgt / 2, 0));
+            Toon.Add(front, new BoxMesh { Size = new Vector3(1, 1.5f, 0.1f) }, Toon.PlayerColors[s.Door].Darkened(0.3f),
+                new Vector3(0, 0.75f - hgt / 2, 0));
+            Toon.Add(front, new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 3 },
+                Toon.Butter, new Vector3(0.3f, 0.75f - hgt / 2, -0.08f), false);
+        }
+
+        Toon.Add(back, new BoxMesh { Size = new Vector3(w, 0.25f, 0.25f) }, Toon.PlayerColors[s.Roof].Darkened(0.1f),
+            new Vector3(0, hgt / 2, 0)); // trim in roof color
         if (s.Round)
-            Toon.Add(r, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 0.1f, RadialSegments = 14 },
-                Toon.Sky, new Vector3(0, 1.8f, -d / 2 + 0.12f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+            Toon.Add(back, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 0.1f, RadialSegments = 14 },
+                Toon.Sky, new Vector3(0, 1.8f - hgt / 2, 0.12f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
         else
-            Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 1, 0.1f) }, Toon.Sky,
-                new Vector3(0, 1.8f, -d / 2 + 0.12f));
+            Toon.Add(back, new BoxMesh { Size = new Vector3(1.4f, 1, 0.1f) }, Toon.Sky,
+                new Vector3(0, 1.8f - hgt / 2, 0.12f));
         if (!upstairs)
             Toon.Add(r, new BoxMesh { Size = new Vector3(1.4f, 0.03f, 0.8f) }, Toon.PlayerColors[s.Door],
                 new Vector3(0, 0.02f, d / 2 - 0.6f), false); // door mat
@@ -373,10 +401,17 @@ public static class PlayerHouse
             { Shape = new BoxShape3D { Size = size }, Position = pos });
 
         Box(new Vector3(w, 0.2f, d), new Vector3(0, -0.1f, 0));
-        Box(new Vector3(w, 4, 0.2f), new Vector3(0, 2, -d / 2));
-        Box(new Vector3(0.2f, 4, d), new Vector3(-w / 2, 2, 0));
-        Box(new Vector3(0.2f, 4, d), new Vector3(w / 2, 2, 0));
         r.AddChild(body);
+        // walls on the player layer: they stop players, but the camera's spring arm passes through (they hide instead)
+        var walls = new StaticBody3D { CollisionLayer = FollowCam.PlayerLayer, CollisionMask = 0 };
+        foreach (var (size, pos) in new[]
+                 {
+                     (new Vector3(w, 4, 0.2f), new Vector3(0, 2, -d / 2)),
+                     (new Vector3(0.2f, 4, d), new Vector3(-w / 2, 2, 0)),
+                     (new Vector3(0.2f, 4, d), new Vector3(w / 2, 2, 0)),
+                 })
+            walls.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Position = pos });
+        r.AddChild(walls);
         // invisible front edge so you leave by the mat; on the player layer so the camera's spring arm ignores it
         var edge = new StaticBody3D { CollisionLayer = FollowCam.PlayerLayer, CollisionMask = 0 };
         edge.AddChild(new CollisionShape3D

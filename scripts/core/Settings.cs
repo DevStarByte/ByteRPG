@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -14,7 +15,12 @@ public static class Settings
 
     public static float RenderScale = 1;
     public static float CameraSpeed = 1;
+    public static float MasterVolume = 1;
     public static float MusicVolume = 0.7f;
+    public static int MaxFps; // 0 = no limit
+
+    /// Keys the player moved, by action (see Inputs.Bind); everything else keeps its default.
+    public static readonly Dictionary<string, Key> Keys = new();
     public static float SfxVolume = 0.8f;
 
     public static void Load()
@@ -29,9 +35,16 @@ public static class Settings
             ShowFps = (bool)c.GetValue("video", "show_fps", ShowFps);
             CameraSpeed = Mathf.Clamp((float)c.GetValue("controls", "camera_speed", CameraSpeed), 0.25f, 3);
             InvertCamera = (bool)c.GetValue("controls", "invert_camera", InvertCamera);
+            MaxFps = Mathf.Max((int)c.GetValue("video", "max_fps", MaxFps), 0);
+            MasterVolume = Mathf.Clamp((float)c.GetValue("audio", "master", MasterVolume), 0, 1);
             MusicVolume = Mathf.Clamp((float)c.GetValue("audio", "music", MusicVolume), 0, 1);
             SfxVolume = Mathf.Clamp((float)c.GetValue("audio", "sfx", SfxVolume), 0, 1);
             Language = (string)c.GetValue("general", "language", Language);
+            ByteRPG.Save.Slot = Mathf.Max((int)c.GetValue("general", "save_slot", 1), 1);
+            if (c.HasSection("keys")) // after Inputs.Setup: put the saved keys over the defaults
+                foreach (var a in c.GetSectionKeys("keys"))
+                    if (Inputs.Rebindable.Contains(a))
+                        Inputs.Bind(a, (Key)(long)c.GetValue("keys", a));
         }
     }
 
@@ -45,9 +58,13 @@ public static class Settings
         c.SetValue("video", "show_fps", ShowFps);
         c.SetValue("controls", "camera_speed", CameraSpeed);
         c.SetValue("controls", "invert_camera", InvertCamera);
+        c.SetValue("video", "max_fps", MaxFps);
+        c.SetValue("audio", "master", MasterVolume);
         c.SetValue("audio", "music", MusicVolume);
+        foreach (var (a, k) in Keys) c.SetValue("keys", a, (long)k);
         c.SetValue("audio", "sfx", SfxVolume);
         c.SetValue("general", "language", Language);
+        c.SetValue("general", "save_slot", ByteRPG.Save.Slot);
         c.Save(Path);
     }
 
@@ -58,6 +75,7 @@ public static class Settings
         DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
         DisplayServer.WindowSetVsyncMode(VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
         tree.Root.Scaling3DScale = RenderScale;
+        Engine.MaxFps = MaxFps;
         ApplyShadows(tree);
     }
 

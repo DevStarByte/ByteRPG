@@ -27,6 +27,13 @@ public partial class NpcSpot : PopUpProp
     const float Plaza = 6.2f, Speed = 1.6f;
     const string Town = "res://levels/Town.tscn";
 
+    /// Off the story's NPC list right away, so nothing reads a freed spot before the deferred RefreshNpcs.
+    public override void _ExitTree()
+    {
+        if (!Engine.IsEditorHint() && Game(this)?.Story is { } st && st.Npcs.TryGetValue(NpcId, out var s) && s == this)
+            st.Npcs.Remove(NpcId);
+    }
+
     public override void _Process(double delta)
     {
         base._Process(delta);
