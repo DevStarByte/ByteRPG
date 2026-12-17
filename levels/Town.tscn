@@ -28,7 +28,7 @@ ambient_light_color = Color(0.7254902, 0.65882355, 0.8784314, 1)
 ambient_light_energy = 0.55
 fog_enabled = true
 fog_light_color = Color(0.9019608, 0.9411765, 1, 1)
-fog_density = 0.004
+fog_density = 0.006
 
 [node name="Town" type="Node3D" unique_id=1234021656]
 script = ExtResource("6_level")
