@@ -127,6 +127,15 @@ public static class Save
     public static WorldSave? LoadWorld() => Read<WorldSave>(WorldPath);
     public static void SaveWorld(WorldSave w) => Write(WorldPath, w);
 
+    /// Removes a slot's character and world for good (the menu asks twice first).
+    public static void DeleteSlot(int slot)
+    {
+        if (!Enabled) return;
+        foreach (var name in new[] { "character", "world" })
+            if (FileAccess.FileExists(SlotPath(slot, name)))
+                DirAccess.RemoveAbsolute(SlotPath(slot, name));
+    }
+
     public static void DeleteWorld()
     {
         if (Enabled && FileAccess.FileExists(WorldPath))

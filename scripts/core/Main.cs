@@ -68,6 +68,7 @@ public partial class Main : Node3D
 
         // --fake-steam 24680: --steam-host / --steam-join 24680 run over UDP on this machine (tests/steam_test.sh)
         Pets.Easy = Has("--easy-pets"); // tests: every pet befriended after one try
+        Game.Port = Arg("--port", "7777").ToInt();
         if (Has("--fake-steam")) Game.FakeSteamPort = Arg("--fake-steam", "24680").ToInt();
         Steam.Init();
         Steam.JoinRequested += JoinSteamLobby;
@@ -177,6 +178,12 @@ public partial class Main : Node3D
                 _settings?.QueueFree();
                 _settings = null;
                 BackToMenu("");
+            };
+        if (inGame && _game is { HasFarmhands: true } g)
+            _settings.Farmhands = () =>
+            {
+                OpenSettings(inGame); // closes it
+                g.ShowFarmhands();
             };
         if (inGame && Steam.InLobby)
             _settings.Invite = Steam.Invite;
@@ -393,6 +400,8 @@ public partial class Main : Node3D
                 _game.Story.Vars["merchant_day"] = _game.Sky.DayCount;
                 _game.Story.PushVars();
             };
+        if (Has("--remove-farmhand")) // tests/farmhand_test.sh: what the host's Farmhands list does
+            GetTree().CreateTimer(1).Timeout += () => _game?.RemoveFarmhand(Arg("--remove-farmhand", ""));
         if (Has("--cozy-bot"))
             GetTree().CreateTimer(0.5).Timeout += () =>
             {

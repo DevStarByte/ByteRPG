@@ -7,7 +7,7 @@ namespace ByteRPG;
 /// Settings panel, used from the title screen and in-game (Esc). In-game it also offers "Leave game".
 public partial class SettingsUi : Control
 {
-    public Action? Closed, Leave, LanguageChanged, Invite, RestartToUpdate;
+    public Action? Closed, Leave, LanguageChanged, Invite, Farmhands, RestartToUpdate;
     Label? _fps;
 
     public override void _Ready()
@@ -58,6 +58,13 @@ public partial class SettingsUi : Control
             var invite = new Button { Text = L.T("Settings_Invite") };
             invite.Pressed += () => Invite();
             col.AddChild(invite);
+        }
+
+        if (Farmhands != null) // host: friends' characters kept in this world
+        {
+            var farmhands = new Button { Text = L.T("Farmhands_Title") };
+            farmhands.Pressed += () => Farmhands();
+            col.AddChild(farmhands);
         }
 
         Update(col);

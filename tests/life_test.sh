@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Farm-and-village self-check: a host bot runs a whole day loop (shop, plant, water, sleep, harvest, sell crate,
 # payout, collection, gift) while a joining bot checks that the date, collection and hearts reach it.
-# Usage: tests/life_test.sh   (needs godot-mono on PATH, or GODOT=path, and UDP port 7777 free)
+# Usage: tests/life_test.sh   (needs godot-mono on PATH, or GODOT=path, and a free UDP port (random, or PORT=n))
 set -u
 cd "$(dirname "$0")/.."
+PORT=${PORT:-$((20000 + RANDOM % 20000))}
 GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --host --name Farmy --life-bot --easy-pets --quit-in 30 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --host --name Farmy --life-bot --easy-pets --quit-in 30 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --lang en --join 127.0.0.1 --name Visitor --life-bot --quit-in 28 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Visitor --life-bot --quit-in 28 >"$LOG/c1.log" 2>&1 &
 wait
 
 fail=0

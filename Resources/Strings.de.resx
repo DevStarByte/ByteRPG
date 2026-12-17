@@ -227,6 +227,12 @@ schlacht!</value>
   <data name="Menu_Save" xml:space="preserve">
     <value>Spielstand</value>
   </data>
+  <data name="Menu_SaveDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Menu_SaveDeleteSure" xml:space="preserve">
+    <value>Sicher?</value>
+  </data>
   <data name="Menu_SaveEmpty" xml:space="preserve">
     <value>leer</value>
   </data>
@@ -2646,5 +2652,20 @@ schlacht!</value>
   </data>
   <data name="Daily_iris_3" xml:space="preserve">
     <value>Regen lässt alles wie Aquarell aussehen. Ich schaue nur zu.</value>
+  </data>
+  <data name="Farmhands_Title" xml:space="preserve">
+    <value>Farmhelfer</value>
+  </data>
+  <data name="Farmhands_Row" xml:space="preserve">
+    <value>{0} · Lv {1}</value>
+  </data>
+  <data name="Farmhands_Online" xml:space="preserve">
+    <value>spielt gerade</value>
+  </data>
+  <data name="Farmhands_Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Farmhands_None" xml:space="preserve">
+    <value>Noch keine Farmhelfer.</value>
   </data>
 </root>

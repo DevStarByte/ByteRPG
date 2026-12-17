@@ -3,22 +3,23 @@
 # the Steam path (RelayPeer: hello/welcome, relayed RPCs, pings, leaving) runs for real. A host and two bots
 # join, see each other, chat and fight; Pip quits early and the others must notice. Then a host vanishes
 # and its client must notice too.
-# Usage: tests/steam_test.sh   (needs UDP port 24680 free)
+# Usage: tests/steam_test.sh   (needs a free UDP port: random, or PORT=n)
 set -u
 cd "$(dirname "$0")/.."
+PORT=${PORT:-$((20000 + RANDOM % 20000))}
 GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --fake-steam 24680 --steam-host --name Hosty --class 0 --fight --say "hello from host" --say-at 6 --quit-in 30 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam $PORT --steam-host --name Hosty --class 0 --fight --say "hello from host" --say-at 6 --quit-in 30 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join 24680 --name Mochi --species 1 --class 1 --fight --say "hi from mochi" --quit-in 26 >"$LOG/c1.log" 2>&1 &
-$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join 24680 --name Pip --species 2 --class 3 --fight --quit-in 12 >"$LOG/c2.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join $PORT --name Mochi --species 1 --class 1 --fight --say "hi from mochi" --quit-in 26 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join $PORT --name Pip --species 2 --class 3 --fight --quit-in 12 >"$LOG/c2.log" 2>&1 &
 wait
 # the host vanishes (window closed, no goodbye): the client must notice within the timeout and go back to the menu
-$GODOT --headless --path . -- --no-save --lang en --fake-steam 24680 --steam-host --name Gone --quit-in 8 >"$LOG/host2.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam $PORT --steam-host --name Gone --quit-in 8 >"$LOG/host2.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join 24680 --name Left --quit-in 26 >"$LOG/c3.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join $PORT --name Left --quit-in 26 >"$LOG/c3.log" 2>&1 &
 wait
 
 fail=0

@@ -230,6 +230,12 @@ fight!</value>
   <data name="Menu_Save" xml:space="preserve">
     <value>Save</value>
   </data>
+  <data name="Menu_SaveDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Menu_SaveDeleteSure" xml:space="preserve">
+    <value>Sure?</value>
+  </data>
   <data name="Menu_SaveEmpty" xml:space="preserve">
     <value>empty</value>
   </data>
@@ -2657,5 +2663,20 @@ fight!</value>
   </data>
   <data name="Daily_iris_3" xml:space="preserve">
     <value>Rain makes everything look like watercolor. I just watch.</value>
+  </data>
+  <data name="Farmhands_Title" xml:space="preserve">
+    <value>Farmhands</value>
+  </data>
+  <data name="Farmhands_Row" xml:space="preserve">
+    <value>{0} · Lv {1}</value>
+  </data>
+  <data name="Farmhands_Online" xml:space="preserve">
+    <value>playing now</value>
+  </data>
+  <data name="Farmhands_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Farmhands_None" xml:space="preserve">
+    <value>No farmhands yet.</value>
   </data>
 </root>

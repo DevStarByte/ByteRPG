@@ -2,16 +2,17 @@
 # Cozy-mix self-check: a host bot runs through mail, tools, bugs and digging, the request board, the anvil, skills,
 # farm animals over a night, the mine, a festival, the traveling merchant and a shooting star, while a joining bot
 # checks that the animals, the mine depth, the quests and its own mail reach it.
-# Usage: tests/cozy_test.sh   (needs godot-mono on PATH, or GODOT=path, and UDP port 7777 free)
+# Usage: tests/cozy_test.sh   (needs godot-mono on PATH, or GODOT=path, and a free UDP port (random, or PORT=n))
 set -u
 cd "$(dirname "$0")/.."
+PORT=${PORT:-$((20000 + RANDOM % 20000))}
 GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --host --name Cozy --cozy-bot --quit-in 42 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --host --name Cozy --cozy-bot --quit-in 42 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --lang en --join 127.0.0.1 --name Friend --cozy-bot --quit-in 40 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Friend --cozy-bot --quit-in 40 >"$LOG/c1.log" 2>&1 &
 wait
 
 fail=0
