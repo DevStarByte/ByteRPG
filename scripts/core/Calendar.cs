@@ -19,6 +19,14 @@ public static class Calendar
     public static int Year(int dayCount) => dayCount / (DaysPerSeason * 4) + 1;
     public static string Date(int dayCount) => L.T("Date", L.Season(Season(dayCount)), Day(dayCount), Year(dayCount));
 
+    /// Two weeks a season; Spring 1 is a Monday. 0 = Monday .. 6 = Sunday.
+    public static int Weekday(int dayCount) => dayCount % 7;
+
+    /// English short names, used in data files ("mon".."sun").
+    public static readonly string[] Weekdays = { "mon", "tue", "wed", "thu", "fri", "sat", "sun" };
+
+    public static string WeekdayName(int dayCount) => L.T("Weekday_Names").Split('|')[Weekday(dayCount)];
+
     /// Sky.Time (0..1) as a clock in 10-minute steps, e.g. "9:40 am" (English) or "9:40 Uhr" (German).
     public static string Clock(double time)
     {

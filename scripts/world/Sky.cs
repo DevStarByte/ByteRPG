@@ -241,6 +241,7 @@ public partial class Sky : Node
         var grey = Weather == 1 ? 0.35f : Weather == 4 ? 0.2f : 0;
         w.Env.BackgroundColor = a.Sky.Lerp(b.Sky, k).Lerp(new Color("#9aa3b8"), grey);
         w.Env.AmbientLightColor = a.Amb.Lerp(b.Amb, k);
+        w.Env.FogLightColor = w.Env.BackgroundColor.Lerp(Colors.White, 0.3f); // haze follows the sky, dark at night
         w.Sun.LightColor = a.Sun.Lerp(b.Sun, k);
         w.Sun.LightEnergy = Mathf.Lerp(a.Energy, b.Energy, k) * (1 - grey * 0.6f);
         // sun swings across the sky by day; at night the same light acts as soft moonlight from above

@@ -31,7 +31,8 @@ public partial class Main : Node3D
         AddChild(new FpsLabel());
         if (Has("--check-story"))
         {
-            var errors = StoryFile.Load(Arg("--check-story", "res://data/story/slice.json")).Validate();
+            var story = StoryFile.Load(Arg("--check-story", "res://data/story/slice.json"));
+            var errors = story.Validate().Concat(Routine.Check(story)).ToList();
             foreach (var e in errors) GD.PrintErr($"story: {e}");
             GD.Print(errors.Count == 0 ? "story OK" : $"story has {errors.Count} problem(s)");
             GetTree().Quit(errors.Count == 0 ? 0 : 1);

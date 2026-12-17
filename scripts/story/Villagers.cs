@@ -221,7 +221,7 @@ public partial class Villagers : Node
         if (G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is not { } me) return;
         foreach (var (id, spot) in G.Story.Npcs)
         {
-            if (!G.Story.Here(id) || spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
+            if (!G.Story.Here(id) || !spot.Visible || spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
             if (Story.Data.Npc(id).Daily is not { Length: > 0 } lines ||
                 !_greeted.Add($"{G.Sky.DayCount}|{id}")) continue;
             var npc = Story.Data.Npc(id);

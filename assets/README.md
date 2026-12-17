@@ -14,7 +14,15 @@ A town prop (mailbox, sell crate, shop stall, ...) uses `props/<ClassName>.glb` 
 
 Exported now: AnimalPen, ArenaSign, FishingSpot, FlowerPatch, Mailbox, MuseumBoard, RequestBoard, SellCrate, ShopStall, TownFountain. Props that change with settings, seasons, state or random seeds (Rock, TownTree, FarmPlot, FestivalBooth, Maker, Portal, ...) stay in code; dropping a `.glb` for one still works, but then it has one fixed look.
 
-Characters are still placeholder shapes built in code; the model loading rules will be documented here once that pipeline exists.
+## Characters
+
+Each species uses `characters/<kind>.glb` instead of its code-built body when that file exists: `bear`, `bunny`, `cat`, `pup`, `fox`, `mouse`. Without the file, the code look stays.
+
+- **Size and facing:** about 1.5 units tall, feet at 0, facing -Z (Blender: facing -Y before export). The code chibi has a 0.9-tall body and a head of radius 0.44 centered at 1.02. Outfits (scarf, overalls, dress, ...) are still placed for that body, so keep yours about the same size.
+- **Colors:** a material named `Body` gets the player's chosen color and one named `Accent` gets the outfit color. Every other material keeps its base color, drawn in the toon style. A material named `noline` gets no outline.
+- **Markers:** an empty named `Head` is where hats, glasses and the hood go, at the head's center. An empty named `HandR` holds the class weapon. Without them, the code positions are used.
+- **Animation (optional):** clips named `idle` and `walk` play on their own. The chibi bounce, attack lunge and hurt squash are added on top, so a model without clips still moves.
+- The model brings its own face, ears and tail, so the Eyes and Marks options don't change it.
 
 ## Audio
 

@@ -11,6 +11,14 @@ out=$($GODOT --headless --path . -- --check-story res://tests/fixtures/broken_st
 for expect in "missing node 'nowhere'" "hidden: can never be reached" "ending 'lost': no choice leads to it" "reads 'typo_var' but nothing ever sets it"; do
   if grep -qF "$expect" <<<"$out"; then echo "ok   broken story caught: $expect"; else echo "FAIL broken story not caught: $expect"; fail=1; fi
 done
+# Villager routines: a bad place, token or home in a schedule must be caught.
+bad=$(mktemp --suffix=.json)
+sed 's/"7 museum"/"7 nowhere"/; s/"weekend"/"weekendz"/; s/"House6"/"House99"/' data/story/slice.json >"$bad"
+out=$($GODOT --headless --path . -- --check-story "$bad" 2>&1)
+rm -f "$bad"
+for expect in "place 'nowhere' is not a marker" "unknown schedule token 'weekendz'" "home 'House99' is not a house"; do
+  if grep -qF "$expect" <<<"$out"; then echo "ok   broken routine caught: $expect"; else echo "FAIL broken routine not caught: $expect"; fail=1; fi
+done
 # Snowball Eve: each var set must give exactly this ending (the first matching entry wins, so overlaps test priority).
 eve="season=3,festival_plan=3,crystal_choice=1,spring_focus=2"
 friends="hearts_mira=8,hearts_barnaby=8,hearts_pip=8,hearts_willow=8,museum_count=15"

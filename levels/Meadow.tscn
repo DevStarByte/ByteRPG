@@ -18,7 +18,7 @@ ambient_light_color = Color(0.7608, 0.6902, 0.9020, 1)
 ambient_light_energy = 0.6
 fog_enabled = true
 fog_light_color = Color(0.8392, 0.9255, 1.0000, 1)
-fog_density = 0.004
+fog_density = 0.006
 
 [node name="Meadow" type="Node3D"]
 script = ExtResource("Level")

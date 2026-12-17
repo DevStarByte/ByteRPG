@@ -61,7 +61,7 @@ public partial class Hud : CanvasLayer
         if (_game == null || !IsInstanceValid(_game)) return;
         var sky = _game.Sky;
         _clock.Text =
-            $"{Calendar.Clock(sky.Time)}  {(sky.Weather == 0 ? (sky.Time is > 0.25 and < 0.78 ? L.T("Weather_Sunny") : L.T("Weather_ClearNight")) : Sky.WeatherNames[sky.Weather])}";
+            $"{Calendar.WeekdayName(sky.DayCount)} {Calendar.Clock(sky.Time)}  {(sky.Weather == 0 ? (sky.Time is > 0.25 and < 0.78 ? L.T("Weather_Sunny") : L.T("Weather_ClearNight")) : Sky.WeatherNames[sky.Weather])}";
     }
 
     /// Fades the screen to night and back (sleeping).

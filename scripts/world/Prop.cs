@@ -37,14 +37,7 @@ public partial class Prop : Node3D
         if (meshes.Count == 0) return;
         foreach (var m in meshes) m.Free();
         var model = GD.Load<PackedScene>(ModelPath).Instantiate<Node3D>();
-        foreach (var mi in model.FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>())
-            for (var s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
-            {
-                // material name "noline" (set by tools/export_props.gd) means no outline, like Toon.Add(..., false)
-                var src = mi.GetActiveMaterial(s);
-                var albedo = (src as BaseMaterial3D)?.AlbedoColor ?? Colors.White;
-                mi.SetSurfaceOverrideMaterial(s, Toon.Mat(albedo, src?.ResourceName != "noline"));
-            }
+        Toon.Restyle(model);
         g.AddChild(model);
     }
 

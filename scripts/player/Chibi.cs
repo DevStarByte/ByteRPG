@@ -3,7 +3,8 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Placeholder chibi built from low-poly primitives. Faces -Z. Swap for a real model later by replacing Build().
+/// A chibi built from low-poly primitives, or from assets/characters/<species>.glb when that file exists
+/// (rules in assets/README.md). Faces -Z.
 [Tool]
 public partial class Chibi : Node3D
 {
@@ -13,7 +14,8 @@ public partial class Chibi : Node3D
     double _t, _blinkIn = 2, _blink;
     readonly List<MeshInstance3D> _feet = new(), _arms = new(), _eyes = new();
     CpuParticles3D? _dust;
-    Node3D? _tail;
+    Node3D? _tail, _hand;
+    AnimationPlayer? _anim;
 
     public Chibi() { }
     public Chibi(Look look) => Look = look;
@@ -24,10 +26,40 @@ public partial class Chibi : Node3D
     static readonly Color InnerEar = new("#ff9cc2");
     static readonly Color Gold = new("#ffd76a");
 
+    /// File names for species models, by Look.Species (fixed English, unlike the shown names).
+    public static readonly string[] Kinds = { "bear", "bunny", "cat", "pup", "fox", "mouse" };
+    public static string ModelPath(int species) => $"res://assets/characters/{Kinds[species]}.glb";
+
     void Build()
     {
         _rig = new Node3D();
         AddChild(_rig);
+        var head = Model() ?? CodeBody();
+        Hat(head);
+        Outfit(head);
+        Accessory(head);
+        Weapon();
+    }
+
+    /// The species model, if there is one: tinted, with hats and the weapon placed on its Head and HandR markers.
+    Node3D? Model()
+    {
+        var path = ModelPath(Mathf.Clamp(Look.Species, 0, Kinds.Length - 1));
+        if (!ResourceLoader.Exists(path)) return null;
+        var model = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+        Toon.Restyle(model, new() { ["Body"] = Look.BodyColor, ["Accent"] = Look.AccentColor });
+        _rig.AddChild(model);
+        _anim = model.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+        _hand = model.FindChild("HandR", true, false) as Node3D;
+        if (model.FindChild("Head", true, false) is Node3D head) return head;
+        var h = new Node3D { Position = new Vector3(0, 1.02f, 0) };
+        _rig.AddChild(h);
+        return h;
+    }
+
+    /// The code-built body; returns the head node the hat and accessories go on.
+    Node3D CodeBody()
+    {
         var c = Look.BodyColor;
         Toon.Add(_rig, new CapsuleMesh { Radius = 0.26f, Height = 0.7f, RadialSegments = 20, Rings = 4 }, c, new Vector3(0, 0.42f, 0));
         foreach (var s in new[] { -1, 1 })
@@ -44,11 +76,12 @@ public partial class Chibi : Node3D
             Eye(head, s);
             Mark(head, s);
         }
+        // a cream muzzle for bear, pup and fox, and a tiny nose for everyone
+        var muzzle = Look.Species is 0 or 3 or 4;
+        if (muzzle) Toon.Add(head, Ball(0.13f), Toon.Cream, new Vector3(0, -0.16f, -0.38f), false).Scale = new Vector3(1.25f, 0.8f, 0.6f);
+        Toon.Add(head, Ball(0.035f), Toon.Ink, new Vector3(0, muzzle ? -0.12f : -0.1f, muzzle ? -0.46f : -0.43f), false).Scale = new Vector3(1.4f, 0.9f, 0.8f);
         Tail(c);
-        Hat(head);
-        Outfit(head);
-        Accessory(head);
-        Weapon();
+        return head;
     }
 
     void Eye(Node3D head, int s)
@@ -291,8 +324,8 @@ public partial class Chibi : Node3D
 
     void Weapon()
     {
-        var hand = new Node3D { Position = new Vector3(0.36f, 0.45f, -0.08f) };
-        _rig.AddChild(hand);
+        var hand = new Node3D { Position = _hand == null ? new Vector3(0.36f, 0.45f, -0.08f) : Vector3.Zero };
+        (_hand ?? _rig).AddChild(hand);
         var wood = new Color("#c9a27e");
         switch (Look.Class)
         {
@@ -365,6 +398,9 @@ public partial class Chibi : Node3D
     public override void _Process(double delta)
     {
         Animate(delta);
+        // a model's own "walk" / "idle" clips play when it has them; the hop below still adds the chibi bounce
+        var clip = Walking ? "walk" : "idle";
+        if (_anim != null && _anim.HasAnimation(clip) && _anim.CurrentAnimation != clip) _anim.Play(clip);
         // little hop while walking, gentle breathing while idle
         _t += delta * (Walking ? 12 : 2.5);
         _rig.Position = new Vector3(0, Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0, 0);

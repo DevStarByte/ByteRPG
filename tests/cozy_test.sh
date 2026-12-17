@@ -27,7 +27,7 @@ check host.log "project garden: Cozy gave wood x10, built" "finishes the flower 
 check host.log "bot: garden built True, flowers left 0" "the garden is built and took exactly what it needed"
 if grep -q "project statue" "$LOG/host.log"; then echo "FAIL host.log: the statue took items while locked"; fail=1; else echo "ok   host.log: the statue stays locked"; fi
 check host.log "moved in: juniper" "a newcomer moves in the morning after their project is built"
-check host.log "bot: residents mira,barnaby,pip,willow,juniper$" "only that newcomer lives in town"
+check host.log "bot: residents mira,barnaby,pip,willow,juniper,hazel,quill,marigold,poppy,gus,iris$" "only that newcomer lives in town"
 check host.log "maker Jar1: filled strawberry x3" "puts strawberries in a preserves jar"
 if [ "$(grep -c "maker Jar1: " "$LOG/host.log")" = 2 ]; then echo "ok   host.log: a working jar can't be emptied early"; else echo "FAIL host.log: a working jar can't be emptied early"; fail=1; fi
 check host.log "sprinkler placed at .*Field0\\|1" "sets a sprinkler down next to a crop"

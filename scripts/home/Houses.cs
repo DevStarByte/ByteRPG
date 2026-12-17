@@ -296,20 +296,41 @@ public static class PlayerHouse
         var wall = Toon.PlayerColors[s.Wall];
         var roof = Toon.PlayerColors[s.Roof].Darkened(0.1f);
         var door = Toon.PlayerColors[s.Door].Darkened(0.3f);
+        var trim = Toon.Cream;
+        var stone = new Color("#c8bfd6");
+        // same cozy parts as a TownHouse: stone base, trim under the eaves, ridge, chimney, arched door, framed windows
+        Toon.Add(h, new BoxMesh { Size = new Vector3(4.2f, 0.35f, 3.6f) }, stone, new Vector3(0, 0.17f, -0.6f));
         Toon.Add(h, new BoxMesh { Size = new Vector3(4, 2.6f, 3.4f) }, wall, new Vector3(0, 1.3f, -0.6f));
+        Toon.Add(h, new BoxMesh { Size = new Vector3(4.2f, 0.12f, 3.6f) }, trim, new Vector3(0, 2.6f, -0.6f));
         Toon.Add(h, new PrismMesh { Size = new Vector3(4.6f, 1.7f, 4) }, roof, new Vector3(0, 3.45f, -0.6f));
-        Toon.Add(h, new BoxMesh { Size = new Vector3(1, 1.5f, 0.1f) }, door, new Vector3(0, 0.75f, 1.16f));
+        Toon.Add(h, new CylinderMesh { TopRadius = 0.1f, BottomRadius = 0.1f, Height = 4.1f, RadialSegments = 8 }, roof.Darkened(0.15f),
+            new Vector3(0, 4.3f, -0.6f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+        Toon.Add(h, new BoxMesh { Size = new Vector3(0.45f, 1.0f, 0.45f) }, stone, new Vector3(1.1f, 4.1f, -1.4f));
+        Toon.Add(h, new BoxMesh { Size = new Vector3(0.6f, 0.12f, 0.6f) }, stone.Darkened(0.15f), new Vector3(1.1f, 4.65f, -1.4f));
+        Toon.Add(h, new BoxMesh { Size = new Vector3(1, 1.2f, 0.1f) }, door, new Vector3(0, 0.9f, 1.16f));
+        Toon.Add(h, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.1f, RadialSegments = 14 }, door,
+            new Vector3(0, 1.5f, 1.16f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
         Toon.Add(h, new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 6, Rings = 3 }, Toon.Butter,
-            new Vector3(0.3f, 0.75f, 1.23f), false);
+            new Vector3(0.3f, 0.85f, 1.23f), false);
+        Toon.Add(h, new BoxMesh { Size = new Vector3(1.4f, 0.12f, 0.5f) }, stone, new Vector3(0, 0.06f, 1.4f));
         foreach (var x in new[] { -1.3f, 1.3f })
         {
             if (s.Round)
-                Toon.Add(h,
-                    new CylinderMesh { TopRadius = 0.36f, BottomRadius = 0.36f, Height = 0.1f, RadialSegments = 12 },
+            {
+                Toon.Add(h, new CylinderMesh { TopRadius = 0.44f, BottomRadius = 0.44f, Height = 0.08f, RadialSegments = 14 },
+                    trim, new Vector3(x, 1.6f, 1.14f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+                Toon.Add(h, new CylinderMesh { TopRadius = 0.36f, BottomRadius = 0.36f, Height = 0.1f, RadialSegments = 12 },
                     Toon.Sky, new Vector3(x, 1.6f, 1.16f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+            }
             else
-                Toon.Add(h, new BoxMesh { Size = new Vector3(0.75f, 0.65f, 0.1f) }, Toon.Sky,
-                    new Vector3(x, 1.6f, 1.16f));
+            {
+                Toon.Add(h, new BoxMesh { Size = new Vector3(0.9f, 0.8f, 0.08f) }, trim, new Vector3(x, 1.6f, 1.14f));
+                Toon.Add(h, new BoxMesh { Size = new Vector3(0.75f, 0.65f, 0.1f) }, Toon.Sky, new Vector3(x, 1.6f, 1.16f));
+            }
+            Toon.Add(h, new BoxMesh { Size = new Vector3(0.85f, 0.18f, 0.22f) }, roof.Darkened(0.2f), new Vector3(x, 1.08f, 1.22f));
+            for (var i = -1; i <= 1; i++)
+                Toon.Add(h, new SphereMesh { Radius = 0.1f, Height = 0.2f, RadialSegments = 8, Rings = 4 },
+                    i == 0 ? Toon.Butter : Toon.Pink, new Vector3(x + i * 0.25f, 1.23f, 1.24f));
         }
 
         h.AddChild(new Label3D

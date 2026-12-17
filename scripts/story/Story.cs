@@ -59,7 +59,7 @@ public partial class Story : Node
     public IEnumerable<NpcDef> Residents => Data.Npcs.Where(n => Here(Vars, n));
 
     public string? NearestNpc(Vector3 from) =>
-        Npcs.Where(n => Here(n.Key) && n.Value.GlobalPosition.DistanceTo(from) < TalkRange)
+        Npcs.Where(n => Here(n.Key) && n.Value.Visible && n.Value.GlobalPosition.DistanceTo(from) < TalkRange)
             .OrderBy(n => n.Value.GlobalPosition.DistanceTo(from)).Select(n => n.Key).FirstOrDefault();
 
     long Sender()

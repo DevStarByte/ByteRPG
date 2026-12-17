@@ -2494,4 +2494,169 @@ schlacht!</value>
   <data name="Action_zoom_out" xml:space="preserve">
     <value>Herauszoomen</value>
   </data>
+  <data name="Weekday_Names" xml:space="preserve">
+    <value>Mo|Di|Mi|Do|Fr|Sa|So</value>
+  </data>
+  <data name="Story_hazel_start" xml:space="preserve">
+    <value>Psst, die Fische denken nach. Ich bin Hazel. Ich angle an diesem Teich, seit der Brunnen noch kein Wasser hatte.</value>
+  </data>
+  <data name="Story_hazel_start_0" xml:space="preserve">
+    <value>Hast du Tipps für Anfänger?</value>
+  </data>
+  <data name="Story_hazel_start_1" xml:space="preserve">
+    <value>Fische denken nicht.</value>
+  </data>
+  <data name="Story_hazel_again" xml:space="preserve">
+    <value>Es gibt Regen, ich spür's im Schwanz. Das beste Angelwetter überhaupt.</value>
+  </data>
+  <data name="Story_hazel_again_0" xml:space="preserve">
+    <value>Ich hole meine Angel!</value>
+  </data>
+  <data name="Daily_hazel_0" xml:space="preserve">
+    <value>Regentage beißen die Fische. Sonnentage mache ich ein Nickerchen. Ganz einfach.</value>
+  </data>
+  <data name="Daily_hazel_1" xml:space="preserve">
+    <value>Heute Morgen einen Stiefel gefangen. Den dritten. Ich fange eine Sammlung an.</value>
+  </data>
+  <data name="Daily_hazel_2" xml:space="preserve">
+    <value>Mondwelse kommen nachts raus. Ich manchmal auch.</value>
+  </data>
+  <data name="Daily_hazel_3" xml:space="preserve">
+    <value>Sag's nicht Pip, aber ich habe eine geheime Angelstelle.</value>
+  </data>
+  <data name="Story_quill_start" xml:space="preserve">
+    <value>Oh! Besuch. Ich bin Quill. Ich kümmere mich um die Sammlungstafel und bringe den Kleinen das Lesen bei. Vor allem Poppy.</value>
+  </data>
+  <data name="Story_quill_start_0" xml:space="preserve">
+    <value>Was liest du gerade?</value>
+  </data>
+  <data name="Story_quill_start_1" xml:space="preserve">
+    <value>Gibt es ein Quiz?</value>
+  </data>
+  <data name="Story_quill_again" xml:space="preserve">
+    <value>Jedes Fossil ist ein Brief von einem sehr alten Freund. Bring mir mehr Briefe!</value>
+  </data>
+  <data name="Story_quill_again_0" xml:space="preserve">
+    <value>Ich grabe weiter.</value>
+  </data>
+  <data name="Daily_quill_0" xml:space="preserve">
+    <value>Ich habe gelesen, Schleime sind größtenteils Wasser. Und größtenteils Hüpfen.</value>
+  </data>
+  <data name="Daily_quill_1" xml:space="preserve">
+    <value>Poppy hat gefragt, warum der Himmel blau ist. Ich sagte „pastell“. Sie hat es akzeptiert.</value>
+  </data>
+  <data name="Daily_quill_2" xml:space="preserve">
+    <value>Wochenenden sind für Gärten. Wochentage für Fußnoten.</value>
+  </data>
+  <data name="Daily_quill_3" xml:space="preserve">
+    <value>Eine gute Teekanne ist eine Bibliothek für Tee.</value>
+  </data>
+  <data name="Story_marigold_start" xml:space="preserve">
+    <value>Hallo, Liebes! Ich bin Marigold, Puffwells Kräuterdoktorin. Aufgeschürftes Knie? Grummelbauch? Dafür habe ich einen Tee.</value>
+  </data>
+  <data name="Story_marigold_start_0" xml:space="preserve">
+    <value>Hast du einen Tee gegen Müdigkeit?</value>
+  </data>
+  <data name="Story_marigold_start_1" xml:space="preserve">
+    <value>Ich bin nie krank.</value>
+  </data>
+  <data name="Story_marigold_again" xml:space="preserve">
+    <value>Trink heute etwas Warmes, Liebes. Anweisung vom Doktor.</value>
+  </data>
+  <data name="Story_marigold_again_0" xml:space="preserve">
+    <value>Ja, Frau Doktor.</value>
+  </data>
+  <data name="Daily_marigold_0" xml:space="preserve">
+    <value>Kamille von der Picknickwiese ist die beste. Sag's nicht Juniper.</value>
+  </data>
+  <data name="Daily_marigold_1" xml:space="preserve">
+    <value>Poppy sagt, sie ist nicht müde. Um sieben ist Poppy immer müde.</value>
+  </data>
+  <data name="Daily_marigold_2" xml:space="preserve">
+    <value>Samstags verkaufe ich Kräuterbündel auf dem Markt.</value>
+  </data>
+  <data name="Daily_marigold_3" xml:space="preserve">
+    <value>Regentage sind zum Kräutertrocknen und für Quills Bücher.</value>
+  </data>
+  <data name="Story_poppy_start" xml:space="preserve">
+    <value>Hi hi hi! Ich bin Poppy! Ich bin siebeneinhalb! Willst du ein Wettrennen? Ich bin superschnell. Mama sagt, zu schnell.</value>
+  </data>
+  <data name="Story_poppy_start_0" xml:space="preserve">
+    <value>Auf die Plätze, fertig, los!</value>
+  </data>
+  <data name="Story_poppy_start_1" xml:space="preserve">
+    <value>Vielleicht später, Poppy.</value>
+  </data>
+  <data name="Story_poppy_again" xml:space="preserve">
+    <value>Ich hab einen Käfer gefunden, der aussieht wie Barnaby! Mit kleinem Helm. Okay, es ist ein Käfer.</value>
+  </data>
+  <data name="Story_poppy_again_0" xml:space="preserve">
+    <value>Zeig mal!</value>
+  </data>
+  <data name="Daily_poppy_0" xml:space="preserve">
+    <value>Quill sagt, Schule macht Spaß. Ich sage, Pause macht Spaß.</value>
+  </data>
+  <data name="Daily_poppy_1" xml:space="preserve">
+    <value>Schneetag! Schneetag! SCHNEETAG!</value>
+  </data>
+  <data name="Daily_poppy_2" xml:space="preserve">
+    <value>Ich werde Wache wie Barnaby. Oder ein Schleim. Weiß ich noch nicht.</value>
+  </data>
+  <data name="Daily_poppy_3" xml:space="preserve">
+    <value>Pfützen sind das Beste am Regen.</value>
+  </data>
+  <data name="Story_gus_start" xml:space="preserve">
+    <value>Ich bin Gus. Ich repariere Sachen. Scharniere, Zäune, Barnabys Helm. Vor allem Barnabys Helm.</value>
+  </data>
+  <data name="Story_gus_start_0" xml:space="preserve">
+    <value>Kannst du mein Herz reparieren? Spaß.</value>
+  </data>
+  <data name="Story_gus_start_1" xml:space="preserve">
+    <value>Nichts ist kaputt!</value>
+  </data>
+  <data name="Story_gus_again" xml:space="preserve">
+    <value>Hörst du das? Das ist der Klang eines guten Hammers. Sehr beruhigend.</value>
+  </data>
+  <data name="Story_gus_again_0" xml:space="preserve">
+    <value>Sehr beruhigend.</value>
+  </data>
+  <data name="Daily_gus_0" xml:space="preserve">
+    <value>Ein guter Amboss summt, wenn man ihn richtig trifft.</value>
+  </data>
+  <data name="Daily_gus_1" xml:space="preserve">
+    <value>Sonntags angle ich mit Hazel. Sie redet noch weniger als ich. Perfekt.</value>
+  </data>
+  <data name="Daily_gus_2" xml:space="preserve">
+    <value>Bei Schnee fühlt sich die Schmiede extra warm an.</value>
+  </data>
+  <data name="Daily_gus_3" xml:space="preserve">
+    <value>Bring mir Erz, ich mache dir was Schönes. Wahrscheinlich.</value>
+  </data>
+  <data name="Story_iris_start" xml:space="preserve">
+    <value>Halt still, du bist in meinem Bild! Oh, Entschuldigung. Ich bin Iris. Ich male Puffwell, eine Jahreszeit nach der anderen.</value>
+  </data>
+  <data name="Story_iris_start_0" xml:space="preserve">
+    <value>Darf ich mal sehen?</value>
+  </data>
+  <data name="Story_iris_start_1" xml:space="preserve">
+    <value>Bitte mal mich nicht.</value>
+  </data>
+  <data name="Story_iris_again" xml:space="preserve">
+    <value>Das Licht heute ist perfekt. Rosa an den Rändern. Siehst du es?</value>
+  </data>
+  <data name="Story_iris_again_0" xml:space="preserve">
+    <value>Jetzt sehe ich es!</value>
+  </data>
+  <data name="Daily_iris_0" xml:space="preserve">
+    <value>Sommer am Teich, Herbst auf der Picknickwiese. Jede Jahreszeit hat ihren Platz.</value>
+  </data>
+  <data name="Daily_iris_1" xml:space="preserve">
+    <value>Mir ist das Rosa ausgegangen. Tragisch. Puffwell ist fast nur rosa.</value>
+  </data>
+  <data name="Daily_iris_2" xml:space="preserve">
+    <value>Der Wind weht mir die Leinwand weg. An windigen Tagen male ich drinnen.</value>
+  </data>
+  <data name="Daily_iris_3" xml:space="preserve">
+    <value>Regen lässt alles wie Aquarell aussehen. Ich schaue nur zu.</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
@@ -53,6 +54,20 @@ public static class Toon
         m.SetShaderParameter("grain", 0.14f);
         m.SetShaderParameter("dabs", 0.1f);
         return m;
+    }
+
+    /// Gives every surface of an imported model (assets/*.glb) the toon look, keeping its base color. A material named
+    /// "noline" gets no outline; a material named in tints gets that color instead (characters: "Body", "Accent").
+    public static void Restyle(Node model, Dictionary<string, Color>? tints = null)
+    {
+        foreach (var mi in model.FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>())
+            for (var s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+            {
+                var src = mi.GetActiveMaterial(s);
+                var name = src?.ResourceName ?? "";
+                var c = tints != null && tints.TryGetValue(name, out var t) ? t : (src as BaseMaterial3D)?.AlbedoColor ?? Colors.White;
+                mi.SetSurfaceOverrideMaterial(s, Mat(c, name != "noline"));
+            }
     }
 
     /// Adds a primitive mesh with a toon material as a child of parent.

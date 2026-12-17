@@ -77,6 +77,9 @@ public partial class LifeBot : Node
         await GoTo("museum");
         G.Villagers.RequestDonate("fish");
         await Wait(0.5);
+        G.Sky.Time = 0.4; // mid-morning: villagers are out of their houses (see Routine)
+        G.Sky.Push();
+        await Wait(0.3);
         var mira = G.Story.Npcs["mira"];
         Teleport(mira.GlobalPosition + new Vector3(0, 0, 1.4f));
         await Wait(0.8); // small talk shows up
