@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="4_66q70"]
 [ext_resource type="Script" path="res://scripts/world/NpcSpot.cs" id="5_7q67j"]
 [ext_resource type="Script" path="res://scripts/world/Level.cs" id="6_level"]
+[ext_resource type="Script" path="res://scripts/world/TownCheer.cs" id="TownCheer"]
 [ext_resource type="Script" path="res://scripts/world/Portal.cs" id="7_portal"]
 [ext_resource type="Script" path="res://scripts/world/ShopStall.cs" id="ShopStall"]
 [ext_resource type="Script" path="res://scripts/world/SellCrate.cs" id="SellCrate"]
@@ -63,7 +64,7 @@ transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -9, 0, -
 script = ExtResource("3_hgxhk")
 
 [node name="House2" type="Node3D" parent="Houses" unique_id=197844166]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.6, 0, -14.5)
 script = ExtResource("3_hgxhk")
 Wall = Color(1, 0.81960785, 0.7019608, 1)
 Roof = Color(0.7019608, 0.8627451, 1, 1)
@@ -661,7 +662,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 9.5)
 script = ExtResource("MerchantCart")
 
 [node name="Anvil" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -2.8)
 script = ExtResource("CraftStation")
 Kind = "anvil"
 
@@ -745,6 +746,108 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 7)
 script = ExtResource("5_7q67j")
 NpcId = "iris"
 
+[node name="Cheer" type="Node3D" parent="."]
+
+[node name="RatingSign" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.400, 0, 6.800)
+script = ExtResource("TownCheer")
+
+[node name="Bunting0" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 9.500, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 2
+Length = 3.6
+
+[node name="Bunting1" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.000, 0, 9.500)
+script = ExtResource("TownCheer")
+Stars = 2
+Length = 3.6
+
+[node name="Bunting2" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.500, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 2
+Length = 3.6
+
+[node name="Bunting3" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.000, 0, -9.500)
+script = ExtResource("TownCheer")
+Stars = 2
+Length = 3.6
+
+[node name="Bunting4" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 16.500, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 3
+Length = 3.6
+
+[node name="Bunting5" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.000, 0, 16.500)
+script = ExtResource("TownCheer")
+Stars = 3
+Length = 3.6
+
+[node name="Bunting6" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -16.500, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 3
+Length = 3.6
+
+[node name="Bunting7" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.000, 0, -16.500)
+script = ExtResource("TownCheer")
+Stars = 3
+Length = 3.6
+
+[node name="Bunting8" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 26.000, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 4
+Length = 3.6
+
+[node name="Bunting9" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.000, 0, 26.000)
+script = ExtResource("TownCheer")
+Stars = 4
+Length = 3.6
+
+[node name="Bunting10" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -26.000, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 4
+Length = 3.6
+
+[node name="Bunting11" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.000, 0, -26.000)
+script = ExtResource("TownCheer")
+Stars = 4
+Length = 3.6
+
+[node name="Bunting12" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 36.000, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 5
+Length = 3.6
+
+[node name="Bunting13" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.000, 0, 36.000)
+script = ExtResource("TownCheer")
+Stars = 5
+Length = 3.6
+
+[node name="Bunting14" type="Node3D" parent="Cheer"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -36.000, 0, 0.000)
+script = ExtResource("TownCheer")
+Stars = 5
+Length = 3.6
+
+[node name="Bunting15" type="Node3D" parent="Cheer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.000, 0, -36.000)
+script = ExtResource("TownCheer")
+Stars = 5
+Length = 3.6
+
 [node name="Places" type="Node3D" parent="."]
 
 [node name="plaza" type="Marker3D" parent="Places"]
@@ -766,7 +869,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.600, 0, 0.200)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.500, 0, -0.400)
 
 [node name="forge" type="Marker3D" parent="Places"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.000, 0, 1.400)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.000, 0, -1.000)
 
 [node name="garden" type="Marker3D" parent="Places"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.400, 0, 13.000)

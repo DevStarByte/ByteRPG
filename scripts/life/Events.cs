@@ -87,7 +87,8 @@ public partial class Events : Node
     void Morning()
     {
         var day = G.Sky.DayCount;
-        if (!Festivals.Today(day) && Vars.GetValueOrDefault("merchant_day", -1) != day - 1 && _rng.Randf() < 0.22f)
+        if (!Festivals.Today(day) && Vars.GetValueOrDefault("merchant_day", -1) != day - 1 &&
+            _rng.Randf() < TownRating.MerchantChance(Vars))
         {
             G.Story.Set("merchant_day", day);
             Rpc(nameof(Note), L.Msg("Merchant_Arrived"));

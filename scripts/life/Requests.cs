@@ -89,6 +89,7 @@ public partial class Requests : Node
         G.Quests.Check();
         Rpc(nameof(Delivered), G.Roster[id].Name, r.Npc, r.Item, r.N, r.Coins);
         GD.Print($"request done: {r.N} {r.Item} for {r.Npc} by {id}");
+        G.Villagers.Did("request");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

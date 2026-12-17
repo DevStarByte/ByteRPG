@@ -90,6 +90,7 @@ public partial class Shop : Node
         _crate[name] = _crate.GetValueOrDefault(name) + pay;
         RpcId(id, nameof(Sold), item, n, pay, _crate[name]);
         GD.Print($"sold {item} x{n} for {pay} by {name}");
+        G.Villagers.Did("sold");
     }
 
     /// What the crate pays for n of something worth value each; the town's market stall adds 10%.

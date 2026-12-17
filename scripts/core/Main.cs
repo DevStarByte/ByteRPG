@@ -32,7 +32,7 @@ public partial class Main : Node3D
         if (Has("--check-story"))
         {
             var story = StoryFile.Load(Arg("--check-story", "res://data/story/slice.json"));
-            var errors = story.Validate().Concat(Routine.Check(story)).ToList();
+            var errors = story.Validate().Concat(Routine.Check(story)).Concat(TownRating.Verify()).ToList();
             foreach (var e in errors) GD.PrintErr($"story: {e}");
             GD.Print(errors.Count == 0 ? "story OK" : $"story has {errors.Count} problem(s)");
             GetTree().Quit(errors.Count == 0 ? 0 : 1);
@@ -400,6 +400,13 @@ public partial class Main : Node3D
                 if (_game == null || !Multiplayer.IsServer()) return;
                 foreach (var p in Projects.All) _game.Story.Vars[$"project_{p.Id}"] = 1;
                 foreach (var n in Story.Data.Npcs.Where(n => n.MovesIn != null)) _game.Story.Vars[$"resident_{n.Id}"] = 1;
+                _game.Story.PushVars();
+            };
+        if (Has("--stars")) // screenshots: the town rating, e.g. --stars 5 (host)
+            GetTree().CreateTimer(1).Timeout += () =>
+            {
+                if (_game == null || !Multiplayer.IsServer()) return;
+                _game.Story.Vars["town_stars"] = Arg("--stars", "5").ToInt();
                 _game.Story.PushVars();
             };
         if (Has("--animals")) // screenshots: a full pen (host)

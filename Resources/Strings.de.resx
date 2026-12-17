@@ -80,7 +80,7 @@
     <value>Klare Nacht</value>
   </data>
   <data name="Sky_WentToBed" xml:space="preserve">
-    <value>{0} ist ins Bett gegangen ({1}/{2} schlafen)</value>
+    <value>{0} ist ins Bett gegangen ({1} schlafen)</value>
   </data>
   <data name="Sky_GotUp" xml:space="preserve">
     <value>{0} ist aufgestanden</value>
@@ -1168,7 +1168,7 @@ schlacht!</value>
     <value>[F] {0} streicheln</value>
   </data>
   <data name="Prompt_AnimalHappy" xml:space="preserve">
-    <value>{0} ist heute glücklich ({1}/{2} Herzen)</value>
+    <value>{0} ist heute glücklich ({1} Herzen)</value>
   </data>
   <data name="Prompt_Pen" xml:space="preserve">
     <value>[F] Tiergehege</value>
@@ -1462,7 +1462,7 @@ schlacht!</value>
     <value>Neue Aufgabe von {0}: {1}! (J)</value>
   </data>
   <data name="Quest_HandedIn" xml:space="preserve">
-    <value>{0} abgegeben ({1}/{2})</value>
+    <value>{0} abgegeben ({1})</value>
   </data>
   <data name="Quest_Step" xml:space="preserve">
     <value>Aufgabe „{0}“: weiter zum nächsten Schritt! (J)</value>
@@ -1738,7 +1738,7 @@ schlacht!</value>
     <value>Der Stolz der Stadt, eine goldene Statue. Braucht zuerst die anderen vier Projekte.</value>
   </data>
   <data name="Project_Line" xml:space="preserve">
-    <value>{0}: {1}/{2}</value>
+    <value>{0}: {1}</value>
   </data>
   <data name="Project_YouHave" xml:space="preserve">
     <value>  (du hast {0})</value>
@@ -2709,5 +2709,596 @@ schlacht!</value>
   </data>
   <data name="Item_smoked_fish" xml:space="preserve">
     <value>Räucherfisch</value>
+  </data>
+  <data name="Story_mira_h2" xml:space="preserve">
+    <value>Psst. Ich will ein vierblättriges Kleeblatt fürs Tagebuch pressen, aber jedes, das ich finde, hat drei. Ist das ein Zeichen?</value>
+  </data>
+  <data name="Story_mira_h2_0" xml:space="preserve">
+    <value>Lass uns zusammen suchen.</value>
+  </data>
+  <data name="Story_mira_h2_1" xml:space="preserve">
+    <value>Vielleicht bringt drei auch Glück.</value>
+  </data>
+  <data name="Story_mira_h2_yes" xml:space="preserve">
+    <value>Du hast eins gefunden! ...Oh, das ist ein Blatt von deinem Ärmel. Zählt trotzdem. Jetzt ist es ein Freundschaftsklee.</value>
+  </data>
+  <data name="Story_mira_h2_yes_0" xml:space="preserve">
+    <value>Freundschaftsklee!</value>
+  </data>
+  <data name="Story_mira_h6" xml:space="preserve">
+    <value>Ich habe eine Seite über dich in Omas Tagebuch geschrieben. Nicht lesen! ...Na gut, eine Zeile: „Brachte Sonnenschein an einem Regentag.“</value>
+  </data>
+  <data name="Story_mira_h6_0" xml:space="preserve">
+    <value>Das ist das Schönste, was je jemand über mich geschrieben hat.</value>
+  </data>
+  <data name="Story_mira_h6_1" xml:space="preserve">
+    <value>Darf ich den Rest lesen?</value>
+  </data>
+  <data name="Story_mira_h6_yes" xml:space="preserve">
+    <value>Dann schreibe ich ein ganzes Kapitel. Oma hätte dich gemocht.</value>
+  </data>
+  <data name="Story_mira_h6_yes_0" xml:space="preserve">
+    <value>Ich sie bestimmt auch.</value>
+  </data>
+  <data name="Story_barnaby_h2" xml:space="preserve">
+    <value>Bürger. Ein Bericht: Ich bin heute auf Patrouille gestolpert. Niemand hat's gesehen. Außer dir, jetzt, wo ich's erzählt habe.</value>
+  </data>
+  <data name="Story_barnaby_h2_0" xml:space="preserve">
+    <value>Dein Geheimnis ist sicher, Hauptmann.</value>
+  </data>
+  <data name="Story_barnaby_h2_1" xml:space="preserve">
+    <value>Alles in Ordnung?</value>
+  </data>
+  <data name="Story_barnaby_h2_yes" xml:space="preserve">
+    <value>Ausgezeichnet. Hiermit bist du Hilfssheriff der Puffwell-Wache. Es gibt kein Abzeichen. Ich male dir eins.</value>
+  </data>
+  <data name="Story_barnaby_h2_yes_0" xml:space="preserve">
+    <value>Ich trage es mit Stolz.</value>
+  </data>
+  <data name="Story_barnaby_h6" xml:space="preserve">
+    <value>Zwanzig Jahre bewache ich Puffwell. Weißt du, wofür? Für Morgen wie diesen. Und Freunde wie dich.</value>
+  </data>
+  <data name="Story_barnaby_h6_0" xml:space="preserve">
+    <value>Danke, dass du auf uns aufpasst.</value>
+  </data>
+  <data name="Story_barnaby_h6_1" xml:space="preserve">
+    <value>Auch die Schleime?</value>
+  </data>
+  <data name="Story_barnaby_h6_yes" xml:space="preserve">
+    <value>...Hm. Da ist was in meinem Auge. Wachangelegenheit. Wegtreten!</value>
+  </data>
+  <data name="Story_barnaby_h6_yes_0" xml:space="preserve">
+    <value>Zu Befehl, Hauptmann.</value>
+  </data>
+  <data name="Story_pip_h2" xml:space="preserve">
+    <value>Kannst du ein Geheimnis behalten? Ich war noch nie auf der anderen Seite der Wiese. Ich renne nur ganz schnell im Kreis.</value>
+  </data>
+  <data name="Story_pip_h2_0" xml:space="preserve">
+    <value>Wollen wir mal zusammen hin?</value>
+  </data>
+  <data name="Story_pip_h2_1" xml:space="preserve">
+    <value>Dein Geheimnis ist sicher.</value>
+  </data>
+  <data name="Story_pip_h2_yes" xml:space="preserve">
+    <value>Echt? Okay, aber ich gehe vor. Und wenn wir uns verlaufen, waren wir auf Entdeckungstour.</value>
+  </data>
+  <data name="Story_pip_h2_yes_0" xml:space="preserve">
+    <value>Abgemacht, Entdecker.</value>
+  </data>
+  <data name="Story_pip_h6" xml:space="preserve">
+    <value>Ich hab dir einen Brief geschrieben. Dann hab ich ihn aus Versehen mir selbst zugestellt. Da steht: „Du bist mein liebster Halt auf der Route.“</value>
+  </data>
+  <data name="Story_pip_h6_0" xml:space="preserve">
+    <value>Du bist mein liebster Bote.</value>
+  </data>
+  <data name="Story_pip_h6_1" xml:space="preserve">
+    <value>Hast du dir selbst Porto berechnet?</value>
+  </data>
+  <data name="Story_pip_h6_yes" xml:space="preserve">
+    <value>Ich bin dein EINZIGER Bote! ...Aber danke. Der Brief kommt ins Baumhaus.</value>
+  </data>
+  <data name="Story_pip_h6_yes_0" xml:space="preserve">
+    <value>Rahm ihn ein.</value>
+  </data>
+  <data name="Story_willow_h2" xml:space="preserve">
+    <value>Ich hab dir einen Hocker gebaut. Er wackelt ein bisschen. Mit Absicht. Hält wach.</value>
+  </data>
+  <data name="Story_willow_h2_0" xml:space="preserve">
+    <value>Ich werde ihn in Ehren halten.</value>
+  </data>
+  <data name="Story_willow_h2_1" xml:space="preserve">
+    <value>Kannst du das Wackeln reparieren?</value>
+  </data>
+  <data name="Story_willow_h2_yes" xml:space="preserve">
+    <value>Hm. Sitz nicht zu lange drauf. Er überlegt noch, ob er dich mag.</value>
+  </data>
+  <data name="Story_willow_h2_yes_0" xml:space="preserve">
+    <value>Ich überzeuge ihn.</value>
+  </data>
+  <data name="Story_willow_h6" xml:space="preserve">
+    <value>Die Café-Theke ist fertig. Neunmal geschliffen. Die erste Tasse Kakao habe ich für dich aufgehoben.</value>
+  </data>
+  <data name="Story_willow_h6_0" xml:space="preserve">
+    <value>Welche Ehre.</value>
+  </data>
+  <data name="Story_willow_h6_1" xml:space="preserve">
+    <value>Ist da Zimt drin?</value>
+  </data>
+  <data name="Story_willow_h6_yes" xml:space="preserve">
+    <value>Setz dich. Trink. Sag nichts über das Wackeln. ...Schön, dass du da bist.</value>
+  </data>
+  <data name="Story_willow_h6_yes_0" xml:space="preserve">
+    <value>Finde ich auch.</value>
+  </data>
+  <data name="Story_juniper_h2" xml:space="preserve">
+    <value>Darf ich dir was Albernes erzählen? Ich habe jeder Blume im Garten einen Namen gegeben. Die da heißt Gerald.</value>
+  </data>
+  <data name="Story_juniper_h2_0" xml:space="preserve">
+    <value>Hallo, Gerald!</value>
+  </data>
+  <data name="Story_juniper_h2_1" xml:space="preserve">
+    <value>Blumen haben keine Namen.</value>
+  </data>
+  <data name="Story_juniper_h2_yes" xml:space="preserve">
+    <value>Gerald sagt auch hallo. Er ist schüchtern, aber er mag dich.</value>
+  </data>
+  <data name="Story_juniper_h2_yes_0" xml:space="preserve">
+    <value>Ich mag ihn auch.</value>
+  </data>
+  <data name="Story_juniper_h4" xml:space="preserve">
+    <value>Früher habe ich in einer Stadt ohne Gärten gewohnt. Nur Fenster. Ein ganzes Jahr lang habe ich eine Bohne in einer Tasse gezogen.</value>
+  </data>
+  <data name="Story_juniper_h4_0" xml:space="preserve">
+    <value>Und jetzt hast du einen ganzen Garten.</value>
+  </data>
+  <data name="Story_juniper_h4_1" xml:space="preserve">
+    <value>Was ist aus der Bohne geworden?</value>
+  </data>
+  <data name="Story_juniper_h4_yes" xml:space="preserve">
+    <value>Und Freunde, denen ich ihn zeigen kann. Die Bohne wäre so stolz.</value>
+  </data>
+  <data name="Story_juniper_h4_yes_0" xml:space="preserve">
+    <value>Auf die Bohne!</value>
+  </data>
+  <data name="Story_juniper_h6" xml:space="preserve">
+    <value>Ich habe ein neues Beet nur für dich angelegt. Es blüht an deinem Geburtstag. Oder ungefähr. Blumen sind nicht gut mit Kalendern.</value>
+  </data>
+  <data name="Story_juniper_h6_0" xml:space="preserve">
+    <value>Wie lieb von dir!</value>
+  </data>
+  <data name="Story_juniper_h6_1" xml:space="preserve">
+    <value>Was hast du gepflanzt?</value>
+  </data>
+  <data name="Story_juniper_h6_yes" xml:space="preserve">
+    <value>Du gehörst jetzt zum Garten. Lass dich bitte von niemandem pflücken.</value>
+  </data>
+  <data name="Story_juniper_h6_yes_0" xml:space="preserve">
+    <value>Ich bleibe verwurzelt.</value>
+  </data>
+  <data name="Story_bramble_h2" xml:space="preserve">
+    <value>Probieren! Ich arbeite an einem neuen Kuchen. Entweder großartig oder eine Katastrophe. Sehr mutig von dir.</value>
+  </data>
+  <data name="Story_bramble_h2_0" xml:space="preserve">
+    <value>Mmm, großartig!</value>
+  </data>
+  <data name="Story_bramble_h2_1" xml:space="preserve">
+    <value>...Da fehlt Zucker.</value>
+  </data>
+  <data name="Story_bramble_h2_yes" xml:space="preserve">
+    <value>Echt?! Ich nenne ihn Mutiger-Freund-Kuchen. Zehn Prozent Mut, neunzig Prozent Butter.</value>
+  </data>
+  <data name="Story_bramble_h2_yes_0" xml:space="preserve">
+    <value>Perfektes Rezept.</value>
+  </data>
+  <data name="Story_bramble_h4" xml:space="preserve">
+    <value>Manchmal vermisse ich die Straße. Dann rieche ich morgens den Ofen und denke: Nein, das hier ist Zuhause.</value>
+  </data>
+  <data name="Story_bramble_h4_0" xml:space="preserve">
+    <value>Puffwell hat Glück mit dir.</value>
+  </data>
+  <data name="Story_bramble_h4_1" xml:space="preserve">
+    <value>Wohin hat dich die Straße geführt?</value>
+  </data>
+  <data name="Story_bramble_h4_yes" xml:space="preserve">
+    <value>Ach, hör auf, ich werde noch rot bis in den Teig. Hier, ein warmes Brötchen. Aufs Haus.</value>
+  </data>
+  <data name="Story_bramble_h4_yes_0" xml:space="preserve">
+    <value>Danke, Bramble!</value>
+  </data>
+  <data name="Story_bramble_h6" xml:space="preserve">
+    <value>Ich schreibe alle meine Rezepte in ein Buch, und die erste Seite gehört dir. Deine Lieblinge. Ich hab gut aufgepasst.</value>
+  </data>
+  <data name="Story_bramble_h6_0" xml:space="preserve">
+    <value>Du hast es dir gemerkt!</value>
+  </data>
+  <data name="Story_bramble_h6_1" xml:space="preserve">
+    <value>Auch der Katastrophenkuchen?</value>
+  </data>
+  <data name="Story_bramble_h6_yes" xml:space="preserve">
+    <value>Eine Bäckerin vergisst nie ein glückliches Gesicht. Das ist die wahre Geheimzutat.</value>
+  </data>
+  <data name="Story_bramble_h6_yes_0" xml:space="preserve">
+    <value>Besser als Butter.</value>
+  </data>
+  <data name="Story_nimbus_h2" xml:space="preserve">
+    <value>Jeder Stern hat einen Namen, weißt du. Ich kenne keinen. Ich denke sie mir aus. Der da heißt Pfannkuchen.</value>
+  </data>
+  <data name="Story_nimbus_h2_0" xml:space="preserve">
+    <value>Welcher ist meiner?</value>
+  </data>
+  <data name="Story_nimbus_h2_1" xml:space="preserve">
+    <value>Sterne sind nur Weltraumsteine.</value>
+  </data>
+  <data name="Story_nimbus_h2_yes" xml:space="preserve">
+    <value>Der kleine da, neben Pfannkuchen. Er heißt... deiner. Hat er mir gerade gesagt.</value>
+  </data>
+  <data name="Story_nimbus_h2_yes_0" xml:space="preserve">
+    <value>Hallo, Stern.</value>
+  </data>
+  <data name="Story_nimbus_h4" xml:space="preserve">
+    <value>Früher habe ich die Sterne allein gezählt. Zu zweit ist es schöner. Mit dir sieht der Himmel nicht so groß aus.</value>
+  </data>
+  <data name="Story_nimbus_h4_0" xml:space="preserve">
+    <value>Lass uns heute Nacht zusammen zählen.</value>
+  </data>
+  <data name="Story_nimbus_h4_1" xml:space="preserve">
+    <value>Wie viele hast du schon gezählt?</value>
+  </data>
+  <data name="Story_nimbus_h4_yes" xml:space="preserve">
+    <value>Okay. Eins... zwei... du hast geblinzelt, noch mal von vorn.</value>
+  </data>
+  <data name="Story_nimbus_h4_yes_0" xml:space="preserve">
+    <value>Unfair!</value>
+  </data>
+  <data name="Story_nimbus_h6" xml:space="preserve">
+    <value>Ich habe einen Sternensplitter gefangen und aufgehoben. Nicht zum Wünschen. Mein Wunsch ist schon erfüllt. Er ist für dich.</value>
+  </data>
+  <data name="Story_nimbus_h6_0" xml:space="preserve">
+    <value>Was hast du dir gewünscht?</value>
+  </data>
+  <data name="Story_nimbus_h6_1" xml:space="preserve">
+    <value>Darf ich mir trotzdem was wünschen?</value>
+  </data>
+  <data name="Story_nimbus_h6_yes" xml:space="preserve">
+    <value>Jemanden, der mit mir nach oben schaut. ...Du musst nichts sagen. Schau einfach hoch.</value>
+  </data>
+  <data name="Story_nimbus_h6_yes_0" xml:space="preserve">
+    <value>Ich schaue hoch.</value>
+  </data>
+  <data name="Story_hazel_h2" xml:space="preserve">
+    <value>Du hast geduldige Hände. Die meisten jungen Leute reißen an der Schnur. Komm, ich zeig dir den Schwung aus dem Handgelenk.</value>
+  </data>
+  <data name="Story_hazel_h2_0" xml:space="preserve">
+    <value>Bring's mir bei!</value>
+  </data>
+  <data name="Story_hazel_h2_1" xml:space="preserve">
+    <value>Ich krieg das selbst raus.</value>
+  </data>
+  <data name="Story_hazel_h2_yes" xml:space="preserve">
+    <value>Lockeres Handgelenk, ruhiges Herz. So. Jetzt bist du ein echter Angelprofi. Sag's nicht Pip, sonst will er auch Unterricht.</value>
+  </data>
+  <data name="Story_hazel_h2_yes_0" xml:space="preserve">
+    <value>Meine Lippen sind versiegelt.</value>
+  </data>
+  <data name="Story_hazel_h4" xml:space="preserve">
+    <value>Mein Mann und ich haben vierzig Jahre lang jeden Morgen an diesem Teich geangelt. Er fing immer mehr. Ich immer größere.</value>
+  </data>
+  <data name="Story_hazel_h4_0" xml:space="preserve">
+    <value>Er klingt wunderbar.</value>
+  </data>
+  <data name="Story_hazel_h4_1" xml:space="preserve">
+    <value>Wer gewinnt jetzt?</value>
+  </data>
+  <data name="Story_hazel_h4_yes" xml:space="preserve">
+    <value>Das war er. Er hätte gemocht, wie ruhig du mit der Angel bist. Halt die Morgen für mich lebendig.</value>
+  </data>
+  <data name="Story_hazel_h4_yes_0" xml:space="preserve">
+    <value>Mach ich.</value>
+  </data>
+  <data name="Story_hazel_h6" xml:space="preserve">
+    <value>Du sollst meinen alten Glücksköder bekommen. Vierzig Jahre voller Morgen stecken in dem kleinen Ding.</value>
+  </data>
+  <data name="Story_hazel_h6_0" xml:space="preserve">
+    <value>Ich passe gut darauf auf.</value>
+  </data>
+  <data name="Story_hazel_h6_1" xml:space="preserve">
+    <value>Bringt er dir kein Glück?</value>
+  </data>
+  <data name="Story_hazel_h6_yes" xml:space="preserve">
+    <value>Ich weiß. Und jetzt fang was, das größer ist als ich. Das ist ein Befehl.</value>
+  </data>
+  <data name="Story_hazel_h6_yes_0" xml:space="preserve">
+    <value>Jawohl!</value>
+  </data>
+  <data name="Story_quill_h2" xml:space="preserve">
+    <value>Ich habe deine Spenden katalogisiert. Du hast mehr gefunden als irgendwer in fünfzig Jahren. Ich habe ein Diagramm gemacht.</value>
+  </data>
+  <data name="Story_quill_h2_0" xml:space="preserve">
+    <value>Darf ich das Diagramm sehen?</value>
+  </data>
+  <data name="Story_quill_h2_1" xml:space="preserve">
+    <value>Fünfzig Jahre? Wie alt bist du?</value>
+  </data>
+  <data name="Story_quill_h2_yes" xml:space="preserve">
+    <value>Es ist hauptsächlich eine Linie nach oben. Sehr aufregende Linie. Ich habe sie zweimal unterstrichen.</value>
+  </data>
+  <data name="Story_quill_h2_yes_0" xml:space="preserve">
+    <value>Eine tolle Linie.</value>
+  </data>
+  <data name="Story_quill_h4" xml:space="preserve">
+    <value>Poppy hat gefragt, was ich werden will, wenn ich groß bin. Ich bin groß. Ich sagte: ein besserer Lehrer. Sie sagte, ich bin schon der beste.</value>
+  </data>
+  <data name="Story_quill_h4_0" xml:space="preserve">
+    <value>Poppy hat recht.</value>
+  </data>
+  <data name="Story_quill_h4_1" xml:space="preserve">
+    <value>Was wolltest du denn werden?</value>
+  </data>
+  <data name="Story_quill_h4_yes" xml:space="preserve">
+    <value>...Ich bin kurz an der Sammlungstafel und habe einen Moment. Danke.</value>
+  </data>
+  <data name="Story_quill_h4_yes_0" xml:space="preserve">
+    <value>Lass dir Zeit.</value>
+  </data>
+  <data name="Story_quill_h6" xml:space="preserve">
+    <value>Ich habe ein kleines Buch über Puffwells Geschichte geschrieben. Das letzte Kapitel handelt von dir. Es ist noch nicht fertig, also erleb weiter spannende Dinge.</value>
+  </data>
+  <data name="Story_quill_h6_0" xml:space="preserve">
+    <value>Kein Druck!</value>
+  </data>
+  <data name="Story_quill_h6_1" xml:space="preserve">
+    <value>Lass mich heldenhaft klingen.</value>
+  </data>
+  <data name="Story_quill_h6_yes" xml:space="preserve">
+    <value>Ein bisschen Druck. Fußnoten sind hungrig. Danke, dass du sie fütterst.</value>
+  </data>
+  <data name="Story_quill_h6_yes_0" xml:space="preserve">
+    <value>Füttert die Fußnoten.</value>
+  </data>
+  <data name="Story_marigold_h2" xml:space="preserve">
+    <value>Du siehst ein bisschen müde aus, Liebes. Hier, Kamille mit Honig. Austrinken. Anweisung vom Doktor.</value>
+  </data>
+  <data name="Story_marigold_h2_0" xml:space="preserve">
+    <value>Danke, Frau Doktor.</value>
+  </data>
+  <data name="Story_marigold_h2_1" xml:space="preserve">
+    <value>Mir geht's gut, wirklich!</value>
+  </data>
+  <data name="Story_marigold_h2_yes" xml:space="preserve">
+    <value>Du hast schon wieder Farbe im Gesicht. Komm vorbei, wann immer du eine Tasse brauchst.</value>
+  </data>
+  <data name="Story_marigold_h2_yes_0" xml:space="preserve">
+    <value>Mach ich.</value>
+  </data>
+  <data name="Story_marigold_h4" xml:space="preserve">
+    <value>Alleinerziehend und Stadtdoktorin, das ist an manchen Tagen viel. Poppy hält mich auf Trab. Du bringst mich zum Lächeln.</value>
+  </data>
+  <data name="Story_marigold_h4_0" xml:space="preserve">
+    <value>Du machst das wunderbar.</value>
+  </data>
+  <data name="Story_marigold_h4_1" xml:space="preserve">
+    <value>Poppy ist ganz schön viel.</value>
+  </data>
+  <data name="Story_marigold_h4_yes" xml:space="preserve">
+    <value>Ach, du. Das habe ich mehr gebraucht als jeden Tee.</value>
+  </data>
+  <data name="Story_marigold_h4_yes_0" xml:space="preserve">
+    <value>Jederzeit.</value>
+  </data>
+  <data name="Story_marigold_h6" xml:space="preserve">
+    <value>Poppy hat gefragt, ob es ein Kraut gegen Vermissen gibt. Ich sagte: einen Freund. Ich meinte dich.</value>
+  </data>
+  <data name="Story_marigold_h6_0" xml:space="preserve">
+    <value>Das ist wunderschön.</value>
+  </data>
+  <data name="Story_marigold_h6_1" xml:space="preserve">
+    <value>Gibt es echt so ein Kraut?</value>
+  </data>
+  <data name="Story_marigold_h6_yes" xml:space="preserve">
+    <value>Du gehörst jetzt zur Familie, Liebes. Sonntags gibt's Abendessen. Keine Ausreden.</value>
+  </data>
+  <data name="Story_marigold_h6_yes_0" xml:space="preserve">
+    <value>Ich bringe Nachtisch mit.</value>
+  </data>
+  <data name="Story_poppy_h2" xml:space="preserve">
+    <value>Ich hab dir was gemalt! Das bist du, das bin ich, das ist ein Schleim. Der Schleim ist glücklich. Wir sind mit ihm befreundet.</value>
+  </data>
+  <data name="Story_poppy_h2_0" xml:space="preserve">
+    <value>Ich liebe es!</value>
+  </data>
+  <data name="Story_poppy_h2_1" xml:space="preserve">
+    <value>Warum ist der Schleim lila?</value>
+  </data>
+  <data name="Story_poppy_h2_yes" xml:space="preserve">
+    <value>Ich mal dir noch hundert! Mama sagt zehn. Also zehn.</value>
+  </data>
+  <data name="Story_poppy_h2_yes_0" xml:space="preserve">
+    <value>Zehn reichen völlig.</value>
+  </data>
+  <data name="Story_poppy_h4" xml:space="preserve">
+    <value>Darf ich dir ein Geheimnis sagen? Manchmal hab ich Angst im Dunkeln. Aber nicht, wenn ich weiß, dass du in der Stadt bist.</value>
+  </data>
+  <data name="Story_poppy_h4_0" xml:space="preserve">
+    <value>Ich bin immer in der Nähe.</value>
+  </data>
+  <data name="Story_poppy_h4_1" xml:space="preserve">
+    <value>Dunkel ist doch nur Nacht.</value>
+  </data>
+  <data name="Story_poppy_h4_yes" xml:space="preserve">
+    <value>Großes Ehrenwort? ...Okay. Jetzt bin ich mutig. Supermutig. Meistens mutig.</value>
+  </data>
+  <data name="Story_poppy_h4_yes_0" xml:space="preserve">
+    <value>Super-meistens-mutig.</value>
+  </data>
+  <data name="Story_poppy_h6" xml:space="preserve">
+    <value>Du bist meine allerbeste Freundin. Oder mein allerbester Freund! Mama nicht mitgezählt. Und Quill. Und den Schleim. Okay, Gleichstand. Trotzdem beste!</value>
+  </data>
+  <data name="Story_poppy_h6_0" xml:space="preserve">
+    <value>Du bist auch mein Lieblingsmensch.</value>
+  </data>
+  <data name="Story_poppy_h6_1" xml:space="preserve">
+    <value>Und Barnaby?</value>
+  </data>
+  <data name="Story_poppy_h6_yes" xml:space="preserve">
+    <value>JAAA! Das erzähl ich allen! Barnaby! BARNABY!</value>
+  </data>
+  <data name="Story_poppy_h6_yes_0" xml:space="preserve">
+    <value>Oh nein.</value>
+  </data>
+  <data name="Story_gus_h2" xml:space="preserve">
+    <value>Deine Werkzeuge sind ein Chaos. Her damit. ...So. Geschärft, geölt, und das Quietschen ist weg. Bitte schön.</value>
+  </data>
+  <data name="Story_gus_h2_0" xml:space="preserve">
+    <value>Danke, Gus!</value>
+  </data>
+  <data name="Story_gus_h2_1" xml:space="preserve">
+    <value>Die haben nicht gequietscht.</value>
+  </data>
+  <data name="Story_gus_h2_yes" xml:space="preserve">
+    <value>Hmpf. Mach kein großes Ding draus. ...Komm wieder, wenn sie wieder quietschen.</value>
+  </data>
+  <data name="Story_gus_h2_yes_0" xml:space="preserve">
+    <value>Mach ich.</value>
+  </data>
+  <data name="Story_gus_h4" xml:space="preserve">
+    <value>Ich war nicht immer Schmied. War mal Seemann. Dann sah ich diese Stadt von einem Hügel aus und warf den Anker. Bin nie wieder weg.</value>
+  </data>
+  <data name="Story_gus_h4_0" xml:space="preserve">
+    <value>Warum Puffwell?</value>
+  </data>
+  <data name="Story_gus_h4_1" xml:space="preserve">
+    <value>Vermisst du das Meer?</value>
+  </data>
+  <data name="Story_gus_h4_yes" xml:space="preserve">
+    <value>Ruhig. Freundlich. Keiner stellt zu viele Fragen. Außer dir. ...Stört mich nicht.</value>
+  </data>
+  <data name="Story_gus_h4_yes_0" xml:space="preserve">
+    <value>Ich frag weiter.</value>
+  </data>
+  <data name="Story_gus_h6" xml:space="preserve">
+    <value>Hab dir was gemacht. Einen kleinen Amboss-Anhänger. Hat eine Woche gedauert. Nicht verlieren.</value>
+  </data>
+  <data name="Story_gus_h6_0" xml:space="preserve">
+    <value>Er ist perfekt.</value>
+  </data>
+  <data name="Story_gus_h6_1" xml:space="preserve">
+    <value>Ist der schwer?</value>
+  </data>
+  <data name="Story_gus_h6_yes" xml:space="preserve">
+    <value>...Ja. Ist er. Wie ein guter Freund. Solide.</value>
+  </data>
+  <data name="Story_gus_h6_yes_0" xml:space="preserve">
+    <value>Solide wie Eisen.</value>
+  </data>
+  <data name="Story_iris_h2" xml:space="preserve">
+    <value>Ich habe heute Morgen den Brunnen gemalt, aber etwas hat gefehlt. Ich glaube, du. Darf ich dich dazumalen?</value>
+  </data>
+  <data name="Story_iris_h2_0" xml:space="preserve">
+    <value>Mal mich rein!</value>
+  </data>
+  <data name="Story_iris_h2_1" xml:space="preserve">
+    <value>Mach mich größer.</value>
+  </data>
+  <data name="Story_iris_h2_yes" xml:space="preserve">
+    <value>Stillhalten. ...Fertig! Du siehst sehr heldenhaft aus. Ich hab dir einen Umhang gegeben.</value>
+  </data>
+  <data name="Story_iris_h2_yes_0" xml:space="preserve">
+    <value>Ich liebe den Umhang.</value>
+  </data>
+  <data name="Story_iris_h4" xml:space="preserve">
+    <value>Manchmal male ich und niemand sieht es. Ist okay. Aber schöner ist es, wenn jemand hinschaut.</value>
+  </data>
+  <data name="Story_iris_h4_0" xml:space="preserve">
+    <value>Ich schaue mir alle an.</value>
+  </data>
+  <data name="Story_iris_h4_1" xml:space="preserve">
+    <value>Dreihundert sind viele.</value>
+  </data>
+  <data name="Story_iris_h4_yes" xml:space="preserve">
+    <value>Alle? Es sind dreihundert. ...Okay, ich koche Tee.</value>
+  </data>
+  <data name="Story_iris_h4_yes_0" xml:space="preserve">
+    <value>Viel Tee.</value>
+  </data>
+  <data name="Story_iris_h6" xml:space="preserve">
+    <value>Ich plane eine kleine Ausstellung an der Sammlungstafel. Auf jedem Bild bist du irgendwo. Finde sie alle!</value>
+  </data>
+  <data name="Story_iris_h6_0" xml:space="preserve">
+    <value>Herausforderung angenommen.</value>
+  </data>
+  <data name="Story_iris_h6_1" xml:space="preserve">
+    <value>Auch auf dem Sonnenuntergang?</value>
+  </data>
+  <data name="Story_iris_h6_yes" xml:space="preserve">
+    <value>Auf einem bist du nur ein winziger Punkt. Das ist mein Lieblingsbild. Klein, aber das ganze Bild handelt davon.</value>
+  </data>
+  <data name="Story_iris_h6_yes_0" xml:space="preserve">
+    <value>Ich bin gern ein Punkt.</value>
+  </data>
+  <data name="Yesterday_fish" xml:space="preserve">
+    <value>Hab dich gestern am Wasser gesehen. Haben sich die Fische benommen?</value>
+  </data>
+  <data name="Yesterday_harvest" xml:space="preserve">
+    <value>Die Felder sahen gestern so glücklich aus. Erntetage sind die besten Tage.</value>
+  </data>
+  <data name="Yesterday_donate" xml:space="preserve">
+    <value>Was Neues an der Sammlungstafel! Warst du das gestern?</value>
+  </data>
+  <data name="Yesterday_sold" xml:space="preserve">
+    <value>Die Verkaufskiste war gestern voll! Da war jemand fleißig.</value>
+  </data>
+  <data name="Yesterday_project" xml:space="preserve">
+    <value>Gestern ist das Stadtprojekt gewachsen. Puffwell wächst wegen dir.</value>
+  </data>
+  <data name="Yesterday_slime" xml:space="preserve">
+    <value>Ich hab gehört, gestern wurden Schleime geplopst. Sanft, hoffe ich!</value>
+  </data>
+  <data name="Yesterday_mine" xml:space="preserve">
+    <value>Gestern war jemand unten in der Mine? Mutig! Da unten ist es so dunkel.</value>
+  </data>
+  <data name="Yesterday_request" xml:space="preserve">
+    <value>Danke für die Hilfe beim Auftrag gestern. So was spricht sich rum!</value>
+  </data>
+  <data name="Yesterday_crafted" xml:space="preserve">
+    <value>War das gestern Gehämmer an der Werkbank? Roch nach frischem Sägemehl.</value>
+  </data>
+  <data name="Yesterday_gift" xml:space="preserve">
+    <value>Jemand in der Stadt hat gestern ein Geschenk bekommen und hört nicht auf zu lächeln. Weißt du was darüber?</value>
+  </data>
+  <data name="Yesterday_fish_hazel" xml:space="preserve">
+    <value>Gestern angeln gewesen, was? Lockeres Handgelenk, ruhiges Herz. Hab ich gesehen.</value>
+  </data>
+  <data name="Yesterday_mine_gus" xml:space="preserve">
+    <value>Warst in der Mine, was? Bring mir das Erz, nicht nur Geschichten.</value>
+  </data>
+  <data name="Yesterday_slime_barnaby" xml:space="preserve">
+    <value>Meldung: Gestern wurden Schleime geplopst. Hervorragende Arbeit, Hilfssheriff.</value>
+  </data>
+  <data name="Yesterday_donate_quill" xml:space="preserve">
+    <value>Gestern eine neue Spende! Ich habe schon drei Fußnoten dazu geschrieben.</value>
+  </data>
+  <data name="Yesterday_harvest_juniper" xml:space="preserve">
+    <value>Gestern geerntet! Hast du dich bei den Pflanzen bedankt? Das mögen sie.</value>
+  </data>
+  <data name="Yesterday_sold_bramble" xml:space="preserve">
+    <value>Volle Kiste gestern! Eine Händlerseele, wie ich sehe.</value>
+  </data>
+  <data name="Yesterday_crafted_willow" xml:space="preserve">
+    <value>Du warst gestern an der Werkbank. Hab's gehört. Guter Rhythmus.</value>
+  </data>
+  <data name="Yesterday_fish_pip" xml:space="preserve">
+    <value>Hast du gestern was gefangen? Steht das auf meiner Fischliste? Erzähl alles!</value>
+  </data>
+  <data name="Town_Rating_Sign" xml:space="preserve">
+    <value>Puffwell</value>
+  </data>
+  <data name="Town_Rating_Up" xml:space="preserve">
+    <value>Puffwell ist jetzt eine {0}-Sterne-Stadt! Schau dich um, die Stadt feiert.</value>
+  </data>
+  <data name="Town_Rating_Line" xml:space="preserve">
+    <value>Stadtwertung: {0} von 5 Sternen (Projekte {1}, gute Freunde {2}, Sammlung {3})</value>
+  </data>
+  <data name="Mail_townstar" xml:space="preserve">
+    <value>Puffwell hat einen neuen Stern bekommen! Alle haben mitgeholfen, aber besonders du. Hier eine Kleinigkeit zum Feiern. ({0})</value>
   </data>
 </root>
