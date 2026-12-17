@@ -93,6 +93,8 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("pancakes", "Berry Pancakes", "", Toon.Peach, Heal: 70, BuffSpeed: 0.15f, BuffSecs: 90, Value: 200),
         new("cheese", "Little Cheese", "", Toon.Butter.Lightened(0.2f), Heal: 45, Value: 150),
         new("wool_blanket", "Wool Blanket", "furniture", Toon.Cream, Value: 140),
+        new("cloth", "Soft Cloth", "", Toon.Lilac.Lightened(0.3f), Value: 140), // loom (see Makers)
+        new("smoked_fish", "Smoked Fish", "", new Color("#d49a6a"), Heal: 40, Value: 85), // smoker
         // bugs (see Finds.Bugs) and fossils from digging spots
         new("butterfly", "Pastel Butterfly", "", Toon.Pink.Lightened(0.2f), Value: 40),
         new("ladybug", "Ladybug", "", new Color("#ff6f6f"), Value: 30),

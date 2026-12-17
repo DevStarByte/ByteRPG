@@ -70,13 +70,24 @@ public partial class Menu : Control
         var slotSticker = _slotSticker = new PanelContainer { CustomMinimumSize = new Vector2(220, 0) };
         slotSticker.AddThemeStyleboxOverride("panel", Ui.Sticker(Ui.Paper with { A = 0.94f }, 10, 3, 8, 3));
         AddChild(slotSticker);
-        slotSticker.AddChild(Cycler(L.T("Menu_Save"), slots, () => Array.IndexOf(slotIds, Save.Slot), v =>
+        var slotRow = Cycler(L.T("Menu_Save"), slots, () => Array.IndexOf(slotIds, Save.Slot), v => UseSlot(slotIds[v]));
+        slotSticker.AddChild(slotRow);
+        if (used.Contains(Save.Slot))
         {
-            Save.Slot = slotIds[v];
-            Settings.Save();
-            LoadLast();
-            CallDeferred(nameof(Reopen)); // rebuild everything (pets, stats) from the new slot
-        }));
+            // two presses so a stray click can't wipe a farm
+            Button del = null!;
+            del = Btn(L.T("Menu_SaveDelete"), () =>
+            {
+                if (del.Text != L.T("Menu_SaveDeleteSure"))
+                {
+                    del.Text = L.T("Menu_SaveDeleteSure");
+                    return;
+                }
+                Save.DeleteSlot(Save.Slot);
+                UseSlot(Save.UsedSlots().FirstOrDefault(1));
+            }, false);
+            slotRow.AddChild(del);
+        }
 
         _name = new LineEdit
             { PlaceholderText = L.T("Menu_NamePlaceholder"), MaxLength = Game.MaxName, Text = LastName };
@@ -322,6 +333,14 @@ public partial class Menu : Control
     }
 
     void Reopen() => SlotChanged?.Invoke();
+
+    void UseSlot(int slot)
+    {
+        Save.Slot = slot;
+        Settings.Save();
+        LoadLast();
+        CallDeferred(nameof(Reopen)); // rebuild everything (pets, stats) from the new slot
+    }
 
     void Go(string mode)
     {

@@ -5,7 +5,8 @@ using Godot;
 namespace ByteRPG;
 
 /// Overnight machines on the farm (see Maker): put up to five of something in, and the next morning it's turned into
-/// something worth more. Preserves jars take any crop, berries or apples; cheese presses take milk. Each machine's
+/// something worth more. Preserves jars take any crop, berries or apples; cheese presses take milk; looms take wool;
+/// smokers take everyday fish (not the rare ones). Each machine's
 /// state is three story variables (so it saves with the world): mk_<name> = output (index in Outputs, +1),
 /// mk_<name>_n = how many, mk_<name>_day = the day it was filled. The host decides.
 public partial class Makers : Node
@@ -17,6 +18,9 @@ public partial class Makers : Node
     {
         ["jar"] = Crop.All.Select(c => c.Id).Concat(new[] { "berry", "apple" }).ToDictionary(i => i, i => $"jar_{i}"),
         ["press"] = new() { ["milk"] = "cheese" },
+        ["loom"] = new() { ["wool"] = "cloth" },
+        ["smoker"] = Fishing.Catches.Select(c => c.Item).Where(i => i is not ("boot" or "golden_fish" or "koi"))
+            .ToDictionary(i => i, _ => "smoked_fish"),
     };
 
     public static readonly string[] Outputs = Recipes.Values.SelectMany(r => r.Values).Distinct().ToArray();
@@ -50,7 +54,7 @@ public partial class Makers : Node
                 : L.T("Maker_Working", ItemDef.Get(s.Out)?.Name);
         return Input(Me, m.Kind) is { } item
             ? L.T("Maker_Fill", m.Title, ItemDef.Get(item)?.Name)
-            : L.T(m.Kind == "jar" ? "Maker_NeedJar" : "Maker_NeedPress", m.Title);
+            : L.T("Maker_Need" + Maker.Cap(m.Kind), m.Title);
     }
 
     public void Request(Maker m) => RpcId(1, nameof(Use), m.Name);

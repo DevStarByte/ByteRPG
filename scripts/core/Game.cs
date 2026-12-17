@@ -7,7 +7,8 @@ namespace ByteRPG;
 /// One play session. Solo uses the offline peer; Host/Join use ENet. The host (peer 1) owns the roster.
 public partial class Game : Node3D
 {
-    public const int Port = 7777, MaxPlayers = 8, MaxName = 16;
+    public const int MaxPlayers = 8, MaxName = 16;
+    public static int Port = 7777; // --port N: tests pick a random one so parallel runs do not collide
 
     /// Tests: "steam-host"/"steam-join" use UDP on this machine instead of Steam (--fake-steam port).
     public static int? FakeSteamPort;
@@ -203,6 +204,33 @@ public partial class Game : Node3D
                 new Dictionary<string, int>(Loot.Bags.GetValueOrDefault(id) ?? new()),
                 new Dictionary<string, string>(Loot.Gear.GetValueOrDefault(id) ?? new()), stats, pets)
             : null;
+
+    public bool HasFarmhands => _isHost && _farmhands.Count > 0;
+    string? _removing; // farmhand key whose Remove was pressed once
+
+    /// Host: the friends' characters this world keeps; one who isn't playing right now can be removed (asks twice).
+    public void ShowFarmhands() => List.Open("farmhands", L.T("Farmhands_Title"), Toon.Mint, () =>
+    {
+        var online = _farmhandKey.Values.ToHashSet();
+        return _farmhands.OrderBy(f => f.Value.Name).Select(f => online.Contains(f.Key)
+            ? new ListUi.Row(L.T("Farmhands_Row", f.Value.Name, f.Value.Level) + " · " + L.T("Farmhands_Online"))
+            : new ListUi.Row(L.T("Farmhands_Row", f.Value.Name, f.Value.Level),
+                L.T(_removing == f.Key ? "Menu_SaveDeleteSure" : "Farmhands_Remove"), () =>
+                {
+                    if (_removing != f.Key) _removing = f.Key;
+                    else RemoveFarmhand(f.Key);
+                    List.Refresh();
+                })).DefaultIfEmpty(new ListUi.Row(L.T("Farmhands_None"))).ToList();
+    });
+
+    /// Host: forget an offline friend's character; next time they join they bring their own again.
+    public void RemoveFarmhand(string key)
+    {
+        if (_farmhandKey.ContainsValue(key) || !_farmhands.Remove(key, out var c)) return;
+        _removing = null;
+        GD.Print($"farmhand removed: {c.Name} ({key})");
+        SaveNow();
+    }
 
     /// Host: copy a friend's character into the world's farmhands (before they leave, and on every save).
     void KeepFarmhand(long id)

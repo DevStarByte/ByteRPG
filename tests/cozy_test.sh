@@ -2,16 +2,21 @@
 # Cozy-mix self-check: a host bot runs through mail, tools, bugs and digging, the request board, the anvil, skills,
 # farm animals over a night, the mine, a festival, the traveling merchant and a shooting star, while a joining bot
 # checks that the animals, the mine depth, the quests and its own mail reach it.
-# Usage: tests/cozy_test.sh   (needs godot-mono on PATH, or GODOT=path, and UDP port 7777 free)
+# Usage: tests/cozy_test.sh   (needs godot-mono on PATH, or GODOT=path, and a free UDP port (random, or PORT=n))
 set -u
 cd "$(dirname "$0")/.."
+PORT=${PORT:-$((20000 + RANDOM % 20000))}
 GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --host --name Cozy --cozy-bot --quit-in 42 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --host --name Cozy --cozy-bot --quit-in 42 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --lang en --join 127.0.0.1 --name Friend --cozy-bot --quit-in 40 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Friend --cozy-bot --quit-in 40 >"$LOG/c1.log" 2>&1 &
+# greenhouse: the last night of spring with every crop planted (--farm-demo), with and without all town projects
+season() { $GODOT --headless --path . -- --no-save --lang en --port $((PORT + $1)) --solo --travel "res://levels/Farm.tscn@1" --farm-demo $2 --day 13 --time 0.247 --quit-in 12 >"$LOG/season$1.log" 2>&1; }
+season 1 "" &
+season 2 --projects &
 wait
 
 fail=0
@@ -32,8 +37,13 @@ check host.log "maker Jar1: filled strawberry x3" "puts strawberries in a preser
 if [ "$(grep -c "maker Jar1: " "$LOG/host.log")" = 2 ]; then echo "ok   host.log: a working jar can't be emptied early"; else echo "FAIL host.log: a working jar can't be emptied early"; fail=1; fi
 check host.log "sprinkler placed at .*Field0\\|1" "sets a sprinkler down next to a crop"
 check host.log "farm: [0-9]+ of [0-9]+ crops grew, 0 withered, 1 sprinkled" "the sprinkler waters the crop overnight"
-check host.log "today: festival False, merchant (True|False), makers 1, ripe 0" "the morning summary counts the ready jar"
+check host.log "today: festival False, merchant (True|False), makers 2, ripe 0" "the morning summary counts the ready jar and loom"
 check host.log "bot: preserves 3" "takes three jars of strawberry preserves the next morning"
+check season1.log "farm: [0-9]+ of [0-9]+ crops grew, [1-9][0-9]* withered" "out-of-season crops wither when summer starts"
+check season2.log "farm: [0-9]+ of [0-9]+ crops grew, 0 withered" "with the greenhouse built nothing withers"
+check host.log "maker Loom1: filled wool x2" "puts wool on the loom"
+check host.log "bot: cloth 2" "takes two soft cloths off the loom the next morning"
+check host.log "bot: requests 3, with bell tower 4" "the bell tower adds a fourth daily request"
 check host.log "bot: pickaxe tier 1" "makes a copper pickaxe at the anvil"
 check host.log "skill up: fishing 1" "fishing goes up a skill level"
 check host.log "bought chicken \(1\)" "buys a chicken"

@@ -139,6 +139,12 @@ public partial class CozyBot : Node
         await Wait(0.4);
         G.Makers.Request(jar); // still working: nothing happens
         await Wait(0.3);
+        G.Loot.AddItem(1, "wool", 2);
+        var loom = G.GetTree().GetNodesInGroup("maker").OfType<Maker>().First(m => m.Kind == "loom");
+        Teleport(loom.GlobalPosition + new Vector3(0, 0, -1.0f)); // the far side: Jar1 is just as close from the front
+        await Wait(0.4);
+        G.Makers.Request(loom);
+        await Wait(0.3);
         var field = G.GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>().First();
         G.Loot.AddItem(1, "turnip_seeds", 1);
         G.Loot.AddItem(1, "sprinkler", 1);
@@ -156,6 +162,13 @@ public partial class CozyBot : Node
         G.Makers.Request(jar);
         await Wait(0.4);
         GD.Print($"bot: preserves {G.Loot.Count(Id, "jar_strawberry")}");
+        Teleport(loom.GlobalPosition + new Vector3(0, 0, -1.0f)); // the far side: Jar1 is just as close from the front
+        await Wait(0.4);
+        G.Makers.Request(loom);
+        await Wait(0.4);
+        GD.Print($"bot: cloth {G.Loot.Count(Id, "cloth")}");
+        var bell = new Dictionary<string, int>(G.Story.Vars) { ["project_belltower"] = 1 };
+        GD.Print($"bot: requests {Requests.Today(G.Sky.DayCount, G.Story.Vars).Count}, with bell tower {Requests.Today(G.Sky.DayCount, bell).Count}");
         await GoTo("animal_pen_gate");
         G.Animals.DebugCollect();
         await Wait(0.5);

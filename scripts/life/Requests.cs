@@ -19,7 +19,7 @@ public partial class Requests : Node
         if (Multiplayer.IsServer()) G.Sky.DayStarted += _ => Morning();
     }
 
-    /// Today's three requests.
+    /// Today's three requests (four once the bell tower rings).
     public static List<Req> Today(int day, IReadOnlyDictionary<string, int> vars)
     {
         var season = Calendar.Season(day);
@@ -31,7 +31,7 @@ public partial class Requests : Node
         var rng = new RandomNumberGenerator { Seed = (ulong)(day * 4241 + 99) };
         var npcs = Story.Data.Npcs.Where(n => Story.Here(vars, n)).ToArray();
         var list = new List<Req>();
-        while (list.Count < 3 && pool.Count > 0)
+        while (list.Count < (Projects.Built(vars, "belltower") ? 4 : 3) && pool.Count > 0)
         {
             var item = pool[rng.RandiRange(0, pool.Count - 1)];
             pool.Remove(item);

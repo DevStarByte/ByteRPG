@@ -250,7 +250,7 @@ public partial class Farm : Node
                 continue;
             }
 
-            if (newSeason && c.Season != G.Sky.Season)
+            if (newSeason && c.Season != G.Sky.Season && !G.Projects.Built("greenhouse"))
             {
                 _plants.Remove(key);
                 withered++;
