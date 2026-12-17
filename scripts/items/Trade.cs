@@ -23,7 +23,7 @@ public partial class Trade : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(90, 24), Size = new Vector2(300, 170), Visible = false, Theme = Ui.Cute(10) };
+        _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(10) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         _tab = StickerTab.For(_panel, L.T("Trade_Title"), Ui.Mint);
@@ -152,6 +152,8 @@ public partial class Trade : CanvasLayer
 
     void Draw((long Partner, string[] MineK, int[] MineV, string[] TheirK, int[] TheirV, bool OkMe, bool OkThem) s)
     {
+        var opening = !_panel.Visible;
+        var focus = Ui.FocusIndex(_panel);
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         string List(string[] k, int[] v) => k.Length == 0 ? L.T("Trade_Nothing") : string.Join(", ", k.Zip(v, (a, b) => $"{ItemDef.Get(a)?.Name} x{b}"));
         var name = G.Roster.TryGetValue(s.Partner, out var r) ? r.Name : "?";
@@ -173,12 +175,17 @@ public partial class Trade : CanvasLayer
         row.AddChild(Btn(s.OkMe ? L.T("Trade_Waiting") : L.T("Trade_Confirm"), () => RpcId(1, nameof(Confirm))));
         row.AddChild(Btn(L.T("Trade_Cancel"), () => RpcId(1, nameof(Cancel))));
         _panel.Visible = true;
-        _panel.ResetSize();
+        Ui.Place(_panel, Control.LayoutPreset.CenterTop);
+        if (opening) Ui.FocusFirst(_panel);
+        else Ui.Refocus(_panel, focus);
     }
+
+    /// Local: back out of the trade (Esc / gamepad B).
+    public void Leave() => RpcId(1, nameof(Cancel));
 
     void Line(string text, Color c)
     {
-        var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(280, 0) };
+        var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Ui.Fit(280), 0) };
         l.AddThemeColorOverride("font_color", c);
         _rows.AddChild(l);
     }

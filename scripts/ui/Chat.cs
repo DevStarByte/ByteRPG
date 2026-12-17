@@ -15,17 +15,22 @@ public partial class Chat : CanvasLayer
     {
         Layer = 0; // chat and notices stay under open windows, like the HUD
         var theme = new Theme { DefaultFontSize = 10 };
+        // bottom left: the log grows upwards from just above the input line
         _log = new VBoxContainer
-            { Position = new Vector2(6, 150), CustomMinimumSize = new Vector2(230, 0), Theme = theme };
+            { CustomMinimumSize = new Vector2(230, 0), Theme = theme, GrowVertical = Control.GrowDirection.Begin, Alignment = BoxContainer.AlignmentMode.End };
         _log.AddThemeConstantOverride("separation", 0);
         AddChild(_log);
+        _log.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
+        (_log.OffsetLeft, _log.OffsetTop, _log.OffsetBottom) = (6, -20, -20);
         _input = new LineEdit
         {
-            Position = new Vector2(6, 252), Size = new Vector2(230, 14), MaxLength = MaxLen, Visible = false,
+            MaxLength = MaxLen, Visible = false,
             Theme = theme, PlaceholderText = L.T("Chat_Placeholder")
         };
         _input.TextSubmitted += Submit;
         AddChild(_input);
+        _input.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
+        (_input.OffsetLeft, _input.OffsetRight, _input.OffsetTop, _input.OffsetBottom) = (6, 236, -18, -4);
     }
 
     public override void _Process(double delta) => _log.Visible = Settings.ShowChat || Typing; // hidden log comes back while typing
@@ -83,8 +88,6 @@ public partial class Chat : CanvasLayer
         l.AddThemeConstantOverride("outline_size", 3);
         _log.AddChild(l);
         foreach (var old in _log.GetChildren().SkipLast(7)) old.QueueFree();
-        // keep the log growing upward from just above the input line
-        _log.Position = new Vector2(6, 250 - _log.GetCombinedMinimumSize().Y);
         GetTree().CreateTimer(20).Timeout += () =>
         {
             if (IsInstanceValid(l)) l.QueueFree();

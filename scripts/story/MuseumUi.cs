@@ -13,8 +13,7 @@ public partial class MuseumUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer
-            { Position = new Vector2(20, 60), Size = new Vector2(440, 150), Visible = false, Theme = Ui.Cute(8) };
+        _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(8) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         StickerTab.For(_panel, L.T("Museum_Title"), Toon.Lilac);
@@ -43,6 +42,7 @@ public partial class MuseumUi : CanvasLayer
     {
         _panel.Visible = true;
         Refresh();
+        Ui.FocusFirst(_panel);
     }
 
     public void Close() => _panel.Visible = false;
@@ -50,6 +50,8 @@ public partial class MuseumUi : CanvasLayer
     void Refresh()
     {
         if (!_panel.Visible) return;
+        var focus = Ui.FocusIndex(_panel);
+        _grid.Columns = Mathf.Clamp((int)((Ui.Screen.X - 40) / 106), 2, 4); // fewer columns at a big UI size
         foreach (var c in _grid.GetChildren())
         {
             _grid.RemoveChild(c);
@@ -85,6 +87,7 @@ public partial class MuseumUi : CanvasLayer
             }
         }
 
-        _panel.ResetSize();
+        Ui.Place(_panel, Control.LayoutPreset.Center);
+        Ui.Refocus(_panel, focus);
     }
 }

@@ -16,7 +16,7 @@ public partial class EndingsUi : Control
         var dim = new ColorRect { Color = Ui.Ink with { A = 0.35f } };
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = new PanelContainer { Position = new Vector2(70, 22), Size = new Vector2(340, 230) };
+        var panel = new PanelContainer();
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
         var seen = Save.SeenEndings();
@@ -26,9 +26,13 @@ public partial class EndingsUi : Control
             if (seen.Contains(e.Id))
                 found++;
         StickerTab.For(panel, L.T("Endings_Title", found, endings.Length), Ui.Butter);
+        var outer = new VBoxContainer();
+        panel.AddChild(outer);
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        outer.AddChild(scroll);
         var col = new VBoxContainer();
         col.AddThemeConstantOverride("separation", 4);
-        panel.AddChild(col);
+        scroll.AddChild(col);
         var hint = new Label { Text = found == endings.Length ? L.T("Endings_AllFound") : L.T("Endings_Hint") };
         hint.AddThemeFontSizeOverride("font_size", 8);
         hint.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.4f));
@@ -46,7 +50,7 @@ public partial class EndingsUi : Control
             var text = new Label
             {
                 Text = L.Or($"Ending_{e.Id}_Text", e.Text),
-                AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(316, 0),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Ui.Fit(330) - 14, 0),
             };
             text.AddThemeFontSizeOverride("font_size", 8);
             text.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.15f));
@@ -55,7 +59,10 @@ public partial class EndingsUi : Control
 
         var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
         back.Pressed += () => Closed?.Invoke();
-        col.AddChild(back);
+        outer.AddChild(back);
         back.CallDeferred(Control.MethodName.GrabFocus);
+        // the list scrolls once every ending is found (or at a big UI size); the panel stays centered
+        scroll.CustomMinimumSize = new Vector2(Ui.Fit(330), Mathf.Min(col.GetCombinedMinimumSize().Y, Ui.Screen.Y - 76));
+        Ui.Place(panel, LayoutPreset.Center);
     }
 }

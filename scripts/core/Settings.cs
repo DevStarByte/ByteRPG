@@ -14,6 +14,8 @@ public static class Settings
     public static string Language = "";
 
     public static float RenderScale = 1;
+    public static float UiScale = 1; // bigger = larger windows and text (fewer UI units on screen)
+    public const float MinUi = 0.75f, MaxUi = 1.5f;
     public static float CameraSpeed = 1;
     public static float CameraDistance = 9.5f; // mouse wheel / zoom keys change it in play too
     public const float MinDistance = 4, MaxDistance = 15;
@@ -35,6 +37,7 @@ public static class Settings
             VSync = (bool)c.GetValue("video", "vsync", VSync);
             Shadows = (bool)c.GetValue("video", "shadows", Shadows);
             RenderScale = Mathf.Clamp((float)c.GetValue("video", "render_scale", RenderScale), 0.5f, 1);
+            UiScale = Mathf.Clamp((float)c.GetValue("video", "ui_scale", UiScale), MinUi, MaxUi);
             ShowFps = (bool)c.GetValue("video", "show_fps", ShowFps);
             CameraSpeed = Mathf.Clamp((float)c.GetValue("controls", "camera_speed", CameraSpeed), 0.25f, 3);
             InvertCamera = (bool)c.GetValue("controls", "invert_camera", InvertCamera);
@@ -62,6 +65,7 @@ public static class Settings
         c.SetValue("video", "vsync", VSync);
         c.SetValue("video", "shadows", Shadows);
         c.SetValue("video", "render_scale", RenderScale);
+        c.SetValue("video", "ui_scale", UiScale);
         c.SetValue("video", "show_fps", ShowFps);
         c.SetValue("controls", "camera_speed", CameraSpeed);
         c.SetValue("controls", "invert_camera", InvertCamera);
@@ -82,6 +86,7 @@ public static class Settings
     public static void Apply(SceneTree tree)
     {
         Audio.ApplyVolumes();
+        tree.Root.ContentScaleFactor = UiScale;
         if (DisplayServer.GetName() == "headless") return;
         DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
         DisplayServer.WindowSetVsyncMode(VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);

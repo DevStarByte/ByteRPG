@@ -28,10 +28,10 @@ public partial class Arena : CanvasLayer
     public override void _Ready()
     {
         _hud = Ui.Title("", 14, Colors.White);
-        _hud.Position = new Vector2(0, 6);
-        _hud.Size = new Vector2(480, 20);
         _hud.HorizontalAlignment = HorizontalAlignment.Center;
         AddChild(_hud);
+        _hud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        (_hud.OffsetTop, _hud.OffsetBottom) = (6, 26);
     }
 
     public static Node3D? SignNear(SceneTree tree, Vector3 at) =>

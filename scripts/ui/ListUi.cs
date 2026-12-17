@@ -23,13 +23,13 @@ public partial class ListUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(80, 24), Visible = false, Theme = Ui.Cute(9) };
+        _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(9) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         _tab = StickerTab.For(_panel, "", Ui.Mint);
         var scroll = new ScrollContainer
         {
-            CustomMinimumSize = new Vector2(300, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true
         };
         _panel.AddChild(scroll);
         _rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -52,6 +52,7 @@ public partial class ListUi : CanvasLayer
         _tab.AddThemeStyleboxOverride("normal", Ui.Sticker(color, 7, 3, 7, 1));
         _panel.Visible = true;
         Refresh();
+        if (id != "quests") Ui.FocusFirst(_panel); // the quest log stays open while you walk around
     }
 
     public void Close()
@@ -63,6 +64,7 @@ public partial class ListUi : CanvasLayer
     public void Refresh()
     {
         if (!_panel.Visible) return;
+        var focus = Ui.FocusIndex(_panel);
         foreach (var c in _rows.GetChildren())
         {
             _rows.RemoveChild(c);
@@ -76,7 +78,7 @@ public partial class ListUi : CanvasLayer
             var l = new Label
             {
                 Text = r.Text, AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(180, 0)
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(Ui.Fit(300) - 120, 0)
             };
             l.AddThemeColorOverride("font_color", r.Color ?? Ui.Ink);
             line.AddChild(l);
@@ -88,10 +90,8 @@ public partial class ListUi : CanvasLayer
 
         // grow with the content, but never past the bottom of the screen
         var scroll = _rows.GetParent<ScrollContainer>();
-        scroll.CustomMinimumSize = new Vector2(300, 0);
-        _panel.ResetSize();
-        var h = Mathf.Min(_rows.GetCombinedMinimumSize().Y, 270 - _panel.Position.Y - 24);
-        scroll.CustomMinimumSize = new Vector2(300, h);
-        _panel.ResetSize();
+        scroll.CustomMinimumSize = new Vector2(Ui.Fit(300), Mathf.Min(_rows.GetCombinedMinimumSize().Y, Ui.FitHeight(24)));
+        Ui.Place(_panel, Control.LayoutPreset.CenterTop);
+        Ui.Refocus(_panel, focus);
     }
 }

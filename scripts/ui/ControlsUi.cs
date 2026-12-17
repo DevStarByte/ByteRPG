@@ -18,7 +18,7 @@ public partial class ControlsUi : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        var panel = new PanelContainer { Position = new Vector2(20, 14), Size = new Vector2(440, 240) }; // same as SettingsUi
+        var panel = _panel = new PanelContainer(); // sized like SettingsUi
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
         StickerTab.For(panel, L.T("Settings_Controls"), Ui.Bubblegum);
@@ -33,8 +33,8 @@ public partial class ControlsUi : Control
         Host.Slider(col, L.T("Settings_CameraDistance"), Settings.CameraDistance, Settings.MinDistance, Settings.MaxDistance,
             0.5f, v => Settings.CameraDistance = v, v => $"{v:0.0}");
 
-        // label + key, twice per row, scrolling: 18 actions don't fit the 270px UI otherwise
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        // label + key, twice per row, scrolling: 20 actions don't fit on one screen
+        var scroll = _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         col.AddChild(scroll);
         var grid = new GridContainer { Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 4);
@@ -55,6 +55,12 @@ public partial class ControlsUi : Control
 
         Refresh();
 
+        // gamepad buttons can't be moved; list them so they can be found
+        var pad = new Label { Text = L.T("Controls_Pad"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        pad.AddThemeFontSizeOverride("font_size", 8);
+        pad.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
+        col.AddChild(pad);
+
         var row = new HBoxContainer();
         col.AddChild(row);
         var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -70,6 +76,26 @@ public partial class ControlsUi : Control
         };
         row.AddChild(reset);
         back.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    PanelContainer _panel = null!;
+    ScrollContainer _scroll = null!;
+    Vector2 _laidOutFor;
+
+    public override void _Process(double delta)
+    {
+        if (Ui.Screen == _laidOutFor) return;
+        _laidOutFor = Ui.Screen;
+        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(420), Mathf.Max(30, Mathf.Min(196, Ui.Screen.Y - 76) - 90)); // minus the camera rows and the gamepad legend
+        Ui.Place(_panel, LayoutPreset.Center);
+    }
+
+    /// Esc / gamepad B goes back (before the game behind closes one of its windows).
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (!e.IsActionPressed("ui_cancel") || !IsVisibleInTree()) return;
+        GetViewport().SetInputAsHandled();
+        Closed?.Invoke();
     }
 
     void Refresh()

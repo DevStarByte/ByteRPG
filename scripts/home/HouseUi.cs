@@ -16,7 +16,7 @@ public partial class HouseUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(150, 40), Size = new Vector2(180, 140), Visible = false, Theme = Ui.Cute(10) };
+        _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(10) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         StickerTab.For(_panel, L.T("House_Paint"), Ui.Mint);
@@ -25,11 +25,12 @@ public partial class HouseUi : CanvasLayer
         _panel.AddChild(_rows);
     }
 
-    public void Open(HouseStyle s) { _style = s; _panel.Visible = true; Draw(); }
+    public void Open(HouseStyle s) { _style = s; _panel.Visible = true; Draw(); Ui.FocusFirst(_panel); }
     public void Close() => _panel.Visible = false;
 
     void Draw()
     {
+        var focus = Ui.FocusIndex(_panel);
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         _rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
         Swatches(L.T("House_Walls"), _style.Wall, i => _style = _style with { Wall = i });
@@ -66,7 +67,8 @@ public partial class HouseUi : CanvasLayer
         var done = new Button { Text = L.T("Ui_Done") };
         done.Pressed += Close;
         _rows.AddChild(done);
-        _panel.ResetSize();
+        Ui.Place(_panel, Control.LayoutPreset.CenterTop, 40);
+        Ui.Refocus(_panel, focus);
     }
 
     void Swatches(string label, int selected, Action<int> set)

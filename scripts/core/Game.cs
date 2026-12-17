@@ -22,6 +22,7 @@ public partial class Game : Node3D
     public readonly Sky Sky = new() { Name = "Sky" };
     public readonly Fishing Fishing = new() { Name = "Fishing" };
     public CraftUi Craft = null!;
+    public InventoryUi Bag = null!;
     public readonly Trade Trade = new() { Name = "Trade" };
     public readonly Home Home = new() { Name = "Home" };
     public readonly Duel Duel = new() { Name = "Duel" };
@@ -157,7 +158,7 @@ public partial class Game : Node3D
         AddChild(List = new ListUi { G = this });
         AddChild(Store = new StoreUi { G = this });
         AddChild(MuseumUi = new MuseumUi { G = this });
-        AddChild(new InventoryUi { Loot = Loot });
+        AddChild(Bag = new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
         Loot.Changed += RefreshHud; // coins in the corner

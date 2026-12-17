@@ -13,13 +13,15 @@ public partial class InventoryUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(300, 40), Size = new Vector2(170, 150), Visible = false, Theme = Ui.Cute(10) };
+        _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(10) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         StickerTab.For(_panel, L.T("Bag_Title"), Ui.Sky);
+        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        _panel.AddChild(_scroll);
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 0);
-        _panel.AddChild(_rows);
+        _scroll.AddChild(_rows);
         Loot.Changed += Refresh;
         G.Pets.Changed += Refresh;
     }
@@ -44,11 +46,17 @@ public partial class InventoryUi : CanvasLayer
         if (!e.IsActionPressed("inventory") || Chat.Typing) return;
         _panel.Visible = !_panel.Visible;
         Refresh();
+        Ui.FocusFirst(_panel);
     }
+
+    public bool IsOpen => _panel.Visible;
+    public void Close() => _panel.Visible = false;
+    ScrollContainer _scroll = null!;
 
     void Refresh()
     {
         if (!_panel.Visible) return;
+        var focus = Ui.FocusIndex(_panel);
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         var me = Multiplayer.GetUniqueId();
         Line(L.T("Coins_N", Loot.Count(me, "coin")), Toon.Butter.Darkened(0.45f));
@@ -77,9 +85,11 @@ public partial class InventoryUi : CanvasLayer
         Line(L.T("Bag_Skills", Skills.Summary(pets.MyStats)), Toon.Mint.Darkened(0.45f));
         // friendship with the villagers
         Line(L.T("Bag_Hearts", string.Join("  ", G.Story.Residents.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
-        // shrink to fit, and keep it on screen: long names grow it to the left, a full bag upwards
-        _panel.ResetSize();
-        _panel.Position = new Vector2(Mathf.Max(4, 470 - _panel.Size.X), Mathf.Clamp(266 - _panel.Size.Y, 22, 40));
+        // top right under the clock, growing to the left; a full bag scrolls instead of running off the screen
+        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(170) + 8, Mathf.Min(_rows.GetCombinedMinimumSize().Y, Ui.FitHeight(52, 8)));
+        Ui.Place(_panel, Control.LayoutPreset.TopRight, 10);
+        _panel.Position += new Vector2(0, 42);
+        Ui.Refocus(_panel, focus);
     }
 
     static string Hint(ItemDef d) =>
@@ -93,7 +103,7 @@ public partial class InventoryUi : CanvasLayer
 
     void Line(string text, Color c)
     {
-        var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(170, 0) };
+        var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Ui.Fit(170), 0) };
         l.AddThemeColorOverride("font_color", c);
         _rows.AddChild(l);
     }

@@ -18,17 +18,23 @@ public partial class SettingsUi : Control
         var dim = new ColorRect { Color = Toon.Ink with { A = 0.35f } };
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = new PanelContainer { Position = new Vector2(20, 14), Size = new Vector2(440, 240) };
+        var panel = _panel = new PanelContainer();
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
         StickerTab.For(panel, L.T("Settings_Title"), Ui.Bubblegum);
-        var col = new VBoxContainer();
+        var outer = new VBoxContainer();
+        outer.AddThemeConstantOverride("separation", 2);
+        panel.AddChild(outer);
+        outer.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+        // everything but the bottom buttons scrolls, so the panel fits any UI size; switches and sliders flow into
+        // as many columns as the width allows
+        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        outer.AddChild(_scroll);
+        var col = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         col.AddThemeConstantOverride("separation", 2);
-        panel.AddChild(col);
-        col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+        _scroll.AddChild(col);
 
-        // wide panel, switches in three columns and sliders in two, so it all fits the 270px tall UI
-        var toggles = new GridContainer { Columns = 3 };
+        var toggles = new HFlowContainer();
         toggles.AddThemeConstantOverride("h_separation", 12);
         toggles.AddThemeConstantOverride("v_separation", 0);
         col.AddChild(toggles);
@@ -39,9 +45,11 @@ public partial class SettingsUi : Control
         Toggle(toggles, L.T("Settings_ShowNames"), Settings.ShowNames, v => Settings.ShowNames = v);
         Toggle(toggles, L.T("Settings_ShowChat"), Settings.ShowChat, v => Settings.ShowChat = v);
         Toggle(toggles, L.T("Settings_MuteUnfocused"), Settings.MuteUnfocused, v => Settings.MuteUnfocused = v);
-        var sliders = new GridContainer { Columns = 2 };
+        var sliders = _sliders = new GridContainer { Columns = 2 };
         sliders.AddThemeConstantOverride("h_separation", 14);
         col.AddChild(sliders);
+        Slider(sliders, L.T("Settings_UiSize"), Settings.UiScale, Settings.MinUi, Settings.MaxUi, 0.25f, v => Settings.UiScale = v,
+            v => $"{v:P0}");
         Slider(sliders, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v,
             v => $"{v:P0}");
         Slider(sliders, L.T("Settings_Master"), Settings.MasterVolume, 0, 1, 0.05f, v => Settings.MasterVolume = v,
@@ -63,7 +71,7 @@ public partial class SettingsUi : Control
         Update(col);
 
         var row = new HBoxContainer();
-        col.AddChild(row);
+        outer.AddChild(row);
         var back = new Button { Text = L.T("Ui_Back"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         back.Pressed += () => Closed?.Invoke();
         row.AddChild(back);
@@ -93,6 +101,29 @@ public partial class SettingsUi : Control
         }
 
         back.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    PanelContainer _panel = null!;
+    ScrollContainer _scroll = null!;
+    GridContainer _sliders = null!;
+    Vector2 _laidOutFor;
+
+    /// Up to 440 wide and as tall as the screen allows, centered; again whenever the UI size or window changes.
+    public override void _Process(double delta)
+    {
+        if (Ui.Screen == _laidOutFor) return;
+        _laidOutFor = Ui.Screen;
+        _sliders.Columns = Ui.Fit(420) >= 400 ? 2 : 1;
+        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(420), Mathf.Min(196, Ui.Screen.Y - 76));
+        Ui.Place(_panel, LayoutPreset.Center);
+    }
+
+    /// Esc / gamepad B goes back (before the game behind closes one of its windows).
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (!e.IsActionPressed("ui_cancel") || !IsVisibleInTree()) return;
+        GetViewport().SetInputAsHandled();
+        Closed?.Invoke();
     }
 
     /// The version, the update state, and a button: check now, or restart into a downloaded update.
@@ -206,7 +237,7 @@ public partial class SettingsUi : Control
     internal void Slider(Container col, string label, float value, float min, float max, float step, Action<float> set,
         Func<float, string> fmt)
     {
-        var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(180, 0) };
         col.AddChild(row);
         row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(80, 0) });
         var s = new HSlider

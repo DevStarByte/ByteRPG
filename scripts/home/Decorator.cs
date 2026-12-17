@@ -4,8 +4,9 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Decorating mode in your own room (B): pick furniture from the bar, a see-through preview follows the mouse
-/// on a half-meter grid, R rotates, left click places, right click puts a piece back in your bag, B finishes.
+/// Decorating mode in your own room (B / gamepad RT): pick furniture from the bar, a see-through preview follows
+/// the mouse on a half-meter grid, R rotates, left click places, right click puts a piece back in your bag, B finishes.
+/// On a gamepad the left stick moves the preview instead, d-pad left/right picks, up rotates, A places, X puts back.
 public partial class Decorator : CanvasLayer
 {
     public const float Grid = 0.5f;
@@ -15,6 +16,10 @@ public partial class Decorator : CanvasLayer
     Node3D? _ghost;
     PanelContainer _bar = null!;
     HFlowContainer _items = null!;
+    Label _hint = null!;
+    readonly List<string> _entries = new(); // the bar's items in order, for d-pad picking
+    Vector3? _cursor; // gamepad: where the preview is, on the room floor
+    static bool IsRoomItem(string item) => ItemDef.Get(item)?.Slot is "wallpaper" or "floor";
     Game G => GetParent<Game>();
 
     int? Room => G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } p
@@ -23,8 +28,7 @@ public partial class Decorator : CanvasLayer
 
     public override void _Ready()
     {
-        _bar = new PanelContainer
-            { Position = new Vector2(150, 30), Size = new Vector2(320, 48), Visible = false, Theme = Ui.Cute(9) };
+        _bar = new PanelContainer { Visible = false, Theme = Ui.Cute(9) };
         _bar.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_bar);
         StickerTab.For(_bar, L.T("Deco_Title"), Ui.Mint);
@@ -34,11 +38,7 @@ public partial class Decorator : CanvasLayer
         _items = new HFlowContainer();
         _items.AddThemeConstantOverride("separation", 3);
         col.AddChild(_items);
-        var hint = new Label
-        {
-            Text = L.T("Deco_Hint"), AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            CustomMinimumSize = new Vector2(290, 0)
-        };
+        var hint = _hint = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
         hint.AddThemeFontSizeOverride("font_size", 8);
         hint.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
         col.AddChild(hint);
@@ -60,6 +60,7 @@ public partial class Decorator : CanvasLayer
 
         Active = !Active;
         _bar.Visible = Active;
+        _cursor = null;
         if (Active) Fill();
         else ClearGhost();
     }
@@ -85,8 +86,10 @@ public partial class Decorator : CanvasLayer
             _items.AddChild(new Label
             {
                 Text = L.T("Deco_Nothing"),
-                AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(290, 0)
+                AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Ui.Fit(290), 0)
             });
+        _entries.Clear();
+        _entries.AddRange(furniture.Select(f => f.Key));
         foreach (var (item, n) in furniture)
         {
             var it = item;
@@ -106,6 +109,19 @@ public partial class Decorator : CanvasLayer
             };
             _items.AddChild(b);
         }
+
+        _hint.CustomMinimumSize = new Vector2(Ui.Fit(290), 0);
+        Ui.Place(_bar, Control.LayoutPreset.CenterTop, 30);
+    }
+
+    /// Gamepad: the next or previous thing on the bar (wallpaper and floors too; A puts those up).
+    void Pick(int step)
+    {
+        if (_entries.Count == 0) return;
+        var i = _item == null ? (step > 0 ? 0 : _entries.Count - 1) : (_entries.IndexOf(_item) + step + _entries.Count) % _entries.Count;
+        _item = _entries[i];
+        ClearGhost();
+        Fill();
     }
 
     void ClearGhost()
@@ -114,20 +130,30 @@ public partial class Decorator : CanvasLayer
         _ghost = null;
     }
 
-    /// Where the mouse points on the room floor, snapped to the grid and kept inside the room.
+    /// Where the mouse (or the gamepad cursor) points on the room floor, snapped to the grid and kept inside the room.
     Vector3? Aim()
     {
         if (GetViewport().GetCamera3D() is not { } cam || G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId()
                                                            .ToString()) is not { } me
                                                        || G.Houses.AreaAt(me.GlobalPosition) is not { } area)
             return null;
-        var m = GetViewport().GetMousePosition();
-        var from = cam.ProjectRayOrigin(m);
-        var dir = cam.ProjectRayNormal(m);
-        if (Mathf.Abs(dir.Y) < 0.001f) return null;
-        var hit = from + dir * (-from.Y / dir.Y);
         var o = area.Center;
         float hx = area.W / 2 - 0.6f, hz = area.D / 2 - 0.6f;
+        Vector3 hit;
+        if (Ui.Pad)
+        {
+            var c = _cursor ?? me.GlobalPosition - me.Chibi.GlobalBasis.Z * 1.5f; // starts just in front of you
+            hit = (_cursor = new Vector3(Mathf.Clamp(c.X, o.X - hx, o.X + hx), 0, Mathf.Clamp(c.Z, o.Z - hz, o.Z + hz))).Value;
+        }
+        else
+        {
+            var m = GetViewport().GetMousePosition();
+            var from = cam.ProjectRayOrigin(m);
+            var dir = cam.ProjectRayNormal(m);
+            if (Mathf.Abs(dir.Y) < 0.001f) return null;
+            hit = from + dir * (-from.Y / dir.Y);
+        }
+
         return new Vector3(Mathf.Clamp(Mathf.Snapped(hit.X - o.X, Grid), -hx, hx) + o.X, 0,
             Mathf.Clamp(Mathf.Snapped(hit.Z - o.Z, Grid), -hz, hz) + o.Z);
     }
@@ -141,7 +167,17 @@ public partial class Decorator : CanvasLayer
             return;
         } // left the room
 
-        if (_item == null || Aim() is not { } at)
+        _hint.Text = L.T(Ui.Pad ? "Deco_HintPad" : "Deco_Hint");
+        if (Ui.Pad && _cursor is { } c && GetViewport().GetCamera3D() is { } cam)
+        {
+            // the stick moves the cursor relative to the camera (Aim keeps it inside the room)
+            var stick = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+            var move = cam.GlobalBasis * new Vector3(stick.X, 0, stick.Y);
+            move.Y = 0;
+            _cursor = c + move.Normalized() * stick.Length() * 3 * (float)delta;
+        }
+
+        if (_item == null || IsRoomItem(_item) || Aim() is not { } at)
         {
             ClearGhost();
             return;
@@ -169,9 +205,25 @@ public partial class Decorator : CanvasLayer
         }
 
         if (!Active) return;
-        if (e is InputEventKey { Pressed: true, PhysicalKeycode: Key.R })
+        if (e is InputEventKey { Pressed: true, PhysicalKeycode: Key.R } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.DpadUp })
         {
             _rot += Mathf.Pi / 2;
+            GetViewport().SetInputAsHandled();
+        }
+        else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.DpadLeft or JoyButton.DpadRight } d)
+        {
+            Pick(d.ButtonIndex == JoyButton.DpadRight ? 1 : -1);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (e.IsActionPressed("interact") && _item != null)
+        {
+            if (IsRoomItem(_item)) G.Houses.RequestRoomItem(_item);
+            else if (Aim() is { } spot) G.Home.RequestPlaceAt(_item, spot, _rot);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.X } && Aim() is { } spot2 && G.Home.NearestPiece(spot2) is { } near)
+        {
+            G.Home.RequestPickUp(near);
             GetViewport().SetInputAsHandled();
         }
         else if (e is InputEventMouseButton { Pressed: true } mb && Aim() is { } at)

@@ -38,15 +38,18 @@ public partial class Menu : Control
     {
         Theme = Ui.Cute(11);
         // see-through panel on the left; the live town (MenuBackdrop) shows around it
-        var panel = new Panel { Position = new Vector2(6, 14), Size = new Vector2(230, 252) };
+        var panel = _panel = new Panel { Position = new Vector2(6, 14) };
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper with { A = 0.94f }));
         AddChild(panel);
         StickerTab.For(panel, L.T("Menu_Title"), Ui.Bubblegum);
         AddPreview();
 
-        var box = new VBoxContainer { Position = new Vector2(16, 30), CustomMinimumSize = new Vector2(200, 0) };
+        // the left column scrolls if the screen is short (16:10 is taller, so it only grows there)
+        _scroll = new ScrollContainer { Position = new Vector2(16, 30), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        AddChild(_scroll);
+        var box = new VBoxContainer { CustomMinimumSize = new Vector2(200, 0) };
         box.AddThemeConstantOverride("separation", 2);
-        AddChild(box);
+        _scroll.AddChild(box);
         // Back is a small sticker on the panel's top edge, opposite the title tab
         var back = Btn(L.T("Ui_Back"), () => Back?.Invoke(), false);
         back.Position = new Vector2(176, 4);
@@ -64,7 +67,7 @@ public partial class Menu : Control
         var slotIds = used.Append(Save.Slot).Append(used.Count == 0 ? 1 : used.Max() + 1).Distinct().Order().ToArray();
         var slots = slotIds.Select(i => $"{i} · {Save.PeekCharacter(i)?.Name ?? L.T("Menu_SaveEmpty")}").ToArray();
         // on its own sticker above the preview: the left panel has no room left (270px tall UI)
-        var slotSticker = new PanelContainer { Position = new Vector2(250, 14), CustomMinimumSize = new Vector2(220, 0) };
+        var slotSticker = _slotSticker = new PanelContainer { CustomMinimumSize = new Vector2(220, 0) };
         slotSticker.AddThemeStyleboxOverride("panel", Ui.Sticker(Ui.Paper with { A = 0.94f }, 10, 3, 8, 3));
         AddChild(slotSticker);
         slotSticker.AddChild(Cycler(L.T("Menu_Save"), slots, () => Array.IndexOf(slotIds, Save.Slot), v =>
@@ -156,7 +159,7 @@ public partial class Menu : Control
         // class blurb sits under the preview so the left column fits in 270px
         _classDesc = new Label
         {
-            Position = new Vector2(250, 230), Size = new Vector2(220, 34),
+            Size = new Vector2(220, 34),
             AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center
         };
         _classDesc.AddThemeColorOverride("font_color", Toon.Ink);
@@ -173,6 +176,31 @@ public partial class Menu : Control
         join.AddChild(_ip);
         join.AddChild(Btn(L.T("Menu_Join"), () => Go("join")));
         Changed();
+        Ui.FocusFirst(box);
+    }
+
+    Panel _panel = null!;
+    ScrollContainer _scroll = null!;
+    PanelContainer _slotSticker = null!;
+    Vector2 _laidOutFor;
+
+    /// Left column, then the preview with the save slot above and the class blurb below it in the rest of the
+    /// screen. shortcut: the creator needs at least 480x270, so at a big UI size it scales itself back down to
+    /// fit; give it a one-column layout if a big creator matters.
+    void Layout()
+    {
+        _laidOutFor = Ui.Screen;
+        var k = Mathf.Min(1, Mathf.Min(Ui.Screen.X / 480, Ui.Screen.Y / 270));
+        SetAnchorsPreset(LayoutPreset.TopLeft);
+        Scale = Vector2.One * k;
+        Size = Ui.Screen / k;
+        var (w, h) = (Size.X - 240, Size.Y);
+        _panel.Size = new Vector2(230, h - 18);
+        _scroll.Size = new Vector2(210, h - 42);
+        _slotSticker.Position = new Vector2(240 + (w - 220) / 2, 14);
+        _classDesc.Position = new Vector2(240 + (w - 220) / 2, h - 40);
+        _holder.Position = new Vector2(240, 0);
+        FitPreview();
     }
 
     SubViewportContainer _holder = null!;
@@ -180,12 +208,13 @@ public partial class Menu : Control
 
     public override void _ExitTree() => GetTree().Root.SizeChanged -= FitPreview;
 
-    /// UI is laid out at 480x270 and scaled up; render the preview at real window pixels so it stays sharp.
+    /// The UI is scaled up to the window; render the preview at real window pixels so it stays sharp.
     void FitPreview()
     {
-        var s = Mathf.Max(1f, DisplayServer.WindowGetSize().Y / 270f);
+        if (Size.Y < 1) return;
+        var s = Mathf.Max(1f, DisplayServer.WindowGetSize().Y / Size.Y);
         _holder.Scale = Vector2.One / s;
-        _vp.Size = (Vector2I)(new Vector2(240, 270) * s);
+        _vp.Size = (Vector2I)(new Vector2(Size.X - 240, Size.Y) * s);
     }
 
     /// Right half: a small 3D stage in its own world showing the chibi turning slowly.
@@ -220,7 +249,11 @@ public partial class Menu : Control
             new Vector3(0, -0.04f, 0), false);
     }
 
-    public override void _Process(double delta) => _stage.RotateY((float)delta * 0.6f);
+    public override void _Process(double delta)
+    {
+        _stage.RotateY((float)delta * 0.6f);
+        if (Ui.Screen != _laidOutFor) Layout(); // also the first frame, after Main anchored us
+    }
 
     HBoxContainer Cycler(string label, string[] options, Func<int> get, Action<int> set)
     {

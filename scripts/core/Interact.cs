@@ -114,10 +114,31 @@ public partial class Interact : Node
 
     double _emoteCd;
 
+    /// Esc / gamepad B closes the open window (decorating, a trade, a menu, the bag) before it opens the settings.
+    bool CloseTop()
+    {
+        if (G.Decorator.Active) G.Decorator.Toggle();
+        else if (G.Trade.IsOpen) G.Trade.Leave();
+        else if (G.Craft.IsOpen) G.Craft.Close();
+        else if (G.Store.IsOpen) G.Store.Close();
+        else if (G.MuseumUi.IsOpen) G.MuseumUi.Close();
+        else if (G.HouseUi.IsOpen) G.HouseUi.Close();
+        else if (G.List.IsOpen) G.List.Close();
+        else if (G.Bag.IsOpen) G.Bag.Close();
+        else return false;
+        return true;
+    }
+
     public override void _UnhandledInput(InputEvent e)
     {
+        if (e.IsActionPressed("ui_cancel") && !Chat.Typing && CloseTop())
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         for (var n = 0; n < 4; n++)
-            if (e.IsActionPressed($"emote_{n}") && !Chat.Typing && Time.GetTicksMsec() / 1000.0 > _emoteCd)
+            if (e.IsActionPressed($"emote_{n}") && !Chat.Typing && !G.Decorator.Active && Time.GetTicksMsec() / 1000.0 > _emoteCd)
             {
                 _emoteCd = Time.GetTicksMsec() / 1000.0 + 1;
                 G.SendEmote(n);

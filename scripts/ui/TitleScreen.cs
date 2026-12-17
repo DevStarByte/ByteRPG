@@ -64,12 +64,14 @@ public partial class TitleScreen : Control
         }
 
         var foot = new Label
-            { Text = L.T("Title_Footer"), Position = new Vector2(8, 254), Size = new Vector2(300, 12) };
+            { Text = L.T("Title_Footer") };
         foot.AddThemeFontSizeOverride("font_size", 8);
         foot.AddThemeColorOverride("font_color", Colors.White);
         foot.AddThemeColorOverride("font_outline_color", Toon.Ink);
         foot.AddThemeConstantOverride("outline_size", 4);
         AddChild(foot);
+        foot.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
+        (foot.OffsetLeft, foot.OffsetTop, foot.OffsetBottom) = (8, -16, -4);
     }
 
     public override void _Process(double delta)

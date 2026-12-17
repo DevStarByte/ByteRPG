@@ -28,7 +28,7 @@ public partial class Marriage : CanvasLayer
     public override void _Ready()
     {
         _popup = new PanelContainer
-            { Position = new Vector2(130, 70), Size = new Vector2(220, 80), Visible = false, Theme = Ui.Cute(10) };
+            { Visible = false, Theme = Ui.Cute(10) };
         _popup.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_popup);
         _tab = StickerTab.For(_popup, "", Ui.Bubblegum);
@@ -120,7 +120,8 @@ public partial class Marriage : CanvasLayer
             : L.T("Marry_PendantAsk", name);
         _yes.Text = item == "bouquet" ? L.T("Marry_Yes") : L.T("Marry_SayYes");
         _popup.Visible = true;
-        _popup.ResetSize();
+        Ui.Place(_popup, Control.LayoutPreset.Center);
+        Ui.FocusFirst(_popup);
     }
 
     public void Answer(bool yes)

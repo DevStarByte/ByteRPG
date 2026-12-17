@@ -54,7 +54,9 @@ public partial class Player : CharacterBody3D
         var game = GetParent().GetParent<Game>();
         // downed, decorating (clicks place furniture) or bonked by a snowball: stand still
         var down = game.Downed.Contains(PeerId) || game.Decorator.Active || game.Arena.Bonked(PeerId);
-        var input = Chat.Typing || game.Story.IAmSpeaking || down
+        // gamepad in a menu: the stick moves the focus, not you
+        var inMenu = Ui.Pad && GetViewport().GuiGetFocusOwner() is { } f && f.IsVisibleInTree();
+        var input = Chat.Typing || game.Story.IAmSpeaking || down || inMenu
             ? Vector2.Zero
             : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var dir = down ? Vector3.Zero : AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
@@ -64,7 +66,7 @@ public partial class Player : CharacterBody3D
         MoveAndSlide();
         Face(dir, delta);
         _attackCd -= delta;
-        if (!Chat.Typing && !game.Story.IAmSpeaking && !down && _attackCd <= 0 && Input.IsActionJustPressed("attack"))
+        if (!Chat.Typing && !game.Story.IAmSpeaking && !down && !inMenu && _attackCd <= 0 && Input.IsActionJustPressed("attack"))
         {
             _attackCd = Look.ClassDef.Cooldown;
             game.Slimes.RequestAttack(-Chibi.GlobalBasis.Z);

@@ -14,11 +14,11 @@ public partial class CraftUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { Position = new Vector2(100, 30), Visible = false, Theme = Ui.Cute(10) };
+        _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(10) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         _tab = StickerTab.For(_panel, "", Ui.Butter);
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _panel.AddChild(scroll);
         _rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", 0);
@@ -35,6 +35,7 @@ public partial class CraftUi : CanvasLayer
         _title = title;
         _tab.Text = title;
         Refresh();
+        Ui.FocusFirst(_panel);
     }
 
     public void Close() { Station = null; _panel.Visible = false; }
@@ -45,9 +46,10 @@ public partial class CraftUi : CanvasLayer
     void Refresh()
     {
         if (!_panel.Visible || Station == null) return;
+        var focus = Ui.FocusIndex(_panel);
         foreach (var c in _rows.GetChildren()) { _rows.RemoveChild(c); c.QueueFree(); }
         var me = Multiplayer.GetUniqueId();
-        var title = new Label { Text = L.T("Craft_Pick"), HorizontalAlignment = HorizontalAlignment.Right, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        var title = new Label { Text = L.T(Ui.Pad ? "Craft_PickPad" : "Craft_Pick"), HorizontalAlignment = HorizontalAlignment.Right, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         title.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
         title.AddThemeFontSizeOverride("font_size", 9);
         _rows.AddChild(title);
@@ -64,9 +66,9 @@ public partial class CraftUi : CanvasLayer
         }
         // fixed width, grows with the recipes but never past the bottom of the screen (like ListUi)
         var scroll = _rows.GetParent<ScrollContainer>();
-        var h = Mathf.Min(_rows.GetCombinedMinimumSize().Y, 270 - _panel.Position.Y - 24);
-        scroll.CustomMinimumSize = new Vector2(Width, h);
-        _panel.ResetSize();
+        scroll.CustomMinimumSize = new Vector2(Ui.Fit(Width), Mathf.Min(_rows.GetCombinedMinimumSize().Y, Ui.FitHeight(30)));
+        Ui.Place(_panel, Control.LayoutPreset.CenterTop, 30);
+        Ui.Refocus(_panel, focus);
     }
 
     const float Width = 230;

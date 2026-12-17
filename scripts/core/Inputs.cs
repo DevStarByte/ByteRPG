@@ -28,9 +28,13 @@ public static class Inputs
         Key("inventory", Godot.Key.I, Godot.Key.Tab);
         Button("inventory", JoyButton.Y);
         Key("trade", Godot.Key.T);
+        Button("trade", JoyButton.LeftStick);
         Key("duel", Godot.Key.G);
+        Button("duel", JoyButton.RightStick);
         Key("decorate", Godot.Key.B);
+        Axis("decorate", JoyAxis.TriggerRight, 1);
         Key("quests", Godot.Key.J);
+        Axis("quests", JoyAxis.TriggerLeft, 1);
         Key("emote_0", Godot.Key.Z);
         Button("emote_0", JoyButton.DpadUp);
         Key("emote_1", Godot.Key.X);
@@ -64,7 +68,7 @@ public static class Inputs
         : OS.GetKeycodeString(DisplayServer.GetName() == "headless" ? k : DisplayServer.KeyboardGetKeycodeFromPhysical(k)); // headless has no layout
 
     /// "[F]" in prompts, with whatever key interact is on.
-    public static string InteractHint => $"[{Name(KeyOf("interact"))}]";
+    public static string InteractHint => Ui.Pad ? "[A]" : $"[{Name(KeyOf("interact"))}]";
 
     /// Put action a on key k alone (its mouse and gamepad inputs stay). An action that had k gets a's old key.
     public static void Bind(string a, Key k)

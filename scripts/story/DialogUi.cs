@@ -18,8 +18,7 @@ public partial class DialogUi : CanvasLayer
     public override void _Ready()
     {
         var theme = new Theme { DefaultFontSize = 10 };
-        _box = new PanelContainer
-            { Position = new Vector2(70, 168), Size = new Vector2(340, 96), Visible = false, Theme = theme };
+        _box = new PanelContainer { Visible = false, Theme = theme };
         _box.Theme = Ui.Cute(10);
         _box.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_box);
@@ -30,28 +29,24 @@ public partial class DialogUi : CanvasLayer
         _name = Text(col, Toon.Pink.Darkened(0.35f), 11);
         _text = Text(col, Toon.Ink, 10);
         _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _text.CustomMinimumSize = new Vector2(320, 0);
+
         _choices = new VBoxContainer();
         _choices.AddThemeConstantOverride("separation", 1);
         col.AddChild(_choices);
 
-        _prompt = new Label
-        {
-            Position = new Vector2(0, 172), Size = new Vector2(480, 14),
-            HorizontalAlignment = HorizontalAlignment.Center, Theme = theme
-        };
+        _prompt = new Label { HorizontalAlignment = HorizontalAlignment.Center, Theme = theme };
         Outline(_prompt, Colors.White);
         AddChild(_prompt);
-        _tracker = new Label
-        {
-            Position = new Vector2(280, 6), Size = new Vector2(194, 30),
-            HorizontalAlignment = HorizontalAlignment.Right, Theme = theme
-        };
+        _prompt.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
+        (_prompt.OffsetTop, _prompt.OffsetBottom) = (-98, -84); // just above where the dialog box starts
+        _tracker = new Label { HorizontalAlignment = HorizontalAlignment.Right, Theme = theme };
         Outline(_tracker, Toon.Butter);
         AddChild(_tracker);
+        _tracker.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        (_tracker.OffsetLeft, _tracker.OffsetRight, _tracker.OffsetTop, _tracker.OffsetBottom) = (-200, -6, 50, 80); // under the clock
+        _tracker.GrowHorizontal = Control.GrowDirection.Begin;
 
-        _ending = new PanelContainer
-            { Position = new Vector2(90, 50), Size = new Vector2(300, 170), Visible = false, Theme = theme };
+        _ending = new PanelContainer { Visible = false, Theme = theme };
         _ending.AddThemeStyleboxOverride("panel", Ui.Panel(Toon.Lilac.Lightened(0.55f)));
         _ending.Theme = Ui.Cute(10);
         AddChild(_ending);
@@ -62,7 +57,6 @@ public partial class DialogUi : CanvasLayer
         _endTitle.AddThemeFontOverride("font", Ui.Display);
         _endText = Text(ecol, Toon.Ink, 10);
         _endText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _endText.CustomMinimumSize = new Vector2(270, 0);
         foreach (var l in new[] { _endCount, _endTitle, _endText }) l.HorizontalAlignment = HorizontalAlignment.Center;
         var ok = new Button { Text = L.T("Dialog_Continue"), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         ok.Pressed += () => _ending.Visible = false;
@@ -124,16 +118,17 @@ public partial class DialogUi : CanvasLayer
         _box.Modulate = Colors.Transparent; // shown by Fit next frame, once the layout has settled
         Fit();
         Callable.From(Fit).CallDeferred();
+        if (canPick) Ui.FocusFirst(_box);
     }
 
     /// Shrinks the box around its text and keeps its bottom edge in place. The wrapped text needs its width first:
     /// a label that was never laid out (box hidden) measures one character per line, a box taller than the screen.
     void Fit()
     {
+        _text.CustomMinimumSize = new Vector2(Ui.Fit(320), 0);
         _text.Size = new Vector2(_text.CustomMinimumSize.X, 0);
-        _box.ResetSize();
-        _box.Position = new Vector2(70, 262 - _box.Size.Y);
-        if (_box.Size.Y < 270) _box.Modulate = Colors.White;
+        Ui.Place(_box, Control.LayoutPreset.CenterBottom, 8);
+        if (_box.Size.Y < Ui.Screen.Y) _box.Modulate = Colors.White;
     }
 
     public new void Hide() => _box.Visible = false;
@@ -143,7 +138,10 @@ public partial class DialogUi : CanvasLayer
     public void ShowEnding(string title, string text, string count)
     {
         (_endTitle.Text, _endText.Text, _endCount.Text) = (title, text, count);
+        _endText.CustomMinimumSize = new Vector2(Ui.Fit(270), 0);
         _ending.Visible = true;
+        Ui.Place(_ending, Control.LayoutPreset.Center);
+        Ui.FocusFirst(_ending);
         Audio.Play("ending");
     }
 

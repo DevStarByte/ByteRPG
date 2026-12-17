@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace ByteRPG;
@@ -15,6 +17,47 @@ public static class Ui
         BaseFont = GD.Load<FontFile>("res://assets/fonts/Nunito.ttf"),
         VariationOpentype = new Godot.Collections.Dictionary { { TextServerManager.GetPrimaryInterface().NameToTag("wght"), 750 } },
     };
+
+    /// Size of the UI canvas: 480x270 at UI size 100% on a 16:9 screen, wider or taller on other screen shapes,
+    /// smaller at a bigger UI size (Settings.UiScale). Windows anchor to it instead of sitting at fixed spots.
+    public static Vector2 Screen => ((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size;
+
+    /// A preferred width that still fits the screen, leaving room for a window's border.
+    public static float Fit(float w) => Mathf.Min(w, Screen.X - 32);
+
+    /// The most a window's content may grow downwards from y before it has to scroll.
+    public static float FitHeight(float y, float bottom = 30) => Mathf.Max(40, Screen.Y - y - bottom);
+
+    /// Sizes a window to its content and pins it to a screen anchor; call again when its content changes.
+    /// Top anchors keep margin free above the window for its title tab.
+    public static void Place(Control w, Control.LayoutPreset at, int margin = 24)
+    {
+        w.ResetSize();
+        w.SetAnchorsAndOffsetsPreset(at, Control.LayoutPresetMode.KeepSize, margin);
+    }
+
+    /// Set from the last input (Main): true after a gamepad button or stick, false after a key or a click.
+    /// Menus opened with a gamepad put focus on their first button, so the d-pad and A work right away.
+    public static bool Pad;
+
+    static List<Control> Focusable(Control menu) => menu.FindChildren("*", "", true, false).OfType<Control>()
+        .Where(c => c is BaseButton or Slider && c.FocusMode != Control.FocusModeEnum.None && c.IsVisibleInTree()).ToList();
+
+    public static void FocusFirst(Control menu)
+    {
+        if (Pad) Focusable(menu).FirstOrDefault()?.GrabFocus();
+    }
+
+    /// Which button of a menu has focus (-1 for none). Menus rebuild their rows on every change: read this
+    /// before and pass it to Refocus after, so the gamepad stays on the same row.
+    public static int FocusIndex(Control menu) => Focusable(menu).IndexOf(menu.GetViewport().GuiGetFocusOwner());
+
+    public static void Refocus(Control menu, int was)
+    {
+        if (was < 0) return;
+        var all = Focusable(menu);
+        if (all.Count > 0) all[Mathf.Min(was, all.Count - 1)].GrabFocus();
+    }
 
     /// Body font for everything that has no theme (chat, HUD, name tags in 3D).
     public static void InstallFonts() => ThemeDB.FallbackFont = Body;

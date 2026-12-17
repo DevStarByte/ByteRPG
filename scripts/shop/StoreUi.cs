@@ -15,13 +15,11 @@ public partial class StoreUi : CanvasLayer
 
     public override void _Ready()
     {
-        _panel = new PanelContainer
-            { Position = new Vector2(110, 26), Size = new Vector2(260, 150), Visible = false, Theme = Ui.Cute(10) };
+        _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(10) };
         _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(_panel);
         _tab = StickerTab.For(_panel, "", Ui.Butter);
-        var scroll = new ScrollContainer
-            { CustomMinimumSize = new Vector2(250, 170), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _panel.AddChild(scroll);
         _rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", 0);
@@ -41,7 +39,10 @@ public partial class StoreUi : CanvasLayer
             : L.T("Sign_SellCrate");
         _panel.Visible = true;
         Refresh();
+        Ui.FocusFirst(_panel);
     }
+
+    ScrollContainer _scroll = null!;
 
     public void Close()
     {
@@ -52,6 +53,7 @@ public partial class StoreUi : CanvasLayer
     void Refresh()
     {
         if (!_panel.Visible) return;
+        var focus = Ui.FocusIndex(_panel);
         foreach (var c in _rows.GetChildren())
         {
             _rows.RemoveChild(c);
@@ -94,13 +96,15 @@ public partial class StoreUi : CanvasLayer
             }
         }
 
-        _panel.ResetSize();
+        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(250), Mathf.Min(170, Ui.FitHeight(26)));
+        Ui.Place(_panel, Control.LayoutPreset.CenterTop, 26);
+        Ui.Refocus(_panel, focus);
     }
 
     void Line(string text)
     {
         var l = new Label
-            { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(240, 0) };
+            { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Ui.Fit(240), 0) };
         l.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
         l.AddThemeFontSizeOverride("font_size", 9);
         _rows.AddChild(l);

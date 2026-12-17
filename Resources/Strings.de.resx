@@ -164,6 +164,18 @@ schlacht!</value>
   <data name="Settings_Shadows" xml:space="preserve">
     <value>Schatten</value>
   </data>
+  <data name="Settings_UiSize" xml:space="preserve">
+    <value>UI-Größe</value>
+  </data>
+  <data name="Deco_HintPad" xml:space="preserve">
+    <value>Stick bewegt · ◀ ▶ wählen · ▲ drehen · A platzieren · X aufheben · B, wenn du fertig bist</value>
+  </data>
+  <data name="Craft_PickPad" xml:space="preserve">
+    <value>Wähl etwas aus. B schließt.</value>
+  </data>
+  <data name="Controls_Pad" xml:space="preserve">
+    <value>Gamepad: A benutzen · X angreifen · Y Tasche · LT Aufträge · RT einrichten · L3 handeln · R3 Duell · B schließen · Back Chat</value>
+  </data>
   <data name="Settings_RenderScale" xml:space="preserve">
     <value>Auflösung</value>
   </data>

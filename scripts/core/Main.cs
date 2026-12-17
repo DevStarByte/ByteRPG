@@ -26,6 +26,7 @@ public partial class Main : Node3D
         Menu.LoadLast();
         L.Use(Arg("--lang", Settings.Language)); // --lang en|de overrides the setting (tests use en)
         AddChild(new Audio { Name = "Audio" });
+        if (Has("--ui-scale")) Settings.UiScale = Arg("--ui-scale", "1").ToFloat(); // screenshots (saved only if a setting changes)
         Settings.Apply(GetTree());
         AddChild(new FpsLabel());
         if (Has("--check-story"))
@@ -235,6 +236,15 @@ public partial class Main : Node3D
             AudioServer.SetBusMute(0, what == NotificationApplicationFocusOut && Settings.MuteUnfocused);
     }
 
+    /// Which device the player is on decides whether menus take focus (Ui.Pad) and which button prompts name.
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventJoypadButton { Pressed: true } or InputEventJoypadMotion { AxisValue: > 0.5f or < -0.5f })
+            Ui.Pad = true;
+        else if (e is InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true })
+            Ui.Pad = false;
+    }
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (e.IsActionPressed("ui_cancel") && _game != null && !Chat.Typing)
@@ -401,6 +411,27 @@ public partial class Main : Node3D
             GetTree().CreateTimer(0.5).Timeout += () =>
             {
                 if (_game != null) _game.AddChild(new LifeBot { G = _game });
+            };
+        if (Has("--open")) // screenshots: open a window; --pad first acts like a gamepad user (focus on the first button)
+            GetTree().CreateTimer(Arg("--open-at", "2").ToFloat()).Timeout += async () =>
+            {
+                Ui.Pad = Has("--pad");
+                // windows at a station close when you're not near it: stand there first
+                var group = Arg("--open", "") switch { "store" => "shop", "craft" => "station", _ => null };
+                if (group != null && GetTree().GetFirstNodeInGroup(group) is Node3D at
+                    && _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } me)
+                {
+                    me.GlobalPosition = at.GlobalPosition + new Vector3(0, 0, 1.5f);
+                    await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
+                }
+                switch (Arg("--open", ""))
+                {
+                    case "settings": OpenSettings(_game != null); break;
+                    case "creator": ShowCreator(""); break;
+                    case "store": _game?.Store.Open("shop"); break;
+                    case "craft": _game?.Craft.Open(((CraftStation)GetTree().GetFirstNodeInGroup("station")).Kind, "Workbench"); break;
+                    case var action: Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = true }); break; // inventory, quests
+                }
             };
         if (Has("--craft"))
             GetTree().CreateTimer(3).Timeout += async () =>
