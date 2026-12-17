@@ -15,13 +15,22 @@ public partial class FollowCam : Node3D
     /// Spring arm pulls the camera in when a house or tree is between it and the player.
     public override void _Ready()
     {
-        var arm = new SpringArm3D
+        _arm = new SpringArm3D
         {
-            Position = Vector3.Up * 0.9f, RotationDegrees = new Vector3(-31, 0, 0), SpringLength = 9.5f,
+            Position = Vector3.Up * 0.9f, RotationDegrees = new Vector3(-31, 0, 0), SpringLength = Settings.CameraDistance,
             CollisionMask = WorldLayer, Shape = new SphereShape3D { Radius = 0.3f }
         };
-        AddChild(arm);
-        arm.AddChild(_cam);
+        AddChild(_arm);
+        _arm.AddChild(_cam);
+    }
+
+    SpringArm3D _arm = null!;
+    bool _zoomed; // distance changed by keys/stick since the last save
+
+    void Zoom(float by)
+    {
+        Settings.CameraDistance = Mathf.Clamp(Settings.CameraDistance + by, Settings.MinDistance, Settings.MaxDistance);
+        _zoomed = true;
     }
 
     readonly Camera3D _cam = new() { Fov = 45 };
@@ -57,11 +66,22 @@ public partial class FollowCam : Node3D
     {
         if (e is InputEventMouseMotion m && (m.ButtonMask & MouseButtonMask.Right) != 0)
             Yaw -= Settings.CamTurn(m.Relative.X * 0.01f);
+        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } w)
+            Zoom(w.ButtonIndex == MouseButton.WheelUp ? -0.8f : 0.8f);
     }
 
     public override void _Process(double delta)
     {
         Yaw += Settings.CamTurn(Input.GetAxis("cam_left", "cam_right") * -2.5f * (float)delta);
+        var zoom = Chat.Typing ? 0 : Input.GetAxis("zoom_in", "zoom_out"); // polled, so skip while typing a "-"
+        if (zoom != 0) Zoom(zoom * 8 * (float)delta);
+        else if (_zoomed) // save once the zooming stops, not every frame
+        {
+            _zoomed = false;
+            Settings.Save();
+        }
+
+        _arm.SpringLength = Mathf.Lerp(_arm.SpringLength, Settings.CameraDistance, 1 - Mathf.Exp(-10 * (float)delta));
         Rotation = new Vector3(0, Yaw, 0);
         HideBlockers();
         if (Target != null)

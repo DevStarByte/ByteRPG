@@ -2464,4 +2464,22 @@ schlacht!</value>
   <data name="Action_emote_3" xml:space="preserve">
     <value>Emote 4</value>
   </data>
+  <data name="Settings_CameraDistance" xml:space="preserve">
+    <value>Kameraabstand</value>
+  </data>
+  <data name="Settings_ShowNames" xml:space="preserve">
+    <value>Namen</value>
+  </data>
+  <data name="Settings_ShowChat" xml:space="preserve">
+    <value>Chatverlauf</value>
+  </data>
+  <data name="Settings_MuteUnfocused" xml:space="preserve">
+    <value>Stumm im Hintergrund</value>
+  </data>
+  <data name="Action_zoom_in" xml:space="preserve">
+    <value>Heranzoomen</value>
+  </data>
+  <data name="Action_zoom_out" xml:space="preserve">
+    <value>Herauszoomen</value>
+  </data>
 </root>

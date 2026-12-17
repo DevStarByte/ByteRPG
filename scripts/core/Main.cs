@@ -231,6 +231,8 @@ public partial class Main : Node3D
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest) _game?.SaveNow(); // closing the window saves first
+        if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn)
+            AudioServer.SetBusMute(0, what == NotificationApplicationFocusOut && Settings.MuteUnfocused);
     }
 
     public override void _UnhandledInput(InputEvent e)

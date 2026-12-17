@@ -18,7 +18,7 @@ public partial class ControlsUi : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        var panel = new PanelContainer { Position = new Vector2(95, 14), Size = new Vector2(290, 240) };
+        var panel = new PanelContainer { Position = new Vector2(20, 14), Size = new Vector2(440, 240) }; // same as SettingsUi
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
         StickerTab.For(panel, L.T("Settings_Controls"), Ui.Bubblegum);
@@ -30,6 +30,8 @@ public partial class ControlsUi : Control
         Host.Toggle(col, L.T("Settings_InvertCamera"), Settings.InvertCamera, v => Settings.InvertCamera = v);
         Host.Slider(col, L.T("Settings_CameraSpeed"), Settings.CameraSpeed, 0.25f, 3, 0.05f, v => Settings.CameraSpeed = v,
             v => $"{v:0.00}x");
+        Host.Slider(col, L.T("Settings_CameraDistance"), Settings.CameraDistance, Settings.MinDistance, Settings.MaxDistance,
+            0.5f, v => Settings.CameraDistance = v, v => $"{v:0.0}");
 
         // label + key, twice per row, scrolling: 18 actions don't fit the 270px UI otherwise
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };

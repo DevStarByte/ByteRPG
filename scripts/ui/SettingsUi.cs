@@ -18,7 +18,7 @@ public partial class SettingsUi : Control
         var dim = new ColorRect { Color = Toon.Ink with { A = 0.35f } };
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = new PanelContainer { Position = new Vector2(95, 14), Size = new Vector2(290, 240) };
+        var panel = new PanelContainer { Position = new Vector2(20, 14), Size = new Vector2(440, 240) };
         panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
         AddChild(panel);
         StickerTab.For(panel, L.T("Settings_Title"), Ui.Bubblegum);
@@ -27,8 +27,8 @@ public partial class SettingsUi : Control
         panel.AddChild(col);
         col.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
 
-        // switches in two columns so the panel fits 270px with longer (German) labels
-        var toggles = new GridContainer { Columns = 2 };
+        // wide panel, switches in three columns and sliders in two, so it all fits the 270px tall UI
+        var toggles = new GridContainer { Columns = 3 };
         toggles.AddThemeConstantOverride("h_separation", 12);
         toggles.AddThemeConstantOverride("v_separation", 0);
         col.AddChild(toggles);
@@ -36,13 +36,19 @@ public partial class SettingsUi : Control
         Toggle(toggles, L.T("Settings_VSync"), Settings.VSync, v => Settings.VSync = v);
         Toggle(toggles, L.T("Settings_Shadows"), Settings.Shadows, v => Settings.Shadows = v);
         Toggle(toggles, L.T("Settings_ShowFps"), Settings.ShowFps, v => Settings.ShowFps = v);
-        Slider(col, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v,
+        Toggle(toggles, L.T("Settings_ShowNames"), Settings.ShowNames, v => Settings.ShowNames = v);
+        Toggle(toggles, L.T("Settings_ShowChat"), Settings.ShowChat, v => Settings.ShowChat = v);
+        Toggle(toggles, L.T("Settings_MuteUnfocused"), Settings.MuteUnfocused, v => Settings.MuteUnfocused = v);
+        var sliders = new GridContainer { Columns = 2 };
+        sliders.AddThemeConstantOverride("h_separation", 14);
+        col.AddChild(sliders);
+        Slider(sliders, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v,
             v => $"{v:P0}");
-        Slider(col, L.T("Settings_Master"), Settings.MasterVolume, 0, 1, 0.05f, v => Settings.MasterVolume = v,
+        Slider(sliders, L.T("Settings_Master"), Settings.MasterVolume, 0, 1, 0.05f, v => Settings.MasterVolume = v,
             v => $"{v:P0}");
-        Slider(col, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v,
+        Slider(sliders, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v,
             v => $"{v:P0}");
-        Slider(col, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v,
+        Slider(sliders, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v,
             v => $"{v:P0}");
         Language(col);
         FpsAndControls(col);
@@ -197,10 +203,10 @@ public partial class SettingsUi : Control
         col.AddChild(c);
     }
 
-    internal void Slider(VBoxContainer col, string label, float value, float min, float max, float step, Action<float> set,
+    internal void Slider(Container col, string label, float value, float min, float max, float step, Action<float> set,
         Func<float, string> fmt)
     {
-        var row = new HBoxContainer();
+        var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         col.AddChild(row);
         row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(80, 0) });
         var s = new HSlider

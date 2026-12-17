@@ -2475,4 +2475,22 @@ fight!</value>
   <data name="Action_emote_3" xml:space="preserve">
     <value>Emote 4</value>
   </data>
+  <data name="Settings_CameraDistance" xml:space="preserve">
+    <value>Camera distance</value>
+  </data>
+  <data name="Settings_ShowNames" xml:space="preserve">
+    <value>Name tags</value>
+  </data>
+  <data name="Settings_ShowChat" xml:space="preserve">
+    <value>Chat log</value>
+  </data>
+  <data name="Settings_MuteUnfocused" xml:space="preserve">
+    <value>Mute in background</value>
+  </data>
+  <data name="Action_zoom_in" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="Action_zoom_out" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
 </root>

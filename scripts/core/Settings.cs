@@ -15,6 +15,9 @@ public static class Settings
 
     public static float RenderScale = 1;
     public static float CameraSpeed = 1;
+    public static float CameraDistance = 9.5f; // mouse wheel / zoom keys change it in play too
+    public const float MinDistance = 4, MaxDistance = 15;
+    public static bool MuteUnfocused = true, ShowNames = true, ShowChat = true;
     public static float MasterVolume = 1;
     public static float MusicVolume = 0.7f;
     public static int MaxFps; // 0 = no limit
@@ -35,6 +38,10 @@ public static class Settings
             ShowFps = (bool)c.GetValue("video", "show_fps", ShowFps);
             CameraSpeed = Mathf.Clamp((float)c.GetValue("controls", "camera_speed", CameraSpeed), 0.25f, 3);
             InvertCamera = (bool)c.GetValue("controls", "invert_camera", InvertCamera);
+            CameraDistance = Mathf.Clamp((float)c.GetValue("controls", "camera_distance", CameraDistance), MinDistance, MaxDistance);
+            MuteUnfocused = (bool)c.GetValue("audio", "mute_unfocused", MuteUnfocused);
+            ShowNames = (bool)c.GetValue("general", "show_names", ShowNames);
+            ShowChat = (bool)c.GetValue("general", "show_chat", ShowChat);
             MaxFps = Mathf.Max((int)c.GetValue("video", "max_fps", MaxFps), 0);
             MasterVolume = Mathf.Clamp((float)c.GetValue("audio", "master", MasterVolume), 0, 1);
             MusicVolume = Mathf.Clamp((float)c.GetValue("audio", "music", MusicVolume), 0, 1);
@@ -58,6 +65,10 @@ public static class Settings
         c.SetValue("video", "show_fps", ShowFps);
         c.SetValue("controls", "camera_speed", CameraSpeed);
         c.SetValue("controls", "invert_camera", InvertCamera);
+        c.SetValue("controls", "camera_distance", CameraDistance);
+        c.SetValue("audio", "mute_unfocused", MuteUnfocused);
+        c.SetValue("general", "show_names", ShowNames);
+        c.SetValue("general", "show_chat", ShowChat);
         c.SetValue("video", "max_fps", MaxFps);
         c.SetValue("audio", "master", MasterVolume);
         c.SetValue("audio", "music", MusicVolume);

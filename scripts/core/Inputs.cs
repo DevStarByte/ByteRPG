@@ -39,6 +39,10 @@ public static class Inputs
         Button("emote_2", JoyButton.DpadDown);
         Key("emote_3", Godot.Key.V);
         Button("emote_3", JoyButton.DpadLeft);
+        Key("zoom_in", Godot.Key.Pageup);
+        Button("zoom_in", JoyButton.RightShoulder);
+        Key("zoom_out", Godot.Key.Pagedown);
+        Button("zoom_out", JoyButton.LeftShoulder);
         Key("chat", Godot.Key.Enter);
         Button("chat", JoyButton.Back);
     }
@@ -46,7 +50,7 @@ public static class Inputs
     /// Actions a player can put on another key (keyboard only; gamepad buttons stay fixed), in menu order.
     public static readonly string[] Rebindable =
     {
-        "move_forward", "move_back", "move_left", "move_right", "cam_left", "cam_right", "attack", "interact",
+        "move_forward", "move_back", "move_left", "move_right", "cam_left", "cam_right", "zoom_in", "zoom_out", "attack", "interact",
         "inventory", "quests", "chat", "trade", "duel", "decorate", "emote_0", "emote_1", "emote_2", "emote_3"
     };
 

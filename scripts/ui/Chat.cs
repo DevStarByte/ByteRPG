@@ -28,6 +28,8 @@ public partial class Chat : CanvasLayer
         AddChild(_input);
     }
 
+    public override void _Process(double delta) => _log.Visible = Settings.ShowChat || Typing; // hidden log comes back while typing
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (!e.IsActionPressed("chat") || _input.Visible) return;

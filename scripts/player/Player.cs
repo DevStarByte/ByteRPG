@@ -44,6 +44,7 @@ public partial class Player : CharacterBody3D
 
     public override void _PhysicsProcess(double delta)
     {
+        _tag.Visible = Settings.ShowNames;
         if (Cam == null)
         {
             FollowSync(delta);
