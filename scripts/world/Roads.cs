@@ -10,7 +10,7 @@ public class Roads
 {
     readonly AStar3D _graph = new();
     readonly Dictionary<Vector3I, long> _ids = new();
-    public const float Plaza = 5.6f; // just outside the paved plaza, clear of the pot and the workbench
+    public const float Plaza = 6.6f; // around the paved plaza, clear of the pot, the workbench and the request board
 
     public Roads(float edge, float ring)
     {

@@ -34,6 +34,8 @@ public partial class TownCheer : PopUpProp
     int _shownStars = -1; // the sign rebuilds when the rating changes
     static readonly Color[] Flags = { Toon.Pink, Toon.Butter, Toon.Mint, Toon.Sky, Toon.Lilac, Toon.Peach };
 
+    public bool Up => Shown;
+
     protected override bool ShowNow(Game g)
     {
         var now = TownRating.Stars(g.Story.Vars);

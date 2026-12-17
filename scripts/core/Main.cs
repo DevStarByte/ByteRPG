@@ -424,6 +424,11 @@ public partial class Main : Node3D
             {
                 if (_game != null) _game.AddChild(new CozyBot { G = _game });
             };
+        if (Has("--village-bot"))
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                if (_game != null) _game.AddChild(new VillageBot { G = _game });
+            };
         if (Has("--life-bot"))
             GetTree().CreateTimer(0.5).Timeout += () =>
             {

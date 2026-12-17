@@ -64,7 +64,7 @@ transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -9, 0, -
 script = ExtResource("3_hgxhk")
 
 [node name="House2" type="Node3D" parent="Houses" unique_id=197844166]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.6, 0, -14.5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 0, -14.5)
 script = ExtResource("3_hgxhk")
 Wall = Color(1, 0.81960785, 0.7019608, 1)
 Roof = Color(0.7019608, 0.8627451, 1, 1)
@@ -628,7 +628,7 @@ Target = "res://levels/Snowfield.tscn"
 Label = "Snowball Field"
 
 [node name="Shop" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4.2)
 script = ExtResource("ShopStall")
 
 [node name="SellCrate" type="Node3D" parent="."]
@@ -860,7 +860,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.000, 0, 5.600)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.600, 0, 12.600)
 
 [node name="shop" type="Marker3D" parent="Places"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.000, 0, -1.400)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.000, 0, -2.400)
 
 [node name="board" type="Marker3D" parent="Places"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.600, 0, 0.200)
