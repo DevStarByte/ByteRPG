@@ -208,8 +208,24 @@
         },
         {
           "if": [
+            "hearts_mira>=6",
+            "!mira_h6",
+            "mira_journal"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_mira>=2",
+            "!mira_h2"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "hearts_mira>=4",
-            "!mira_journal"
+            "!mira_journal",
+            "mira_h2"
           ],
           "goto": "journal"
         },
@@ -429,6 +445,64 @@
               "text": "Bye!"
             }
           ]
+        },
+        "h2": {
+          "text": "Psst. I'm trying to press a four-leaf clover for the journal, but every clover I find has three. Is that a sign?",
+          "choices": [
+            {
+              "text": "Let's look together.",
+              "set": {
+                "mira_h2": 1
+              },
+              "add": {
+                "friend_mira": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Maybe three is lucky too.",
+              "set": {
+                "mira_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "You found one! ...Oh, that's a leaf from your sleeve. Still counts. It's a friendship clover now.",
+          "choices": [
+            {
+              "text": "Friendship clover!"
+            }
+          ]
+        },
+        "h6": {
+          "text": "I wrote a page about you in Grandma's journal. Don't read it! ...Okay, one line: 'Brought sunshine on a rainy day.'",
+          "choices": [
+            {
+              "text": "That's the nicest thing anyone's written about me.",
+              "set": {
+                "mira_h6": 1
+              },
+              "add": {
+                "friend_mira": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Can I read the rest?",
+              "set": {
+                "mira_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "Then I'll write a whole chapter. Grandma would have liked you.",
+          "choices": [
+            {
+              "text": "I'd have liked her too."
+            }
+          ]
         }
       },
       "loves": [
@@ -536,8 +610,24 @@
         },
         {
           "if": [
+            "hearts_barnaby>=6",
+            "!barnaby_h6",
+            "barnaby_dinner"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_barnaby>=2",
+            "!barnaby_h2"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "hearts_barnaby>=4",
-            "!barnaby_dinner"
+            "!barnaby_dinner",
+            "barnaby_h2"
           ],
           "goto": "dinner"
         },
@@ -691,6 +781,64 @@
               "text": "Bye!"
             }
           ]
+        },
+        "h2": {
+          "text": "Citizen. A report: I tripped on patrol today. Nobody saw. Except you, now that I've told you.",
+          "choices": [
+            {
+              "text": "Your secret is safe, Captain.",
+              "set": {
+                "barnaby_h2": 1
+              },
+              "add": {
+                "friend_barnaby": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Are you okay?",
+              "set": {
+                "barnaby_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Excellent. You are hereby Junior Deputy of the Puffwell Guard. There is no badge. I will draw you one.",
+          "choices": [
+            {
+              "text": "I'll wear it proudly."
+            }
+          ]
+        },
+        "h6": {
+          "text": "Twenty years I've guarded Puffwell. Do you know what for? Mornings like this. And friends like you.",
+          "choices": [
+            {
+              "text": "Thank you for keeping us safe.",
+              "set": {
+                "barnaby_h6": 1
+              },
+              "add": {
+                "friend_barnaby": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Even the slimes?",
+              "set": {
+                "barnaby_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "...Ahem. Something in my eye. Guard business. Dismissed!",
+          "choices": [
+            {
+              "text": "Dismissed, Captain."
+            }
+          ]
         }
       },
       "loves": [
@@ -789,8 +937,25 @@
         },
         {
           "if": [
+            "hearts_pip>=6",
+            "!pip_h6",
+            "pip_treehouse"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_pip>=2",
+            "!pip_h2",
+            "met_pip"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "hearts_pip>=4",
-            "!pip_treehouse"
+            "!pip_treehouse",
+            "pip_h2"
           ],
           "goto": "treehouse"
         },
@@ -966,6 +1131,64 @@
               "text": "Bye!"
             }
           ]
+        },
+        "h2": {
+          "text": "Can you keep a secret? I've never been to the far side of the meadow. I just run in circles really fast.",
+          "choices": [
+            {
+              "text": "Want to go together sometime?",
+              "set": {
+                "pip_h2": 1
+              },
+              "add": {
+                "friend_pip": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Your secret's safe.",
+              "set": {
+                "pip_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Really? Okay, but I'm leading. And if we get lost, we were exploring.",
+          "choices": [
+            {
+              "text": "Deal, explorer."
+            }
+          ]
+        },
+        "h6": {
+          "text": "I wrote you a letter. Then I delivered it to myself by mistake. It says: 'You're my favorite stop on the route.'",
+          "choices": [
+            {
+              "text": "You're my favorite courier.",
+              "set": {
+                "pip_h6": 1
+              },
+              "add": {
+                "friend_pip": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Did you charge yourself postage?",
+              "set": {
+                "pip_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "I'm your ONLY courier! ...But thanks. That letter's going in the treehouse.",
+          "choices": [
+            {
+              "text": "Frame it."
+            }
+          ]
         }
       },
       "loves": [
@@ -1020,8 +1243,25 @@
         },
         {
           "if": [
+            "hearts_willow>=6",
+            "!willow_h6",
+            "willow_cafe"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_willow>=2",
+            "!willow_h2",
+            "met_willow"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "hearts_willow>=4",
-            "!willow_cafe"
+            "!willow_cafe",
+            "willow_h2"
           ],
           "goto": "cafe"
         },
@@ -1114,6 +1354,64 @@
               "text": "Bye!"
             }
           ]
+        },
+        "h2": {
+          "text": "I made you a stool. It wobbles a little. That's on purpose. It keeps you awake.",
+          "choices": [
+            {
+              "text": "I'll treasure it.",
+              "set": {
+                "willow_h2": 1
+              },
+              "add": {
+                "friend_willow": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Can you fix the wobble?",
+              "set": {
+                "willow_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Hm. Don't sit on it too long. It's still deciding if it likes you.",
+          "choices": [
+            {
+              "text": "I'll win it over."
+            }
+          ]
+        },
+        "h6": {
+          "text": "The café counter is done. Sanded it nine times. I saved the first cup of cocoa for you.",
+          "choices": [
+            {
+              "text": "I'm honored.",
+              "set": {
+                "willow_h6": 1
+              },
+              "add": {
+                "friend_willow": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Is there cinnamon?",
+              "set": {
+                "willow_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "Sit. Drink. Say nothing about the wobble. ...It's good to have a friend here.",
+          "choices": [
+            {
+              "text": "It's good to have you too."
+            }
+          ]
         }
       },
       "loves": [
@@ -1162,6 +1460,30 @@
       "entry": [
         {
           "if": [
+            "hearts_juniper>=6",
+            "!juniper_h6",
+            "juniper_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_juniper>=4",
+            "!juniper_h4",
+            "juniper_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_juniper>=2",
+            "!juniper_h2",
+            "met_juniper"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_juniper"
           ],
           "goto": "again"
@@ -1196,6 +1518,93 @@
           "choices": [
             {
               "text": "Good morning to the garden too!"
+            }
+          ]
+        },
+        "h2": {
+          "text": "Can I tell you something silly? I named every flower in the garden. That one's Gerald.",
+          "choices": [
+            {
+              "text": "Hello, Gerald!",
+              "set": {
+                "juniper_h2": 1
+              },
+              "add": {
+                "friend_juniper": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Flowers don't have names.",
+              "set": {
+                "juniper_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Gerald says hello back. He's shy, but he likes you.",
+          "choices": [
+            {
+              "text": "I like him too."
+            }
+          ]
+        },
+        "h4": {
+          "text": "I used to live in a city with no gardens. Just windows. I grew one bean in a cup for a whole year.",
+          "choices": [
+            {
+              "text": "And now you have a whole garden.",
+              "set": {
+                "juniper_h4": 1
+              },
+              "add": {
+                "friend_juniper": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "What happened to the bean?",
+              "set": {
+                "juniper_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "And friends to show it to. The bean would be so proud.",
+          "choices": [
+            {
+              "text": "Here's to the bean!"
+            }
+          ]
+        },
+        "h6": {
+          "text": "I planted a new bed just for you. It'll bloom on your birthday. Or close to it. Flowers aren't great with calendars.",
+          "choices": [
+            {
+              "text": "That's so kind!",
+              "set": {
+                "juniper_h6": 1
+              },
+              "add": {
+                "friend_juniper": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "What did you plant?",
+              "set": {
+                "juniper_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "You're part of the garden now. Please don't let anyone pick you.",
+          "choices": [
+            {
+              "text": "I'll stay rooted."
             }
           ]
         }
@@ -1274,6 +1683,30 @@
       "entry": [
         {
           "if": [
+            "hearts_bramble>=6",
+            "!bramble_h6",
+            "bramble_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_bramble>=4",
+            "!bramble_h4",
+            "bramble_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_bramble>=2",
+            "!bramble_h2",
+            "met_bramble"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_bramble"
           ],
           "goto": "again"
@@ -1308,6 +1741,93 @@
           "choices": [
             {
               "text": "I'll be back for that pie."
+            }
+          ]
+        },
+        "h2": {
+          "text": "Taste test! I'm working on a new pie. It's either amazing or a disaster. Very brave of you.",
+          "choices": [
+            {
+              "text": "Mmm, amazing!",
+              "set": {
+                "bramble_h2": 1
+              },
+              "add": {
+                "friend_bramble": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "...It needs sugar.",
+              "set": {
+                "bramble_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Really?! I'll call it the Brave Friend Pie. Ten percent bravery, ninety percent butter.",
+          "choices": [
+            {
+              "text": "Perfect recipe."
+            }
+          ]
+        },
+        "h4": {
+          "text": "Some days I miss the road. Then I smell the oven in the morning and think: no, this is home.",
+          "choices": [
+            {
+              "text": "Puffwell's lucky to have you.",
+              "set": {
+                "bramble_h4": 1
+              },
+              "add": {
+                "friend_bramble": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "Where did the road take you?",
+              "set": {
+                "bramble_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "Go on, you'll make me blush into the dough. Here's a warm roll. On the house.",
+          "choices": [
+            {
+              "text": "Thank you, Bramble!"
+            }
+          ]
+        },
+        "h6": {
+          "text": "I'm writing all my recipes in one book, and the first page is yours. Your favorites. I've been paying attention.",
+          "choices": [
+            {
+              "text": "You remembered!",
+              "set": {
+                "bramble_h6": 1
+              },
+              "add": {
+                "friend_bramble": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Even the disaster pie?",
+              "set": {
+                "bramble_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "A baker never forgets a happy face. That's the real secret ingredient.",
+          "choices": [
+            {
+              "text": "Better than butter."
             }
           ]
         }
@@ -1376,6 +1896,30 @@
       "entry": [
         {
           "if": [
+            "hearts_nimbus>=6",
+            "!nimbus_h6",
+            "nimbus_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_nimbus>=4",
+            "!nimbus_h4",
+            "nimbus_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_nimbus>=2",
+            "!nimbus_h2",
+            "met_nimbus"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_nimbus"
           ],
           "goto": "again"
@@ -1410,6 +1954,93 @@
           "choices": [
             {
               "text": "I'll look up!"
+            }
+          ]
+        },
+        "h2": {
+          "text": "Every star has a name, you know. I don't know any of them. I make them up. That one's Pancake.",
+          "choices": [
+            {
+              "text": "Which one is mine?",
+              "set": {
+                "nimbus_h2": 1
+              },
+              "add": {
+                "friend_nimbus": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Stars are just space rocks.",
+              "set": {
+                "nimbus_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "That little one, next to Pancake. It's called... yours. It just told me.",
+          "choices": [
+            {
+              "text": "Hi, star."
+            }
+          ]
+        },
+        "h4": {
+          "text": "I used to count stars alone. It's nicer with two. You make the sky look less big.",
+          "choices": [
+            {
+              "text": "Let's count together tonight.",
+              "set": {
+                "nimbus_h4": 1
+              },
+              "add": {
+                "friend_nimbus": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "How many have you counted?",
+              "set": {
+                "nimbus_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "Okay. One... two... you blinked, start over.",
+          "choices": [
+            {
+              "text": "Not fair!"
+            }
+          ]
+        },
+        "h6": {
+          "text": "I caught a star fragment and saved it. Not for a wish. I already got mine. It's for you.",
+          "choices": [
+            {
+              "text": "What was your wish?",
+              "set": {
+                "nimbus_h6": 1
+              },
+              "add": {
+                "friend_nimbus": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Can I still wish on it?",
+              "set": {
+                "nimbus_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "Someone who looks up with me. ...You don't have to say anything. Just look up.",
+          "choices": [
+            {
+              "text": "Looking up."
             }
           ]
         }
@@ -1475,6 +2106,30 @@
       "entry": [
         {
           "if": [
+            "hearts_hazel>=6",
+            "!hazel_h6",
+            "hazel_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_hazel>=4",
+            "!hazel_h4",
+            "hazel_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_hazel>=2",
+            "!hazel_h2",
+            "met_hazel"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_hazel"
           ],
           "goto": "again"
@@ -1509,6 +2164,93 @@
           "choices": [
             {
               "text": "I'll grab my rod!"
+            }
+          ]
+        },
+        "h2": {
+          "text": "You've got patient hands. Most young folk yank the line. Here, I'll show you the wrist flick.",
+          "choices": [
+            {
+              "text": "Teach me!",
+              "set": {
+                "hazel_h2": 1
+              },
+              "add": {
+                "friend_hazel": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "I'll figure it out myself.",
+              "set": {
+                "hazel_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Soft wrist, quiet heart. There. Now you're a real angler. Don't tell Pip, he'll want lessons.",
+          "choices": [
+            {
+              "text": "My lips are sealed."
+            }
+          ]
+        },
+        "h4": {
+          "text": "My husband and I fished this pond every morning for forty years. He always caught more. I always caught bigger.",
+          "choices": [
+            {
+              "text": "He sounds lovely.",
+              "set": {
+                "hazel_h4": 1
+              },
+              "add": {
+                "friend_hazel": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "Who's winning now?",
+              "set": {
+                "hazel_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "He was. He'd have liked how quiet you are with a rod. Keep the mornings going for me.",
+          "choices": [
+            {
+              "text": "I'll keep them going."
+            }
+          ]
+        },
+        "h6": {
+          "text": "I want you to have my old lucky lure. Forty years of mornings in this little thing.",
+          "choices": [
+            {
+              "text": "I'll take good care of it.",
+              "set": {
+                "hazel_h6": 1
+              },
+              "add": {
+                "friend_hazel": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Doesn't it bring you luck?",
+              "set": {
+                "hazel_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "I know you will. Now catch something bigger than me. That's an order.",
+          "choices": [
+            {
+              "text": "Yes, ma'am!"
             }
           ]
         }
@@ -1602,6 +2344,30 @@
       "entry": [
         {
           "if": [
+            "hearts_quill>=6",
+            "!quill_h6",
+            "quill_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_quill>=4",
+            "!quill_h4",
+            "quill_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_quill>=2",
+            "!quill_h2",
+            "met_quill"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_quill"
           ],
           "goto": "again"
@@ -1636,6 +2402,93 @@
           "choices": [
             {
               "text": "I'll keep digging."
+            }
+          ]
+        },
+        "h2": {
+          "text": "I've been cataloguing your donations. You've found more than anyone in fifty years. I made a chart.",
+          "choices": [
+            {
+              "text": "Can I see the chart?",
+              "set": {
+                "quill_h2": 1
+              },
+              "add": {
+                "friend_quill": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Fifty years? How old are you?",
+              "set": {
+                "quill_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "It's mostly a line going up. Very exciting line. I underlined it twice.",
+          "choices": [
+            {
+              "text": "It's a great line."
+            }
+          ]
+        },
+        "h4": {
+          "text": "Poppy asked what I want to be when I grow up. I'm a grown-up. I said: a better teacher. She said I'm already the best.",
+          "choices": [
+            {
+              "text": "Poppy's right.",
+              "set": {
+                "quill_h4": 1
+              },
+              "add": {
+                "friend_quill": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "What did you want to be?",
+              "set": {
+                "quill_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "...I'll be at the collection board, having a moment. Thank you.",
+          "choices": [
+            {
+              "text": "Take your time."
+            }
+          ]
+        },
+        "h6": {
+          "text": "I've written a little book about Puffwell's history. The last chapter is about you. It's still being written, so keep doing interesting things.",
+          "choices": [
+            {
+              "text": "No pressure!",
+              "set": {
+                "quill_h6": 1
+              },
+              "add": {
+                "friend_quill": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Make me sound heroic.",
+              "set": {
+                "quill_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "A little pressure. Footnotes are hungry. Thank you for feeding them.",
+          "choices": [
+            {
+              "text": "Feed the footnotes."
             }
           ]
         }
@@ -1716,6 +2569,30 @@
       "entry": [
         {
           "if": [
+            "hearts_marigold>=6",
+            "!marigold_h6",
+            "marigold_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_marigold>=4",
+            "!marigold_h4",
+            "marigold_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_marigold>=2",
+            "!marigold_h2",
+            "met_marigold"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_marigold"
           ],
           "goto": "again"
@@ -1750,6 +2627,93 @@
           "choices": [
             {
               "text": "Yes, Doctor."
+            }
+          ]
+        },
+        "h2": {
+          "text": "You look a bit tired, dear. Here, chamomile and honey. Drink it all. Doctor's orders.",
+          "choices": [
+            {
+              "text": "Thank you, Doctor.",
+              "set": {
+                "marigold_h2": 1
+              },
+              "add": {
+                "friend_marigold": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "I'm fine, really!",
+              "set": {
+                "marigold_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "There's color in your cheeks already. Come by whenever you need a cup.",
+          "choices": [
+            {
+              "text": "I will."
+            }
+          ]
+        },
+        "h4": {
+          "text": "Being a single mum and the town doctor is a lot some days. Poppy keeps me running. You keep me smiling.",
+          "choices": [
+            {
+              "text": "You're doing wonderfully.",
+              "set": {
+                "marigold_h4": 1
+              },
+              "add": {
+                "friend_marigold": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "Poppy is a lot.",
+              "set": {
+                "marigold_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "Oh, you. I needed to hear that more than any tea.",
+          "choices": [
+            {
+              "text": "Any time."
+            }
+          ]
+        },
+        "h6": {
+          "text": "Poppy asked if there's a herb for missing someone. I said: a friend. I meant you.",
+          "choices": [
+            {
+              "text": "That's beautiful.",
+              "set": {
+                "marigold_h6": 1
+              },
+              "add": {
+                "friend_marigold": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Is there an actual herb?",
+              "set": {
+                "marigold_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "You're family to us now, dear. Dinner's on Sundays. No excuses.",
+          "choices": [
+            {
+              "text": "I'll bring dessert."
             }
           ]
         }
@@ -1830,6 +2794,30 @@
       "entry": [
         {
           "if": [
+            "hearts_poppy>=6",
+            "!poppy_h6",
+            "poppy_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_poppy>=4",
+            "!poppy_h4",
+            "poppy_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_poppy>=2",
+            "!poppy_h2",
+            "met_poppy"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_poppy"
           ],
           "goto": "again"
@@ -1864,6 +2852,93 @@
           "choices": [
             {
               "text": "Let me see!"
+            }
+          ]
+        },
+        "h2": {
+          "text": "I made you a drawing! That's you, that's me, that's a slime. The slime is happy. We're friends with it.",
+          "choices": [
+            {
+              "text": "I love it!",
+              "set": {
+                "poppy_h2": 1
+              },
+              "add": {
+                "friend_poppy": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Why is the slime purple?",
+              "set": {
+                "poppy_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "I'm gonna make you a hundred more! Mom says ten. So ten.",
+          "choices": [
+            {
+              "text": "Ten is plenty."
+            }
+          ]
+        },
+        "h4": {
+          "text": "Can I tell you a secret? Sometimes I'm scared of the dark. But not when I know you're in town.",
+          "choices": [
+            {
+              "text": "I'll always be around.",
+              "set": {
+                "poppy_h4": 1
+              },
+              "add": {
+                "friend_poppy": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "The dark is just nighttime.",
+              "set": {
+                "poppy_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "Pinky promise? ...Okay. Now I'm brave. Super brave. Mostly brave.",
+          "choices": [
+            {
+              "text": "Super mostly brave."
+            }
+          ]
+        },
+        "h6": {
+          "text": "You're my best friend. Not counting Mom. And Quill. And the slime. Okay, you're tied. That's still best!",
+          "choices": [
+            {
+              "text": "You're my best friend too.",
+              "set": {
+                "poppy_h6": 1
+              },
+              "add": {
+                "friend_poppy": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "What about Barnaby?",
+              "set": {
+                "poppy_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "YESSS! I'm telling everyone! Barnaby! BARNABY!",
+          "choices": [
+            {
+              "text": "Oh no."
             }
           ]
         }
@@ -1955,6 +3030,30 @@
       "entry": [
         {
           "if": [
+            "hearts_gus>=6",
+            "!gus_h6",
+            "gus_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_gus>=4",
+            "!gus_h4",
+            "gus_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_gus>=2",
+            "!gus_h2",
+            "met_gus"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_gus"
           ],
           "goto": "again"
@@ -1989,6 +3088,93 @@
           "choices": [
             {
               "text": "Very soothing."
+            }
+          ]
+        },
+        "h2": {
+          "text": "Your tools are a mess. Hand them over. ...There. Sharpened, oiled, and I fixed the squeak. You're welcome.",
+          "choices": [
+            {
+              "text": "Thanks, Gus!",
+              "set": {
+                "gus_h2": 1
+              },
+              "add": {
+                "friend_gus": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "They didn't squeak.",
+              "set": {
+                "gus_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Hmph. Don't make it a big deal. ...Come back if they squeak again.",
+          "choices": [
+            {
+              "text": "I will."
+            }
+          ]
+        },
+        "h4": {
+          "text": "I wasn't always a smith. Used to be a sailor. Then I saw this town from a hill and dropped anchor. Never left.",
+          "choices": [
+            {
+              "text": "Why Puffwell?",
+              "set": {
+                "gus_h4": 1
+              },
+              "add": {
+                "friend_gus": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "Do you miss the sea?",
+              "set": {
+                "gus_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "Quiet. Kind. Nobody asks too many questions. Except you. ...I don't mind it.",
+          "choices": [
+            {
+              "text": "I'll keep asking."
+            }
+          ]
+        },
+        "h6": {
+          "text": "Made you something. A little anvil charm. Took me a week. Don't lose it.",
+          "choices": [
+            {
+              "text": "It's perfect.",
+              "set": {
+                "gus_h6": 1
+              },
+              "add": {
+                "friend_gus": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Is it heavy?",
+              "set": {
+                "gus_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "...Yeah. It is. Like a good friend. Solid.",
+          "choices": [
+            {
+              "text": "Solid as iron."
             }
           ]
         }
@@ -2060,6 +3246,30 @@
       "entry": [
         {
           "if": [
+            "hearts_iris>=6",
+            "!iris_h6",
+            "iris_h4"
+          ],
+          "goto": "h6"
+        },
+        {
+          "if": [
+            "hearts_iris>=4",
+            "!iris_h4",
+            "iris_h2"
+          ],
+          "goto": "h4"
+        },
+        {
+          "if": [
+            "hearts_iris>=2",
+            "!iris_h2",
+            "met_iris"
+          ],
+          "goto": "h2"
+        },
+        {
+          "if": [
             "met_iris"
           ],
           "goto": "again"
@@ -2094,6 +3304,93 @@
           "choices": [
             {
               "text": "I see it now!"
+            }
+          ]
+        },
+        "h2": {
+          "text": "I painted the fountain this morning, but something was missing. I think it was you. Can I add you?",
+          "choices": [
+            {
+              "text": "Paint me in!",
+              "set": {
+                "iris_h2": 1
+              },
+              "add": {
+                "friend_iris": 1
+              },
+              "goto": "h2_yes"
+            },
+            {
+              "text": "Make me look tall.",
+              "set": {
+                "iris_h2": 1
+              }
+            }
+          ]
+        },
+        "h2_yes": {
+          "text": "Hold still. ...Done! You look very heroic. I gave you a cape.",
+          "choices": [
+            {
+              "text": "I love the cape."
+            }
+          ]
+        },
+        "h4": {
+          "text": "Sometimes I paint and nobody sees it. It's fine. But it's nicer when someone looks.",
+          "choices": [
+            {
+              "text": "I'll look at all of them.",
+              "set": {
+                "iris_h4": 1
+              },
+              "add": {
+                "friend_iris": 1
+              },
+              "goto": "h4_yes"
+            },
+            {
+              "text": "Three hundred is a lot.",
+              "set": {
+                "iris_h4": 1
+              }
+            }
+          ]
+        },
+        "h4_yes": {
+          "text": "All of them? There are three hundred. ...Okay, I'll make tea.",
+          "choices": [
+            {
+              "text": "Make lots of tea."
+            }
+          ]
+        },
+        "h6": {
+          "text": "I'm planning a little show at the collection board. Every painting has you in it somewhere. Find them all!",
+          "choices": [
+            {
+              "text": "Challenge accepted.",
+              "set": {
+                "iris_h6": 1
+              },
+              "add": {
+                "friend_iris": 1
+              },
+              "goto": "h6_yes"
+            },
+            {
+              "text": "Even the sunset one?",
+              "set": {
+                "iris_h6": 1
+              }
+            }
+          ]
+        },
+        "h6_yes": {
+          "text": "There's one where you're a tiny dot. That's my favorite. Small, but the whole painting is about it.",
+          "choices": [
+            {
+              "text": "I love being a dot."
             }
           ]
         }
@@ -2192,6 +3489,18 @@
     "hearts_nimbus",
     "thanked_nimbus",
     "season",
-    "museum_count"
+    "museum_count",
+    "hearts_hazel",
+    "thanked_hazel",
+    "hearts_quill",
+    "thanked_quill",
+    "hearts_marigold",
+    "thanked_marigold",
+    "hearts_poppy",
+    "thanked_poppy",
+    "hearts_gus",
+    "thanked_gus",
+    "hearts_iris",
+    "thanked_iris"
   ]
 }

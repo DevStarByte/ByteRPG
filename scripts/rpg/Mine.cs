@@ -36,6 +36,7 @@ public partial class Mine : Node
     public void Loaded()
     {
         _mined.Clear();
+        G.Villagers.Did("mine");
         if (Floor > G.Story.Vars.GetValueOrDefault("mine_deepest"))
         {
             G.Story.Set("mine_deepest", Floor);

@@ -74,6 +74,7 @@ public partial class Villagers : Node
         if (tier > 0) G.Pets.Count(id, "gift"); // a disliked gift doesn't win anyone over
         Rpc(nameof(Gifted), npcId, name, item, tier, bday, hearts);
         GD.Print($"gift {item} to {npcId} by {name}: tier {tier}, hearts {hearts}");
+        Did("gift");
         return true;
     }
 
@@ -135,11 +136,39 @@ public partial class Villagers : Node
     static string FirstSentence(string text) =>
         System.Text.RegularExpressions.Regex.Match(text, @"^.+?[.!?…][""“”»«']*(?=\s|$)").Value is { Length: > 0 } s ? s : text;
 
-    /// Today's small-talk line (Daily_<npc>_<n> in the .resx, else the English line from the story file).
+    /// Today's small-talk line (Daily_<npc>_<n> in the .resx, else the English line from the story file). Some days
+    /// it's about what someone did yesterday instead: always when the villager cares about it (Yesterday_<what>_<npc>),
+    /// otherwise about every other day (Yesterday_<what>).
     string DailyLine(string npcId, string[] lines)
     {
-        var i = (G.Sky.DayCount * 7 + npcId.Sum(c => c)) % lines.Length;
+        var seed = G.Sky.DayCount * 7 + npcId.Sum(c => c);
+        var did = Activities.Where(w => G.Story.Vars.GetValueOrDefault($"yesterday_{w}") > 0).ToList();
+        if (did.Select(w => L.Or($"Yesterday_{w}_{npcId}", "")).FirstOrDefault(l => l.Length > 0) is { } mine) return mine;
+        if (did.Count > 0 && seed % 2 == 0) return L.T($"Yesterday_{did[seed / 2 % did.Count]}");
+        var i = seed % lines.Length;
         return L.Or($"Daily_{npcId}_{i}", lines[i]);
+    }
+
+    // ---------- yesterday ----------
+
+    /// What villagers notice (each has a Yesterday_<what> line).
+    public static readonly string[] Activities =
+        { "fish", "harvest", "donate", "sold", "project", "slime", "mine", "request", "crafted", "gift" };
+
+    /// Host: someone did this today; tomorrow villagers may mention it (story var did_<what>, then yesterday_<what>).
+    public void Did(string what)
+    {
+        if (Multiplayer.IsServer()) G.Story.Vars[$"did_{what}"] = 1;
+    }
+
+    /// Host, each morning: today's doings become yesterday's (sent with the next PushVars).
+    void Remember()
+    {
+        foreach (var w in Activities)
+        {
+            G.Story.Vars[$"yesterday_{w}"] = G.Story.Vars.GetValueOrDefault($"did_{w}");
+            G.Story.Vars.Remove($"did_{w}");
+        }
     }
 
     // ---------- days ----------
@@ -148,10 +177,20 @@ public partial class Villagers : Node
     void Morning()
     {
         _gifted.Clear();
+        Remember();
         MoveIns();
+        if (TownRating.Check(G) is var stars and > 0) Rpc(nameof(TownStar), stars);
+        G.Story.PushVars();
         CallDeferred(MethodName.Summary); // after every other morning job (merchant, crops, machines) has run
         var bdays = G.Story.Residents.Where(n => Birthday(n, G.Sky.DayCount)).Select(n => n.Name).ToArray();
         Rpc(nameof(GoodMorning), G.Sky.DayCount, G.Sky.Weather, bdays);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void TownStar(int stars)
+    {
+        G.Chat.Add(L.T("Town_Rating_Up", stars), Toon.Butter);
+        Audio.Play("fanfare");
     }
 
     /// Host: one line of what's new today, so every morning has a reason to go out.
@@ -171,6 +210,12 @@ public partial class Villagers : Node
         if (ripe > 0) parts.Add(L.T("Today_Ripe", ripe));
         parts.Add(L.T("Today_Requests"));
         G.Chat.Add(L.T("Today_Line", string.Join(" · ", parts)), Toon.Butter.Darkened(0.1f));
+        if (Calendar.Weekday(G.Sky.DayCount) == 0) // Mondays: how the town is doing, and what would raise it
+        {
+            var r = TownRating.Of(G.Story.Vars, G.Story.Residents);
+            G.Chat.Add(L.T("Town_Rating_Line", TownRating.Stars(G.Story.Vars), $"{r.Built}/{r.Projects}",
+                $"{r.Friends}/{r.Residents}", $"{r.Collected}/{r.Collection}"), Toon.Mint.Darkened(0.2f));
+        }
         GD.Print($"today: festival {festival}, merchant {merchant}, makers {makers}, ripe {ripe}");
     }
 
@@ -251,6 +296,7 @@ public partial class Villagers : Node
         G.Story.Set("museum_count", Museum.Count);
         if (Museum.Count == Collectibles.Length) G.Story.Set("museum_complete", 1);
         GD.Print($"donated {item} by {name} ({Museum.Count}/{Collectibles.Length})");
+        Did("donate");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

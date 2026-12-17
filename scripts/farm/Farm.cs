@@ -126,6 +126,7 @@ public partial class Farm : Node
             G.GiveXp(me.GlobalPosition, 3);
             G.Pets.Count(id, "harvest");
             GD.Print($"harvested {c.Id} x{n}");
+            G.Villagers.Did("harvest");
         }
         else if (!p.Watered)
         {

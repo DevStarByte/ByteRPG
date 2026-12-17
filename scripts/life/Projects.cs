@@ -102,6 +102,7 @@ public partial class Projects : Node
         G.Story.PushVars();
         Rpc(nameof(Given), name, id, item, n, done);
         GD.Print($"project {id}: {name} gave {item} x{n}{(done ? ", built" : "")}");
+        G.Villagers.Did("project");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

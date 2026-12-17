@@ -305,6 +305,7 @@ public partial class Slimes : Node3D
             return;
         _s.Remove(s.Id);
         GD.Print($"popped slime {s.Id}");
+        G.Villagers.Did("slime");
         G.Story.OnPop();
         if (by != 0)
             G.Pets.Count(by, "slime");

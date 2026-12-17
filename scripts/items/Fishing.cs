@@ -89,5 +89,6 @@ public partial class Fishing : Node
         G.Chat.Add(L.T("Fish_Caught", ItemDef.Get(item)?.Name), Toon.Sky);
         Audio.Play("catch");
         GD.Print($"caught {item}");
+        G.Villagers.Did("fish");
     }
 }

@@ -196,6 +196,7 @@ public partial class Loot : Node3D
         AddItem(id, r.Output, 1);
         RpcId(id, nameof(Crafted));
         GD.Print($"crafted {r.Output} by {id}");
+        G.Villagers.Did("crafted");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
