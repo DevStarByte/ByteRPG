@@ -61,7 +61,8 @@ public partial class LifeBot : Node
         await Wait(0.3);
         G.Farm.Request(G.Farm.TileNear(Me!.GlobalPosition)!.Value.Key);
         await Wait(0.5);
-        var crop = Crop.FromSeeds(seeds)!.Id;
+        // whichever quality the harvest rolled (normal, silver or gold)
+        var crop = Crop.FromSeeds(seeds)!.Kinds.First(k => G.Loot.Count(Id, k) > 0);
         await GoTo("sell_crate");
         G.Shop.RequestSell(crop, 1);
         G.Shop.RequestSell("berry", 0); // refused: nothing happens
