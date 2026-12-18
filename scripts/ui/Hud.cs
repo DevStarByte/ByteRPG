@@ -2,13 +2,13 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Top-left party list: everyone's name and HP bar. Top right: the sky clock, date, time, weather and coins.
+/// Top-left party list: everyone's name and HP bar, and the guide's goal under it. Top right: the sky clock, date, time, weather and coins.
 public partial class Hud : CanvasLayer
 {
     VBoxContainer _list = null!;
 
     // top right: date, clock, weather and coins
-    Label _date = null!, _clock = null!, _coins = null!;
+    Label _date = null!, _clock = null!, _coins = null!, _goal = null!;
     PanelContainer _panel = null!;
     readonly SkyClock _skyClock = new() { CustomMinimumSize = new Vector2(26, 26) };
     readonly ColorRect _fade = new() { Color = Toon.Ink with { A = 0 }, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -17,9 +17,17 @@ public partial class Hud : CanvasLayer
     public override void _Ready()
     {
         Layer = 0; // under every window (they use the default layer 1), so open menus cover the HUD
-        _list = new VBoxContainer { Position = new Vector2(6, 6), Theme = new Theme { DefaultFontSize = 10 } };
+        var left = new VBoxContainer { Position = new Vector2(6, 6), Theme = new Theme { DefaultFontSize = 10 } };
+        left.AddThemeConstantOverride("separation", 3);
+        AddChild(left);
+        _list = new VBoxContainer();
         _list.AddThemeConstantOverride("separation", 1);
-        AddChild(_list);
+        left.AddChild(_list);
+        _goal = Corner(left); // the first-day guide's goal under the party (see Guide); the story tracker owns the right
+        _goal.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        _goal.AddThemeFontSizeOverride("font_size", 9);
+        _goal.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Mint.Lerp(Ui.Paper, 0.4f), 6, 2, 5, 0));
+        _goal.Visible = false;
         // top right: a sticker panel tinted by season (sky clock, date, time and weather), coins below it
         var corner = new VBoxContainer { Theme = new Theme { DefaultFontSize = 9 } };
         corner.AddThemeConstantOverride("separation", 2);
@@ -62,6 +70,12 @@ public partial class Hud : CanvasLayer
         var sky = _game.Sky;
         _clock.Text =
             $"{Calendar.WeekdayName(sky.DayCount)} {Calendar.Clock(sky.Time)}  {(sky.Weather == 0 ? (sky.Time is > 0.25 and < 0.78 ? L.T("Weather_Sunny") : L.T("Weather_ClearNight")) : Sky.WeatherNames[sky.Weather])}";
+    }
+
+    public void Goal(string? text)
+    {
+        _goal.Text = text ?? "";
+        _goal.Visible = text != null;
     }
 
     /// Fades the screen to night and back (sleeping).

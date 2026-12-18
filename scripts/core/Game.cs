@@ -66,6 +66,9 @@ public partial class Game : Node3D
     public float DamageMult(long id) =>
         (1 + 0.08f * (Lv(id) - 1)) * Loot.DamageMult(id) * (1 + 0.02f * Pets.Skill(id, Skills.Combat));
     public void RefreshHud() => _hud.Refresh(this);
+
+    /// The guide's goal under the coins (null hides it).
+    public void Goal(string? text) => _hud.Goal(text);
     public void Fade(double secs) => _hud.Fade(secs);
 
     /// Host: after gear changes, keep HP within the new max.
@@ -162,6 +165,7 @@ public partial class Game : Node3D
         AddChild(Bag = new InventoryUi { Loot = Loot });
         AddChild(Chat);
         AddChild(_hud);
+        AddChild(new Guide { G = this });
         Loot.Changed += RefreshHud; // coins in the corner
         Multiplayer.PeerDisconnected += OnPeerLeft;
         Multiplayer.ConnectedToServer += OnConnected;

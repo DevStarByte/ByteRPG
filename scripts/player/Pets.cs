@@ -55,7 +55,7 @@ public partial class Pets : Node
     /// Host: a player joined with this save. Returns their look, minus a pet they haven't befriended.
     public Look Restore(long id, CharacterSave? saved, Look look)
     {
-        _stats[id] = (saved?.Stats ?? new()).Where(s => Pet.Goals.Any(g => g.Stat == s.Key) || Skills.Stats.Contains(s.Key))
+        _stats[id] = (saved?.Stats ?? new()).Where(s => Pet.Goals.Any(g => g.Stat == s.Key) || Skills.Stats.Contains(s.Key) || Guide.Stats.Contains(s.Key))
             .ToDictionary(s => s.Key, s => Mathf.Clamp(s.Value, 0, 1_000_000));
         _owned[id] = Owned(saved);
         Sync(id);

@@ -77,6 +77,7 @@ public partial class Story : Node
         if (p == null || p.GlobalPosition.DistanceTo(Npcs[npcId].GlobalPosition) > TalkRange + 1) return;
         _speaker = id;
         ShowNode(npcId, Data.Start(npcId, Vars));
+        G.Pets.Count(id, "talk");
     }
 
     void ShowNode(string npcId, string node)

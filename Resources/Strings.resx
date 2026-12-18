@@ -3312,4 +3312,46 @@ fight!</value>
   <data name="Mail_townstar" xml:space="preserve">
     <value>Puffwell just earned a new star! Everyone pitched in, but especially you. Here's a little something to celebrate. ({0})</value>
   </data>
+  <data name="Guide_Goal" xml:space="preserve">
+    <value>Today: {0}</value>
+  </data>
+  <data name="Guide_talk" xml:space="preserve">
+    <value>say hi to a villager</value>
+  </data>
+  <data name="Guide_mail" xml:space="preserve">
+    <value>open your letter at the mailbox</value>
+  </data>
+  <data name="Guide_plant" xml:space="preserve">
+    <value>plant seeds on the farm</value>
+  </data>
+  <data name="Guide_gather" xml:space="preserve">
+    <value>shake a tree or pick a flower</value>
+  </data>
+  <data name="Guide_sell" xml:space="preserve">
+    <value>sell something in the crate</value>
+  </data>
+  <data name="Guide_gift" xml:space="preserve">
+    <value>give a villager a gift</value>
+  </data>
+  <data name="Guide_Hello" xml:space="preserve">
+    <value>Welcome to Puffwell! I'll show you around today. Walk up to any of us and press F to say hi.</value>
+  </data>
+  <data name="Guide_Tip_mail" xml:space="preserve">
+    <value>Lovely to meet you! I left you a letter with some seeds. The mailbox is on the plaza (F to open it).</value>
+  </data>
+  <data name="Guide_Tip_plant" xml:space="preserve">
+    <value>Now take the portal to the farm and press F on an empty tile to plant them. Press F again to water them (rain does it for you).</value>
+  </data>
+  <data name="Guide_Tip_gather" xml:space="preserve">
+    <value>Your crops grow a little every night. Meanwhile, shake trees, pick flowers and break rocks with F. Things you find sell or craft into furniture.</value>
+  </data>
+  <data name="Guide_Tip_sell" xml:space="preserve">
+    <value>Put something in the sell crate near the shop. It pays out the next morning.</value>
+  </data>
+  <data name="Guide_Tip_gift" xml:space="preserve">
+    <value>Last one: stand next to a villager, open your bag (I) and click an item to give it. Everyone has favorites!</value>
+  </data>
+  <data name="Guide_Done" xml:space="preserve">
+    <value>You're settled in! Tomorrow, check the request board, help build the town projects, read your mail and look at your quests (J). When you're tired, sleep in your bed.</value>
+  </data>
 </root>

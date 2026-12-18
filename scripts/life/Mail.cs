@@ -158,6 +158,7 @@ public partial class Mail : Node
         if (!G.Roster.TryGetValue(id, out var r) || !_box.TryGetValue(r.Name, out var box) || i < 0 || i >= box.Count ||
             box[i] != letter) return;
         box.RemoveAt(i);
+        G.Pets.Count(id, "mail"); // the guide's first-letter goal
         var p = letter.Split('|');
         if (p.Length >= 4 && ItemDef.Get(p[2]) != null && int.TryParse(p[3], out var n) && n > 0)
             G.Loot.AddItem(id, p[2], Mathf.Min(n, 99));

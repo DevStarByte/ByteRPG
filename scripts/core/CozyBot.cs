@@ -219,6 +219,10 @@ public partial class CozyBot : Node
         await Wait(0.5);
         GD.Print($"bot: star fragments {G.Loot.Count(Id, "star_fragment")}");
         GD.Print($"bot: quests {string.Join(",", Quests.All.Select(q => $"{q.Id}:{G.Story.Vars.GetValueOrDefault("q_" + q.Id)}/{G.Story.Vars.GetValueOrDefault("qp_" + q.Id)}"))}");
+        // the first-day guide: letter taken and turnip planted already, so saying hi skips ahead to gathering
+        G.Story.DebugTalk(Guide.Npc, System.Array.Empty<int>());
+        await Wait(1);
+        GD.Print($"bot: guide step {Guide.Step(G.Pets.MyStats)}");
         GD.Print("bot: cozy done");
     }
 

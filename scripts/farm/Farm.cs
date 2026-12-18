@@ -112,6 +112,7 @@ public partial class Farm : Node
             G.Loot.AddItem(id, seeds, -1);
             _plants[key] = new Plant(crop.Id, 0, G.Sky.Raining);
             Rpc(nameof(Did), key, "plant");
+            G.Pets.Count(id, "plant");
             GD.Print($"planted {crop.Id} at {key}");
         }
         else if (Crop.Get(p.Crop) is { } c && p.Age >= c.Days)

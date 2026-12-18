@@ -3301,4 +3301,46 @@ schlacht!</value>
   <data name="Mail_townstar" xml:space="preserve">
     <value>Puffwell hat einen neuen Stern bekommen! Alle haben mitgeholfen, aber besonders du. Hier eine Kleinigkeit zum Feiern. ({0})</value>
   </data>
+  <data name="Guide_Goal" xml:space="preserve">
+    <value>Heute: {0}</value>
+  </data>
+  <data name="Guide_talk" xml:space="preserve">
+    <value>sag einem Nachbarn Hallo</value>
+  </data>
+  <data name="Guide_mail" xml:space="preserve">
+    <value>öffne deinen Brief am Briefkasten</value>
+  </data>
+  <data name="Guide_plant" xml:space="preserve">
+    <value>pflanz Samen auf dem Hof</value>
+  </data>
+  <data name="Guide_gather" xml:space="preserve">
+    <value>schüttel einen Baum oder pflück eine Blume</value>
+  </data>
+  <data name="Guide_sell" xml:space="preserve">
+    <value>verkauf etwas in der Kiste</value>
+  </data>
+  <data name="Guide_gift" xml:space="preserve">
+    <value>schenk einem Nachbarn etwas</value>
+  </data>
+  <data name="Guide_Hello" xml:space="preserve">
+    <value>Willkommen in Puffwell! Ich zeig dir heute alles. Geh zu einem von uns und drück F, um Hallo zu sagen.</value>
+  </data>
+  <data name="Guide_Tip_mail" xml:space="preserve">
+    <value>Schön, dich kennenzulernen! Ich hab dir einen Brief mit Samen hingelegt. Der Briefkasten steht auf dem Platz (F zum Öffnen).</value>
+  </data>
+  <data name="Guide_Tip_plant" xml:space="preserve">
+    <value>Nimm jetzt das Portal zum Hof und drück F auf einem freien Feld, um sie zu pflanzen. Drück noch mal F zum Gießen (Regen erledigt das für dich).</value>
+  </data>
+  <data name="Guide_Tip_gather" xml:space="preserve">
+    <value>Deine Pflanzen wachsen jede Nacht ein Stück. Schüttel solange Bäume, pflück Blumen und zerbrich Steine mit F. Was du findest, kannst du verkaufen oder zu Möbeln verarbeiten.</value>
+  </data>
+  <data name="Guide_Tip_sell" xml:space="preserve">
+    <value>Leg etwas in die Verkaufskiste neben dem Laden. Sie zahlt am nächsten Morgen aus.</value>
+  </data>
+  <data name="Guide_Tip_gift" xml:space="preserve">
+    <value>Zum Schluss: Stell dich neben einen Nachbarn, öffne deine Tasche (I) und klick einen Gegenstand an, um ihn zu verschenken. Jeder hat Lieblingssachen!</value>
+  </data>
+  <data name="Guide_Done" xml:space="preserve">
+    <value>Du hast dich eingelebt! Schau morgen ans Auftragsbrett, hilf bei den Bauprojekten, lies deine Post und sieh dir deine Aufgaben an (J). Wenn du müde bist, schlaf in deinem Bett.</value>
+  </data>
 </root>
