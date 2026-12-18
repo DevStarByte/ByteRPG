@@ -21,7 +21,7 @@ env:
   VPK_VERSION: "1.2.161"
 
 jobs:
-  # Game data, co-op, farm and village life, the cozy loop, Steam, farmhands, story links and translations must all still work;
+  # Game data, co-op, farm and village life, the cozy loop, Steam, farmhands, story links, translations and sounds must all still work;
   # a failing check stops everything after it.
   test:
     name: Self-checks
@@ -37,6 +37,8 @@ jobs:
         run: bash tests/data_test.sh
       - name: Translations
         run: bash tests/lang_test.sh
+      - name: Sounds
+        run: bash tests/sound_test.sh
       - name: Story
         run: bash tests/story_test.sh
       - name: Co-op
