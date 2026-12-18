@@ -67,20 +67,20 @@ func button(text: String, color: Color, size: int) -> Control:
 	return label(text, size, sticker(color, 14, 4, 12 if size > 12 else 9, 4 if size > 12 else 2))
 
 func logo() -> Control:
-	var colors = ["#ffb3d1", "#ffd1b3", "#fff1a8", "#b8f0c8", "#b3dcff", "#d6c2ff", "#ffb3d1"] # Toon pastels, as TitleScreen
+	var colors = ["#ffb3d1", "#ffd1b3", "#fff1a8", "#b8f0c8", "#b3dcff", "#d6c2ff", "#ffb3d1", "#ffd1b3", "#b8f0c8"] # Toon pastels, as TitleScreen
 	var size = 40 * S
 	var outline = 10 * S
 	var root = Control.new()
 	var letters = []
 	var x = 60
 	var i = 0
-	for ch in "ByteRPG":
+	for ch in "Bytebloom":
 		var w = font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		var l = Label.new()
 		l.text = ch
 		l.add_theme_font_override("font", font)
 		l.add_theme_font_size_override("font_size", size)
-		l.add_theme_color_override("font_color", Color(colors[i]))
+		l.add_theme_color_override("font_color", Color(colors[i % colors.size()]))
 		l.add_theme_color_override("font_outline_color", INK)
 		l.add_theme_constant_override("outline_size", outline)
 		# frozen mid-hop: letters tilt and bob alternately, like the bouncing title
