@@ -42,7 +42,11 @@ public partial class Home : Node3D
     }
 
     /// Decorating mode: place an item from your bag at an exact spot in your own room.
-    public void RequestPlaceAt(string item, Vector3 pos, float rot) => RpcId(1, nameof(PlaceAt), item, pos, rot);
+    public void RequestPlaceAt(string item, Vector3 pos, float rot)
+    {
+        Audio.Play("drop");
+        RpcId(1, nameof(PlaceAt), item, pos, rot);
+    }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void PlaceAt(string item, Vector3 pos, float rot)

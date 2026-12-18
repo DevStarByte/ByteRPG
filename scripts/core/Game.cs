@@ -557,6 +557,7 @@ public partial class Game : Node3D
         else
             Downed.Remove(id);
         var p = Players.GetNodeOrNull<Player>(id.ToString());
+        Audio.Play("door"); // every teleport is a door, stairs or a house mat
         if (p == null)
             return;
         p.Chibi.Rotation = p.Chibi.Rotation with { X = down ? -Mathf.Pi / 2 : 0 }; // lie down / stand up
@@ -734,7 +735,7 @@ public partial class Game : Node3D
         if (p != null && change > 0)
         {
             Fx.Number(this, p.GlobalPosition + Vector3.Up * 1.6f, $"+{change}", Toon.Mint);
-            Audio.PlayAt(p.GlobalPosition, "sparkle");
+            Audio.PlayAt(p.GlobalPosition, "heal");
         }
 
         _hud.Refresh(this);

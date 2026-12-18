@@ -2517,6 +2517,18 @@ fight!</value>
   <data name="Weekday_Names" xml:space="preserve">
     <value>Mon|Tue|Wed|Thu|Fri|Sat|Sun</value>
   </data>
+  <data name="Settings_TabGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Settings_TabPicture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="Settings_TabSound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Settings_TabComfort" xml:space="preserve">
+    <value>Comfort</value>
+  </data>
   <data name="Story_hazel_start" xml:space="preserve">
     <value>Shh, the fish are thinking. I'm Hazel. Been fishing this pond since before the fountain had water in it.</value>
   </data>

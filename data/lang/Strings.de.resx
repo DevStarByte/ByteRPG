@@ -2506,6 +2506,18 @@ schlacht!</value>
   <data name="Weekday_Names" xml:space="preserve">
     <value>Mo|Di|Mi|Do|Fr|Sa|So</value>
   </data>
+  <data name="Settings_TabGame" xml:space="preserve">
+    <value>Spiel</value>
+  </data>
+  <data name="Settings_TabPicture" xml:space="preserve">
+    <value>Bild</value>
+  </data>
+  <data name="Settings_TabSound" xml:space="preserve">
+    <value>Ton</value>
+  </data>
+  <data name="Settings_TabComfort" xml:space="preserve">
+    <value>Komfort</value>
+  </data>
   <data name="Story_hazel_start" xml:space="preserve">
     <value>Psst, die Fische denken nach. Ich bin Hazel. Ich angle an diesem Teich, seit der Brunnen noch kein Wasser hatte.</value>
   </data>

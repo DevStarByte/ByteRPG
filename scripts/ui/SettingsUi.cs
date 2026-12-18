@@ -26,70 +26,86 @@ public partial class SettingsUi : Control
         outer.AddThemeConstantOverride("separation", 2);
         panel.AddChild(outer);
         outer.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
-        // everything but the bottom buttons scrolls, so the panel fits any UI size; switches and sliders flow into
-        // as many columns as the width allows
+        // a few things per page instead of everything at once: tabs on top, the page scrolls if the UI size is big
+        var tabs = new HBoxContainer();
+        tabs.AddThemeConstantOverride("separation", 4);
+        outer.AddChild(tabs);
         _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         outer.AddChild(_scroll);
-        var col = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        col.AddThemeConstantOverride("separation", 2);
-        _scroll.AddChild(col);
+        var pages = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        pages.AddThemeConstantOverride("margin_top", 6);
+        pages.AddThemeConstantOverride("margin_left", 4);
+        pages.AddThemeConstantOverride("margin_right", 4);
+        _scroll.AddChild(pages);
+        var group = new ButtonGroup();
 
-        var toggles = new HFlowContainer();
-        toggles.AddThemeConstantOverride("h_separation", 12);
-        toggles.AddThemeConstantOverride("v_separation", 0);
-        col.AddChild(toggles);
-        Toggle(toggles, L.T("Settings_Fullscreen"), Settings.Fullscreen, v => Settings.Fullscreen = v);
-        Toggle(toggles, L.T("Settings_VSync"), Settings.VSync, v => Settings.VSync = v);
-        Toggle(toggles, L.T("Settings_Shadows"), Settings.Shadows, v => Settings.Shadows = v);
-        Toggle(toggles, L.T("Settings_ShowFps"), Settings.ShowFps, v => Settings.ShowFps = v);
-        Toggle(toggles, L.T("Settings_ShowNames"), Settings.ShowNames, v => Settings.ShowNames = v);
-        Toggle(toggles, L.T("Settings_ShowChat"), Settings.ShowChat, v => Settings.ShowChat = v);
-        Toggle(toggles, L.T("Settings_MuteUnfocused"), Settings.MuteUnfocused, v => Settings.MuteUnfocused = v);
-        Toggle(toggles, L.T("Settings_Rumble"), Settings.Rumble, v => Settings.Rumble = v);
-        Toggle(toggles, L.T("Settings_ToggleReel"), Settings.ToggleReel, v => Settings.ToggleReel = v);
-        var sliders = _sliders = new GridContainer { Columns = 2 };
-        sliders.AddThemeConstantOverride("h_separation", 14);
-        col.AddChild(sliders);
-        Slider(sliders, L.T("Settings_UiSize"), Settings.UiScale, Settings.MinUi, Settings.MaxUi, 0.25f, v => Settings.UiScale = v,
-            v => $"{v:P0}");
-        Slider(sliders, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v,
-            v => $"{v:P0}");
-        Slider(sliders, L.T("Settings_Master"), Settings.MasterVolume, 0, 1, 0.05f, v => Settings.MasterVolume = v,
-            v => $"{v:P0}");
-        Slider(sliders, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v,
-            v => $"{v:P0}");
-        Slider(sliders, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v,
-            v => $"{v:P0}");
-        Language(col);
-        FpsAndControls(col);
-
-        if (Invite != null) // in a Steam game: the overlay's invite dialog
+        VBoxContainer Page(int index, string title, Color color)
         {
-            var invite = new Button { Text = L.T("Settings_Invite") };
-            invite.Pressed += () => Invite();
-            col.AddChild(invite);
-        }
-
-        if (Farmhands != null) // host: friends' characters kept in this world
-        {
-            var farmhands = new Button { Text = L.T("Farmhands_Title") };
-            farmhands.Pressed += () => Farmhands();
-            col.AddChild(farmhands);
-        }
-
-        if (Photo != null && Scrapbook != null && Map != null) // in-game: also for gamepads without a share button
-        {
-            var shots = new HBoxContainer();
-            col.AddChild(shots);
-            foreach (var (text, act) in new[] { (L.T("Action_photo"), Photo), (L.T("Scrap_Title"), Scrapbook), (L.T("Map_Title"), Map) })
+            var page = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Visible = false };
+            page.AddThemeConstantOverride("separation", 6);
+            pages.AddChild(page);
+            var tab = new Button { Text = title, ToggleMode = true, ButtonGroup = group, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            tab.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Paper.Darkened(0.05f), 12, 2));
+            tab.AddThemeStyleboxOverride("hover", Ui.Sticker(color.Lightened(0.45f), 12, 2));
+            tab.AddThemeStyleboxOverride("pressed", Ui.Sticker(color, 12, 4));
+            tab.AddThemeStyleboxOverride("hover_pressed", Ui.Sticker(color, 12, 4));
+            tab.Toggled += on =>
             {
-                var b = new Button { Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-                b.Pressed += () => act();
-                shots.AddChild(b);
-            }
+                page.Visible = on;
+                if (on) _lastPage = index;
+            };
+            tabs.AddChild(tab);
+            return page;
         }
 
-        Update(col);
+        if (Photo != null || Invite != null || Farmhands != null) // in-game: map, photos and friends (also for gamepads without a share button)
+        {
+            var game = Page(0, L.T("Settings_TabGame"), Ui.Mint);
+            if (Photo != null && Scrapbook != null && Map != null)
+                foreach (var (text, act) in new[] { (L.T("Map_Title"), Map), (L.T("Action_photo"), Photo), (L.T("Scrap_Title"), Scrapbook) })
+                    Act(game, text, act);
+            if (Invite != null) Act(game, L.T("Settings_Invite"), Invite); // in a Steam game: the overlay's invite dialog
+            if (Farmhands != null) Act(game, L.T("Farmhands_Title"), Farmhands); // host: friends' characters kept in this world
+        }
+
+        var picture = Page(1, L.T("Settings_TabPicture"), Ui.Sky);
+        var switches = Flow(picture);
+        Toggle(switches, L.T("Settings_Fullscreen"), Settings.Fullscreen, v => Settings.Fullscreen = v);
+        Toggle(switches, L.T("Settings_VSync"), Settings.VSync, v => Settings.VSync = v);
+        Toggle(switches, L.T("Settings_Shadows"), Settings.Shadows, v => Settings.Shadows = v);
+        Toggle(switches, L.T("Settings_ShowFps"), Settings.ShowFps, v => Settings.ShowFps = v);
+        Slider(picture, L.T("Settings_UiSize"), Settings.UiScale, Settings.MinUi, Settings.MaxUi, 0.25f, v => Settings.UiScale = v,
+            v => $"{v:P0}");
+        Slider(picture, L.T("Settings_RenderScale"), Settings.RenderScale, 0.5f, 1, 0.05f, v => Settings.RenderScale = v,
+            v => $"{v:P0}");
+        MaxFps(picture);
+
+        var sound = Page(2, L.T("Settings_TabSound"), Ui.Butter);
+        Slider(sound, L.T("Settings_Master"), Settings.MasterVolume, 0, 1, 0.05f, v => Settings.MasterVolume = v,
+            v => $"{v:P0}");
+        Slider(sound, L.T("Settings_Music"), Settings.MusicVolume, 0, 1, 0.05f, v => Settings.MusicVolume = v,
+            v => $"{v:P0}");
+        Slider(sound, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v,
+            v => $"{v:P0}");
+        Toggle(sound, L.T("Settings_MuteUnfocused"), Settings.MuteUnfocused, v => Settings.MuteUnfocused = v);
+
+        var comfort = Page(3, L.T("Settings_TabComfort"), Ui.Bubblegum);
+        var shows = Flow(comfort);
+        Toggle(shows, L.T("Settings_ShowNames"), Settings.ShowNames, v => Settings.ShowNames = v);
+        Toggle(shows, L.T("Settings_ShowChat"), Settings.ShowChat, v => Settings.ShowChat = v);
+        Toggle(shows, L.T("Settings_Rumble"), Settings.Rumble, v => Settings.Rumble = v);
+        Toggle(shows, L.T("Settings_ToggleReel"), Settings.ToggleReel, v => Settings.ToggleReel = v);
+        Language(comfort);
+        var controls = new Button { Text = L.T("Settings_Controls") };
+        controls.Pressed += () => ShowControls(controls);
+        comfort.AddChild(controls);
+
+        // the page that was open last time (reopening after a language change keeps it); the Game page only in-game
+        var tabButtons = tabs.GetChildren().OfType<Button>().ToList();
+        var first = tabButtons.Count == 4 ? _lastPage : Mathf.Max(0, _lastPage - 1);
+        tabButtons[Mathf.Clamp(first, 0, tabButtons.Count - 1)].ButtonPressed = true;
+
+        Update(outer);
 
         var row = new HBoxContainer();
         outer.AddChild(row);
@@ -126,16 +142,15 @@ public partial class SettingsUi : Control
 
     PanelContainer _panel = null!;
     ScrollContainer _scroll = null!;
-    GridContainer _sliders = null!;
     Vector2 _laidOutFor;
+    static int _lastPage; // 0 Game, 1 Picture, 2 Sound, 3 Comfort
 
-    /// Up to 440 wide and as tall as the screen allows, centered; again whenever the UI size or window changes.
+    /// Up to 380 wide and as tall as the screen allows, centered; again whenever the UI size or window changes.
     public override void _Process(double delta)
     {
         if (Ui.Screen == _laidOutFor) return;
         _laidOutFor = Ui.Screen;
-        _sliders.Columns = Ui.Fit(420) >= 400 ? 2 : 1;
-        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(420), Mathf.Min(196, Ui.Screen.Y - 76));
+        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(360), Mathf.Min(132, Ui.Screen.Y - 110)); // same size on every page
         Ui.Place(_panel, LayoutPreset.Center);
     }
 
@@ -176,23 +191,36 @@ public partial class SettingsUi : Control
 
     static readonly int[] FpsSteps = { 0, 30, 60, 120, 144 };
 
-    /// One row: the FPS limit (cycles on click) and the button to the controls panel.
-    void FpsAndControls(VBoxContainer col)
+    /// The FPS limit: cycles on click.
+    void MaxFps(VBoxContainer col)
     {
-        var row = new HBoxContainer();
-        col.AddChild(row);
         string FpsText() => L.T("Settings_MaxFps", Settings.MaxFps == 0 ? L.T("Settings_Unlimited") : Settings.MaxFps);
-        var fps = new Button { Text = FpsText(), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var fps = new Button { Text = FpsText() };
         fps.Pressed += () =>
         {
             Settings.MaxFps = FpsSteps[(Array.IndexOf(FpsSteps, Settings.MaxFps) + 1) % FpsSteps.Length];
             fps.Text = FpsText();
             Changed();
         };
-        row.AddChild(fps);
-        var controls = new Button { Text = L.T("Settings_Controls"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        controls.Pressed += () => ShowControls(controls);
-        row.AddChild(controls);
+        col.AddChild(fps);
+    }
+
+    static void Act(VBoxContainer page, string text, Action act)
+    {
+        var b = new Button { Text = text };
+        b.Pressed += act;
+        page.AddChild(b);
+    }
+
+    /// Switches side by side, two to a row when there is room.
+    static HFlowContainer Flow(VBoxContainer page)
+    {
+        var flow = new HFlowContainer();
+        flow.AddThemeConstantOverride("h_separation", 12);
+        flow.AddThemeConstantOverride("v_separation", 0);
+        flow.ChildEnteredTree += c => ((Control)c).CustomMinimumSize = new Vector2(160, 0); // even pairs, not 3 + 1
+        page.AddChild(flow);
+        return flow;
     }
 
     public void ShowControls(Button? from = null)

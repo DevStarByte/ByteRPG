@@ -229,7 +229,10 @@ public partial class Interact : Node
         else if (G.Home.KitchenNear(me.GlobalPosition) != null)
             G.Craft.Open(Recipe.Kitchen, L.T("Station_Kitchen"));
         else if (G.Home.TreeNear(me.GlobalPosition) is { } tree)
+        {
+            Audio.Play("blip");
             G.Home.RequestPickFruit(tree);
+        }
         else if (G.Home.NearestPiece(me.GlobalPosition) is { } piece)
         {
             if (G.Home.IsChest(piece)) G.Home.OpenChest(piece); // picked up in decorating mode instead
