@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/readme/logo.png" width="520" alt="Bytebloom">
+  <img src="docs/readme/logo-v2.png" width="520" alt="Bytebloom">
 </h1>
 
 <p align="center">

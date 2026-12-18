@@ -1,6 +1,6 @@
 extends SceneTree
 # Renders the README art in the game's own UI style (Ui.cs tokens, Mochiy Pop font), at 4x the in-game size:
-#   docs/readme/logo.png         the title-screen logo, with a white sticker edge for GitHub's dark theme
+#   docs/readme/logo-v2.png         the title-screen logo, with a white sticker edge for GitHub's dark theme
 #   docs/readme/h-*.png          section headings as tilted sticker tabs (like StickerTab)
 #   docs/readme/btn-*.png        link buttons as stickers (like the menu buttons)
 #   docs/screenshots/<name>.png  every raw shot in <raw dir>, framed like an in-game panel
@@ -20,7 +20,7 @@ func _init():
 	font = load("res://assets/fonts/MochiyPopOne-Latin.ttf")
 	var raw = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else ""
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/readme"))
-	await save(logo(), "res://docs/readme/logo.png")
+	await save(logo(), "res://docs/readme/logo-v2.png")
 	for h in [["friends", "Better with friends", BUBBLEGUM], ["life", "A little life in Puffwell", MINT],
 			["seasons", "Four seasons", SKY], ["install", "Install", BUTTER], ["yours", "Make it yours", MINT], ["more", "More", BUBBLEGUM]]:
 		await save(tab(h[1], h[2]), "res://docs/readme/h-%s.png" % h[0])
@@ -144,6 +144,12 @@ func save(node: Control, out: String):
 	await RenderingServer.frame_post_draw
 	var img = vp.get_texture().get_image()
 	img = img.get_region(img.get_used_rect().grow(2))
+	# the transparent viewport gives premultiplied colour: undo it, or soft edges save as grey rings
+	for y in img.get_height():
+		for x in img.get_width():
+			var c = img.get_pixel(x, y)
+			if c.a > 0 and c.a < 1:
+				img.set_pixel(x, y, Color(c.r / c.a, c.g / c.a, c.b / c.a, c.a))
 	img.save_png(out)
 	print("saved ", out, " ", img.get_size())
 	vp.queue_free()
