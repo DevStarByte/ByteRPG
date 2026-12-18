@@ -37,7 +37,11 @@ public record NpcDef(
     string? Thanks = null,
     string? MovesIn = null, // a town project id: this villager moves to Puffwell the morning after it is built
     string? Home = null, // their house in Town (a node under Houses), see Routine
-    ScheduleRule[]? Schedule = null);
+    ScheduleRule[]? Schedule = null,
+    RoomDef? Room = null); // how the inside of their house looks (see TownHouse); housemates' furniture is combined
+
+/// A villager's room: wallpaper and floor item ids, and furniture item ids in the order they fill the walls.
+public record RoomDef(string[]? Furniture = null, string? Wallpaper = null, string? Floor = null);
 
 /// One way a villager's day can go: the first rule whose When tokens all match today is used (see Routine).
 /// Plan entries are "hour place", e.g. "9:30 pond": from that hour they walk there. Before the first entry and

@@ -74,6 +74,10 @@ public static class Routine
             {
                 if (n.Home != null && town.GetNodeOrNull($"Houses/{n.Home}") == null)
                     yield return $"{n.Id}: home '{n.Home}' is not a house in Town";
+                if (n.Room != null && n.Home == null) yield return $"{n.Id}: has a room but no home";
+                foreach (var (item, slot) in (n.Room?.Furniture ?? Array.Empty<string>()).Select(f => (f, "furniture"))
+                         .Append((n.Room?.Wallpaper, "wallpaper")).Append((n.Room?.Floor, "floor")))
+                    if (item != null && ItemDef.Get(item)?.Slot != slot) yield return $"{n.Id}: room {slot} '{item}' is not a {slot} item";
                 if (n.Schedule == null) continue;
                 if (n.Home == null) yield return $"{n.Id}: has a schedule but no home";
                 foreach (var r in n.Schedule)

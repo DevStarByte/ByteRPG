@@ -22,6 +22,7 @@ public partial class VillageBot : Node
         await Wait(1.5); // newcomers show up (their spots check once a second)
         Roads();
         await Routines();
+        await Visit();
         await Hearts();
         await Yesterday();
         await Rating();
@@ -94,22 +95,61 @@ public partial class VillageBot : Node
     async Task Routines()
     {
         await SetClock(0, 0.2); // Monday, spring, sunny, 4:48: everyone is still in bed
-        GD.Print($"bot: out at 4:48 {Villagers().Count(v => v.Spot.Visible)}");
+        GD.Print($"bot: out at 4:48 {Villagers().Count(v => !v.Spot.Indoors)}");
         await SetClock(0, 0.4); // 9:36
-        GD.Print($"bot: out at 9:36 {Villagers().Count(v => v.Spot.Visible)}, in: {string.Join(",", Villagers().Where(v => !v.Spot.Visible).Select(v => v.Def.Id))}");
+        GD.Print($"bot: out at 9:36 {Villagers().Count(v => !v.Spot.Indoors)}, in: {string.Join(",", Villagers().Where(v => v.Spot.Indoors).Select(v => v.Def.Id))}");
         Report("hazel", "pond"); // Monday plan: 6 pond, 11 shop, ...
         Report("quill", "museum");
         Report("bramble", "plaza"); // Mondays off: 10 plaza, but it's 9:36: still home
         await SetClock(1, 0.4, 1); // Tuesday, rain: Hazel fishes, Nimbus and Iris stay in
         Report("hazel", "pond");
-        GD.Print($"bot: rain nimbus {(Spot("nimbus").Visible ? "out" : "in")}, iris {(Spot("iris").Visible ? "out" : "in")}");
+        GD.Print($"bot: rain nimbus {(!Spot("nimbus").Indoors ? "out" : "in")}, iris {(!Spot("iris").Indoors ? "out" : "in")}");
         await SetClock(5, 0.4); // Saturday: Marigold sells herbs at the market
         Report("marigold", "market");
         // walking: 6:05 on a Monday, Hazel is on her way to the pond; she moves and isn't hidden
         await SetClock(0, 6.08 / 24);
         var a = Spot("hazel").GlobalPosition;
         await Wait(1);
-        GD.Print($"bot: hazel walks {a.DistanceTo(Spot("hazel").GlobalPosition):0.0}, visible {Spot("hazel").Visible}");
+        GD.Print($"bot: hazel walks {a.DistanceTo(Spot("hazel").GlobalPosition):0.0}, visible {!Spot("hazel").Indoors}");
+    }
+
+    /// Stardew-style visits: Bramble's Monday off, walk in by the door (a real F press), find them home among their
+    /// furniture, leave by the mat; before dawn the door is locked.
+    async Task Visit()
+    {
+        await SetClock(0, 0.4);
+        var house = ((Node3D)Spot("bramble").Owner).GetNode<TownHouse>("Houses/House4");
+        var room = house.GetParent().GetParent().GetNode<Node3D>("Room_House4");
+        G.Teleport(house.ToGlobal(new Vector3(0, 0, 2.2f)) with { Y = 0 });
+        await Press();
+        var inside = Me!.GlobalPosition.DistanceTo(room.GlobalPosition) < 4;
+        GD.Print($"bot: visit inside {inside}, talk {G.Story.NearestNpc(Me.GlobalPosition)}, pieces {room.GetChildren().Count(c => c.HasMeta("item"))}");
+        var stayed = true; // walk into every wall: nobody gets out but by the mat
+        foreach (var dir in new[] { "move_forward", "move_back", "move_left", "move_right" })
+        {
+            Input.ActionPress(dir);
+            await Wait(1.5);
+            Input.ActionRelease(dir);
+            stayed &= Me.GlobalPosition.DistanceTo(room.GlobalPosition) < 5;
+        }
+
+        GD.Print($"bot: visit walls hold {stayed}");
+        G.Teleport(house.Mat);
+        await Press();
+        GD.Print($"bot: visit left {Me.GlobalPosition.DistanceTo(house.Outside) < 1}");
+        await SetClock(0, 0.2);
+        G.Teleport(house.ToGlobal(new Vector3(0, 0, 2.2f)) with { Y = 0 });
+        await Press();
+        GD.Print($"bot: visit at 4:48 inside {Me.GlobalPosition.DistanceTo(room.GlobalPosition) < 4}");
+    }
+
+    async Task Press()
+    {
+        await Wait(0.4);
+        Input.ParseInputEvent(new InputEventAction { Action = "interact", Pressed = true });
+        await Wait(0.2);
+        Input.ParseInputEvent(new InputEventAction { Action = "interact", Pressed = false });
+        await Wait(0.4);
     }
 
     NpcSpot Spot(string id) => (NpcSpot)G.Story.Npcs[id];
@@ -119,7 +159,7 @@ public partial class VillageBot : Node
         var level = (Node3D)Spot(id).Owner;
         var mark = level.GetNode<Node3D>($"Places/{place}").GlobalPosition;
         var s = Spot(id);
-        GD.Print($"bot: {id} {(s.Visible ? "out" : "in")}, {s.GlobalPosition.DistanceTo(mark):0.0} from {place}");
+        GD.Print($"bot: {id} {(!s.Indoors ? "out" : "in")}, {s.GlobalPosition.DistanceTo(mark):0.0} from {place}");
     }
 
     /// Hazel at 2, 4 and 6 hearts; she's out at the pond at 9:36 on a Monday.

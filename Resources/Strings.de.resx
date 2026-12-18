@@ -3343,4 +3343,10 @@ schlacht!</value>
   <data name="Guide_Done" xml:space="preserve">
     <value>Du hast dich eingelebt! Schau morgen ans Auftragsbrett, hilf bei den Bauprojekten, lies deine Post und sieh dir deine Aufgaben an (J). Wenn du müde bist, schlaf in deinem Bett.</value>
   </data>
+  <data name="Prompt_Locked" xml:space="preserve">
+    <value>Die Tür von {0} ist zu</value>
+  </data>
+  <data name="House_Locked" xml:space="preserve">
+    <value>Die Tür von {0} ist abgeschlossen. Das Haus ist von 9 bis 20 Uhr offen, für gute Freunde immer.</value>
+  </data>
 </root>

@@ -43,8 +43,10 @@ public partial class Interact : Node
             ? L.T("Prompt_Talk", Story.Data.Npc(npc).Name)
             : Arena.SignNear(GetTree(), me.GlobalPosition) != null
             ? (G.Arena.Active ? L.T("Prompt_ArenaBusy") : L.T("Prompt_ArenaStart"))
-            : G.Houses.ExitNear(me.GlobalPosition) is not null
+            : G.Houses.ExitNear(me.GlobalPosition) is not null || TownHouse.ExitNear(GetTree(), me.GlobalPosition) != null
             ? L.T("Prompt_Outside")
+            : TownHouse.DoorNear(GetTree(), me.GlobalPosition, G) is { } vh
+            ? L.T(vh.Open(G) ? "Prompt_EnterHouse" : "Prompt_Locked", vh.Names(G))
             : G.Houses.StairsNear(me.GlobalPosition) is { } st0
             ? (st0.Up ? L.T("Prompt_Upstairs") : L.T("Prompt_Downstairs"))
             : G.Houses.DoorNear(me.GlobalPosition) is { } door
@@ -174,6 +176,13 @@ public partial class Interact : Node
         }
         else if (G.Houses.ExitNear(me.GlobalPosition) is { } exitPlot)
             G.Houses.Leave(exitPlot);
+        else if (TownHouse.ExitNear(GetTree(), me.GlobalPosition) is { } left)
+            G.Teleport(left.Outside);
+        else if (TownHouse.DoorNear(GetTree(), me.GlobalPosition, G) is { } visit)
+        {
+            if (visit.Open(G)) G.Teleport(visit.Inside);
+            else G.Chat.Add(L.T("House_Locked", visit.Names(G)), Toon.Ink.Lightened(0.5f));
+        }
         else if (G.Houses.StairsNear(me.GlobalPosition) is { } stairs)
             G.Houses.Climb(stairs.Plot, stairs.Up);
         else if (G.Houses.DoorNear(me.GlobalPosition) is { } doorPlot)

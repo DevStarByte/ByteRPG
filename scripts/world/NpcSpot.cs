@@ -24,6 +24,9 @@ public partial class NpcSpot : PopUpProp
     string _id = "";
     Chibi? _chibi;
 
+    /// At home in their room (still visible there, but not out in the village).
+    public bool Indoors { get; private set; }
+
     /// Off the story's NPC list right away, so nothing reads a freed spot before the deferred RefreshNpcs.
     public override void _ExitTree()
     {
@@ -51,10 +54,14 @@ public partial class NpcSpot : PopUpProp
         var (pos, dir, done) = Roads.Along(_path!, walked);
         var inside = done && to == "home";
         var talking = g.Story.TalkingTo == NpcId;
-        if (inside && !talking) // indoors: out of sight, and the collider tucked inside the house
+        Indoors = inside && !talking;
+        if (inside && !talking) // indoors: in their room (see TownHouse), where you can visit them
         {
-            Visible = false;
-            Position = level.GetNode<Node3D>($"Houses/{def.Home}").Position;
+            var house = level.GetNode<TownHouse>($"Houses/{def.Home}");
+            Position = house.HomeSpot(NpcId);
+            Rotation = new Vector3(0, Mathf.Pi, 0); // facing the door
+            Visible = true;
+            if (_chibi != null) _chibi.Walking = false;
             return;
         }
 

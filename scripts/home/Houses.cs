@@ -354,8 +354,6 @@ public static class PlayerHouse
         var wall = ItemDef.Get(s.Wallpaper)?.Color ?? Toon.PlayerColors[s.Wall].Lightened(0.25f);
         var floor = ItemDef.Get(s.Floor)?.Color ?? new Color("#e8c9a0");
         Toon.Add(r, new BoxMesh { Size = new Vector3(w, 0.2f, d) }, floor, new Vector3(0, -0.1f, 0), false);
-        Toon.Add(r, new BoxMesh { Size = new Vector3(w + 6, 0.1f, d + 6) }, Toon.Ink.Lightened(0.55f),
-            new Vector3(0, -0.3f, 0), false); // soft "outside" around the room
         // each wall is its own node with a camera-layer body, so FollowCam hides it when it blocks the view
         Node3D Wall(Vector3 size, Vector3 pos, Color c)
         {

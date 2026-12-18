@@ -3354,4 +3354,10 @@ fight!</value>
   <data name="Guide_Done" xml:space="preserve">
     <value>You're settled in! Tomorrow, check the request board, help build the town projects, read your mail and look at your quests (J). When you're tired, sleep in your bed.</value>
   </data>
+  <data name="Prompt_Locked" xml:space="preserve">
+    <value>{0}'s door is locked</value>
+  </data>
+  <data name="House_Locked" xml:space="preserve">
+    <value>{0}'s door is locked. Their house is open from 9 am to 8 pm, or any time for good friends.</value>
+  </data>
 </root>

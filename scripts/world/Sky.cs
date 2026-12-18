@@ -227,12 +227,15 @@ public partial class Sky : Node
     void Apply()
     {
         if (_shownSeason != Season || TownTree.Season != Season) ShowSeason();
-        var indoor = G.World.Level?.Indoor == true;
+        // inside a house room (a player's or a villager's): only the room, in a warm dark, like its own level
+        var room = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } me &&
+                   (G.Houses.AreaAt(me.GlobalPosition) != null || TownHouse.RoomAt(GetTree(), me.GlobalPosition) != null);
+        var indoor = G.World.Level?.Indoor == true || room;
         _rain.Emitting = !indoor && Weather == 1;
         _petals.Emitting = !indoor && Weather == 2;
         _leaves.Emitting = !indoor && Weather == 3;
         _snow.Emitting = !indoor && Weather == 4;
-        if (indoor) return; // caves keep the lighting set in their scene
+        if (indoor && !room) return; // caves keep the lighting set in their scene
         var i = 1;
         while (Keys[i].T < Time) i++;
         var (a, b) = (Keys[i - 1], Keys[i]);
@@ -242,6 +245,13 @@ public partial class Sky : Node
         w.Env.BackgroundColor = a.Sky.Lerp(b.Sky, k).Lerp(new Color("#9aa3b8"), grey);
         w.Env.AmbientLightColor = a.Amb.Lerp(b.Amb, k);
         w.Env.FogLightColor = w.Env.BackgroundColor.Lerp(Colors.White, 0.3f); // haze follows the sky, dark at night
+        if (room)
+        {
+            w.Env.BackgroundColor = new Color("#2e2538");
+            w.Env.FogLightColor = w.Env.BackgroundColor;
+            w.Env.AmbientLightColor = new Color("#ffe6cc"); // lamplight, whatever the hour outside
+        }
+
         w.Sun.LightColor = a.Sun.Lerp(b.Sun, k);
         w.Sun.LightEnergy = Mathf.Lerp(a.Energy, b.Energy, k) * (1 - grey * 0.6f);
         // sun swings across the sky by day; at night the same light acts as soft moonlight from above

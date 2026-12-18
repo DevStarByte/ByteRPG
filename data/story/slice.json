@@ -578,7 +578,22 @@
             "18 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_pink",
+          "teapot",
+          "flower_pot",
+          "flower_pot",
+          "shelf",
+          "chair_pink",
+          "table",
+          "rug",
+          "lamp"
+        ],
+        "wallpaper": "wallpaper_berry",
+        "floor": "floor_wood"
+      }
     },
     {
       "id": "barnaby",
@@ -907,7 +922,21 @@
             "20 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_sky",
+          "shelf",
+          "shelf",
+          "picture",
+          "blue_ribbon",
+          "stool",
+          "table",
+          "lamp"
+        ],
+        "wallpaper": "wallpaper_cream",
+        "floor": "floor_stone"
+      }
     },
     {
       "id": "pip",
@@ -1665,7 +1694,21 @@
             "19 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_mint",
+          "planter",
+          "flower_pot",
+          "flower_pot",
+          "planter",
+          "chair_mint",
+          "flower_pot",
+          "rug"
+        ],
+        "wallpaper": "wallpaper_mint",
+        "floor": "floor_wood"
+      }
     },
     {
       "id": "bramble",
@@ -1878,7 +1921,20 @@
             "19 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_pink",
+          "egg_basket",
+          "fruit_basket",
+          "wool_blanket",
+          "shelf",
+          "stool",
+          "table"
+        ],
+        "wallpaper": "wallpaper_cream",
+        "floor": "floor_wood"
+      }
     },
     {
       "id": "nimbus",
@@ -2086,7 +2142,20 @@
             "23 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_sky",
+          "crystal_lamp",
+          "globe",
+          "star_lantern",
+          "crystal_lamp",
+          "cushion_sky",
+          "rug"
+        ],
+        "wallpaper": "wallpaper_sky",
+        "floor": "floor_crystal"
+      }
     },
     {
       "id": "hazel",
@@ -2324,7 +2393,20 @@
             "19 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_mint",
+          "fish_trophy",
+          "cushion_sky",
+          "cushion_mint",
+          "picture",
+          "lamp",
+          "rug"
+        ],
+        "wallpaper": "wallpaper_sky",
+        "floor": "floor_wood"
+      }
     },
     {
       "id": "quill",
@@ -2549,7 +2631,22 @@
             "19 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_sky",
+          "shelf",
+          "shelf",
+          "globe",
+          "music_box",
+          "shelf",
+          "chair_sky",
+          "lamp",
+          "table"
+        ],
+        "wallpaper": "wallpaper_cream",
+        "floor": "floor_wood"
+      }
     },
     {
       "id": "marigold",
@@ -2774,7 +2871,18 @@
             "19 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_mint",
+          "teapot",
+          "flower_pot",
+          "chair_pink",
+          "table"
+        ],
+        "wallpaper": "wallpaper_mint",
+        "floor": "floor_pink"
+      }
     },
     {
       "id": "poppy",
@@ -3010,7 +3118,15 @@
             "18 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_pink",
+          "slime_plush",
+          "cushion_pink",
+          "rug"
+        ]
+      }
     },
     {
       "id": "gus",
@@ -3226,7 +3342,19 @@
             "20 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_sky",
+          "shelf",
+          "blue_ribbon",
+          "stool",
+          "lamp",
+          "table"
+        ],
+        "wallpaper": "wallpaper_cream",
+        "floor": "floor_stone"
+      }
     },
     {
       "id": "iris",
@@ -3468,7 +3596,21 @@
             "18 home"
           ]
         }
-      ]
+      ],
+      "room": {
+        "furniture": [
+          "bed_pink",
+          "picture",
+          "picture",
+          "flower_pot",
+          "picture",
+          "star_lantern",
+          "chair_pink",
+          "rug"
+        ],
+        "wallpaper": "wallpaper_berry",
+        "floor": "floor_wood"
+      }
     }
   ],
   "gameVars": [
