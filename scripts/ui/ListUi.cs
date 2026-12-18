@@ -50,6 +50,7 @@ public partial class ListUi : CanvasLayer
         (Id, _list, Near) = (id, list, near ?? (() => true));
         _tab.Text = title;
         _tab.AddThemeStyleboxOverride("normal", Ui.Sticker(color, 7, 3, 7, 1));
+        if (!_panel.Visible) Audio.Play("page", -4);
         _panel.Visible = true;
         Refresh();
         if (id != "quests") Ui.FocusFirst(_panel); // the quest log stays open while you walk around

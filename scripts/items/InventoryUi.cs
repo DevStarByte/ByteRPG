@@ -45,6 +45,7 @@ public partial class InventoryUi : CanvasLayer
     {
         if (!e.IsActionPressed("inventory") || Chat.Typing) return;
         _panel.Visible = !_panel.Visible;
+        if (_panel.Visible) Audio.Play("page", -4);
         Refresh();
         Ui.FocusFirst(_panel);
     }

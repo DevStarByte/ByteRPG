@@ -205,7 +205,7 @@ public partial class Audio : Node
         return LevelSongs.GetValueOrDefault(song, song);
     }
 
-    static readonly Dictionary<string, string> LevelSongs = new() { ["lane"] = "home", ["snowfield"] = "arena" };
+    static readonly Dictionary<string, string> LevelSongs = new() { ["lane"] = "home", ["snowfield"] = "snow" };
 
     public override void _Process(double delta)
     {
@@ -446,6 +446,12 @@ public partial class Audio : Node
             Note(b, 0, 0.25, 1800, 400, Wave.Noise, 0.4f, 0.002, 12);
             for (var i = 0; i < 4; i++) Note(b, 0.1 + i * 0.06, 0.04, 2600 - i * 300, 1400, Wave.Noise, 0.15f, 0.001, 50);
         }),
+        ["page"] = () => One(0.18, b => Note(b, 0, 0.18, 1800, 3400, Wave.Noise, 0.16f, 0.04, 14)), // a window opens: a paper rustle
+        ["sit"] = () => One(0.25, b => // settling onto a cushion
+        {
+            Note(b, 0, 0.2, 150, 100, Wave.Sine, 0.4f, 0.01, 14);
+            Note(b, 0, 0.12, 900, 500, Wave.Noise, 0.12f, 0.01, 20);
+        }),
         ["drop"] = () => One(0.3, b =>
         {
             Note(b, 0, 0.25, 210, 170, Wave.Pluck, 0.4f, 0.002, 14);
@@ -575,6 +581,8 @@ public partial class Audio : Node
         ["cave"] = new(61, 66, 64, true, new[] { 0, 5, 0, 6 }, Wave.Bell, 0.3f, 0.5), // E minor, sparse drips
         ["arena"] = new(79, 126, 62, false, new[] { 0, 4, 5, 3 }, Wave.Pluck, 0.75f, 0.2), // D major, bouncy
         ["farm"] = new(89, 96, 67, false, new[] { 0, 3, 4, 0 }, Wave.Pluck, 0.55f, 0.3), // G major, sunny banjo-ish
+        ["mine"] = new(67, 72, 57, true, new[] { 0, 6, 5, 4 }, Wave.Pluck, 0.35f, 0.45), // A minor, low and echoing, pick taps
+        ["snow"] = new(71, 112, 72, false, new[] { 0, 3, 4, 5 }, Wave.Bell, 0.7f, 0.3), // C major, sleigh-bell brisk
         ["festival"] = new(97, 116, 69, false, new[] { 0, 4, 5, 4 }, Wave.Bell, 0.8f, 0.2), // A major, fairground bells
     };
 

@@ -65,6 +65,7 @@ public partial class WorldMap : CanvasLayer
     public void Toggle()
     {
         _panel.Visible = !_panel.Visible;
+        if (_panel.Visible) Audio.Play("page", -4);
         _t = 0;
         Ui.Place(_panel, Control.LayoutPreset.Center);
     }

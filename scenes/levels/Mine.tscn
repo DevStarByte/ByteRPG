@@ -21,7 +21,7 @@ Title = "The Mine"
 Difficulty = 1.2
 SlimeCount = 4
 Indoor = true
-Music = "cave"
+Music = "mine"
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

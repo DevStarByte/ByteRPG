@@ -127,6 +127,7 @@ public partial class Player : CharacterBody3D
         GlobalPosition = spot.At;
         Velocity = Vector3.Zero;
         Chibi.Rotation = new Vector3(0, spot.Yaw, 0);
+        if (Chibi.Rest == Resting.None) Audio.Play("sit");
         Chibi.Rest = kind;
     }
 
