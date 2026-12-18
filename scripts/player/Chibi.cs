@@ -357,9 +357,11 @@ public partial class Chibi : Node3D
         }
     }
 
+    Node3D _weapon = null!;
+
     void Weapon()
     {
-        var hand = new Node3D { Position = _hand == null ? new Vector3(0.36f, 0.45f, -0.08f) : Vector3.Zero };
+        var hand = _weapon = new Node3D { Position = _hand == null ? new Vector3(0.36f, 0.45f, -0.08f) : Vector3.Zero };
         (_hand ?? _rig).AddChild(hand);
         // sword
         Toon.Add(hand, new BoxMesh { Size = new Vector3(0.07f, 0.5f, 0.03f) }, new Color("#e6eef7"), new Vector3(0, 0.3f, 0));
@@ -488,6 +490,66 @@ public partial class Chibi : Node3D
         return (lift, scale);
     }
 
+    // ---------- fishing: a rod in the sword hand, the line down to a bobber on the water ----------
+
+    /// 0 not fishing, 1 waiting, 2 a bite, 3 reeling: set by Fishing for the local player, sent to the others with the pose.
+    public int Angling;
+    int _angled;
+    Node3D? _rod, _line, _bobber;
+    const float RodLength = 1.3f;
+
+    void Angle()
+    {
+        if ((Angling > 0) != (_rod != null))
+        {
+            _weapon.Visible = Angling == 0;
+            _rod?.QueueFree();
+            _rod = Angling == 0 ? null : Rod();
+        }
+        if (_angled == 3 && Angling != 3) _rig.Rotation = Vector3.Zero; // only reeling leans; leave the cast swing's tween alone
+        _angled = Angling;
+        if (_rod == null) return;
+        var t = (float)_t;
+        // waiting: a lazy bob; a bite: the tip jerks down; reeling: leans back, the rod bent and shaking
+        var tip = Angling switch { 2 => 0.35f + Mathf.Sin(t * 14) * 0.15f, 3 => 0.55f + Mathf.Sin(t * 22) * 0.08f, _ => Mathf.Sin(t * 0.8f) * 0.05f };
+        _rod.Rotation = new Vector3(-1.05f - tip, 0, -0.45f + (Angling == 3 ? Mathf.Sin(t * 9) * 0.1f : 0)); // out over the water, off to the side so it reads from behind
+        if (Angling == 3) _rig.Rotation = _rig.Rotation with { X = 0.18f };
+    }
+
+    Node3D Rod()
+    {
+        var rod = new Node3D { Position = _hand == null ? new Vector3(0.34f, 0.45f, -0.1f) : Vector3.Zero };
+        (_hand ?? _rig).AddChild(rod);
+        Toon.Add(rod, new CylinderMesh { TopRadius = 0.022f, BottomRadius = 0.045f, Height = RodLength, RadialSegments = 6 }, new Color("#a8754a"),
+            Vector3.Up * RodLength / 2, false);
+        Toon.Add(rod, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.05f, Height = 0.08f, RadialSegments = 8 }, Toon.Ink.Lightened(0.3f), Vector3.Up * 0.25f, false)
+            .Rotation = new Vector3(0, 0, Mathf.Pi / 2); // the reel
+        // the line and bobber hang straight down from the tip whatever the rod does (placed in Line)
+        rod.AddChild(_line = new Node3D { TopLevel = true });
+        Toon.Add(_line, new CylinderMesh { TopRadius = 0.01f, BottomRadius = 0.01f, Height = 1, RadialSegments = 4 }, Toon.Cream, Vector3.Down * 0.5f, false);
+        rod.AddChild(_bobber = new Node3D { TopLevel = true });
+        Toon.Add(_bobber, Ball(0.08f), new Color("#e5536f"), Vector3.Zero, false);
+        return rod;
+    }
+
+    /// The line runs from the rod tip to the bobber, which floats on the nearest pond inside its edge; a bite pulls it under.
+    void Line()
+    {
+        if (_rod == null || !IsInstanceValid(_line) || !IsInstanceValid(_bobber)) return;
+        var tip = _rod.GlobalTransform * (Vector3.Up * RodLength);
+        var end = tip with { Y = GlobalPosition.Y };
+        if (Fishing.NearestSpot(GetTree(), GlobalPosition) is { } pond)
+        {
+            var c = pond.GlobalPosition;
+            var off = (end - c) with { Y = 0 };
+            end = c + off.LimitLength(FishingSpot.WaterRadius * 0.6f) + Vector3.Up * 0.16f; // the water's surface
+        }
+        end += Vector3.Up * (Angling == 2 ? -0.1f : Mathf.Sin((float)_t * 2) * 0.015f);
+        var dir = end - tip;
+        _line!.GlobalTransform = new Transform3D(new Basis(new Quaternion(Vector3.Down, dir.Normalized())) * Basis.FromScale(new Vector3(1, dir.Length(), 1)), tip);
+        _bobber!.GlobalPosition = end;
+    }
+
     // ---------- seasonal carry: an umbrella in the rain, a kite on a spring blossom-wind day, outdoors only ----------
 
     Node3D? _carry;
@@ -544,6 +606,7 @@ public partial class Chibi : Node3D
         Animate(delta);
         Swim();
         Carry(delta);
+        Angle();
         Yawn(delta);
         var (lift, pose) = Pose(delta);
         // a model's own "walk" / "idle" clips play when it has them; the hop below still adds the chibi bounce
@@ -558,5 +621,6 @@ public partial class Chibi : Node3D
             : (Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0) + lift, 0);
         _rig.Scale = new Vector3(1, Walking ? 1 : 1 + Mathf.Sin((float)_t) * 0.02f, 1) * pose;
         if (Rest == Resting.Lie) _rig.Rotation = _rig.Rotation with { X = Mathf.Pi / 2 }; // on its back, whatever else leans
+        Line();
     }
 }

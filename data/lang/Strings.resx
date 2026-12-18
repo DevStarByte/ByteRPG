@@ -381,6 +381,9 @@ fight!</value>
   <data name="Fish_GotAway" xml:space="preserve">
     <value>It got away...</value>
   </data>
+  <data name="Fish_Left" xml:space="preserve">
+    <value>You walked away from the pond and stopped fishing.</value>
+  </data>
   <data name="Fish_Caught" xml:space="preserve">
     <value>You caught: {0}!</value>
   </data>

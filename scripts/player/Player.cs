@@ -68,7 +68,7 @@ public partial class Player : CharacterBody3D
             else
             {
                 Velocity = Vector3.Zero; // no MoveAndSlide: the seat or bed would push us off
-                if ((_sendT += delta) >= 0.05) { _sendT = 0; game.SendPose(GlobalPosition, Chibi.Rotation.Y, false, Chibi.Rest); }
+                if ((_sendT += delta) >= 0.05) { _sendT = 0; game.SendPose(GlobalPosition, Chibi.Rotation.Y, false, Chibi.Rest, 0); }
                 return;
             }
         }
@@ -88,7 +88,7 @@ public partial class Player : CharacterBody3D
         if ((_sendT += delta) >= 0.05) // 20 Hz
         {
             _sendT = 0;
-            game.SendPose(GlobalPosition, Chibi.Rotation.Y, Chibi.Walking, Resting.None);
+            game.SendPose(GlobalPosition, Chibi.Rotation.Y, Chibi.Walking, Resting.None, Chibi.Angling);
         }
     }
 
@@ -144,9 +144,11 @@ public partial class Player : CharacterBody3D
     }
 
     /// Pose from the owning peer, routed through Game.Pose.
-    public void ApplyPose(Vector3 pos, float rot, bool walking, int rest)
+    public void ApplyPose(Vector3 pos, float rot, bool walking, int rest, int angling)
     {
         if (Chibi.Rest != rest) Chibi.Rest = rest;
+        if (Chibi.Angling == 0 && angling > 0) Chibi.Swing(); // they just cast
+        Chibi.Angling = angling;
         if (!_synced || pos.DistanceTo(_target) > 50) GlobalPosition = pos; // first pose, or a trip to another level
         _synced = true;
         _target = pos;

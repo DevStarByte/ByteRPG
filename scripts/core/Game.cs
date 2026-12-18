@@ -395,12 +395,12 @@ public partial class Game : Node3D
 
     // Poses go through Game, which exists on every peer before any player does, so an update that
     // overtakes the roster for a new joiner is just ignored instead of failing on a missing node.
-    public void SendPose(Vector3 pos, float rot, bool walking, int rest) => Rpc(nameof(Pose), pos, rot, walking, rest);
+    public void SendPose(Vector3 pos, float rot, bool walking, int rest, int angling) => Rpc(nameof(Pose), pos, rot, walking, rest, angling);
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
-    void Pose(Vector3 pos, float rot, bool walking, int rest) =>
+    void Pose(Vector3 pos, float rot, bool walking, int rest, int angling) =>
         Players.GetNodeOrNull<Player>(Multiplayer.GetRemoteSenderId().ToString())
-            ?.ApplyPose(pos, rot, walking, Mathf.Clamp(rest, Resting.None, Resting.Lie));
+            ?.ApplyPose(pos, rot, walking, Mathf.Clamp(rest, Resting.None, Resting.Lie), Mathf.Clamp(angling, 0, 3));
 
     /// Host: which level each player is in. Players go places on their own, like farmhands in Stardew Valley.
     public readonly Dictionary<long, string> Where = new();

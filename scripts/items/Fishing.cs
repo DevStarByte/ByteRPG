@@ -26,6 +26,32 @@ public partial class Fishing : Node
         ["salmon"] = 0.6f, ["catfish"] = 0.65f, ["koi"] = 0.8f, ["golden_fish"] = 0.9f,
     };
 
+    /// The local chibi holds a rod while fishing (see Chibi.Angling); Player sends it to the others with the pose.
+    /// Walking away from the pond (out of FishingSpot.Range) stops fishing, at any stage.
+    public override void _Process(double delta)
+    {
+        if (P(Multiplayer.GetUniqueId()) is not { } p) return;
+        if ((Waiting || Biting || Fighting) && NearestSpot(GetTree(), p.GlobalPosition) == null)
+        {
+            Waiting = Biting = _wasFighting = false;
+            _fight.Stop();
+            RpcId(1, nameof(Cancel));
+            G.Chat.Add(L.T("Fish_Left"), Toon.Ink.Lightened(0.5f));
+            GD.Print("fishing: left the pond");
+        }
+        p.Chibi.Angling = Fighting ? 3 : Biting ? 2 : Waiting ? 1 : 0;
+    }
+
+    /// Host: the player left the pond; no bite comes and a hooked fish is gone.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Cancel()
+    {
+        if (!Multiplayer.IsServer()) return;
+        var id = Sender();
+        _bites.Remove(id);
+        _fights.Remove(id);
+    }
+
     public override void _Ready()
     {
         AddChild(_fight);
@@ -62,7 +88,15 @@ public partial class Fishing : Node
     {
         if (Fighting) return; // the minigame reads the held button itself
         if (Biting) RpcId(1, nameof(Reel));
-        else if (!Waiting) { Waiting = true; Audio.Play("splash", -4); P(Multiplayer.GetUniqueId())?.Chibi.Swing(); RpcId(1, nameof(Cast)); }
+        else if (!Waiting && P(Multiplayer.GetUniqueId()) is { } me && NearestSpot(GetTree(), me.GlobalPosition) is { } spot)
+        {
+            Waiting = true;
+            Audio.Play("splash", -4);
+            var d = spot.GlobalPosition - me.GlobalPosition; // turn to the water before casting
+            me.Chibi.Rotation = new Vector3(0, Mathf.Atan2(-d.X, -d.Z), 0);
+            me.Chibi.Swing();
+            RpcId(1, nameof(Cast));
+        }
     }
 
     long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }

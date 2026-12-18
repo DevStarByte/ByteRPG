@@ -359,7 +359,7 @@ public partial class Main : Node3D
         var pond = GetTree().GetNodesInGroup("fishing_spot").OfType<Node3D>().FirstOrDefault();
         if (me == null || pond == null)
             return;
-        me.GlobalPosition = pond.GlobalPosition + new Vector3(0, 0, 2.4f);
+        if (!Has("--at")) me.GlobalPosition = pond.GlobalPosition + new Vector3(0, 0, 2.4f); // --at picks the spot (screenshots: the trees there block the camera)
         FishFight.Auto = true;
         for (var i = 0; i < n && IsInstanceValid(this); i++)
         {

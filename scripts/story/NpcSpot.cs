@@ -85,7 +85,7 @@ public partial class NpcSpot : PopUpProp
         if (!Visible || step.Length() > 6) Position = pos; // just stepped out, or the level was just loaded
         else if (!talking) Position += step.LimitLength(Routine.Speed * 2 * (float)delta); // twice as fast catches up after a chat
         Visible = true;
-        var walking = !talking && step.Length() > 0.05f;
+        var walking = !talking && (!done || step.Length() > 0.05f); // a frame's step at walking pace (~0.03) is under the catch-up threshold
         if (_chibi != null) _chibi.Walking = walking;
         if (talking) return;
         // walking: face the way; standing at a place: face its middle, so friends at the same place face each other

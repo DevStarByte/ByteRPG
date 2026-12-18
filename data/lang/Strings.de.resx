@@ -374,6 +374,9 @@ schlacht!</value>
   <data name="Fish_GotAway" xml:space="preserve">
     <value>Er ist entwischt...</value>
   </data>
+  <data name="Fish_Left" xml:space="preserve">
+    <value>Du bist vom Teich weggegangen und hast aufgehört zu angeln.</value>
+  </data>
   <data name="Fish_Caught" xml:space="preserve">
     <value>Gefangen: {0}!</value>
   </data>
