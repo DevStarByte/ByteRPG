@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// What everyone sees of a slime: a bouncy blob that follows the host's updates.
 public partial class SlimeView : Node3D

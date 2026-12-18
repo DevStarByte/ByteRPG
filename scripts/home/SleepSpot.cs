@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A bed anyone can sleep in (the farm cabin, the inn). Placed bed furniture works too: Home tags those "bed".
 [Tool, GlobalClass]

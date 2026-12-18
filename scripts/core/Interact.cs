@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// One F key for everything nearby: NPCs first, then houses, shops and boards, the mine, animals and things on the
 /// ground, crafting stations, fields, ponds and trees. Also shows the prompt.

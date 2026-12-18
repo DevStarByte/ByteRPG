@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A town project's spot (see Projects): a roped-off building site with a sign until the town finishes it, then
 /// the finished piece: a flower garden, a wishing well, a market stall, lamp posts down the farm path, or the statue.

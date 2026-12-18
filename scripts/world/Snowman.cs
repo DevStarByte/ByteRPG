@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A snowman villagers build in winter: three snowballs, coal eyes, a carrot nose, a scarf and twig arms.
 /// Gone the rest of the year (it rebuilds with the season); always shown in the editor.

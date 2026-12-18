@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Pickups in the world plus every player's inventory and gear. The host owns all of it.
 public partial class Loot : Node3D

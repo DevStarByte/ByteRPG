@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Small one-shot visual effects: star bursts, floating numbers, projectiles, heal rings.
 public static class Fx

@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The world map (M, or the quest log): every place as a sticker, the roads between them, and who is where.
 /// Every peer gets every player's pose, and each level sits at its own World.Origin, so a position tells the place.

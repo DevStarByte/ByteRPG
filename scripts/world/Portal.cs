@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Walk into it to go to Target (a level scene). Only you go: friends can be in other levels (the host allows it).
 /// With a Season set (0 spring .. 3 winter) it only opens in that season; otherwise it stands still and grey.

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Snowball fight minigame: pink team vs blue team for 90 seconds. Every attack throws a snowball;
 /// a hit scores a point and bonks (briefly stuns) the other player, no damage. The host runs the round.

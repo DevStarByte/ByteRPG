@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Friendly 1v1 duels, opt-in only: G next to a friend challenges, G from them accepts.
 /// During a duel the two can hit each other; at 1 HP you lose (never downed) and both heal to full.

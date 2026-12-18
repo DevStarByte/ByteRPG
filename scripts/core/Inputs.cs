@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Input actions defined in code (keyboard + gamepad) instead of hand-editing project.godot event blobs.
 public static class Inputs

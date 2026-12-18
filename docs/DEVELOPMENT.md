@@ -90,7 +90,7 @@ The game is in English and German. It follows the system language; Settings → 
 - **Item names** come from `scripts/items/Items.cs` in English; `Item_<id>` in a language's .resx translates them.
 - **Story text** stays in `data/story/slice.json` in English. Keys translate it: `Story_<npc>_<node>` (what they say), `Story_<npc>_<node>_<n>` (choice n, from 0), `Daily_<npc>_<n>`, `Ending_<id>_Title` / `_Text` and `Tracker_<n>`. After adding story lines, add their translations too.
 - **In co-op** each player reads their own language: the host sends messages as a key plus values (`L.Msg`), and the chat translates them on arrival.
-- **New language:** copy `Strings.de.resx` to `Strings.<code>.resx`, translate it and add the code to `L.Languages`. The file is embedded in ByteRPG.dll (see ByteRPG.csproj), not a satellite assembly, which Godot doesn't load.
+- **New language:** copy `Strings.de.resx` to `Strings.<code>.resx`, translate it and add the code to `L.Languages`. The file is embedded in Bytebloom.dll (see Bytebloom.csproj), not a satellite assembly, which Godot doesn't load.
 
 Run `tests/lang_test.sh` after editing: it lists missing keys, item names and story lines, and placeholders that don't match the English.
 

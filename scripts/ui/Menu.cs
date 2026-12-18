@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Character creator: name, then a Body tab (species, color, eyes, face) and a Clothes tab (hat, outfit,
 /// accessory, pet), the class, then Solo / Host / Join. Pets show only once befriended in play (Pets).

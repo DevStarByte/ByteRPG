@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Item table. Slot "" = material or consumable. Bonuses stack across equipped items.
 /// Food can also give a timed buff (BuffDmg / BuffSpeed for BuffSecs). Slot "furniture" items are placed in the home.

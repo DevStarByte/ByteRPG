@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Overnight machines on the farm (see Maker): put up to five of something in, and the next morning it's turned into
 /// something worth more. Preserves jars take any crop, berries or apples; cheese presses take milk; looms take wool;

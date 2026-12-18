@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Little things lying around the world that you pick up with F: bugs (need a net), sparkly dig spots (need a
 /// shovel, new every morning), painted eggs on the spring festival and one-time lost items (see Events).

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Player settings, saved to user://settings.cfg and applied at start and whenever they change.
 public static class Settings
@@ -55,7 +55,7 @@ public static class Settings
             MusicVolume = Mathf.Clamp((float)c.GetValue("audio", "music", MusicVolume), 0, 1);
             SfxVolume = Mathf.Clamp((float)c.GetValue("audio", "sfx", SfxVolume), 0, 1);
             Language = (string)c.GetValue("general", "language", Language);
-            ByteRPG.Save.Slot = Mathf.Max((int)c.GetValue("general", "save_slot", 1), 1);
+            Bytebloom.Save.Slot = Mathf.Max((int)c.GetValue("general", "save_slot", 1), 1);
             if (c.HasSection("keys")) // after Inputs.Setup: put the saved keys over the defaults
                 foreach (var a in c.GetSectionKeys("keys"))
                     if (Inputs.Rebindable.Contains(a))
@@ -87,7 +87,7 @@ public static class Settings
         foreach (var (a, k) in Keys) c.SetValue("keys", a, (long)k);
         c.SetValue("audio", "sfx", SfxVolume);
         c.SetValue("general", "language", Language);
-        c.SetValue("general", "save_slot", ByteRPG.Save.Slot);
+        c.SetValue("general", "save_slot", Bytebloom.Save.Slot);
         c.Save(Path);
     }
 

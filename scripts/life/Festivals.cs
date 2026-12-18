@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A festival in town on the 8th of every season, with a booth by the fountain (FestivalBooth):
 ///   spring: egg hunt (painted eggs hidden around town; bring 3 for the prize, sell the rest)

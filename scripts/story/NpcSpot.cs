@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Where a story NPC stands. NpcId must match an "id" in data/story/slice.json; the look and name come from there.
 /// A newcomer (movesIn) only stands here once they have moved to town. In town, villagers with a schedule live it

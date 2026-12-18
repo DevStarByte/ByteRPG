@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The town's collection board: donate fish, crops and finds (see Villagers). One of each, for the whole world.
 [Tool, GlobalClass]

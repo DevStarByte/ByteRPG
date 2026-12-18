@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Controls panel, opened from the settings: camera options and one key per action. Click a key, then press the
 /// new one (Esc keeps the old key). Saved with the other settings.

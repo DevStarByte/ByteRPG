@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Dates from the world's day counter (Sky.DayCount, 0 = Spring 1 of year 1). A new day starts at 6:00 in the
 /// morning, or when everyone goes to bed. Four seasons of DaysPerSeason days each.

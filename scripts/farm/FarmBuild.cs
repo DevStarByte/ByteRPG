@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Things you build on the farm yourself (item slot "farm"), placed with the decorating mode (B) anywhere on the farm
 /// that isn't a field: fences and stone paths to lay it out, a scarecrow that keeps crows off the fields near it,

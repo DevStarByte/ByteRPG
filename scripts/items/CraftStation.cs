@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Cooking pot ("pot"), workbench ("bench") or anvil ("anvil"). Press F next to it to see its recipes.
 [Tool, GlobalClass]

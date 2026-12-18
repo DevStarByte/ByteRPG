@@ -6,7 +6,7 @@ using System.Linq;
 using System.Resources;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Translations. All game text lives in data/lang/Strings.resx (English, the fallback) and
 /// data/lang/Strings.de.resx (German). Code asks for text by key: L.T("Shop_Bought", name, price).
@@ -28,15 +28,15 @@ public static class L
         CultureInfo.CurrentUICulture = Culture;
     }
 
-    /// A language's strings, read once from the .resx compiled into ByteRPG.dll (see ByteRPG.csproj); null if missing.
+    /// A language's strings, read once from the .resx compiled into Bytebloom.dll (see Bytebloom.csproj); null if missing.
     static Dictionary<string, string>? Set(string code)
     {
         lock (Sets)
         {
             if (Sets.TryGetValue(code, out var set)) return set;
             using var stream = typeof(L).Assembly.GetManifestResourceStream(code == "en"
-                ? "ByteRPG.Resources.Strings.resources"
-                : $"ByteRPG.Resources.Strings.{code}.resources");
+                ? "Bytebloom.Resources.Strings.resources"
+                : $"Bytebloom.Resources.Strings.{code}.resources");
             if (stream != null)
             {
                 set = new Dictionary<string, string>();

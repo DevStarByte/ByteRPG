@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Put things you want to sell in here; they're paid out the next morning (see Shop).
 [Tool, GlobalClass]

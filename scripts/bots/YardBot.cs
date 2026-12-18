@@ -2,7 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Debug bot for decorating outdoors, the catalog, stamps and today's goals (`--yard-bot`, used by
 /// tests/farm_test.sh). Solo host; it gives itself what it needs and logs what happened.

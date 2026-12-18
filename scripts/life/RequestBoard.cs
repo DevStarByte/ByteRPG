@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The town's request board: three villager requests a day (see Requests).
 [Tool, GlobalClass]

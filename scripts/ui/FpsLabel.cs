@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Small FPS counter in the top-right corner, shown when the setting is on.
 public partial class FpsLabel : CanvasLayer

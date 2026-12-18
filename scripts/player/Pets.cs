@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Pets are befriended while playing, not picked at the start. The host counts what each player does
 /// (Pet.Goals: harvests, slimes, gifts, fish, gathering); when a goal is reached that pet is theirs. It joins

@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Bottom-left chat log plus input line. Messages go through the host, which checks them and stamps the sender's name.
 public partial class Chat : CanvasLayer

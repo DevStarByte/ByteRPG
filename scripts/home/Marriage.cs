@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Opt-in relationships between players, in two steps, each needing a special item given to someone next to you:
 /// a Bouquet makes you sweethearts (♡), then a Promise Pendant (sweethearts only) gets you married (♥).

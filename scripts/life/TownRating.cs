@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// How lovely Puffwell is, 1 to 5 stars, from three things the whole world works on: town projects built,
 /// residents who are good friends (4+ hearts) and the collection board. The host checks each morning; a new star

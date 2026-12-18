@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Bag window (I / Tab / gamepad Y): click an item to equip, unequip or eat it.
 public partial class InventoryUi : CanvasLayer

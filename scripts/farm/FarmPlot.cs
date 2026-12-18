@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A bed of soil tiles for crops (Cols x Rows). Give every FarmPlot in a level its own node name: crops are saved
 /// by level, plot name and tile number. Everyone shares every plot.

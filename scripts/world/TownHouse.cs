@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A cottage in town. If villagers live here (NpcDef.Home), it also has a room you can walk into, Stardew-style:
 /// built far off to the side of the level like player rooms, in the wallpaper, floor and furniture its residents

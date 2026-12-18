@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Root script of every level in scenes/levels/. A level needs an "Environment" (WorldEnvironment), a "Sun"
 /// (DirectionalLight3D) and a "Spawn" (Marker3D); a "BossSpawn" (Marker3D) adds the King Slime.

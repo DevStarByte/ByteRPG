@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Villagers' days (NpcDef.Schedule): which plan a villager follows today, picked by weekday, season and weather,
 /// and where on it they are at a given hour. Pure functions of the clock, so every player sees the same thing

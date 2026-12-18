@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// An overnight machine on the farm (see Makers): a preserves jar, a cheese press, a loom or a smoker. It fills up while working and
 /// sparkles when it's ready. Give every Maker its own node name, without underscores: its state is saved by name.

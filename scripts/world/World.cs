@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Holds the level scenes (scenes/levels/*.tscn, edit them in the Godot editor). Players can each be in a different level:
 /// every level has its own spot in space (Origin), Gap apart, so levels never touch. A client loads only the level

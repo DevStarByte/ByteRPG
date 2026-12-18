@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Sitting on placed seats and lying in beds: F next to one, any move gets you up. Purely a pose; the owning peer
 /// sends it with its position (Game.Pose), so friends see you sit.

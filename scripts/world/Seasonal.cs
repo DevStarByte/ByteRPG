@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Fireworks and the New Year. Every peer works it out on its own from the synced clock and date, so nothing is sent:
 ///   festival evenings: fireworks over town (8:40 pm to 10:40 pm, outdoors)

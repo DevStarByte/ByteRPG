@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Skills grow from what you already do: each one sums a few of the stats the host counts for pets (Pets.Count),
 /// so they live in the character save and need no extra syncing. Every level gives a small perk (see Perk);
@@ -88,7 +88,7 @@ public static class Skills
         if (Has(stats, "tiller") && (Crop.Get(item) != null || FarmBuild.Trees.Any(t => t.Fruit == item))) m += 0.1f;
         if (Has(stats, "rancher") && Animals.Kinds.Any(k => k.Product == item)) m += 0.2f;
         if (Has(stats, "artisan") && Makers.Outputs.Contains(item)) m += 0.25f;
-        if (Has(stats, "angler") && ByteRPG.Fishing.Catches.Any(c => c.Item == item)) m += 0.25f;
+        if (Has(stats, "angler") && Bytebloom.Fishing.Catches.Any(c => c.Item == item)) m += 0.25f;
         if (Has(stats, "botanist") && Forage.Contains(item)) m += 0.25f;
         return m;
     }

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Title screen over the live town: bouncing logo, Play and Quit.
 public partial class TitleScreen : Control

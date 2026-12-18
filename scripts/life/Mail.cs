@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Letters from the villagers, read at the town mailbox. The host keeps everyone's mail by player name (saved with
 /// the world), so letters wait for players who aren't here. A letter is "key|from|item|n": the text is Mail_<key>

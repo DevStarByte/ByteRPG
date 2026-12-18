@@ -2,7 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Debug bot for the farm-and-village loop (`--life-bot`, used by tests/life_test.sh): buy seeds, plant, water,
 /// sleep, harvest, sell, get paid, donate to the collection and give a villager a gift. The host gives itself a

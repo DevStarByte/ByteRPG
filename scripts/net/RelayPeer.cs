@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A Godot MultiplayerPeer over an INetTransport (Steam): the host is peer 1 and every client talks only to
 /// the host. Godot's SceneMultiplayer relays client-to-client RPCs through the host (server relay), and

@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Settings panel, used from the title screen and in-game (Esc). In-game it also offers "Leave game".
 public partial class SettingsUi : Control

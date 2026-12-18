@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Lays out one floor of the Mine from its floor number (see Mine): ore rocks, a few plain boulders, glowing
 /// crystals for light and the ladder down. The layout is seeded by the floor, so every peer builds the same

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The town's walkable road network, matching what TownGround draws: a ring around the plaza, four straight
 /// streets and (if Ring > 0) a big ring road. Villagers walk along it, so they don't cut through houses.

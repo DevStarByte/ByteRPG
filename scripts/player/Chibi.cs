@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A chibi built from low-poly primitives, or from assets/characters/<species>.glb when that file exists
 /// (rules in assets/README.md). Faces -Z.

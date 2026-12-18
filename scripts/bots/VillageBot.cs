@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Debug bot for village life (`--village-bot`, used by tests/village_test.sh, solo): every walk in every
 /// villager's schedule stays clear of houses and props, villagers are indoors before dawn and out by mid-morning
@@ -61,7 +61,7 @@ public partial class VillageBot : Node
                 // the first and last step leave or reach a front door, which is part of the house's collider
                 for (var d = 0.9f; d < total - 0.9f; d += 0.25f)
                 {
-                    var (p, _, _) = ByteRPG.Roads.Along(path, d);
+                    var (p, _, _) = Bytebloom.Roads.Along(path, d);
                     q.Transform = new Transform3D(Basis.Identity, p + Vector3.Up * 0.6f);
                     foreach (var hit in space.IntersectShape(q, 4))
                     {

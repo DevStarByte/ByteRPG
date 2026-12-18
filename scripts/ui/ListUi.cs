@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// One sticker window for all the small menus: the request board, mail, the merchant, the animal pen, festival
 /// booths and the quest log. Whoever opens it gives a title and a function that lists the rows; the rows are drawn

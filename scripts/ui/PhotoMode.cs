@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Photo mode (P, or the gamepad's share button): every HUD layer and name tag hides, you stand still and the move
 /// keys fly the camera around you (Q/E and zoom as usual), the emote keys strike a pose facing the camera, attack

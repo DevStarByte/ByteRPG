@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The reel-in minigame after a bite: a fish darts up and down a water meter, and you keep the green net over it by
 /// holding F (or A, or the left mouse button) to float it up and letting go to sink (or tapping to switch, with

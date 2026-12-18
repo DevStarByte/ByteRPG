@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Dialogue box, talk prompt, quest tracker and ending card.
 public partial class DialogUi : CanvasLayer

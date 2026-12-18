@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Recipe list for the station you're standing at. Click a recipe to make it.
 public partial class CraftUi : CanvasLayer

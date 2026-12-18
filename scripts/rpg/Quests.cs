@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Villager quests, shared by the whole party like the story. A quest opens once you're friends enough with its
 /// villager (a letter tells everyone), then its steps go one by one:

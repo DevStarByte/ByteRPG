@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Player-to-player trading. T next to a friend asks; T again (them) accepts. Both pick items and confirm;
 /// any change clears both confirms. The host owns the trade and swaps items only after re-checking both bags.

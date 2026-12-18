@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Snowmen players build: in winter, F on open snow outdoors rolls one into your bag, and you put it down with the
 /// decorating mode (B) like any yard piece (saved, synced, picked up again). They all melt when spring comes.

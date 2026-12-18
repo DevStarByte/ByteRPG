@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A character's appearance (Class is a leftover, always 0), sent over the network as Size ints.
 /// Eyes, Marks and Accessory came later: older saves and story NPCs that leave them out get the defaults.
@@ -33,7 +33,7 @@ public record struct Look(
         Mathf.Clamp(Species, 0, SpeciesNames.Length - 1), Mathf.Clamp(Color, 0, Toon.PlayerColors.Length - 1),
         Mathf.Clamp(Hat, 0, HatNames.Length - 1), Mathf.Clamp(Class, 0, ClassDef.All.Length - 1),
         Mathf.Clamp(Outfit, 0, OutfitNames.Length - 1), Mathf.Clamp(OutfitColor, 0, Toon.PlayerColors.Length - 1),
-        Mathf.Clamp(Pet, 0, ByteRPG.Pet.Names.Length - 1), Mathf.Clamp(Eyes, 0, EyeNames.Length - 1),
+        Mathf.Clamp(Pet, 0, Bytebloom.Pet.Names.Length - 1), Mathf.Clamp(Eyes, 0, EyeNames.Length - 1),
         Mathf.Clamp(Marks, 0, MarkNames.Length - 1), Mathf.Clamp(Accessory, 0, AccessoryNames.Length - 1));
 
     public int[] Pack() => new[] { Species, Color, Hat, Class, Outfit, OutfitColor, Pet, Eyes, Marks, Accessory };

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Crops on every FarmPlot. The host owns all plants (in every level) and sends the current level's to everyone.
 /// Plant seeds (F on an empty tile, or click seeds in the bag), water once a day (rain does it for you), and a

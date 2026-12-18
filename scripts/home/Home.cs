@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Furniture placed in the HomePlot and rooms, and what's built on the farm (see FarmBuild). The host keeps the list;
 /// anyone can place from their bag or pick a piece back up.

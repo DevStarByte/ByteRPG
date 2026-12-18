@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Third-person orbit camera: follows Target, Q/E, right stick or right-mouse drag to rotate.
 public partial class FollowCam : Node3D

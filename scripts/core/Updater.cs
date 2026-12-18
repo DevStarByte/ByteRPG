@@ -5,7 +5,7 @@ using Godot;
 using Velopack;
 using Velopack.Sources;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Auto-update through Velopack: checks GitHub Releases, downloads a newer version in the background, and
 /// installs it the next time the game starts (or right away with "Restart to update" in the settings).
@@ -61,9 +61,9 @@ public static class Updater
         }
     }
 
-    /// GitHub Releases, or a local folder when BYTERPG_UPDATE_SOURCE is set (for testing updates).
+    /// GitHub Releases, or a local folder when BYTEBLOOM_UPDATE_SOURCE is set (for testing updates).
     static IUpdateSource Source(bool prerelease) =>
-        System.Environment.GetEnvironmentVariable("BYTERPG_UPDATE_SOURCE") is { Length: > 0 } folder
+        System.Environment.GetEnvironmentVariable("BYTEBLOOM_UPDATE_SOURCE") is { Length: > 0 } folder
             ? new SimpleFileSource(new DirectoryInfo(folder))
             : new GithubSource(Repository, null, prerelease);
 

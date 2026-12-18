@@ -804,7 +804,7 @@ schlacht!</value>
   <data name="Steam_JoinFailed" xml:space="preserve">
     <value>Beitritt zum Spiel über Steam fehlgeschlagen.</value>
   </data>
-  <data name="Steam_NotByteRpg" xml:space="preserve">
+  <data name="Steam_NotBytebloom" xml:space="preserve">
     <value>Diese Steam-Lobby ist kein Bytebloom-Spiel.</value>
   </data>
   <data name="Steam_LobbyReady" xml:space="preserve">

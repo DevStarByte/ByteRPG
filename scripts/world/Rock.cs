@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 [Tool, GlobalClass]
 public partial class Rock : Prop

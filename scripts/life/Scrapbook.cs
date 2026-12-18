@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The scrapbook: photos from photo mode plus the big moments (sweethearts, the wedding, festival prizes, heart
 /// events), newest first, opened from the quest log (J) or with the inventory key in photo mode. Each peer keeps

@@ -17,7 +17,7 @@ boot_splash/stretch_mode=0
 
 [dotnet]
 
-project/assembly_name="ByteRPG"
+project/assembly_name="Bytebloom"
 
 [display]
 

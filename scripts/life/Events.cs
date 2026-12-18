@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Cozy surprises, decided by the host:
 ///   - a traveling merchant with rare things visits town on random days (story var merchant_day)

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Drop-in art (see assets/README.md): a .glb or .ogg with the right name replaces the code look or sound, read
 /// straight from the file, so it needs no Godot editor or import step. Looked up in order:

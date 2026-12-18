@@ -5,18 +5,18 @@ using System.Runtime.InteropServices;
 using Godot;
 using Steamworks;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Steam: a friends-only lobby so friends join from the Steam friends list, and Steam's relay network for the
 /// game traffic (SteamTransport, no port forwarding). Optional: when Steam isn't running, or the steam_api
 /// library is missing (tools/get_steam_api.sh), Ready stays false and hosting and joining use IP as before.
 public static class Steam
 {
-    /// Valve's public test app "Spacewar" until ByteRPG has its own App ID: friends see "Spacewar" in Steam,
-    /// and "Join Game" only works while ByteRPG is already running (Steam would start Spacewar otherwise).
+    /// Valve's public test app "Spacewar" until Bytebloom has its own App ID: friends see "Spacewar" in Steam,
+    /// and "Join Game" only works while Bytebloom is already running (Steam would start Spacewar otherwise).
     public const uint AppId = 480;
 
-    const string GameKey = "byterpg"; // lobby data that marks our lobbies (480 is shared by many test games)
+    const string GameKey = "bytebloom"; // lobby data that marks our lobbies (480 is shared by many test games)
 
     public static bool Ready { get; private set; }
     public static CSteamID Lobby { get; private set; } = CSteamID.Nil;
@@ -143,7 +143,7 @@ public static class Steam
                 !ulong.TryParse(SteamMatchmaking.GetLobbyData(id, "host"), out var host))
             {
                 SteamMatchmaking.LeaveLobby(id);
-                failed("Steam_NotByteRpg");
+                failed("Steam_NotBytebloom");
                 return;
             }
 
@@ -168,7 +168,7 @@ public static class Steam
     }
 
     /// Finds steam_api64.dll / libsteam_api.so next to the game's assemblies (copied there from steam/ by
-    /// ByteRPG.csproj) or in the project's steam/ folder.
+    /// Bytebloom.csproj) or in the project's steam/ folder.
     static IntPtr Resolve(string name, Assembly asm, DllImportSearchPath? path)
     {
         if (!name.Contains("steam_api")) return IntPtr.Zero;

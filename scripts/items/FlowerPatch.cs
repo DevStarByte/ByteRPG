@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A little patch of flowers. F picks a Flower (gathering, recovers after a while).
 [Tool, GlobalClass]

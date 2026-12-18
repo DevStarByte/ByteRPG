@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A guided first day: Mira walks each new player through the basics, one goal at a time, shown under the coins.
 /// Goals are read from the stats the host already counts per player (Pets.Count), so progress lives in the

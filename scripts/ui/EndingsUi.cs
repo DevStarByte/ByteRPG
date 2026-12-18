@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Endings gallery: endings you've seen show their story; the rest stay a mystery.
 public partial class EndingsUi : Control

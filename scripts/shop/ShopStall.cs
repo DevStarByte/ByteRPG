@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The town shop: a market stall with a striped awning. F opens today's stock (see Shop).
 [Tool, GlobalClass]

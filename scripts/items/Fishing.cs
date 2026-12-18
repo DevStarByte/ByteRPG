@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Fishing: cast, wait for the host to say a fish bites, press F again in time to hook it, then reel it in with the
 /// FishFight minigame. The host rolls the catch at the bite, checks the hook timing and that the fight took a

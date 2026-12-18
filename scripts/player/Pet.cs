@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A little companion that hops after its player. Purely visual on every peer; its nibble damage is done by the host in Slimes.
 public partial class Pet : Node3D

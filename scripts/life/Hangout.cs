@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Hanging out together: a campfire (outdoor decor) to roast marshmallows at, a picnic blanket (a seat) where food
 /// you eat feeds the friends on it too, and fireworks to set off from the bag outdoors. The host decides.

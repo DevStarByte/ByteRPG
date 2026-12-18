@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The festival tent with bunting; it only stands in town on festival days (see Festivals).
 [Tool, GlobalClass]

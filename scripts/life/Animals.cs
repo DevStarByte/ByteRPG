@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Farm animals in the pen on the farm, shared by the whole world like the fields. Buy them at the pen gate, pet
 /// each one once a day (F next to it) for hearts, and every animal petted yesterday leaves something in the pen

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Shows how lovely the town is (TownRating). Stars = 0: a sign with five discs, gold for each star reached.
 /// Stars >= 2: a string of bunting between two posts, Length apart, that goes up once the town has that many stars.

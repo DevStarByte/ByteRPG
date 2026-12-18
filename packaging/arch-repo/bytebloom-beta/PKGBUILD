@@ -24,11 +24,11 @@ optdepends=('libpulse: sound through PulseAudio or PipeWire'
             'steam: hosting and joining through Steam friends')
 # Godot and .NET ship prebuilt; stripping them can break the game.
 options=('!strip' '!debug')
-source=("ByteRPG-$_ver-linux-x64.tar.gz::$url/releases/download/v$_ver/ByteRPG-$_ver-linux-x64.tar.gz")
+source=("Bytebloom-$_ver-linux-x64.tar.gz::$url/releases/download/v$_ver/Bytebloom-$_ver-linux-x64.tar.gz")
 sha256sums=('SKIP')  # set by the release workflow
 
 package() {
-  cd "ByteRPG-$_ver-linux-x64"
+  cd "Bytebloom-$_ver-linux-x64"
   install -dm755 "$pkgdir/usr/lib/bytebloom"
   cp -r --no-preserve=ownership . "$pkgdir/usr/lib/bytebloom/"
   rm -rf "$pkgdir/usr/lib/bytebloom/linux"

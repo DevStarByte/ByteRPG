@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Debug bot for building the farm, fruit trees, fertilizer, crows and courting a villager (`--farm-bot`, used by
 /// tests/farm_test.sh). Solo host; it gives itself what it needs and logs what happened.

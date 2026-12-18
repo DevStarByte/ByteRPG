@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 // Editor-friendly town pieces. Each is a [Tool] node that rebuilds its meshes and colliders from its
 // exported settings, in the editor and in game. Generated children have no owner, so scenes only save

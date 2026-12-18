@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The bedtime moment: one line on the dark while the night passes, picked on each sleeper's own screen. Married
 /// players get a note from their partner, others a memory from their scrapbook or a hint from the story tracker.

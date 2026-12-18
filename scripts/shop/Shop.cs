@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Coins, the town shop and the sell crate. Coins are the "coin" item in your bag, so they are saved with your
 /// character and can be traded. The host owns everything: the shop's stock follows the season and changes every

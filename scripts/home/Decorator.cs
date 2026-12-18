@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Decorating mode in your own room (B / gamepad RT): pick furniture from the bar, a see-through preview follows
 /// the mouse on a half-meter grid, R rotates, left click places, right click puts a piece back in your bag, B finishes.

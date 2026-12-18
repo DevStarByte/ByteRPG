@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Town projects: the long goal the whole world works toward together. Each project waits as a roped-off building
 /// site in town (see ProjectSite); anyone brings a few of the things it needs whenever they have them, and when it

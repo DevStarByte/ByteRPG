@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Debug bot for the cozy-mix loop (`--cozy-bot`, used by tests/cozy_test.sh): mail, the shop's tools, a bug and a
 /// dig spot, the request board, farm animals over a night, the mine (ore and the ladder), the anvil, a skill level,

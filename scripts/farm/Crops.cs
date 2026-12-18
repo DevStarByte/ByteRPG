@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// What grows on the farm. Each crop is also an item (Id) and has a seed item (Seeds) sold at the shop in its season.
 /// Days: watered days until ripe. Regrow: after harvest it ripens again this many days later (0 = gone after harvest).

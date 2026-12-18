@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 // Story data loaded from story/*.json. Conditions are strings: "flag", "!flag", "var>=2" (also > < <= ==).
 public record Choice(

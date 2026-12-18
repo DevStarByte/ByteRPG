@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A fenced pen on the farm where the farm animals live (see Animals). The fence is low and has a wide gate,
 /// so you can walk in to pet them; the sign at the gate opens the pen menu.

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Music and sound effects. Everything is synthesized in code (soft bells, plucks, pads), so the game is never
 /// silent and needs no files. Drop `assets/audio/sfx/<name>.ogg` or `assets/audio/music/<song>.ogg` in to replace

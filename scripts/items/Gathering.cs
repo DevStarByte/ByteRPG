@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Shake trees, tap rocks, chip crystals. The host checks you're next to it, rolls the result,
 /// and lets each spot recover for a while.

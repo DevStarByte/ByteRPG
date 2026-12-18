@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Root: shows the menu, starts and ends game sessions. Command-line flags after `--` skip the menu (used by tests).
 public partial class Main : Node3D
@@ -18,7 +18,7 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         Updater.Startup(); // first: may install a downloaded update and restart
-        GD.Print("ByteRPG ready");
+        GD.Print("Bytebloom ready");
         Assets.MakeUserDir();
         GD.Print($"drop-in art folder: {Assets.UserDir}");
         Inputs.Setup();

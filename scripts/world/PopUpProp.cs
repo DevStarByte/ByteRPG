@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A town piece that only shows on certain days (festival booth, merchant cart). It checks once a second and
 /// rebuilds when that changes; in the editor it always shows.

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// "Sticker book" UI: every window is a pastel vinyl sticker with an ink outline, a thicker bottom edge,
 /// and a tilted title tab (the one bold element). Buttons are pills that press in when clicked.

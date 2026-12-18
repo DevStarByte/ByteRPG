@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Instruments (flute, drum and lute from the workbench): use one from the bag to play a little tune that everyone
 /// nearby hears, and villagers close by bounce along. Two or more friends playing within a few seconds of each other

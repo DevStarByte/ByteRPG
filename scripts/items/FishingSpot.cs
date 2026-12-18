@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A little pond. Stand at the edge and press F to fish.
 [Tool, GlobalClass]

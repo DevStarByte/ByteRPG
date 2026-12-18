@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// How a player's house looks. Colors are indices into Toon.PlayerColors; Round = round windows.
 public record HouseStyle(

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Day/night cycle, calendar, seasons and weather. The host owns the clock, the day counter and the weather and
 /// broadcasts them; peers animate between updates. A new day starts at 6:00 (Calendar.Morning) or when everyone sleeps.

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Story runtime. The host owns all story variables and the one active conversation;
 /// everyone sees the conversation live, only the player who started it picks answers.

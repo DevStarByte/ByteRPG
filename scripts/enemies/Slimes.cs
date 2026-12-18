@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Slimes and attack resolution. The host simulates and decides every hit; peers draw what it broadcasts.
 public partial class Slimes : Node3D

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The Mine below the Crystal Cave. Every floor is the same level scene (scenes/levels/Mine.tscn), laid out by MineFloor
 /// from the floor number, so every peer builds the same floor. Break ore rocks (a better pickaxe for iron and gold),

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// For tests (--check-data): every item, villager and level that a game table names must exist, and the rules
 /// behind the calendar, skills and shops must hold. A typo in a table otherwise only shows when a player hits it.

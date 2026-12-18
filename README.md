@@ -29,7 +29,7 @@
 
 Up to **8 players** share one world. Whoever hosts is the server: no accounts, no dedicated servers. With Steam running, friends join with **Join Game** in your friends list, no port forwarding needed. Without Steam, they join with your IP address.
 
-Nobody has to stick together: one friend can fish in the forest while another waters the farm, and the **world map (M)** shows who's where. Fight side by side, trade, duel, have a snowball fight, play a tune together as a village band, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring friends.
+Nobody has to stick together: one friend can fish in the forest while another waters the farm, and the **world map (M)** shows who's where. Fight side by side, trade, duel, post each other letters with a present tucked in, have a snowball fight, play flute, drum and lute together as a village band, roast marshmallows at a campfire, share a picnic blanket, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring friends.
 
 <br>
 
@@ -68,7 +68,7 @@ Nobody has to stick together: one friend can fish in the forest while another wa
     <td width="50%"><img src="docs/screenshots/visit.png" alt="A bunny visiting Captain Barnaby in his cozy room on a rainy afternoon"></td>
     <td width="50%">
       <h3>Drop by for a visit</h3>
-      Everyone lives in their own house and keeps a routine that changes with the weekday, the season and the weather. Knock between 9 am and 8 pm, or any time once you're good friends.
+      Everyone lives in their own house and keeps a routine that changes with the weekday, the season and the weather. Knock between 9 am and 8 pm, or any time once you're good friends. Friends visit you too: some afternoons a villager drops by your house, has a look at your furniture and sends a thank-you letter the next morning.
     </td>
   </tr>
   <tr>
@@ -106,7 +106,7 @@ Days pass, seasons turn, and the world changes with them. Here's the same corner
   </tr>
 </table>
 
-You can also fish, cook, craft, gather, fill the town's collection board, and earn pets that follow you around. Build a snowman in winter, fly a kite in spring, raise an umbrella in the rain, and look up for fireworks on festival nights and at the New Year countdown. Rain on the roof, birdsong, crickets and a crackling fire play in the background, and a Forecast TV tells you tomorrow's weather. New to Puffwell? Mira shows you around on your first day.
+You can also fish, cook, craft, gather, fill the town's collection board, and earn pets that follow you around. Swim in the ponds in summer, roll a snowman in winter, fly a kite in spring, raise an umbrella in the rain, and look up for fireworks on festival nights and at the New Year countdown. Every place has its own song, from the town square to the echoing mine, and rain on the roof, birdsong, crickets, a crackling fire and soft footsteps play in the background, and a Forecast TV tells you tomorrow's weather. New to Puffwell? Mira shows you around on your first day.
 
 <br>
 
@@ -116,7 +116,7 @@ You can also fish, cook, craft, gather, fill the town's collection board, and ea
 
 **Linux:** download **ByteRPG-linux-x64.AppImage** from the same release, make it executable and run it. On Arch, add the [devstarbyte repo](https://github.com/DevStarByte/arch-repo) and run `sudo pacman -S bytebloom`.
 
-Bytebloom updates itself when a new version is out (the Arch package updates with `pacman -Syu` instead).
+The files still carry the game's old name, ByteRPG, so copies installed before the rename keep updating. Bytebloom updates itself when a new version is out (the Arch package updates with `pacman -Syu` instead).
 
 <h2><img src="docs/readme/h-yours.png" width="283" alt="Make it yours"></h2>
 

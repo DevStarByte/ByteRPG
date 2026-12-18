@@ -104,7 +104,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: ByteRPG-${{ matrix.rid }}
+          name: Bytebloom-${{ matrix.rid }}
           path: dist/*
           if-no-files-found: error
 
@@ -183,14 +183,14 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: ByteRPG-linux-x64
+          name: Bytebloom-linux-x64
           path: dist
 
       - name: Work out the package version
         run: |
           # pacman versions can't hold "-": 0.1.0-beta.1 -> 0.1.0beta.1 (sorts before 0.1.0)
           echo "PKGVER=${VERSION//-/}" >> "$GITHUB_ENV"
-          echo "SHA256=$(sha256sum "dist/ByteRPG-$VERSION-linux-x64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          echo "SHA256=$(sha256sum "dist/Bytebloom-$VERSION-linux-x64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: Check out arch-repo
         id: checkout

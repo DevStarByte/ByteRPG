@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The shop counter (buy today's stock) and the sell crate (sell from your bag, paid next morning). F closes.
 public partial class StoreUi : CanvasLayer

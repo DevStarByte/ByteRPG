@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The traveling merchant's cart; it only stands in town on the days the merchant visits (see Events).
 [Tool, GlobalClass]

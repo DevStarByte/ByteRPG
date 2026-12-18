@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// What each station makes. Station "pot" = cooking, "bench" = crafting, "anvil" = tools and gear from ore.
 /// Coins count like any other item, and an upgrade uses up the tool it improves.

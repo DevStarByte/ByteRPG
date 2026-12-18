@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The request board in town: every day three villagers ask for something that fits the season (crops, fish,
 /// bugs, ore, animal goods, things from gathering). Anyone can bring it: the bringer gets coins and the villager

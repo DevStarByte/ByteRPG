@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Debug bot for doing things together (`--together-bot`, tests/together_test.sh). In co-op the host writes the
 /// client a letter with a gift, both play the flute at the mailbox (a band), the host sets off a firework, builds a

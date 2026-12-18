@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The stamp book: long goals for each player, shown under the quests in the quest log (J). Most count a stat the
 /// host already keeps per player (Pets.Count); "catalog" counts furniture ever owned and "married" is a wedding.

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Sign that starts a snowball fight. Press F next to it.
 [Tool, GlobalClass]

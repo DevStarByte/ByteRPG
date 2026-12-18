@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A chibi player. Only the owning peer reads input and moves it; others just display it.
 public partial class Player : CharacterBody3D

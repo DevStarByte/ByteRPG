@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using Steamworks;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Moves packets between players addressed by a 64-bit id (a Steam ID). RelayPeer turns this into a
 /// Godot MultiplayerPeer. No connections: packets just arrive from someone.

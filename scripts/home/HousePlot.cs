@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// A plot a player can claim for their own house. Index must be unique per level (0..7).
 /// The house itself is built at runtime by Houses from the saved style.

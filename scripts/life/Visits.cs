@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Villagers drop by players' houses. On about half the mornings (not festival days) the host picks a villager with
 /// at least 2 hearts to spend the afternoon (14:00 to 17:00) in someone's house in Cozy Lane instead of out in town

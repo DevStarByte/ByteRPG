@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// One play session. Solo uses the offline peer; Host/Join use ENet. The host (peer 1) owns the roster.
 public partial class Game : Node3D

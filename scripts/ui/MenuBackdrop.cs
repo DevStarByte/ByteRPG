@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The live 3D scene behind the menus: the town, a slowly circling camera, chibis bouncing around the fountain, petals.
 public partial class MenuBackdrop : Node3D

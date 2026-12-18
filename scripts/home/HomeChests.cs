@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Storage chests: a placed "chest" piece keeps items (Piece.Stash, saved with the furniture). In someone's house only
 /// the owner and their spouse open it; anywhere else (the shared home) everyone does. F opens it in the list window.

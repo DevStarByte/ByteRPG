@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The collection board: everything the town wants one of, who donated it, and a Donate button for what you carry.
 public partial class MuseumUi : CanvasLayer

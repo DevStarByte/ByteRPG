@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Crystal cluster decoration (no real light: the toon shader turns light falloff into hard steps).
 [Tool, GlobalClass]

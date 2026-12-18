@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Top-left party list: everyone's name and HP bar, and the guide's goal under it. Top right: the sky clock, date, time, weather and coins.
 public partial class Hud : CanvasLayer

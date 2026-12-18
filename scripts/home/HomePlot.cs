@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The party's shared home: furniture can be placed anywhere inside this square.
 [Tool, GlobalClass]

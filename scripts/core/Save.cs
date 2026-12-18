@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Your character: saved on your own computer and brought into any game you join.
 /// Stats: what counts toward befriending pets (Pet.Goals). Pets: the ones befriended (null in saves from before that).

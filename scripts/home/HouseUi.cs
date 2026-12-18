@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Paint your house: wall, roof and door colors, round or square windows. Changes apply live.
 public partial class HouseUi : CanvasLayer

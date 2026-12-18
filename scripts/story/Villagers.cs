@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// Everyday life with the townsfolk, on top of the story: one gift per villager per day (loved, liked, disliked
 /// items from data/story/slice.json), hearts (story vars "hearts_<npc>", 0..10, shared by the whole world),

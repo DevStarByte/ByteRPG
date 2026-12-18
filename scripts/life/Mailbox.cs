@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ByteRPG;
+namespace Bytebloom;
 
 /// The town mailbox: everyone's letters arrive here (see Mail).
 [Tool, GlobalClass]

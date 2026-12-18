@@ -814,7 +814,7 @@ fight!</value>
   <data name="Steam_JoinFailed" xml:space="preserve">
     <value>Couldn't join your friend's game on Steam.</value>
   </data>
-  <data name="Steam_NotByteRpg" xml:space="preserve">
+  <data name="Steam_NotBytebloom" xml:space="preserve">
     <value>That Steam lobby isn't a Bytebloom game.</value>
   </data>
   <data name="Steam_LobbyReady" xml:space="preserve">
