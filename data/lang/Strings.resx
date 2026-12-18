@@ -2514,6 +2514,9 @@ fight!</value>
   <data name="Settings_ToggleReel" xml:space="preserve">
     <value>Fishing: tap, not hold</value>
   </data>
+  <data name="Settings_Footsteps" xml:space="preserve">
+    <value>Footsteps</value>
+  </data>
   <data name="Settings_MuteUnfocused" xml:space="preserve">
     <value>Mute in background</value>
   </data>

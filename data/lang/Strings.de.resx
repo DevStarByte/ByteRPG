@@ -2503,6 +2503,9 @@ schlacht!</value>
   <data name="Settings_ToggleReel" xml:space="preserve">
     <value>Angeln: Tippen statt Halten</value>
   </data>
+  <data name="Settings_Footsteps" xml:space="preserve">
+    <value>Schritte</value>
+  </data>
   <data name="Settings_MuteUnfocused" xml:space="preserve">
     <value>Stumm im Hintergrund</value>
   </data>

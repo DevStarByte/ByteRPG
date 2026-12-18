@@ -23,7 +23,7 @@ public partial class Player : CharacterBody3D
         CollisionMask = FollowCam.WorldLayer | FollowCam.PlayerLayer;
         AddChild(new CollisionShape3D
             { Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.4f }, Position = Vector3.Up * 0.7f });
-        Chibi = new Chibi(Look);
+        Chibi = new Chibi(Look) { Steps = true };
         AddChild(Chibi);
         AddChild(_tag = Tag(PlayerName, 1.75f, Look.BodyColor.Lightened(0.4f)));
         RefreshPet();

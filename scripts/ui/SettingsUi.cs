@@ -87,7 +87,9 @@ public partial class SettingsUi : Control
             v => $"{v:P0}");
         Slider(sound, L.T("Settings_Sounds"), Settings.SfxVolume, 0, 1, 0.05f, v => Settings.SfxVolume = v,
             v => $"{v:P0}");
-        Toggle(sound, L.T("Settings_MuteUnfocused"), Settings.MuteUnfocused, v => Settings.MuteUnfocused = v);
+        var soundSwitches = Flow(sound);
+        Toggle(soundSwitches, L.T("Settings_MuteUnfocused"), Settings.MuteUnfocused, v => Settings.MuteUnfocused = v);
+        Toggle(soundSwitches, L.T("Settings_Footsteps"), Settings.Footsteps, v => Settings.Footsteps = v);
 
         var comfort = Page(3, L.T("Settings_TabComfort"), Ui.Bubblegum);
         var shows = Flow(comfort);

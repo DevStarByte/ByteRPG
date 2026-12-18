@@ -447,6 +447,11 @@ public partial class Audio : Node
             for (var i = 0; i < 4; i++) Note(b, 0.1 + i * 0.06, 0.04, 2600 - i * 300, 1400, Wave.Noise, 0.15f, 0.001, 50);
         }),
         ["page"] = () => One(0.18, b => Note(b, 0, 0.18, 1800, 3400, Wave.Noise, 0.16f, 0.04, 14)), // a window opens: a paper rustle
+        ["step"] = () => One(0.09, b => // a soft footfall
+        {
+            Note(b, 0, 0.08, 120, 80, Wave.Sine, 0.3f, 0.003, 30);
+            Note(b, 0, 0.05, 900, 500, Wave.Noise, 0.12f, 0.002, 45);
+        }),
         ["sit"] = () => One(0.25, b => // settling onto a cushion
         {
             Note(b, 0, 0.2, 150, 100, Wave.Sine, 0.4f, 0.01, 14);

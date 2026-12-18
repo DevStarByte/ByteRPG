@@ -19,6 +19,7 @@ public static class Settings
     public static float CameraSpeed = 1;
     public static float CameraDistance = 9.5f; // mouse wheel / zoom keys change it in play too
     public const float MinDistance = 4, MaxDistance = 15;
+    public static bool Footsteps = true;
     public static bool MuteUnfocused = true, ShowNames = true, ShowChat = true;
     public static bool Rumble = true, ToggleReel; // ToggleReel: tap F to switch the net between rising and sinking
     public static float MasterVolume = 1;
@@ -44,6 +45,7 @@ public static class Settings
             InvertCamera = (bool)c.GetValue("controls", "invert_camera", InvertCamera);
             CameraDistance = Mathf.Clamp((float)c.GetValue("controls", "camera_distance", CameraDistance), MinDistance, MaxDistance);
             MuteUnfocused = (bool)c.GetValue("audio", "mute_unfocused", MuteUnfocused);
+            Footsteps = (bool)c.GetValue("audio", "footsteps", Footsteps);
             ShowNames = (bool)c.GetValue("general", "show_names", ShowNames);
             ShowChat = (bool)c.GetValue("general", "show_chat", ShowChat);
             Rumble = (bool)c.GetValue("controls", "rumble", Rumble);
@@ -74,6 +76,7 @@ public static class Settings
         c.SetValue("controls", "invert_camera", InvertCamera);
         c.SetValue("controls", "camera_distance", CameraDistance);
         c.SetValue("audio", "mute_unfocused", MuteUnfocused);
+        c.SetValue("audio", "footsteps", Footsteps);
         c.SetValue("general", "show_names", ShowNames);
         c.SetValue("general", "show_chat", ShowChat);
         c.SetValue("controls", "rumble", Rumble);

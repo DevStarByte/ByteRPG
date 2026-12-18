@@ -10,6 +10,8 @@ public partial class Chibi : Node3D
 {
     public Look Look;
     public bool Walking;
+    public bool Steps; // players: a quiet footstep on each hop of the walk (Settings.Footsteps)
+    int _step;
 
     /// Photo mode pose, held until cleared: 1 cheer, 2 wave, 3 hop, 4 doze. Local only, like the rest of the animation.
     public int Posed;
@@ -549,6 +551,9 @@ public partial class Chibi : Node3D
         if (_anim != null && _anim.HasAnimation(clip) && _anim.CurrentAnimation != clip) _anim.Play(clip);
         // little hop while walking, gentle breathing while idle
         _t += delta * (Walking ? 12 : 2.5);
+        if (Steps && Walking && !Swimming && Settings.Footsteps && (int)(_t / Mathf.Pi) != _step && IsInsideTree())
+            Audio.PlayAt(GlobalPosition, "step", -16); // the hop lands every half turn of _t
+        _step = (int)(_t / Mathf.Pi);
         _rig.Position = new Vector3(0, Swimming ? -0.55f + Mathf.Sin((float)_t * 0.5f) * 0.04f
             : (Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0) + lift, 0);
         _rig.Scale = new Vector3(1, Walking ? 1 : 1 + Mathf.Sin((float)_t) * 0.02f, 1) * pose;
