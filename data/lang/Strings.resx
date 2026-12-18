@@ -4056,4 +4056,286 @@ fight!</value>
   <data name="Item_picnic_blanket" xml:space="preserve">
     <value>Picnic Blanket</value>
   </data>
+  <data name="Story_mira_h8" xml:space="preserve">
+    <value>Grandma's journal has a pressed flower on every page where something wonderful happened. I've run out of flowers this season. Because of you.</value>
+  </data>
+  <data name="Story_mira_h8_0" xml:space="preserve">
+    <value>Then let's go pick more together.</value>
+  </data>
+  <data name="Story_mira_h8_1" xml:space="preserve">
+    <value>I'll bring you the whole meadow.</value>
+  </data>
+  <data name="Story_mira_h8_yes" xml:space="preserve">
+    <value>Tomorrow at sunrise, by the lantern. It's a date. A real one! I'm writing it down before I lose my nerve.</value>
+  </data>
+  <data name="Story_mira_h8_yes_0" xml:space="preserve">
+    <value>I'll be there.</value>
+  </data>
+  <data name="Story_mira_h10" xml:space="preserve">
+    <value>The lantern glows warmest when two people stand close to it. Grandma said that's how she knew. If someone ever gave me a Promise Pendant... I think I'd say yes before they finished asking.</value>
+  </data>
+  <data name="Story_mira_h10_0" xml:space="preserve">
+    <value>Then I'd better start asking.</value>
+  </data>
+  <data name="Story_mira_h10_1" xml:space="preserve">
+    <value>Hold that thought.</value>
+  </data>
+  <data name="Story_mira_h10_yes" xml:space="preserve">
+    <value>Don't laugh, but I've already picked the page in the journal. It's blank. We'll fill it together.</value>
+  </data>
+  <data name="Story_mira_h10_yes_0" xml:space="preserve">
+    <value>Together.</value>
+  </data>
+  <data name="Story_mira_date" xml:space="preserve">
+    <value>Every time you visit, the lantern flickers. I'm choosing to believe it's jealous.</value>
+  </data>
+  <data name="Story_mira_spouse" xml:space="preserve">
+    <value>Good morning, love! Today's journal page just says: happy. That's the whole entry.</value>
+  </data>
+  <data name="Story_willow_h8" xml:space="preserve">
+    <value>Built a bench. Two seats. Didn't need two seats until recently.</value>
+  </data>
+  <data name="Story_willow_h8_0" xml:space="preserve">
+    <value>Is the other seat for me?</value>
+  </data>
+  <data name="Story_willow_h8_1" xml:space="preserve">
+    <value>It's a very good bench.</value>
+  </data>
+  <data name="Story_willow_h8_yes" xml:space="preserve">
+    <value>...It doesn't wobble. I made sure. Sit. Stay a while. Stay a long while.</value>
+  </data>
+  <data name="Story_willow_h8_yes_0" xml:space="preserve">
+    <value>I'm not going anywhere.</value>
+  </data>
+  <data name="Story_willow_h10" xml:space="preserve">
+    <value>Measure twice, cut once. I've measured us a hundred times. If you ever brought me a Promise Pendant, I wouldn't need to measure again.</value>
+  </data>
+  <data name="Story_willow_h10_0" xml:space="preserve">
+    <value>Then I'll bring one.</value>
+  </data>
+  <data name="Story_willow_h10_1" xml:space="preserve">
+    <value>Measure a little longer.</value>
+  </data>
+  <data name="Story_willow_h10_yes" xml:space="preserve">
+    <value>Good. I'll start on a bigger table. One that fits two cups of cocoa every morning.</value>
+  </data>
+  <data name="Story_willow_h10_yes_0" xml:space="preserve">
+    <value>With cinnamon.</value>
+  </data>
+  <data name="Story_willow_date" xml:space="preserve">
+    <value>Saved you the good mug. The one without the chip. Don't tell anyone.</value>
+  </data>
+  <data name="Story_willow_spouse" xml:space="preserve">
+    <value>Fixed the squeaky door this morning. Then left one hinge squeaky. Reminds me you're home.</value>
+  </data>
+  <data name="Story_juniper_h8" xml:space="preserve">
+    <value>I planted two seeds in one pot, right next to each other. The roots are already holding hands. Is that silly? It feels like a sign.</value>
+  </data>
+  <data name="Story_juniper_h8_0" xml:space="preserve">
+    <value>It's a sign.</value>
+  </data>
+  <data name="Story_juniper_h8_1" xml:space="preserve">
+    <value>Gerald approves.</value>
+  </data>
+  <data name="Story_juniper_h8_yes" xml:space="preserve">
+    <value>Then I'll call them us. Don't tell Gerald, he gets jealous of new flowers.</value>
+  </data>
+  <data name="Story_juniper_h8_yes_0" xml:space="preserve">
+    <value>Our secret.</value>
+  </data>
+  <data name="Story_juniper_h10" xml:space="preserve">
+    <value>In the city, people gave rings. Here I'd want a Promise Pendant. If you gave me one, I'd plant something that blooms for the rest of our lives.</value>
+  </data>
+  <data name="Story_juniper_h10_0" xml:space="preserve">
+    <value>I'll find one for you.</value>
+  </data>
+  <data name="Story_juniper_h10_1" xml:space="preserve">
+    <value>Let it grow a little longer.</value>
+  </data>
+  <data name="Story_juniper_h10_yes" xml:space="preserve">
+    <value>I'm already picking the spot. Somewhere sunny. Somewhere with room for two.</value>
+  </data>
+  <data name="Story_juniper_h10_yes_0" xml:space="preserve">
+    <value>Room for two.</value>
+  </data>
+  <data name="Story_juniper_date" xml:space="preserve">
+    <value>I told every flower about you. Now they all lean your way when you walk past.</value>
+  </data>
+  <data name="Story_juniper_spouse" xml:space="preserve">
+    <value>Morning, sweetheart! The garden says hello. Gerald says it louder.</value>
+  </data>
+  <data name="Story_bramble_h8" xml:space="preserve">
+    <value>I baked a pie with two crusts braided together. Took four tries. I wanted it perfect, because it's for us.</value>
+  </data>
+  <data name="Story_bramble_h8_0" xml:space="preserve">
+    <value>It's perfect.</value>
+  </data>
+  <data name="Story_bramble_h8_1" xml:space="preserve">
+    <value>Can I have a bigger slice?</value>
+  </data>
+  <data name="Story_bramble_h8_yes" xml:space="preserve">
+    <value>A baker on the road never stays anywhere long. I'm staying. That's my whole recipe now.</value>
+  </data>
+  <data name="Story_bramble_h8_yes_0" xml:space="preserve">
+    <value>Stay.</value>
+  </data>
+  <data name="Story_bramble_h10" xml:space="preserve">
+    <value>My mother kept a Promise Pendant in her recipe tin, next to the cinnamon. If one ended up in mine... I wouldn't need another secret ingredient.</value>
+  </data>
+  <data name="Story_bramble_h10_0" xml:space="preserve">
+    <value>I'll put one there.</value>
+  </data>
+  <data name="Story_bramble_h10_1" xml:space="preserve">
+    <value>Keep the tin open.</value>
+  </data>
+  <data name="Story_bramble_h10_yes" xml:space="preserve">
+    <value>Then the oven stays warm. Every morning, for two.</value>
+  </data>
+  <data name="Story_bramble_h10_yes_0" xml:space="preserve">
+    <value>For two.</value>
+  </data>
+  <data name="Story_bramble_date" xml:space="preserve">
+    <value>First cinnamon roll of the morning is yours. Baker's rules. I just made them up.</value>
+  </data>
+  <data name="Story_bramble_spouse" xml:space="preserve">
+    <value>Breakfast's ready, love. I made too much again. On purpose.</value>
+  </data>
+  <data name="Story_nimbus_h8" xml:space="preserve">
+    <value>I named a new star tonight. Not Pancake. I named it after you. Then I named the one next to it after me. They're very close.</value>
+  </data>
+  <data name="Story_nimbus_h8_0" xml:space="preserve">
+    <value>They look happy together.</value>
+  </data>
+  <data name="Story_nimbus_h8_1" xml:space="preserve">
+    <value>Can mine be brighter?</value>
+  </data>
+  <data name="Story_nimbus_h8_yes" xml:space="preserve">
+    <value>They are. I checked. Twice. ...Would you watch them with me every clear night?</value>
+  </data>
+  <data name="Story_nimbus_h8_yes_0" xml:space="preserve">
+    <value>Every clear night.</value>
+  </data>
+  <data name="Story_nimbus_h10" xml:space="preserve">
+    <value>I've never wished for anything twice. But if you ever gave me a Promise Pendant, I'd wish on every star that it was real.</value>
+  </data>
+  <data name="Story_nimbus_h10_0" xml:space="preserve">
+    <value>It will be.</value>
+  </data>
+  <data name="Story_nimbus_h10_1" xml:space="preserve">
+    <value>Keep wishing.</value>
+  </data>
+  <data name="Story_nimbus_h10_yes" xml:space="preserve">
+    <value>Then I'll stop counting stars. I'll just count the days until then.</value>
+  </data>
+  <data name="Story_nimbus_h10_yes_0" xml:space="preserve">
+    <value>Not many.</value>
+  </data>
+  <data name="Story_nimbus_date" xml:space="preserve">
+    <value>Clear skies tonight. I saved you the good spot on the hill.</value>
+  </data>
+  <data name="Story_nimbus_spouse" xml:space="preserve">
+    <value>I made a wish this morning, just out of habit. Then I remembered it already came true.</value>
+  </data>
+  <data name="Story_iris_h8" xml:space="preserve">
+    <value>I painted us. The two of us at the pond, in the pinkest pink I had left. I didn't run out after all. I saved it for this.</value>
+  </data>
+  <data name="Story_iris_h8_0" xml:space="preserve">
+    <value>Can I keep it?</value>
+  </data>
+  <data name="Story_iris_h8_1" xml:space="preserve">
+    <value>You got my nose right.</value>
+  </data>
+  <data name="Story_iris_h8_yes" xml:space="preserve">
+    <value>It's yours. I'll paint a new one every season, so we can watch ourselves get old and happy.</value>
+  </data>
+  <data name="Story_iris_h8_yes_0" xml:space="preserve">
+    <value>Every season.</value>
+  </data>
+  <data name="Story_iris_h10" xml:space="preserve">
+    <value>Every painting needs a finishing touch. Ours needs a Promise Pendant. If you brought me one, I'd sign the corner with both our names.</value>
+  </data>
+  <data name="Story_iris_h10_0" xml:space="preserve">
+    <value>I'll bring one.</value>
+  </data>
+  <data name="Story_iris_h10_1" xml:space="preserve">
+    <value>Leave it unfinished a while.</value>
+  </data>
+  <data name="Story_iris_h10_yes" xml:space="preserve">
+    <value>Then I'll mix a new color for it. I'm calling it Forever Pink.</value>
+  </data>
+  <data name="Story_iris_h10_yes_0" xml:space="preserve">
+    <value>Perfect.</value>
+  </data>
+  <data name="Story_iris_date" xml:space="preserve">
+    <value>You're in every sketch now. I don't even plan it. My hand just does it.</value>
+  </data>
+  <data name="Story_iris_spouse" xml:space="preserve">
+    <value>Morning! I'm painting the sunrise. You're in it. You're always in it.</value>
+  </data>
+  <data name="Item_turnip_silver" xml:space="preserve">
+    <value>Silver Turnip</value>
+  </data>
+  <data name="Item_turnip_gold" xml:space="preserve">
+    <value>Gold Turnip</value>
+  </data>
+  <data name="Item_strawberry_silver" xml:space="preserve">
+    <value>Silver Strawberry</value>
+  </data>
+  <data name="Item_strawberry_gold" xml:space="preserve">
+    <value>Gold Strawberry</value>
+  </data>
+  <data name="Item_tomato_silver" xml:space="preserve">
+    <value>Silver Tomato</value>
+  </data>
+  <data name="Item_tomato_gold" xml:space="preserve">
+    <value>Gold Tomato</value>
+  </data>
+  <data name="Item_melon_silver" xml:space="preserve">
+    <value>Silver Melon</value>
+  </data>
+  <data name="Item_melon_gold" xml:space="preserve">
+    <value>Gold Melon</value>
+  </data>
+  <data name="Item_carrot_silver" xml:space="preserve">
+    <value>Silver Carrot</value>
+  </data>
+  <data name="Item_carrot_gold" xml:space="preserve">
+    <value>Gold Carrot</value>
+  </data>
+  <data name="Item_pumpkin_silver" xml:space="preserve">
+    <value>Silver Pumpkin</value>
+  </data>
+  <data name="Item_pumpkin_gold" xml:space="preserve">
+    <value>Gold Pumpkin</value>
+  </data>
+  <data name="Item_snow_radish_silver" xml:space="preserve">
+    <value>Silver Snow Radish</value>
+  </data>
+  <data name="Item_snow_radish_gold" xml:space="preserve">
+    <value>Gold Snow Radish</value>
+  </data>
+  <data name="Item_stove" xml:space="preserve">
+    <value>Little Kitchen</value>
+  </data>
+  <data name="Item_shortcake" xml:space="preserve">
+    <value>Strawberry Shortcake</value>
+  </data>
+  <data name="Item_tomato_omelet" xml:space="preserve">
+    <value>Tomato Omelet</value>
+  </data>
+  <data name="Item_sorbet" xml:space="preserve">
+    <value>Melon Sorbet</value>
+  </data>
+  <data name="Item_fish_pie" xml:space="preserve">
+    <value>Fisher's Pie</value>
+  </data>
+  <data name="Item_carrot_cake" xml:space="preserve">
+    <value>Carrot Cake</value>
+  </data>
+  <data name="Item_hotpot" xml:space="preserve">
+    <value>Snowy Hotpot</value>
+  </data>
+  <data name="Item_snowman" xml:space="preserve">
+    <value>Snowman</value>
+  </data>
 </root>
