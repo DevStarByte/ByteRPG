@@ -111,7 +111,6 @@ Together in co-op
 
 Seasonal touches
 - Snowmen in winter, kites in spring, umbrellas in the rain, swimming or a boat on the pond in summer
-- Fireworks at a festival, a New Year countdown at the end of winter
 
 Depth for long-term players
 - Crop quality (normal, silver, gold) that rewards care without punishing anyone
