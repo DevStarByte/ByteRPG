@@ -19,7 +19,7 @@ public partial class ControlsUi : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         var panel = _panel = new PanelContainer(); // sized like SettingsUi
-        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(panel, Ui.Paper);
         AddChild(panel);
         StickerTab.For(panel, L.T("Settings_Controls"), Ui.Bubblegum);
         var col = new VBoxContainer();

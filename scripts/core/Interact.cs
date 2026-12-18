@@ -134,6 +134,13 @@ public partial class Interact : Node
 
     double _emoteCd;
 
+    /// The prop F was pressed at gives a little boing; null passes through, so it reads as the lookup it wraps.
+    static Node3D? B(Node3D? n)
+    {
+        if (n != null) Fx.Boing(n);
+        return n;
+    }
+
     /// Esc / gamepad B closes the open window (decorating, a trade, a menu, the bag) before it opens the settings.
     bool CloseTop()
     {
@@ -188,7 +195,7 @@ public partial class Interact : Node
             G.Story.RequestTalk(npc);
         else if (G.HouseUi.IsOpen)
             G.HouseUi.Close();
-        else if (Arena.SignNear(GetTree(), me.GlobalPosition) != null)
+        else if (B(Arena.SignNear(GetTree(), me.GlobalPosition)) != null)
         {
             if (!G.Arena.Active)
                 G.Arena.RequestStart();
@@ -224,7 +231,7 @@ public partial class Interact : Node
             me.RestAt(Resting.Lie, Resting.LieIn(bed));
         else if (Resting.SeatNear(GetTree(), me.GlobalPosition) is { } seat)
             me.RestAt(Resting.Sit, Resting.SitOn(seat, me.GlobalPosition));
-        else if (Hangout.FireNear(GetTree(), me.GlobalPosition) != null)
+        else if (B(Hangout.FireNear(GetTree(), me.GlobalPosition)) != null)
             G.Hangout.RequestRoast();
         else if (G.Home.TeapotNear(me.GlobalPosition) is { } teapot)
             G.Home.RequestTea(teapot);
@@ -242,11 +249,11 @@ public partial class Interact : Node
             if (G.Home.IsChest(piece)) G.Home.OpenChest(piece); // picked up in decorating mode instead
             else G.Home.RequestPickUp(piece);
         }
-        else if (Shop.Near(GetTree(), "shop", me.GlobalPosition) != null)
+        else if (B(Shop.Near(GetTree(), "shop", me.GlobalPosition)) != null)
             G.Store.Open("shop");
-        else if (Shop.Near(GetTree(), "sell_crate", me.GlobalPosition) != null)
+        else if (B(Shop.Near(GetTree(), "sell_crate", me.GlobalPosition)) != null)
             G.Store.Open("crate");
-        else if (Shop.Near(GetTree(), "museum", me.GlobalPosition) != null)
+        else if (B(Shop.Near(GetTree(), "museum", me.GlobalPosition)) != null)
             G.MuseumUi.Open();
         else if (G.Mine.OreNear(me.GlobalPosition) is { } ore)
             G.Mine.RequestMine(ore);
@@ -254,23 +261,23 @@ public partial class Interact : Node
             G.Mine.RequestDescend();
         else if (G.Animals.Near(me.GlobalPosition) is { } animal)
             G.Animals.RequestPet(animal);
-        else if (Animals.GateNear(GetTree(), me.GlobalPosition) != null)
+        else if (B(Animals.GateNear(GetTree(), me.GlobalPosition)) != null)
             G.Animals.OpenMenu();
-        else if (Requests.BoardNear(GetTree(), me.GlobalPosition) != null)
+        else if (B(Requests.BoardNear(GetTree(), me.GlobalPosition)) != null)
             G.Requests.OpenMenu();
-        else if (Makers.Near(GetTree(), me.GlobalPosition) is { } makerAt)
+        else if (B(Makers.Near(GetTree(), me.GlobalPosition)) is Maker makerAt)
             G.Makers.Request(makerAt);
-        else if (Projects.SiteNear(GetTree(), me.GlobalPosition, out var projId) != null)
+        else if (B(Projects.SiteNear(GetTree(), me.GlobalPosition, out var projId)) != null)
             G.Projects.OpenMenu(projId);
-        else if (Mail.BoxNear(GetTree(), me.GlobalPosition) != null)
+        else if (B(Mail.BoxNear(GetTree(), me.GlobalPosition)) != null)
             G.Mail.OpenMenu();
-        else if (Festivals.BoothNear(GetTree(), me.GlobalPosition) != null)
+        else if (B(Festivals.BoothNear(GetTree(), me.GlobalPosition)) != null)
             G.Festivals.OpenMenu();
-        else if (Events.CartNear(GetTree(), me.GlobalPosition) != null)
+        else if (B(Events.CartNear(GetTree(), me.GlobalPosition)) != null)
             G.Events.OpenMerchant();
         else if (G.Finds.Near(me.GlobalPosition) is { } find)
             G.Finds.Request(find);
-        else if (NearStation(me.GlobalPosition) is { } st)
+        else if (B(NearStation(me.GlobalPosition)) is CraftStation st)
             G.Craft.Open(st.Kind, st.Title);
         else if (G.Farm.TileNear(me.GlobalPosition) is { } tile)
             G.Farm.Request(tile.Key);

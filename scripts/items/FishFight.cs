@@ -25,7 +25,7 @@ public partial class FishFight : CanvasLayer
     public override void _Ready()
     {
         _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(9) };
-        _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(_panel, Ui.Paper);
         AddChild(_panel);
         StickerTab.For(_panel, L.T("Fish_FightTitle"), Ui.Sky);
         _meter = new Control { CustomMinimumSize = new Vector2(W * 2 + 14, H) };

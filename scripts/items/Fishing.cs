@@ -62,7 +62,7 @@ public partial class Fishing : Node
     {
         if (Fighting) return; // the minigame reads the held button itself
         if (Biting) RpcId(1, nameof(Reel));
-        else if (!Waiting) { Waiting = true; Audio.Play("splash", -4); RpcId(1, nameof(Cast)); }
+        else if (!Waiting) { Waiting = true; Audio.Play("splash", -4); P(Multiplayer.GetUniqueId())?.Chibi.Swing(); RpcId(1, nameof(Cast)); }
     }
 
     long Sender() { var id = Multiplayer.GetRemoteSenderId(); return id == 0 ? 1 : id; }
@@ -141,6 +141,7 @@ public partial class Fishing : Node
         _wasFighting = false;
         G.Chat.Add(L.T("Fish_Caught", ItemDef.Get(item)?.Name), Toon.Sky);
         Audio.Play("catch");
+        P(Multiplayer.GetUniqueId())?.Chibi.Hop();
         GD.Print($"caught {item}");
         G.Villagers.Did("fish");
     }

@@ -60,6 +60,7 @@ public partial class Gathering : Node
     void Shake(string path)
     {
         if (GetNodeOrNull<Node3D>(path) is not { } n) return;
+        G.NearestPlayer(n.GlobalPosition)?.Chibi.Swing();
         var t = n.CreateTween();
         t.TweenProperty(n, "rotation:z", 0.08f, 0.06);
         t.TweenProperty(n, "rotation:z", -0.06f, 0.08);

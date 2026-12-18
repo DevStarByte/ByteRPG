@@ -17,7 +17,7 @@ public partial class EndingsUi : Control
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(panel, Ui.Paper);
         AddChild(panel);
         var seen = Save.SeenEndings();
         var endings = Story.Data.Endings;

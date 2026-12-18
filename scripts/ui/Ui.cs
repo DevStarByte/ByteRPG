@@ -108,6 +108,19 @@ public static class Ui
     /// Window background: the sticker itself.
     public static StyleBoxFlat Panel(Color bg) => Sticker(bg, 14, 5, 10, 8);
 
+    /// Paints a window with Panel and makes it pop up each time it is shown. Scale only: DialogUi uses Modulate itself.
+    public static void Window(Control w, Color bg)
+    {
+        w.AddThemeStyleboxOverride("panel", Panel(bg));
+        w.VisibilityChanged += () =>
+        {
+            if (!w.IsVisibleInTree()) return; // also fires when a parent (Settings, Endings) is shown
+            w.PivotOffset = w.Size / 2;
+            w.Scale = Vector2.One * 0.85f;
+            w.CreateTween().TweenProperty(w, "scale", Vector2.One, 0.18).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        };
+    }
+
     /// HP/XP style pill bar.
     public static void StyleBar(ProgressBar bar, Color fill)
     {

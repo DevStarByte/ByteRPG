@@ -98,6 +98,7 @@ public partial class Makers : Node
         if (GetTree().GetNodesInGroup("maker").OfType<Maker>().FirstOrDefault(m => m.Name == name) is { } m)
         {
             Audio.PlayAt(m.GlobalPosition, "pickup");
+            G.NearestPlayer(m.GlobalPosition)?.Chibi.Swing();
             Fx.Stars(m, Vector3.Up * 1.2f, Toon.Butter);
         }
     }

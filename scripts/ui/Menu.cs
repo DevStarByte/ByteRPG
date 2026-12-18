@@ -39,7 +39,7 @@ public partial class Menu : Control
         Theme = Ui.Cute(11);
         // see-through panel on the left; the live town (MenuBackdrop) shows around it
         var panel = _panel = new Panel { Position = new Vector2(6, 14) };
-        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper with { A = 0.94f }));
+        Ui.Window(panel, Ui.Paper with { A = 0.94f });
         AddChild(panel);
         StickerTab.For(panel, L.T("Menu_Title"), Ui.Bubblegum);
         AddPreview();

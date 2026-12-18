@@ -37,7 +37,7 @@ public partial class Marriage : CanvasLayer
     {
         _popup = new PanelContainer
             { Visible = false, Theme = Ui.Cute(10) };
-        _popup.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(_popup, Ui.Paper);
         AddChild(_popup);
         _tab = StickerTab.For(_popup, "", Ui.Bubblegum);
         var col = new VBoxContainer();

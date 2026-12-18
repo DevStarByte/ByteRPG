@@ -19,7 +19,7 @@ public partial class SettingsUi : Control
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var panel = _panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(panel, Ui.Paper);
         AddChild(panel);
         StickerTab.For(panel, L.T("Settings_Title"), Ui.Bubblegum);
         var outer = new VBoxContainer();

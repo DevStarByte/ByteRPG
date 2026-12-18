@@ -89,6 +89,7 @@ public partial class Mine : Node
         Fx.Stars(G, ore.GlobalPosition + Vector3.Up * 0.5f, ItemDef.Get(item)?.Color ?? Toon.Butter);
         Fx.Number(G, ore.GlobalPosition + Vector3.Up * 1.4f, $"+{ItemDef.Get(item)?.Name} x{n}", Toon.Butter);
         Audio.PlayAt(ore.GlobalPosition, "crack");
+        G.NearestPlayer(ore.GlobalPosition)?.Chibi.Swing();
         ore.Visible = false;
         foreach (var body in ore.FindChildren("*", "StaticBody3D", true, false).OfType<StaticBody3D>())
             body.CollisionLayer = 0; // walk through the rubble

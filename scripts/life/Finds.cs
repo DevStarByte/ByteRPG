@@ -190,6 +190,7 @@ public partial class Finds : Node
         }
 
         Fx.Stars(G, at + Vector3.Up * 0.5f, Toon.Butter);
+        G.NearestPlayer(at)?.Chibi.Hop();
         Fx.Number(G, at + Vector3.Up * 1.6f, n > 1 ? $"+{ItemDef.Get(item)?.Name} x{n}" : $"+{ItemDef.Get(item)?.Name}", Toon.Butter);
         Audio.PlayAt(at, item == "coin" ? "coins" : "catch");
     }

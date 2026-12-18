@@ -152,6 +152,7 @@ public partial class Loot : Node3D
         Toon.Add(v, mesh, def.Color, Vector3.Zero);
         AddChild(v);
         _views[id] = v;
+        Fx.Land(v);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -183,6 +184,7 @@ public partial class Loot : Node3D
     void SetBuff(long id, float dmg, float speed, float secs)
     {
         Buffs[id] = (dmg, speed, Now + secs);
+        G.Players.GetNodeOrNull<Player>(id.ToString())?.Chibi.Bump();
         if (id == Multiplayer.GetUniqueId()) Audio.Play("eat");
         if (id == Multiplayer.GetUniqueId())
             G.Chat.Add(

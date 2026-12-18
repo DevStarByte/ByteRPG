@@ -99,6 +99,7 @@ public partial class Animals : Node
         if (_views.FirstOrDefault(v => v.Kind == kind && v.I == i).View is not { } v || !IsInstanceValid(v) || !v.IsInsideTree()) return;
         Fx.Number(G, v.GlobalPosition + Vector3.Up * 1.4f, "<3", Toon.Pink);
         Audio.PlayAt(v.GlobalPosition, "gift");
+        G.NearestPlayer(v.GlobalPosition)?.Chibi.Bump();
         var t = v.CreateTween(); // a happy little hop
         t.TweenProperty(v, "position:y", 0.35f, 0.12);
         t.TweenProperty(v, "position:y", 0f, 0.15);
@@ -251,7 +252,8 @@ public partial class Animals : Node
             var s = t * 0.12f + n * 2.4f;
             var to = new Vector3(Mathf.Sin(s) * (AnimalPen.W / 2 - 1.2f), v.Position.Y, Mathf.Cos(s * 0.8f + n) * (AnimalPen.D / 2 - 1f));
             var step = to - v.Position;
-            if (step.LengthSquared() > 0.0001f) v.Rotation = new Vector3(0, Mathf.Atan2(step.X, step.Z), 0);
+            var yaw = step.LengthSquared() > 0.0001f ? Mathf.Atan2(step.X, step.Z) : v.Rotation.Y;
+            v.Rotation = new Vector3(Mathf.Sin(t * 2.5f + n) * 0.05f, yaw, Mathf.Sin(t * 6 + n) * 0.07f); // nod and waddle
             v.Position = v.Position.Lerp(to, (float)delta * 2);
         }
     }

@@ -16,7 +16,7 @@ public partial class StoreUi : CanvasLayer
     public override void _Ready()
     {
         _panel = new PanelContainer { Visible = false, Theme = Ui.Cute(10) };
-        _panel.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(_panel, Ui.Paper);
         AddChild(_panel);
         _tab = StickerTab.For(_panel, "", Ui.Butter);
         var scroll = _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };

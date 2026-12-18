@@ -661,6 +661,10 @@ public partial class Game : Node3D
 
     static readonly string[] EmoteText = { "hi~", "<3", "!!", "zzz" };
 
+    /// Who is doing something at a spot (pulling a crop, mining a rock): the closest player within reach, if any.
+    public Player? NearestPlayer(Vector3 at, float range = 2.5f) => Players.GetChildren().OfType<Player>()
+        .Where(p => p.GlobalPosition.DistanceTo(at) < range).MinBy(p => p.GlobalPosition.DistanceTo(at));
+
     /// Local: an emote key was pressed. Everyone sees it above the sender's head.
     public void SendEmote(int n) => Rpc(nameof(Emote), n);
 

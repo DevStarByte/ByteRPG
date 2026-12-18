@@ -74,6 +74,26 @@ public static class Fx
         n.CreateTween().TweenProperty(n, "scale", Vector3.One, 0.45).SetTrans(Tween.TransitionType.Elastic).SetEase(Tween.EaseType.Out);
     }
 
+    /// A springy squash on a prop you just used (mailbox, stall, board), keeping its own scale.
+    public static void Boing(Node3D n)
+    {
+        if (n.HasMeta("boing")) return; // mid-boing: its scale now isn't its rest
+        var s = n.Scale;
+        n.SetMeta("boing", true);
+        n.Scale = s * new Vector3(1.08f, 0.88f, 1.08f);
+        var t = n.CreateTween();
+        t.TweenProperty(n, "scale", s, 0.4).SetTrans(Tween.TransitionType.Elastic).SetEase(Tween.EaseType.Out);
+        t.TweenCallback(Callable.From(() => n.RemoveMeta("boing")));
+    }
+
+    /// Drop a node in from a little above its spot, with a bounce (loot falling out of a slime).
+    public static void Land(Node3D n)
+    {
+        var to = n.Position;
+        n.Position = to + Vector3.Up * 0.8f;
+        n.CreateTween().TweenProperty(n, "position", to, 0.5).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
+    }
+
     public static void Number(Node3D parent, Vector3 pos, string text, Color c)
     {
         var l = new Label3D

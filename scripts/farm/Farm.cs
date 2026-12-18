@@ -316,13 +316,13 @@ public partial class Farm : Node
             what == "water" ? -6 : 0);
         if (what == "water")
             Fx.Ring(v, Vector3.Zero, Toon.Sky, 0.6f);
+        if (what is "plant" or "water") G.NearestPlayer(v.GlobalPosition)?.Chibi.Swing();
         if (what == "harvest")
         {
             Fx.Stars(v, Vector3.Up * 0.4f, Toon.Butter);
             Fx.Squash(v);
             // whoever stands closest pulled it up: they squash too
-            G.Players.GetChildren().OfType<Player>().Where(p => p.GlobalPosition.DistanceTo(v.GlobalPosition) < 2.5f)
-                .MinBy(p => p.GlobalPosition.DistanceTo(v.GlobalPosition))?.Chibi.Bump();
+            G.NearestPlayer(v.GlobalPosition)?.Chibi.Bump();
         }
     }
 
@@ -437,6 +437,7 @@ public partial class Farm : Node
             var fert = Fertilized(key);
             var look = (spr ? "sprinkler" : state == null ? "" : $"{state.Crop}:{state.Age}:{state.Watered}") + (fert ? ":fert" : "");
             if (v.HasMeta("look") && (string)v.GetMeta("look") == look) continue;
+            if (v.HasMeta("look")) Fx.Squash(v); // grew, got watered or planted: not when the level is first drawn
             v.SetMeta("look", look);
             foreach (var c in v.GetChildren()) c.QueueFree();
             Toon.Add(v, new BoxMesh { Size = new Vector3(FarmPlot.Tile * 0.9f, 0.08f, FarmPlot.Tile * 0.9f) },

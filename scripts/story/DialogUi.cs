@@ -20,7 +20,7 @@ public partial class DialogUi : CanvasLayer
         var theme = new Theme { DefaultFontSize = 10 };
         _box = new PanelContainer { Visible = false, Theme = theme };
         _box.Theme = Ui.Cute(10);
-        _box.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(_box, Ui.Paper);
         AddChild(_box);
         _nameTab = StickerTab.For(_box, "", Ui.Bubblegum);
         var col = new VBoxContainer();
@@ -47,7 +47,7 @@ public partial class DialogUi : CanvasLayer
         _tracker.GrowHorizontal = Control.GrowDirection.Begin;
 
         _ending = new PanelContainer { Visible = false, Theme = theme };
-        _ending.AddThemeStyleboxOverride("panel", Ui.Panel(Toon.Lilac.Lightened(0.55f)));
+        Ui.Window(_ending, Toon.Lilac.Lightened(0.55f));
         _ending.Theme = Ui.Cute(10);
         AddChild(_ending);
         var ecol = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };

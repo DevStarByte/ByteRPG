@@ -30,7 +30,7 @@ public partial class Decorator : CanvasLayer
     public override void _Ready()
     {
         _bar = new PanelContainer { Visible = false, Theme = Ui.Cute(9) };
-        _bar.AddThemeStyleboxOverride("panel", Ui.Panel(Ui.Paper));
+        Ui.Window(_bar, Ui.Paper);
         AddChild(_bar);
         StickerTab.For(_bar, L.T("Deco_Title"), Ui.Mint);
         var col = new VBoxContainer();
