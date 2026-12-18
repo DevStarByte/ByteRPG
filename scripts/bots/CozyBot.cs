@@ -27,9 +27,9 @@ public partial class CozyBot : Node
             {
                 await Wait(0.3);
                 if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount || !G.Sky.InBed.Contains(1)) continue;
-                if (G.World.Current != "res://levels/Farm.tscn")
+                if (G.World.Current != "res://scenes/levels/Farm.tscn")
                 {
-                    G.RequestTravel("res://levels/Farm.tscn");
+                    G.RequestTravel("res://scenes/levels/Farm.tscn");
                     await Wait(1);
                     continue;
                 }
@@ -114,7 +114,7 @@ public partial class CozyBot : Node
         await Wait(0.3);
 
         // farm animals: buy a chicken, pet it, sleep, collect its egg
-        G.RequestTravel("res://levels/Farm.tscn");
+        G.RequestTravel("res://scenes/levels/Farm.tscn");
         await Wait(2);
         await GoTo("animal_pen_gate");
         G.Animals.DebugBuy("chicken");
@@ -195,7 +195,7 @@ public partial class CozyBot : Node
         // a festival: jump to the spring egg hunt in town and trade three eggs for the prize
         G.Sky.DayCount = Festivals.Day - 1; // spring, day 8
         G.Sky.Push();
-        G.RequestTravel("res://levels/Town.tscn");
+        G.RequestTravel("res://scenes/levels/Town.tscn");
         await Wait(2.5);
         GD.Print($"bot: festival eggs hidden {G.Finds.Here.Count(f => f.Kind == "egg")}");
         G.Loot.AddItem(1, "painted_egg", 3);

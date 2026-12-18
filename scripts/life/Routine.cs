@@ -10,11 +10,11 @@ namespace ByteRPG;
 /// without anything sent over the network.
 ///
 /// When tokens: mon..sun, weekday, weekend, spring..winter, sunny, rain, windy (blossom or leaves), snow.
-/// Places: "home", "home:&lt;villager&gt;" (outside their door), or a marker under Places in levels/Town.tscn.
+/// Places: "home", "home:&lt;villager&gt;" (outside their door), or a marker under Places in scenes/levels/Town.tscn.
 public static class Routine
 {
     public const float Speed = 1.6f; // walking, units per real second
-    public const string Town = "res://levels/Town.tscn";
+    public const string Town = "res://scenes/levels/Town.tscn";
     static double UnitsPerHour => Speed * Sky.DayLength / 24;
 
     /// Everyone's plan on festival days, whatever their schedule says.

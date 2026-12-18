@@ -5,15 +5,15 @@
 [ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="TownTree"]
 [ext_resource type="Script" path="res://scripts/world/TownHouse.cs" id="TownHouse"]
 [ext_resource type="Script" path="res://scripts/world/Rock.cs" id="Rock"]
-[ext_resource type="Script" path="res://scripts/world/FlowerPatch.cs" id="FlowerPatch"]
-[ext_resource type="Script" path="res://scripts/world/FishingSpot.cs" id="FishingSpot"]
+[ext_resource type="Script" path="res://scripts/items/FlowerPatch.cs" id="FlowerPatch"]
+[ext_resource type="Script" path="res://scripts/items/FishingSpot.cs" id="FishingSpot"]
 [ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
-[ext_resource type="Script" path="res://scripts/world/FarmPlot.cs" id="FarmPlot"]
-[ext_resource type="Script" path="res://scripts/world/SellCrate.cs" id="SellCrate"]
-[ext_resource type="Script" path="res://scripts/world/SleepSpot.cs" id="SleepSpot"]
-[ext_resource type="Script" path="res://scripts/world/AnimalPen.cs" id="AnimalPen"]
+[ext_resource type="Script" path="res://scripts/farm/FarmPlot.cs" id="FarmPlot"]
+[ext_resource type="Script" path="res://scripts/shop/SellCrate.cs" id="SellCrate"]
+[ext_resource type="Script" path="res://scripts/home/SleepSpot.cs" id="SleepSpot"]
+[ext_resource type="Script" path="res://scripts/life/AnimalPen.cs" id="AnimalPen"]
 
-[ext_resource type="Script" path="res://scripts/world/Maker.cs" id="Maker"]
+[ext_resource type="Script" path="res://scripts/farm/Maker.cs" id="Maker"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -124,7 +124,7 @@ script = ExtResource("FlowerPatch")
 [node name="PortalTown" type="Node3D" parent="."]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 0, 24.5)
 script = ExtResource("Portal")
-Target = "res://levels/Town.tscn"
+Target = "res://scenes/levels/Town.tscn"
 Label = "Town"
 
 [node name="Trees" type="Node3D" parent="."]

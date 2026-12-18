@@ -58,7 +58,7 @@ public record FurnitureSave(
     float Y,
     float Z,
     float Rot,
-    string Level = "res://levels/Town.tscn",
+    string Level = "res://scenes/levels/Town.tscn",
     string? Placer = null
 );
 

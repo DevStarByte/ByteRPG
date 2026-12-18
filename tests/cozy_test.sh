@@ -14,7 +14,7 @@ $GODOT --headless --path . -- --no-save --lang en --port $PORT --host --name Coz
 sleep 2
 $GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Friend --cozy-bot --quit-in 40 >"$LOG/c1.log" 2>&1 &
 # greenhouse: the last night of spring with every crop planted (--farm-demo), with and without all town projects
-season() { $GODOT --headless --path . -- --no-save --lang en --port $((PORT + $1)) --solo --travel "res://levels/Farm.tscn@1" --farm-demo $2 --day 13 --time 0.247 --quit-in 12 >"$LOG/season$1.log" 2>&1; }
+season() { $GODOT --headless --path . -- --no-save --lang en --port $((PORT + $1)) --solo --travel "res://scenes/levels/Farm.tscn@1" --farm-demo $2 --day 13 --time 0.247 --quit-in 12 >"$LOG/season$1.log" 2>&1; }
 season 1 "" &
 season 2 --projects &
 wait

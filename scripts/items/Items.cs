@@ -10,7 +10,7 @@ namespace ByteRPG;
 public record ItemDef(string Id, string En, string Slot, Color Color, float DmgPct = 0, int Hp = 0, float SpeedPct = 0, int Heal = 0, float DropChance = 0,
     float BuffDmg = 0, float BuffSpeed = 0, float BuffSecs = 0, int Value = 0)
 {
-    /// Name in the player's language (Item_<id> in Resources/Strings.*.resx); En is the English name and the fallback.
+    /// Name in the player's language (Item_<id> in data/lang/Strings.*.resx); En is the English name and the fallback.
     public string Name => L.Or("Item_" + Id, En);
 
     public static readonly ItemDef[] All = new ItemDef[]

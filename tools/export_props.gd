@@ -1,6 +1,6 @@
 extends SceneTree
 # Saves the code-built look of the fixed props as editable models: assets/props/<Name>.glb.
-# Once a file is there, the prop uses it instead of its code meshes (see Prop.UseModel and assets/README.md).
+# Once a file is there, the prop uses it instead of its code meshes (see Prop.UseModel, Assets.cs and assets/README.md).
 # Never overwrites: delete a .glb to export it again from code.
 # Usage: godot-mono --headless --path . --script tools/export_props.gd   (then --import, so the game can load them)
 

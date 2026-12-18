@@ -19,6 +19,8 @@ public partial class Main : Node3D
     {
         Updater.Startup(); // first: may install a downloaded update and restart
         GD.Print("ByteRPG ready");
+        Assets.MakeUserDir();
+        GD.Print($"drop-in art folder: {Assets.UserDir}");
         Inputs.Setup();
         Ui.InstallFonts();
         Save.Enabled = !Has("--no-save");
@@ -279,7 +281,7 @@ public partial class Main : Node3D
         {
             await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
             if (_game != null && _game.World.Level?.SlimeCount == 0)
-                _game.RequestTravel("res://levels/Meadow.tscn");
+                _game.RequestTravel("res://scenes/levels/Meadow.tscn");
             var me = _game?.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
             // the whole party goes for the slime nearest the host, like friends fighting together (shared XP range)
             var leader = _game?.Players.GetNodeOrNull<Player>("1") ?? me;
@@ -367,7 +369,7 @@ public partial class Main : Node3D
                 _game.Sky.Weather = Arg("--weather", "0").ToInt();
                 _game.Sky.Push();
             };
-        // --travel "res://levels/A.tscn@3;res://levels/B.tscn@6": portal trips at given seconds (default 1.5)
+        // --travel "res://scenes/levels/A.tscn@3;res://scenes/levels/B.tscn@6": portal trips at given seconds (default 1.5)
         if (Has("--travel"))
             foreach (var trip in Arg("--travel", "").Split(';'))
             {

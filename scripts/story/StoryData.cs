@@ -19,7 +19,7 @@ public record DNode(string Text, Choice[]? Choices = null);
 
 public record Entry(string Goto, string[]? If = null);
 
-/// Pos is only a fallback; NPCs normally stand where an NpcSpot with their id is placed in levels/Town.tscn.
+/// Pos is only a fallback; NPCs normally stand where an NpcSpot with their id is placed in scenes/levels/Town.tscn.
 /// Villager life (see Villagers): Loves/Likes/Dislikes are item ids for gifts, Birthday is [season 0-3, day],
 /// Daily is small talk (one line a day), Thanks is the item they give you at 10 hearts.
 public record NpcDef(

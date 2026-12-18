@@ -35,22 +35,27 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
 ## Project layout
 
     scenes/Main.tscn     game entry: menu, sessions
-    levels/              one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield
-    scripts/core/        Main, Game (session + network), input, palette, effects, audio, translations (L)
-    scripts/player/      Player, Chibi model, Look, Pet, Pets (befriending), camera
-    scripts/world/       World loader, Level, Sky, town pieces (TownHouse, TownTree, ...)
-    scripts/enemies/     slimes
-    scripts/items/       items, loot, bag UI, fishing, crafting, trading
-    scripts/farm/        crops and the shared farm
-    scripts/shop/        coins, the shop and the sell crate
-    scripts/story/       dialogue runtime, story data + validator, dialogue UI, villager life (gifts, collection)
-    scripts/life/        farm animals, festivals, request board, mail, bugs and digging, merchant, lost items, shooting stars
-    scripts/rpg/         quests, the Mine, skills
-    scripts/ui/          menu, HUD, chat, list windows
-    shaders/             toon + outline shaders
+    scenes/levels/       one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield, Mine
+    scripts/             one folder per feature; a feature's props (the nodes placed in levels) live with it
+      core/              Main, Game (session + network), save, settings, input, palette, effects, audio, translations (L)
+      net/               Steam lobby and relay peer
+      player/            Player, Chibi model, Look, Pet, Pets (befriending), camera
+      world/             World loader, Level, Sky, portals, base Prop, town pieces (TownHouse, TownTree, ...)
+      enemies/           slimes
+      items/             items, loot, bag UI, fishing, gathering, crafting stations, trading
+      farm/              crops, the shared farm, farm plots and makers
+      home/              player houses, furniture, beds, marriage
+      shop/              coins, the shop, sell crate, merchant cart
+      story/             dialogue runtime, story data + validator, dialogue UI, villagers, NPC spots, museum
+      life/              farm animals, festivals, request board, mail, finds, projects, town rating, routines, guide
+      rpg/               quests, the Mine, skills
+      pvp/               arena and duels
+      ui/                menu, HUD, chat, list windows
+      bots/              self-playing bots the tests drive (--cozy-bot, --life-bot, --village-bot)
     data/story/          story JSON
-    Resources/           translations: Strings.resx (English), Strings.de.resx (German)
+    data/lang/           translations: Strings.resx (English), Strings.de.resx (German)
     assets/              models, textures, audio overrides (for artists, see assets/README.md)
+    assets/shaders/      toon + outline shaders
     tests/               test scripts
     docs/                how to play, and this file
     packaging/           installer icons
@@ -58,7 +63,7 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
 
 ## Editing levels
 
-1. Run `dotnet build`, then `godot-mono -e` and open `levels/Town.tscn`.
+1. Run `dotnet build`, then `godot-mono -e` and open `scenes/levels/Town.tscn`.
 2. Move, duplicate (Ctrl+D) or delete pieces. Add new ones from the Add Node dialog: `TownHouse`, `TownTree`, `TownFountain`, `Rock`, `Crystal`, `Portal`, `NpcSpot`, `FarmPlot`, `ShopStall`, `SellCrate`, `MuseumBoard`, `SleepSpot`. Give each `FarmPlot` in a level its own name: crops are saved by level, plot name and tile. Their colors, size, portal target and NPC id are in the Inspector.
 3. Press **F6** to play the open level solo right away.
 
@@ -68,7 +73,7 @@ A level's root uses `scripts/world/Level.cs` and needs three children: `Environm
 
 All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditions (`"friend_mira>=2"`, `"!quest_goo"`), effects (`set`, `add`) and endings. Each NPC also has village-life data: `loves`, `likes` and `dislikes` (item ids for gifts), `birthday` (`[season 0-3, day]`), `daily` (small talk) and `thanks` (the item they give at 10 hearts). Story conditions can read `hearts_<npc>`, `museum_complete`, `museum_count` and `season` (0-3). Run `tests/story_test.sh` after editing.
 
-Town villagers also have a `home` (a `TownHouse` node under `Houses` in `levels/Town.tscn`) and a `schedule`: a list of rules, and the first one whose `when` tokens all match today is the day they live. Tokens are `mon`..`sun`, `weekday`, `weekend`, `spring`..`winter`, `sunny`, `rain`, `windy` and `snow`. A rule's `plan` is a list like `"9:30 pond"`: from that hour they walk the roads there. Places are `home` (they go inside), `home:<villager>` (a visit at the door) or a `Marker3D` under `Places` in Town. Before their first entry they're still at home, and every plan ends with `home`. On festival days everyone goes to the festival. The story check reports unknown places, tokens and houses.
+Town villagers also have a `home` (a `TownHouse` node under `Houses` in `scenes/levels/Town.tscn`) and a `schedule`: a list of rules, and the first one whose `when` tokens all match today is the day they live. Tokens are `mon`..`sun`, `weekday`, `weekend`, `spring`..`winter`, `sunny`, `rain`, `windy` and `snow`. A rule's `plan` is a list like `"9:30 pond"`: from that hour they walk the roads there. Places are `home` (they go inside), `home:<villager>` (a visit at the door) or a `Marker3D` under `Places` in Town. Before their first entry they're still at home, and every plan ends with `home`. On festival days everyone goes to the festival. The story check reports unknown places, tokens and houses.
 
 Heart events are ordinary story nodes `h2`, `h4`, `h6` (with a `_yes` reply) behind entries like `["hearts_hazel>=4", "!hazel_h4", "hazel_h2"]`, so they come in order and once each. A new villager needs `hearts_<id>` and `thanked_<id>` in `gameVars`. Small talk about yesterday comes from `Yesterday_<what>` strings (and optional `Yesterday_<what>_<villager>`); the game marks an activity with `G.Villagers.Did("<what>")`, see `Villagers.Activities`.
 
@@ -78,7 +83,7 @@ The main story, *The Heart of Puffwell*, keeps its choices in three variables: `
 
 The game is in English and German. It follows the system language; Settings → Language switches it (saved in `settings.cfg`), and `--lang en|de` overrides both.
 
-- **Game text** is in `Resources/Strings.resx` (English, the fallback) and `Resources/Strings.de.resx` (German), edited in Visual Studio / Rider or as XML. Code asks for it by key: `L.T("Shop_Bought", item, price)` fills `{0}`, `{1}`. Lists such as `Look_Hats` are one value split by `|`.
+- **Game text** is in `data/lang/Strings.resx` (English, the fallback) and `data/lang/Strings.de.resx` (German), edited in Visual Studio / Rider or as XML. Code asks for it by key: `L.T("Shop_Bought", item, price)` fills `{0}`, `{1}`. Lists such as `Look_Hats` are one value split by `|`.
 - **Item names** come from `scripts/items/Items.cs` in English; `Item_<id>` in a language's .resx translates them.
 - **Story text** stays in `data/story/slice.json` in English. Keys translate it: `Story_<npc>_<node>` (what they say), `Story_<npc>_<node>_<n>` (choice n, from 0), `Daily_<npc>_<n>`, `Ending_<id>_Title` / `_Text` and `Tracker_<n>`. After adding story lines, add their translations too.
 - **In co-op** each player reads their own language: the host sends messages as a key plus values (`L.Msg`), and the chat translates them on arrival.
@@ -92,7 +97,7 @@ The README's logo, headings, buttons and screenshot frames are drawn in the game
 
 1. Take raw shots into a folder with the game's `--shot out.png` flag. `DebugArgs` in `scripts/core/Main.cs` lists the flags that set up a scene (`--at`, `--time`, `--weather`, `--farm-demo`, `--talk`, ...). For example:
 
-       godot-mono --path . -- --solo --no-save --level res://levels/Farm.tscn --farm-demo --at 0,12 --shot raw/farm.png --shot-delay 6
+       godot-mono --path . -- --solo --no-save --level res://scenes/levels/Farm.tscn --farm-demo --at 0,12 --shot raw/farm.png --shot-delay 6
 
 2. Render: `godot-mono --path . --script tools/render_readme_art.gd -- raw`. It writes `docs/readme/` (logo, headings, buttons) and frames every shot in `raw/` into `docs/screenshots/`. To change a heading or button text, edit the lists at the top of the script.
 

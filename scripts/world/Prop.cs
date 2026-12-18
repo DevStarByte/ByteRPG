@@ -25,18 +25,16 @@ public partial class Prop : Node3D
         UseModel(_gen);
     }
 
-    /// Model file that replaces this prop's look: res://assets/props/<ClassName>.glb (see assets/README.md).
-    public string ModelPath => $"res://assets/props/{GetType().Name}.glb";
-
     /// If the model file exists, it takes the place of the meshes Build made; colliders, labels, particles and groups
     /// stay. A prop that built no meshes (a pop-up prop on an off day) stays empty.
     void UseModel(Node3D g)
     {
-        if (!ResourceLoader.Exists(ModelPath)) return;
         var meshes = Looks(g).ToList();
         if (meshes.Count == 0) return;
+        // model file that replaces this prop's look: assets/props/<ClassName>.glb (see assets/README.md)
+        var model = Assets.Model($"props/{GetType().Name}");
+        if (model == null) return;
         foreach (var m in meshes) m.Free();
-        var model = GD.Load<PackedScene>(ModelPath).Instantiate<Node3D>();
         Toon.Restyle(model);
         g.AddChild(model);
     }

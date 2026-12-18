@@ -4,14 +4,14 @@ using Godot;
 
 namespace ByteRPG;
 
-/// The Mine below the Crystal Cave. Every floor is the same level scene (levels/Mine.tscn), laid out by MineFloor
+/// The Mine below the Crystal Cave. Every floor is the same level scene (scenes/levels/Mine.tscn), laid out by MineFloor
 /// from the floor number, so every peer builds the same floor. Break ore rocks (a better pickaxe for iron and gold),
 /// take the ladder down; slimes get tougher the deeper you go. Every 5th floor is a checkpoint: the cave portal
 /// brings you back there. The floor travels with Game.Travel; the deepest floor is story var mine_deepest.
 /// Everyone down the mine is on the same floor: the cave portal joins them, and the ladder takes them all.
 public partial class Mine : Node
 {
-    public const string Path = "res://levels/Mine.tscn";
+    public const string Path = "res://scenes/levels/Mine.tscn";
     public const float Reach = 1.8f;
 
     /// Everyone: the floor of the mine level that is loaded (set by Game.Travel).

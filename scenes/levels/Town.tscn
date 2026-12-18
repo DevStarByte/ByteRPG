@@ -1,25 +1,25 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/FlowerPatch.cs" id="FlowerPatch"]
-[ext_resource type="Script" path="res://scripts/world/HomePlot.cs" id="HomePlot"]
-[ext_resource type="Script" path="res://scripts/world/CraftStation.cs" id="CraftStation"]
-[ext_resource type="Script" path="res://scripts/world/FishingSpot.cs" id="FishingSpot"]
+[ext_resource type="Script" path="res://scripts/items/FlowerPatch.cs" id="FlowerPatch"]
+[ext_resource type="Script" path="res://scripts/home/HomePlot.cs" id="HomePlot"]
+[ext_resource type="Script" path="res://scripts/items/CraftStation.cs" id="CraftStation"]
+[ext_resource type="Script" path="res://scripts/items/FishingSpot.cs" id="FishingSpot"]
 [ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="1_gry36"]
 [ext_resource type="Script" path="res://scripts/world/TownFountain.cs" id="2_8xh0m"]
 [ext_resource type="Script" path="res://scripts/world/TownHouse.cs" id="3_hgxhk"]
 [ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="4_66q70"]
-[ext_resource type="Script" path="res://scripts/world/NpcSpot.cs" id="5_7q67j"]
+[ext_resource type="Script" path="res://scripts/story/NpcSpot.cs" id="5_7q67j"]
 [ext_resource type="Script" path="res://scripts/world/Level.cs" id="6_level"]
-[ext_resource type="Script" path="res://scripts/world/TownCheer.cs" id="TownCheer"]
+[ext_resource type="Script" path="res://scripts/life/TownCheer.cs" id="TownCheer"]
 [ext_resource type="Script" path="res://scripts/world/Portal.cs" id="7_portal"]
-[ext_resource type="Script" path="res://scripts/world/ShopStall.cs" id="ShopStall"]
-[ext_resource type="Script" path="res://scripts/world/SellCrate.cs" id="SellCrate"]
-[ext_resource type="Script" path="res://scripts/world/MuseumBoard.cs" id="MuseumBoard"]
-[ext_resource type="Script" path="res://scripts/world/Mailbox.cs" id="Mailbox"]
-[ext_resource type="Script" path="res://scripts/world/RequestBoard.cs" id="RequestBoard"]
-[ext_resource type="Script" path="res://scripts/world/FestivalBooth.cs" id="FestivalBooth"]
-[ext_resource type="Script" path="res://scripts/world/MerchantCart.cs" id="MerchantCart"]
-[ext_resource type="Script" path="res://scripts/world/ProjectSite.cs" id="ProjectSite"]
+[ext_resource type="Script" path="res://scripts/shop/ShopStall.cs" id="ShopStall"]
+[ext_resource type="Script" path="res://scripts/shop/SellCrate.cs" id="SellCrate"]
+[ext_resource type="Script" path="res://scripts/story/MuseumBoard.cs" id="MuseumBoard"]
+[ext_resource type="Script" path="res://scripts/life/Mailbox.cs" id="Mailbox"]
+[ext_resource type="Script" path="res://scripts/life/RequestBoard.cs" id="RequestBoard"]
+[ext_resource type="Script" path="res://scripts/life/FestivalBooth.cs" id="FestivalBooth"]
+[ext_resource type="Script" path="res://scripts/shop/MerchantCart.cs" id="MerchantCart"]
+[ext_resource type="Script" path="res://scripts/life/ProjectSite.cs" id="ProjectSite"]
 
 [sub_resource type="Environment" id="Environment_ecsv0"]
 background_mode = 1
@@ -578,7 +578,7 @@ NpcId = "barnaby"
 [node name="PortalMeadow" type="Node3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -43.000)
 script = ExtResource("7_portal")
-Target = "res://levels/Meadow.tscn"
+Target = "res://scenes/levels/Meadow.tscn"
 Label = "Meadow"
 
 [node name="Pond" type="Node3D" parent="."]
@@ -602,7 +602,7 @@ script = ExtResource("HomePlot")
 [node name="PortalLane" type="Node3D" parent="."]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -43.000, 0, 0.000)
 script = ExtResource("7_portal")
-Target = "res://levels/Lane.tscn"
+Target = "res://scenes/levels/Lane.tscn"
 Label = "Cozy Lane"
 
 [node name="Flowers0" type="Node3D" parent="."]
@@ -624,7 +624,7 @@ script = ExtResource("FlowerPatch")
 [node name="PortalSnow" type="Node3D" parent="."]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 43.000, 0, 0.000)
 script = ExtResource("7_portal")
-Target = "res://levels/Snowfield.tscn"
+Target = "res://scenes/levels/Snowfield.tscn"
 Label = "Snowball Field"
 
 [node name="Shop" type="Node3D" parent="."]
@@ -642,7 +642,7 @@ script = ExtResource("MuseumBoard")
 [node name="PortalFarm" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 43)
 script = ExtResource("7_portal")
-Target = "res://levels/Farm.tscn"
+Target = "res://scenes/levels/Farm.tscn"
 Label = "Sunny Farm"
 
 [node name="Mailbox" type="Node3D" parent="."]

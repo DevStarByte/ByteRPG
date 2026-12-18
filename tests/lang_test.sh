@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Translation check: every language in Resources/ has every English string (same {n} placeholders), every item
+# Translation check: every language in data/lang/ has every English string (same {n} placeholders), every item
 # name and every story line, and German text really loads inside Godot.
 set -u
 cd "$(dirname "$0")/.."

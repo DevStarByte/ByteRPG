@@ -8,8 +8,8 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Translations. All game text lives in Resources/Strings.resx (English, the fallback) and
-/// Resources/Strings.de.resx (German). Code asks for text by key: L.T("Shop_Bought", name, price).
+/// Translations. All game text lives in data/lang/Strings.resx (English, the fallback) and
+/// data/lang/Strings.de.resx (German). Code asks for text by key: L.T("Shop_Bought", name, price).
 /// Story text and the daily lines come from data/story/slice.json in English; a key such as
 /// Story_mira_start in a language's .resx replaces them (see README, "Translations").
 public static class L
@@ -70,7 +70,7 @@ public static class L
         var errors = new List<string>();
         var en = Set("en") ?? new();
         if (en.Count == 0)
-            errors.Add("en: no strings found (is Resources/Strings.resx embedded?)");
+            errors.Add("en: no strings found (is data/lang/Strings.resx embedded?)");
 
         static string Holes(string s) => string.Join(
             ",",
@@ -94,7 +94,7 @@ public static class L
         {
             if (Set(code) is not { } tr)
             {
-                errors.Add($"{code}: no translations found (is Resources/Strings.{code}.resx embedded?)");
+                errors.Add($"{code}: no translations found (is data/lang/Strings.{code}.resx embedded?)");
                 continue;
             }
 

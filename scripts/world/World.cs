@@ -4,19 +4,19 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Holds the level scenes (levels/*.tscn, edit them in the Godot editor). Players can each be in a different level:
+/// Holds the level scenes (scenes/levels/*.tscn, edit them in the Godot editor). Players can each be in a different level:
 /// every level has its own spot in space (Origin), Gap apart, so levels never touch. A client loads only the level
 /// it is in; the host keeps every level a player is in loaded (hidden unless it is the host's own) and runs them all.
 public partial class World : Node3D
 {
     public const float Edge = 26, Gap = 1000;
-    public static string LevelPath = "res://levels/Town.tscn"; // level a session starts in
+    public static string LevelPath = "res://scenes/levels/Town.tscn"; // level a session starts in
 
     // Town stays at the origin, so house rooms and old saves keep their positions
     static readonly string[] Slots =
     {
-        "res://levels/Town.tscn", "res://levels/Farm.tscn", "res://levels/Lane.tscn", "res://levels/Meadow.tscn",
-        "res://levels/Forest.tscn", "res://levels/Cave.tscn", "res://levels/Mine.tscn", "res://levels/Snowfield.tscn",
+        "res://scenes/levels/Town.tscn", "res://scenes/levels/Farm.tscn", "res://scenes/levels/Lane.tscn", "res://scenes/levels/Meadow.tscn",
+        "res://scenes/levels/Forest.tscn", "res://scenes/levels/Cave.tscn", "res://scenes/levels/Mine.tscn", "res://scenes/levels/Snowfield.tscn",
     };
 
     /// Where a level sits in space. Levels not in Slots get a spot from their name, the same on every peer.

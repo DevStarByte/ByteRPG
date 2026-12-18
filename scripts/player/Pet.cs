@@ -17,6 +17,8 @@ public partial class Pet : Node3D
         ("fish", 8),     // Frog: go fishing
         ("gather", 20),  // Bee: shake trees, pick flowers, break rocks
     };
+    /// File names for pet models (assets/pets/<name>.glb), by Look.Pet; 0 is "no pet".
+    public static readonly string[] Files = { "", "chick", "mini_slime", "puff", "frog", "bee" };
     public Player? Owner_;   // null = menu preview: stand still beside the chibi
     public Look Look;
     Node3D _body = null!;
@@ -28,6 +30,12 @@ public partial class Pet : Node3D
         _body = new Node3D();
         AddChild(_body);
         var look = Owner_?.Look ?? Look;
+        _flies = look.Pet == 5;
+        if (look.Pet > 0 && look.Pet < Files.Length && Toon.Model($"pets/{Files[look.Pet]}", _body, new() { ["Accent"] = look.AccentColor }) != null)
+        {
+            Place();
+            return;
+        }
         SphereMesh Ball(float r) => new() { Radius = r, Height = r * 2, RadialSegments = 20, Rings = 10 };
         var c = look.Pet switch { 1 => Toon.Butter, 2 => Toon.Mint, 4 => new Color("#8fd67a"), 5 => new Color("#ffd34d"), _ => Toon.Cream };
         var body = Toon.Add(_body, Ball(0.22f), c, new Vector3(0, 0.22f, 0));
@@ -55,12 +63,16 @@ public partial class Pet : Node3D
                 Toon.Add(_body, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 0.05f, RadialSegments = 10 }, Toon.Ink, new Vector3(0, 0.22f, z), false).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
             foreach (var s in new[] { -1, 1 })
                 Toon.Add(_body, Ball(0.1f), new Color(1, 1, 1, 0.85f), new Vector3(s * 0.12f, 0.42f, 0.05f), false).Scale = new Vector3(0.5f, 1, 0.3f);
-            _flies = true;
         }
         if (look.Pet == 1) Toon.Add(_body, new CylinderMesh { TopRadius = 0, BottomRadius = 0.045f, Height = 0.09f, RadialSegments = 4 }, new Color("#ffad5c"), new Vector3(0, 0.22f, -0.23f), false).Rotation = new Vector3(-Mathf.Pi / 2, 0, 0);
         // dressed up: a tiny bow in the owner's outfit color
         foreach (var s in new[] { -1, 1 })
             Toon.Add(_body, Ball(0.045f), look.AccentColor, new Vector3(0.08f + s * 0.05f, 0.42f, 0), false).Scale = new Vector3(1.2f, 0.8f, 0.6f);
+        Place();
+    }
+
+    void Place()
+    {
         if (Owner_ != null) GlobalPosition = Owner_.GlobalPosition + new Vector3(0.8f, 0, 0.6f);
         else { Position = new Vector3(-0.7f, 0, -0.3f); RotationDegrees = new Vector3(0, 180, 0); }
     }

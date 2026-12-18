@@ -80,7 +80,7 @@ public partial class Home : Node3D
     {
         foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot == "furniture"))
         {
-            var level = f.Level ?? "res://levels/Town.tscn";
+            var level = f.Level ?? "res://scenes/levels/Town.tscn";
             var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z) + World.Origin(level), f.Rot, level, f.Placer ?? "");
             _pieces[p.Id] = p;
         }

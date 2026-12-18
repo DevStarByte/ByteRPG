@@ -28,7 +28,16 @@ public partial class Chibi : Node3D
 
     /// File names for species models, by Look.Species (fixed English, unlike the shown names).
     public static readonly string[] Kinds = { "bear", "bunny", "cat", "pup", "fox", "mouse" };
-    public static string ModelPath(int species) => $"res://assets/characters/{Kinds[species]}.glb";
+
+    /// File names for cosmetic models (assets/cosmetics/<kind>/<name>.glb), by Look index; 0 is "none".
+    public static readonly string[] HatFiles = { "", "bow", "flower", "crown", "sprout", "beanie", "witch_hat", "straw_hat", "party_hat" };
+    public static readonly string[] OutfitFiles = { "", "scarf", "overalls", "cape", "dress", "apron", "hoodie" };
+    public static readonly string[] AccessoryFiles = { "", "glasses", "sunglasses", "bell_collar", "backpack" };
+
+    /// The cosmetic's model on parent, tinted like the body, if its file exists.
+    bool Cosmetic(string kind, string[] files, int i, Node3D parent) =>
+        i > 0 && i < files.Length &&
+        Toon.Model($"cosmetics/{kind}/{files[i]}", parent, new() { ["Body"] = Look.BodyColor, ["Accent"] = Look.AccentColor }) != null;
 
     void Build()
     {
@@ -44,11 +53,9 @@ public partial class Chibi : Node3D
     /// The species model, if there is one: tinted, with hats and the weapon placed on its Head and HandR markers.
     Node3D? Model()
     {
-        var path = ModelPath(Mathf.Clamp(Look.Species, 0, Kinds.Length - 1));
-        if (!ResourceLoader.Exists(path)) return null;
-        var model = GD.Load<PackedScene>(path).Instantiate<Node3D>();
-        Toon.Restyle(model, new() { ["Body"] = Look.BodyColor, ["Accent"] = Look.AccentColor });
-        _rig.AddChild(model);
+        var model = Toon.Model($"characters/{Kinds[Mathf.Clamp(Look.Species, 0, Kinds.Length - 1)]}", _rig,
+            new() { ["Body"] = Look.BodyColor, ["Accent"] = Look.AccentColor });
+        if (model == null) return null;
         _anim = model.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
         _hand = model.FindChild("HandR", true, false) as Node3D;
         if (model.FindChild("Head", true, false) is Node3D head) return head;
@@ -210,6 +217,7 @@ public partial class Chibi : Node3D
 
     void Hat(Node3D head)
     {
+        if (Cosmetic("hats", HatFiles, Look.Hat, head)) return;
         switch (Look.Hat)
         {
             case 1: // bow
@@ -264,6 +272,7 @@ public partial class Chibi : Node3D
 
     void Outfit(Node3D head)
     {
+        if (Cosmetic("outfits", OutfitFiles, Look.Outfit, _rig)) return;
         var a = Look.AccentColor;
         switch (Look.Outfit)
         {
@@ -299,6 +308,8 @@ public partial class Chibi : Node3D
 
     void Accessory(Node3D head)
     {
+        // glasses sit on the head, collar and backpack on the body
+        if (Cosmetic("accessories", AccessoryFiles, Look.Accessory, Look.Accessory <= 2 ? head : _rig)) return;
         switch (Look.Accessory)
         {
             case 1: // round glasses

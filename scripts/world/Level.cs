@@ -2,7 +2,7 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Root script of every level in levels/. A level needs an "Environment" (WorldEnvironment), a "Sun"
+/// Root script of every level in scenes/levels/. A level needs an "Environment" (WorldEnvironment), a "Sun"
 /// (DirectionalLight3D) and a "Spawn" (Marker3D); a "BossSpawn" (Marker3D) adds the King Slime.
 /// Press F6 on a level in the editor to play it solo. Tune enemies with the exported values below.
 public partial class Level : Node3D

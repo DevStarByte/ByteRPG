@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
 [ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
-[ext_resource type="Script" path="res://scripts/world/MineFloor.cs" id="MineFloor"]
+[ext_resource type="Script" path="res://scripts/rpg/MineFloor.cs" id="MineFloor"]
 [ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
 
 [sub_resource type="Environment" id="env"]
@@ -47,5 +47,5 @@ script = ExtResource("MineFloor")
 [node name="PortalUp" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24.5)
 script = ExtResource("Portal")
-Target = "res://levels/Cave.tscn"
+Target = "res://scenes/levels/Cave.tscn"
 Label = "Cave"

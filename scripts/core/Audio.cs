@@ -107,10 +107,9 @@ public partial class Audio : Node
     static AudioStream? Get(string name)
     {
         if (Cache.TryGetValue(name, out var s)) return s;
-        var file = $"res://assets/audio/sfx/{name}.ogg";
-        if (ResourceLoader.Exists(file)) s = GD.Load<AudioStream>(file);
-        else if (Sfx.TryGetValue(name, out var make)) s = Wav(make(), false);
-        else GD.PushWarning($"audio: no sound named {name}");
+        s = Assets.Sound($"audio/sfx/{name}");
+        if (s == null && Sfx.TryGetValue(name, out var make)) s = Wav(make(), false);
+        else if (s == null) GD.PushWarning($"audio: no sound named {name}");
         return Cache[name] = s;
     }
 
@@ -129,10 +128,8 @@ public partial class Audio : Node
             return;
         }
 
-        var file = $"res://assets/audio/music/{song}.ogg";
-        if (ResourceLoader.Exists(file))
+        if (Assets.Sound($"audio/music/{song}") is { } ogg)
         {
-            var ogg = GD.Load<AudioStream>(file);
             if (ogg is AudioStreamOggVorbis o) o.Loop = true;
             _i.FadeTo(ogg);
             return;

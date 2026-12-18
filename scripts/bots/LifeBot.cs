@@ -32,7 +32,7 @@ public partial class LifeBot : Node
         GD.Print($"bot: has {G.Loot.Count(Id, seeds)} {seeds}, {G.Loot.Count(Id, "coin")} coins");
 
         // farm: plant two tiles (F and bag click), water one
-        G.RequestTravel("res://levels/Farm.tscn");
+        G.RequestTravel("res://scenes/levels/Farm.tscn");
         await Wait(2);
         var tiles = G.GetTree().GetNodesInGroup("farm_plot").OfType<FarmPlot>()
             .SelectMany(p => Enumerable.Range(0, 2).Select(i => p.ToGlobal(p.TileCenter(i)))).Take(2).ToList();
@@ -72,7 +72,7 @@ public partial class LifeBot : Node
         // town: donate a fish, gift a villager
         G.Loot.AddItem(1, "fish", 1);
         G.Loot.AddItem(1, "berry", 2);
-        G.RequestTravel("res://levels/Town.tscn");
+        G.RequestTravel("res://scenes/levels/Town.tscn");
         await Wait(2);
         await GoTo("museum");
         G.Villagers.RequestDonate("fish");
@@ -110,9 +110,9 @@ public partial class LifeBot : Node
             var report = $"bot client: date {Calendar.Date(G.Sky.DayCount)}, collection {G.Villagers.Museum.Count}, hearts_mira {Villagers.Hearts(G.Story.Vars, "mira")}";
             if (report != said) GD.Print(said = report);
             if (!Beds.Bedtime(G.Sky.Time) || slept == G.Sky.DayCount) continue;
-            if (G.World.Current != "res://levels/Farm.tscn") // nobody takes us along: walk to the farm ourselves
+            if (G.World.Current != "res://scenes/levels/Farm.tscn") // nobody takes us along: walk to the farm ourselves
             {
-                G.RequestTravel("res://levels/Farm.tscn");
+                G.RequestTravel("res://scenes/levels/Farm.tscn");
                 await Wait(1);
                 continue;
             }
@@ -136,9 +136,9 @@ public partial class LifeBot : Node
     {
         G.Sky.Time = 0.8;
         G.Sky.Push();
-        if (G.World.Current != "res://levels/Farm.tscn")
+        if (G.World.Current != "res://scenes/levels/Farm.tscn")
         {
-            G.RequestTravel("res://levels/Farm.tscn");
+            G.RequestTravel("res://scenes/levels/Farm.tscn");
             await Wait(2);
         }
 

@@ -19,8 +19,8 @@ public static class Toon
     public static readonly Color Ink = new("#4a3a5c");
     public static readonly Color[] PlayerColors = { Pink, Peach, Butter, Mint, Sky, Lilac, Cream, new("#ffc8e8") };
 
-    static readonly Shader ToonShader = GD.Load<Shader>("res://shaders/toon.gdshader");
-    static readonly Shader OutlineShader = GD.Load<Shader>("res://shaders/outline.gdshader");
+    static readonly Shader ToonShader = GD.Load<Shader>("res://assets/shaders/toon.gdshader");
+    static readonly Shader OutlineShader = GD.Load<Shader>("res://assets/shaders/outline.gdshader");
     static readonly Dictionary<(Color, bool), ShaderMaterial> Cache = new();
 
     /// Drop the cached materials before the engine shuts down (#41: Godot objects held by static C# fields
@@ -54,6 +54,17 @@ public static class Toon
         m.SetShaderParameter("grain", 0.14f);
         m.SetShaderParameter("dabs", 0.1f);
         return m;
+    }
+
+    /// Drop-in model (Assets.Model, assets/<path>.glb): adds it to parent in the toon look and returns it, else null
+    /// (the caller then builds its code look). See assets/README.md for every path.
+    public static Node3D? Model(string path, Node parent, Dictionary<string, Color>? tints = null)
+    {
+        var model = Assets.Model(path);
+        if (model == null) return null;
+        Restyle(model, tints);
+        parent.AddChild(model);
+        return model;
     }
 
     /// Gives every surface of an imported model (assets/*.glb) the toon look, keeping its base color. A material named

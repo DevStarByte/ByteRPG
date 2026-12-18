@@ -17,10 +17,10 @@ public partial class Events : Node
     /// The one-time lost things: item, owner, where it was lost, reward coins.
     public static readonly (string Item, string Npc, string Level, int Coins)[] Lost =
     {
-        ("lost_scarf", "mira", "res://levels/Forest.tscn", 300),
-        ("lost_hammer", "barnaby", "res://levels/Meadow.tscn", 300),
-        ("lost_kite", "pip", "res://levels/Farm.tscn", 300),
-        ("lost_locket", "willow", "res://levels/Cave.tscn", 400),
+        ("lost_scarf", "mira", "res://scenes/levels/Forest.tscn", 300),
+        ("lost_hammer", "barnaby", "res://scenes/levels/Meadow.tscn", 300),
+        ("lost_kite", "pip", "res://scenes/levels/Farm.tscn", 300),
+        ("lost_locket", "willow", "res://scenes/levels/Cave.tscn", 400),
     };
 
     public static readonly string[] Rare = { "teapot", "music_box", "globe", "slime_plush" };

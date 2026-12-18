@@ -292,7 +292,7 @@ public partial class Game : Node3D
                 )
             ))
         );
-        if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://levels/") && ResourceLoader.Exists(w.Level))
+        if (!string.IsNullOrEmpty(w.Level) && w.Level != World.Current && w.Level.StartsWith("res://scenes/levels/") && ResourceLoader.Exists(w.Level))
             Move(1, w.Level, Mine.Checkpoint);
         else
         {
@@ -403,7 +403,7 @@ public partial class Game : Node3D
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
         var now = Time.GetTicksMsec() / 1000.0;
-        if (now < _travelCd.GetValueOrDefault(id) || !path.StartsWith("res://levels/") || !ResourceLoader.Exists(path))
+        if (now < _travelCd.GetValueOrDefault(id) || !path.StartsWith("res://scenes/levels/") || !ResourceLoader.Exists(path))
             return;
         _travelCd[id] = now + 3;
         // the cave portal: join friends already down the mine, else the last checkpoint

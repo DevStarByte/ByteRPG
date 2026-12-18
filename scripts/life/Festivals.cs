@@ -41,7 +41,7 @@ public partial class Festivals : Node
     /// Host: a level was loaded; on the egg hunt, hide the eggs in town (once).
     public void OnLevel(string level)
     {
-        if (Today(G.Sky.DayCount) && G.Sky.Season == 0 && level == "res://levels/Town.tscn" &&
+        if (Today(G.Sky.DayCount) && G.Sky.Season == 0 && level == "res://scenes/levels/Town.tscn" &&
             !G.Finds.Made($"{G.Sky.DayCount}|eggs"))
             for (var i = 0; i < 12; i++) G.Finds.Add("egg", "painted_egg", level);
     }

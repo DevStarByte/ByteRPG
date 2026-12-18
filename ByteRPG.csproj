@@ -16,7 +16,7 @@
   <ItemGroup>
     <!-- Translations (see scripts/core/L.cs). Every language is embedded in ByteRPG.dll itself instead of a
          satellite assembly (de/ByteRPG.resources.dll), which Godot's assembly loading doesn't find. -->
-    <EmbeddedResource Update="Resources\Strings.*.resx" WithCulture="false" LogicalName="ByteRPG.Resources.%(Filename).resources" />
+    <EmbeddedResource Update="data\lang\Strings*.resx" WithCulture="false" LogicalName="ByteRPG.Resources.%(Filename).resources" />
   </ItemGroup>
   <ItemGroup>
     <!-- Valve's steam_api library (tools/get_steam_api.sh), copied next to the game's assemblies, also in exports.
