@@ -29,7 +29,7 @@
 
 Up to **8 players** share one world. Whoever hosts is the server: no accounts, no dedicated servers. With Steam running, friends join with **Join Game** in your friends list, no port forwarding needed. Without Steam, they join with your IP address.
 
-Fight side by side, trade, duel, have a snowball fight, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring a Healer.
+Nobody has to stick together: one friend can fish in the forest while another waters the farm. Fight side by side, trade, duel, have a snowball fight, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring a Healer.
 
 <br>
 
@@ -46,9 +46,9 @@ Fight side by side, trade, duel, have a snowball fight, or become sweethearts an
   <tr>
     <td width="50%">
       <h3>Grow a farm</h3>
-      Plant this season's seeds, water them every morning, and sell the harvest at the crate. Rain does the watering for you. The farm is shared, so anyone can help.
+      Plant this season's seeds, water them every morning, and sell the harvest at the crate. Raise chickens, cows and sheep, and turn what you grow into jam, cheese and cloth in machines that work overnight. The farm is shared, so anyone can help.
     </td>
-    <td width="50%"><img src="docs/screenshots/farm.png" alt="A purple cat standing between four farm fields full of crops"></td>
+    <td width="50%"><img src="docs/screenshots/farm.png" alt="A bunny in a straw hat between four crop fields, with the animal pen and preserves jars behind"></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/home.png" alt="A bunny decorating a cozy room with a pink bed, a flower pot, a lamp and a rug"></td>
@@ -60,9 +60,23 @@ Fight side by side, trade, duel, have a snowball fight, or become sweethearts an
   <tr>
     <td width="50%">
       <h3>Talk to the village</h3>
-      Mira, Barnaby, Pip and Willow have birthdays, favorite gifts and opinions. What you say changes the story, which has five endings, one of them secret.
+      Thirteen villagers have birthdays, favorite gifts and opinions, and they remember what happened yesterday. Get closer and they share heart events of their own. What you say changes the story, which has five endings, one of them secret.
     </td>
     <td width="50%"><img src="docs/screenshots/story.png" alt="A dialogue box with Captain Barnaby of the Puffwell Guard"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/visit.png" alt="A bunny visiting Captain Barnaby in his cozy room on a rainy afternoon"></td>
+    <td width="50%">
+      <h3>Drop by for a visit</h3>
+      Everyone lives in their own house and keeps a routine that changes with the weekday, the season and the weather. Knock between 9 am and 8 pm, or any time once you're good friends.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <h3>Build up the town</h3>
+      Fill the town projects together, from a flower garden to a bell tower and a greenhouse, and new neighbors move in. Keep Puffwell lovely and it earns stars, bunting and more visits from the merchant.
+    </td>
+    <td width="50%"><img src="docs/screenshots/town.png" alt="The town plaza with its fountain, lamp posts, bunting and villagers chatting in the sun"></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/boss.png" alt="A cat facing the crowned King Slime in a purple crystal cave"></td>
@@ -90,15 +104,26 @@ Days pass, seasons turn, and the world changes with them. Here's the same corner
   </tr>
 </table>
 
-You can also fish, cook, craft, gather, fill the town's collection board, and earn pets that follow you around.
+You can also fish, cook, craft, gather, fill the town's collection board, and earn pets that follow you around. New to Puffwell? Mira shows you around on your first day.
 
 <br>
 
 <h2><img src="docs/readme/h-install.png" width="164" alt="Install"></h2>
 
-1. Download **ByteRPG-win-x64-Setup.exe** from the [latest release](https://github.com/DevStarByte/ByteRPG/releases/latest).
-2. Run it. ByteRPG gets a Start menu and desktop shortcut.
-3. Play.
+**Windows:** download **ByteRPG-win-x64-Setup.exe** from the [latest release](https://github.com/DevStarByte/ByteRPG/releases/latest) and run it. ByteRPG gets a Start menu and desktop shortcut.
+
+**Linux:** download **ByteRPG-linux-x64.AppImage** from the same release, make it executable and run it. On Arch, add the [devstarbyte repo](https://github.com/DevStarByte/arch-repo) and run `sudo pacman -S byterpg`.
+
+ByteRPG updates itself when a new version is out (the Arch package updates with `pacman -Syu` instead).
+
+<h2><img src="docs/readme/h-yours.png" width="283" alt="Make it yours"></h2>
+
+Everything in Puffwell is built in code, so you can swap any of it for your own art. Save a model as a `.glb` with the right name in your art folder, and the game uses it the next time it starts: characters, hats, outfits, accessories, pets and town props. The same works for sounds and music with `.ogg` files. The game makes the folder for you:
+
+- **Windows:** `%APPDATA%\Godot\app_userdata\ByteRPG\assets\`
+- **Linux:** `~/.local/share/godot/app_userdata/ByteRPG/assets/`
+
+[assets/README.md](assets/README.md) lists every file name and how big a model should be.
 
 <h2><img src="docs/readme/h-more.png" width="131" alt="More"></h2>
 

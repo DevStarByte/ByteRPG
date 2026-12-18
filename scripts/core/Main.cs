@@ -28,6 +28,7 @@ public partial class Main : Node3D
         Menu.LoadLast();
         L.Use(Arg("--lang", Settings.Language)); // --lang en|de overrides the setting (tests use en)
         AddChild(new Audio { Name = "Audio" });
+        if (Has("--clean")) (Settings.ShowChat, Settings.ShowFps) = (false, false); // screenshots: no chat log or fps
         if (Has("--ui-scale")) Settings.UiScale = Arg("--ui-scale", "1").ToFloat(); // screenshots (saved only if a setting changes)
         Settings.Apply(GetTree());
         AddChild(new FpsLabel());
@@ -389,7 +390,7 @@ public partial class Main : Node3D
             GetTree().CreateTimer(Arg("--at-time", "1").ToFloat()).Timeout += () =>
             {
                 var xz = Arg("--at", "0,0").Split(',');
-                _game?.Teleport(new Vector3(xz[0].ToFloat(), 0, xz[1].ToFloat()));
+                if (_game != null) _game.Teleport(World.Origin(_game.World.Current) + new Vector3(xz[0].ToFloat(), 0, xz[1].ToFloat())); // x,z in the current level
             };
         if (Has("--farm-demo"))
             GetTree().CreateTimer(3.5).Timeout += () =>

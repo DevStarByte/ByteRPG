@@ -22,7 +22,7 @@ func _init():
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/readme"))
 	await save(logo(), "res://docs/readme/logo.png")
 	for h in [["friends", "Better with friends", BUBBLEGUM], ["life", "A little life in Puffwell", MINT],
-			["seasons", "Four seasons", SKY], ["install", "Install", BUTTER], ["more", "More", BUBBLEGUM]]:
+			["seasons", "Four seasons", SKY], ["install", "Install", BUTTER], ["yours", "Make it yours", MINT], ["more", "More", BUBBLEGUM]]:
 		await save(tab(h[1], h[2]), "res://docs/readme/h-%s.png" % h[0])
 	await save(button("Download for Windows", BUTTER, 16), "res://docs/readme/btn-download.png")
 	await save(button("How to play", BUBBLEGUM, 11), "res://docs/readme/btn-howto.png")
@@ -102,6 +102,8 @@ func logo() -> Control:
 # A screenshot inside an in-game panel: ink frame with a thicker bottom, picture clipped to its rounded inside.
 func framed(path: String) -> Control:
 	var img = Image.load_from_file(path)
+	if img.get_width() > 1440: # shots from a bigger window: same size as the rest
+		img.resize(1440, img.get_height() * 1440 / img.get_width(), Image.INTERPOLATE_LANCZOS)
 	img = img.get_region(Rect2i(0, 0, img.get_width(), img.get_height() - 6)) # the game's 2px letterbox strip at the bottom
 	var w = img.get_width()
 	var h = img.get_height()

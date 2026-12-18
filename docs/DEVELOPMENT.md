@@ -95,9 +95,9 @@ Run `tests/lang_test.sh` after editing: it lists missing keys, item names and st
 
 The README's logo, headings, buttons and screenshot frames are drawn in the game's own UI style by one script:
 
-1. Take raw shots into a folder with the game's `--shot out.png` flag. `DebugArgs` in `scripts/core/Main.cs` lists the flags that set up a scene (`--at`, `--time`, `--weather`, `--farm-demo`, `--talk`, ...). For example:
+1. Take raw shots into a folder with the game's `--shot out.png` flag. `DebugArgs` in `scripts/core/Main.cs` lists the flags that set up a scene (`--at x,z` in the current level, `--time`, `--weather`, `--farm-demo`, `--projects`, `--stars`, `--animals`, ...); `--clean` hides the chat log and fps counter. For example:
 
-       godot-mono --path . -- --solo --no-save --level res://scenes/levels/Farm.tscn --farm-demo --at 0,12 --shot raw/farm.png --shot-delay 6
+       godot-mono --path . -- --solo --no-save --clean --level res://scenes/levels/Farm.tscn --animals --farm-demo --at 0,12 --shot raw/farm.png --shot-delay 6
 
 2. Render: `godot-mono --path . --script tools/render_readme_art.gd -- raw`. It writes `docs/readme/` (logo, headings, buttons) and frames every shot in `raw/` into `docs/screenshots/`. To change a heading or button text, edit the lists at the top of the script.
 
