@@ -92,6 +92,7 @@ public partial class Loot : Node3D
         if (n > 0 && id == Multiplayer.GetUniqueId()) Audio.Play("pickup", -3);
         SendBag(id);
         if (n > 0) GD.Print($"picked up {item} by {id}");
+        if (n > 0 && Multiplayer.IsServer()) G.Pets.Own(id, item); // the catalog remembers it
     }
 
     public int Count(long id, string item) => Bags.TryGetValue(id, out var b) ? b.GetValueOrDefault(item) : 0;
@@ -109,6 +110,7 @@ public partial class Loot : Node3D
         Bags[id] = bag;
         Gear[id] = gear;
         SendBag(id);
+        foreach (var item in bag.Keys.Concat(gear.Values).ToList()) G.Pets.Own(id, item); // what you bring counts as owned
         Rpc(nameof(SetGear), id, gear.Keys.ToArray(), gear.Values.ToArray());
     }
 

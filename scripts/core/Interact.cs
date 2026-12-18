@@ -107,7 +107,7 @@ public partial class Interact : Node
             G.Craft.Close(); // walked away
         if (G.HouseUi.IsOpen && G.Houses.SignNear(me.GlobalPosition) == null)
             G.HouseUi.Close();
-        if (G.Store.IsOpen && Shop.Near(GetTree(), G.Store.Mode == "shop" ? "shop" : "sell_crate", me.GlobalPosition) == null)
+        if (G.Store.IsOpen && Shop.Near(GetTree(), G.Store.Mode is "shop" or "catalog" ? "shop" : "sell_crate", me.GlobalPosition) == null)
             G.Store.Close();
         if (G.MuseumUi.IsOpen && Shop.Near(GetTree(), "museum", me.GlobalPosition) == null)
             G.MuseumUi.Close();

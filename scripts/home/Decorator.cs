@@ -49,12 +49,14 @@ public partial class Decorator : CanvasLayer
         };
     }
 
-    public bool CanStart => (Room is { } r && r == G.Houses.Mine) || OnFarm;
+    public bool CanStart => (Room is { } r && r == G.Houses.Mine) || Zone != null;
 
-    /// Outside on the farm: building instead of decorating.
-    bool OnFarm => G.World.Current == FarmBuild.Level && Me is { } me && G.Houses.AreaAt(me.GlobalPosition) == null &&
-                   Mathf.Abs(me.GlobalPosition.X - World.Origin(FarmBuild.Level).X) <= FarmBuild.Half + 2 &&
-                   Mathf.Abs(me.GlobalPosition.Z - World.Origin(FarmBuild.Level).Z) <= FarmBuild.Half + 2;
+    /// Outdoors where decorating works (the farm, the town, around my own plot), or null.
+    FarmBuild.Zone? Zone => Me is { } me && G.Houses.AreaAt(me.GlobalPosition) == null && G.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var r)
+        ? FarmBuild.ZoneFor(G, G.World.Current, me.GlobalPosition, r.Name)
+        : null;
+
+    bool Outside => Zone != null;
 
     Player? Me => G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString());
 
@@ -81,9 +83,9 @@ public partial class Decorator : CanvasLayer
             c.QueueFree();
         }
 
-        var farm = OnFarm;
+        var zone = Zone;
         var furniture = (G.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new())
-            .Where(b => farm ? ItemDef.Get(b.Key)?.Slot == "farm" : ItemDef.Get(b.Key)?.Slot is "furniture" or "wallpaper" or "floor")
+            .Where(b => zone != null ? FarmBuild.Fits(zone, b.Key) : ItemDef.Get(b.Key)?.Slot is "furniture" or "wallpaper" or "floor")
             .OrderBy(b => ItemDef.Get(b.Key)!.Slot != "furniture").ToList();
         if (_item != null && furniture.All(f => f.Key != _item))
         {
@@ -94,7 +96,7 @@ public partial class Decorator : CanvasLayer
         if (furniture.Count == 0)
             _items.AddChild(new Label
             {
-                Text = L.T(farm ? "Build_Nothing" : "Deco_Nothing"),
+                Text = L.T(zone?.Kind == "farm" ? "Build_Nothing" : zone != null ? "Yard_Nothing" : "Deco_Nothing"),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Ui.Fit(290), 0)
             });
         _entries.Clear();
@@ -145,7 +147,7 @@ public partial class Decorator : CanvasLayer
         if (GetViewport().GetCamera3D() is not { } cam || Me is not { } me) return null;
         Vector3 o;
         float hx, hz;
-        if (OnFarm) (o, hx, hz) = (World.Origin(FarmBuild.Level), FarmBuild.Half, FarmBuild.Half);
+        if (Zone is { } z) (o, hx, hz) = (z.Center, z.Half, z.Half);
         else if (G.Houses.AreaAt(me.GlobalPosition) is { } area) (o, hx, hz) = (area.Center, area.W / 2 - 0.6f, area.D / 2 - 0.6f);
         else return null;
         Vector3 hit;
@@ -230,7 +232,7 @@ public partial class Decorator : CanvasLayer
             else if (Aim() is { } spot) G.Home.RequestPlaceAt(_item, spot, _rot);
             GetViewport().SetInputAsHandled();
         }
-        else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.X } && Aim() is { } spot2 && G.Home.NearestPiece(spot2, OnFarm) is { } near)
+        else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.X } && Aim() is { } spot2 && G.Home.NearestPiece(spot2, Outside) is { } near)
         {
             G.Home.RequestPickUp(near);
             GetViewport().SetInputAsHandled();
@@ -238,7 +240,7 @@ public partial class Decorator : CanvasLayer
         else if (e is InputEventMouseButton { Pressed: true } mb && Aim() is { } at)
         {
             if (mb.ButtonIndex == MouseButton.Left && _item != null) G.Home.RequestPlaceAt(_item, at, _rot);
-            else if (mb.ButtonIndex == MouseButton.Right && G.Home.NearestPiece(at, OnFarm) is { } piece)
+            else if (mb.ButtonIndex == MouseButton.Right && G.Home.NearestPiece(at, Outside) is { } piece)
                 G.Home.RequestPickUp(piece);
             else return;
             GetViewport().SetInputAsHandled();
@@ -248,6 +250,9 @@ public partial class Decorator : CanvasLayer
     /// Debug: build an item from the bag on the farm, at an offset from the farm's center.
     public void DebugBuild(string item, Vector3 offset) =>
         G.Home.RequestPlaceAt(item, World.Origin(FarmBuild.Level) + offset, 0);
+
+    /// Debug: place an item from the bag outdoors at an exact spot (town, a plot).
+    public void DebugPlaceAt(string item, Vector3 at) => G.Home.RequestPlaceAt(item, at, 0);
 
     /// Debug: place the first furniture item from the bag at an offset from the room center.
     public void DebugPlace(Vector3 offset)

@@ -8,10 +8,13 @@ namespace ByteRPG;
 /// that isn't a field: fences and stone paths to lay it out, a scarecrow that keeps crows off the fields near it,
 /// fruit-tree saplings, and one coop, barn and silo (more room in the pen; a silo feeds animals nobody petted).
 /// They are Home pieces like furniture (saved, synced, picked up again in decorating mode with right click / X).
+/// The same mode decorates outdoors in town and around your own plot in Cozy Lane (see ZoneFor): furniture, outdoor
+/// decor (slot "yard": flower beds, hedges, lamps, benches, birdbaths, wood paths), fences and stone paths.
 public static class FarmBuild
 {
-    public const string Level = "res://scenes/levels/Farm.tscn";
+    public const string Level = "res://scenes/levels/Farm.tscn", Town = "res://scenes/levels/Town.tscn", Lane = "res://scenes/levels/Lane.tscn";
     public const float Half = 23; // the buildable square around the farm's center
+    public const float TownHalf = 40, PlotHalf = 4.8f; // plots are 7 wide and 10 apart // the town's square; the square around your own plot
     public const float ScarecrowRange = 9; // a field this close to a scarecrow is safe from crows
     public const int TreeDays = 10, MaxFruit = 3;
 
@@ -27,6 +30,33 @@ public static class FarmBuild
     public static Tree? TreeOf(string item) => Trees.FirstOrDefault(t => t.Sapling == item);
     public static bool Is(string item) => ItemDef.Get(item)?.Slot == "farm";
 
+    /// Placed outdoors with the decorating mode and only picked up in it (walking past doesn't offer to).
+    public static bool Outdoor(string item) => ItemDef.Get(item)?.Slot is "farm" or "yard";
+
+    /// Where outdoor decorating works: the farm, the town, or the square around a plot in Cozy Lane (your own).
+    public record Zone(string Kind, Vector3 Center, float Half);
+
+    /// The zone at a spot for this player, or null.
+    public static Zone? ZoneFor(Game g, string level, Vector3 at, string name)
+    {
+        bool In(Vector3 c, float half) => Mathf.Abs(at.X - c.X) <= half && Mathf.Abs(at.Z - c.Z) <= half;
+        if (level == Level && In(World.Origin(Level), Half)) return new("farm", World.Origin(Level), Half);
+        if (level == Town && In(World.Origin(Town), TownHalf)) return new("town", World.Origin(Town), TownHalf);
+        if (level == Lane && g.Houses.OwnedBy(name) is { } mine && Houses.Plots(g.GetTree()).FirstOrDefault(p => p.Index == mine) is { } plot &&
+            In(plot.GlobalPosition, PlotHalf))
+            return new("plot", plot.GlobalPosition, PlotHalf);
+        return null;
+    }
+
+    /// The farm takes everything; town and plots take furniture, outdoor decor, fences and stone paths.
+    public static bool Fits(Zone z, string item) => ItemDef.Get(item)?.Slot is "furniture" or "yard" ||
+                                                    (Is(item) && (z.Kind == "farm" || item is "fence" or "stone_path"));
+
+    /// Host: the owner of the Cozy Lane plot a spot is near, if any (only they decorate around it).
+    public static string? PlotOwnerAt(Game g, string level, Vector3 at) =>
+        level != Lane ? null : Houses.Plots(g.GetTree()).Where(p => Mathf.Abs(at.X - p.GlobalPosition.X) <= PlotHalf && Mathf.Abs(at.Z - p.GlobalPosition.Z) <= PlotHalf)
+            .Select(p => g.Houses.Styles.TryGetValue(p.Index, out var s) ? s.Owner : null).FirstOrDefault(o => o != null);
+
     /// How much ground a piece takes (pieces may not overlap).
     public static float Radius(string item) => item switch
     {
@@ -34,6 +64,8 @@ public static class FarmBuild
         "coop" => 2.2f,
         "silo" => 1.3f,
         _ when TreeOf(item) != null => 0.9f,
+        "park_bench" => 0.8f,
+        _ when ItemDef.Get(item)?.Slot == "furniture" => 0.6f,
         _ => 0.45f,
     };
 
@@ -48,31 +80,40 @@ public static class FarmBuild
     }
 
     /// Host: why this can't go here (a message for the player), or null if it can.
-    public static string? Why(Game g, string level, string item, Vector3 pos, IEnumerable<(string Item, Vector3 Pos)> others)
+    public static string? Why(Game g, string level, string item, Vector3 pos, IEnumerable<(string Item, Vector3 Pos)> others, string name)
     {
-        var o = World.Origin(Level);
-        if (level != Level || Mathf.Abs(pos.X - o.X) > Half || Mathf.Abs(pos.Z - o.Z) > Half) return L.Msg("Build_FarmOnly");
+        if (ZoneFor(g, level, pos, name) is not { } zone) return L.Msg("Build_NotHere");
+        if (!Fits(zone, item)) return L.Msg("Build_FarmOnly");
         var list = others.ToList();
         if (Buildings.Contains(item) && list.Any(p => p.Item == item)) return L.Msg("Build_OnlyOne", L.ItemRef(item));
         if (g.Farm.TilesWithin(pos, Radius(item)) || list.Any(p => (p.Pos with { Y = 0 }).DistanceTo(pos with { Y = 0 }) < (Radius(p.Item) + Radius(item)) * 0.9f)
-            || Blocked(g, item, pos))
+            || Blocked(g, level, item, pos))
             return L.Msg("Build_NoRoom");
         return null;
     }
 
     /// Room kept free around the farm's own things, beyond the piece's radius.
     static readonly (string Group, float Clear)[] KeepClear =
-        { ("maker", 0.8f), ("sell_crate", 1.0f), ("bed", 1.2f), ("fishing_spot", 3.5f), ("villager_house", 3.5f), ("station", 1.0f) };
+    {
+        ("maker", 0.8f), ("sell_crate", 1.0f), ("bed", 1.2f), ("fishing_spot", 3.5f), ("villager_house", 3.5f), ("station", 1.0f),
+        ("shop", 1.5f), ("museum", 1.5f), ("mailbox", 1.0f), ("request_board", 1.0f), ("project_site", 2.5f), ("festival", 1.5f),
+        ("merchant", 1.5f), ("arena_sign", 1.0f),
+    };
 
     /// Something of the farm's own stands there: the cabin, machines, the crate, the pond, the pen, or anything solid
     /// (trees, rocks), found with a box over the piece's ground, lifted off the floor so the ground itself doesn't count.
-    static bool Blocked(Game g, string item, Vector3 pos)
+    static bool Blocked(Game g, string level, string item, Vector3 pos)
     {
         var r = Radius(item);
         foreach (var (group, clear) in KeepClear)
             if (g.GetTree().GetNodesInGroup(group).OfType<Node3D>().Any(n => n.IsInsideTree() &&
                     (n.GlobalPosition with { Y = 0 }).DistanceTo(pos with { Y = 0 }) < clear + r))
                 return true;
+        // a house plot's sign and door stay reachable, and so do portals
+        if (Houses.Plots(g.GetTree()).Any(p => (p.SignPos with { Y = 0 }).DistanceTo(pos with { Y = 0 }) < 1.0f + r ||
+                                               (p.DoorPos with { Y = 0 }).DistanceTo(pos with { Y = 0 }) < 1.2f + r) ||
+            g.World.LevelNode(level)?.FindChildren("*", "", true, false).OfType<Portal>().Any(p => (p.GlobalPosition with { Y = 0 }).DistanceTo(pos with { Y = 0 }) < 2.0f + r) == true)
+            return true;
         if (g.GetTree().GetNodesInGroup("animal_pen").OfType<Node3D>().Any(n => n.IsInsideTree() &&
                 Mathf.Abs(n.GlobalPosition.X - pos.X) < AnimalPen.W / 2 + r && Mathf.Abs(n.GlobalPosition.Z - pos.Z) < AnimalPen.D / 2 + r))
             return true;
@@ -119,6 +160,37 @@ public static class FarmBuild
             case "silo":
                 Toon.Add(n, new CylinderMesh { TopRadius = 1.0f, BottomRadius = 1.05f, Height = 3.2f, RadialSegments = 14 }, Toon.Lilac.Lightened(0.2f), Vector3.Up * 1.6f);
                 Toon.Add(n, new SphereMesh { Radius = 1.05f, Height = 1.2f, RadialSegments = 14, Rings = 6 }, Toon.Sky.Darkened(0.05f), Vector3.Up * 3.2f);
+                break;
+            case "flower_bed":
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.9f, 0.18f, 0.9f) }, wood.Darkened(0.1f), Vector3.Up * 0.09f);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.8f, 0.04f, 0.8f) }, new Color("#8a6248"), Vector3.Up * 0.19f, false);
+                for (var i = 0; i < 5; i++)
+                    Toon.Add(n, new SphereMesh { Radius = 0.11f, Height = 0.18f, RadialSegments = 8, Rings = 4 }, new[] { Toon.Pink, Toon.Butter, Toon.Lilac, Toon.Sky, Toon.Peach }[i],
+                        new Vector3(Mathf.Cos(i * 1.26f) * 0.25f, 0.3f, Mathf.Sin(i * 1.26f) * 0.25f));
+                break;
+            case "hedge":
+                Toon.Add(n, new BoxMesh { Size = new Vector3(1.0f, 0.7f, 0.5f) }, Toon.Grass.Darkened(0.25f), Vector3.Up * 0.35f);
+                foreach (var x in new[] { -0.3f, 0.3f })
+                    Toon.Add(n, new SphereMesh { Radius = 0.3f, Height = 0.5f, RadialSegments = 8, Rings = 4 }, Toon.Grass.Darkened(0.2f), new Vector3(x, 0.72f, 0));
+                break;
+            case "garden_lamp":
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.08f, Height = 1.5f, RadialSegments = 8 }, Toon.Ink.Lightened(0.35f), Vector3.Up * 0.75f);
+                Toon.Add(n, new SphereMesh { Radius = 0.18f, Height = 0.36f, RadialSegments = 12, Rings = 6 }, Toon.Butter.Lightened(0.2f), Vector3.Up * 1.6f);
+                break;
+            case "park_bench":
+                Toon.Add(n, new BoxMesh { Size = new Vector3(1.5f, 0.08f, 0.5f) }, wood, Vector3.Up * 0.45f);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(1.5f, 0.45f, 0.08f) }, wood, new Vector3(0, 0.72f, -0.22f));
+                foreach (var x in new[] { -0.65f, 0.65f })
+                    Toon.Add(n, new BoxMesh { Size = new Vector3(0.08f, 0.45f, 0.45f) }, Toon.Ink.Lightened(0.35f), new Vector3(x, 0.22f, 0));
+                break;
+            case "birdbath":
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.22f, Height = 0.7f, RadialSegments = 10 }, Toon.Path.Darkened(0.1f), Vector3.Up * 0.35f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.3f, Height = 0.15f, RadialSegments = 14 }, Toon.Path.Darkened(0.1f), Vector3.Up * 0.75f);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.38f, BottomRadius = 0.38f, Height = 0.02f, RadialSegments = 14 }, Toon.Sky, Vector3.Up * 0.83f, false);
+                break;
+            case "wood_path":
+                foreach (var x in new[] { -0.3f, 0f, 0.3f })
+                    Toon.Add(n, new BoxMesh { Size = new Vector3(0.26f, 0.04f, 0.9f) }, wood.Lightened(0.05f), new Vector3(x, 0.02f, 0), false);
                 break;
             default:
                 if (TreeOf(item) is { } t) FruitTree(n, t, age, fruit);

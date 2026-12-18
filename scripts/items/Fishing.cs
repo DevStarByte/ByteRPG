@@ -96,13 +96,14 @@ public partial class Fishing : Node
         var id = Sender();
         // fishing skill and the copper rod give more time to react, better luck and a bigger net
         var (skill, rod) = (G.Pets.Skill(id, Skills.Fishing), Tools.Rod(G.Loot, id));
-        var window = Window + 0.04 * skill + (rod ? 0.3 : 0);
+        var steady = G.Pets.Has(id, "steady");
+        var window = Window + 0.04 * skill + (rod ? 0.3 : 0) + (steady ? 0.3 : 0);
         var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + window && P(id) is { } p && NearestSpot(GetTree(), p.GlobalPosition) != null;
         if (!ok) { RpcId(id, nameof(Result), ""); return; }
-        var item = Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0));
+        var item = Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0) + (G.Pets.Has(id, "lucky") ? 0.6f : 0));
         _fights[id] = (item, Now);
         GD.Print($"hooked {item}");
-        RpcId(id, nameof(Hooked), Difficulty.GetValueOrDefault(item, 0.4f), 0.24f + 0.012f * skill + (rod ? 0.06f : 0));
+        RpcId(id, nameof(Hooked), Difficulty.GetValueOrDefault(item, 0.4f), 0.24f + 0.012f * skill + (rod ? 0.06f : 0) + (steady ? 0.05f : 0));
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -123,7 +124,7 @@ public partial class Fishing : Node
         if (!_fights.Remove(id, out var f)) return;
         var item = won && Now - f.Start >= MinFight ? f.Item : "";
         GD.Print($"fish fight {f.Item}: {(item != "" ? "landed" : "got away")}");
-        if (item != "") { G.Loot.AddItem(id, item, 1); G.Pets.Count(id, "fish"); }
+        if (item != "") { G.Loot.AddItem(id, item, G.Pets.Has(id, "netter") && _rng.Randf() < 0.2f ? 2 : 1); G.Pets.Count(id, "fish"); }
         RpcId(id, nameof(Result), item);
     }
 

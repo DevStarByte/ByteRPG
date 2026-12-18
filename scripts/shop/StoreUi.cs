@@ -8,7 +8,7 @@ namespace ByteRPG;
 public partial class StoreUi : CanvasLayer
 {
     public Game G = null!;
-    public string? Mode; // "shop" or "crate"
+    public string? Mode; // "shop", "catalog" (at the shop too) or "crate"
     PanelContainer _panel = null!;
     VBoxContainer _rows = null!;
     StickerTab _tab = null!;
@@ -36,7 +36,7 @@ public partial class StoreUi : CanvasLayer
         Mode = mode;
         _tab.Text = mode == "shop"
             ? L.T("Store_ShopTab", L.Season(G.Sky.Season), Calendar.Day(G.Sky.DayCount))
-            : L.T("Sign_SellCrate");
+            : mode == "catalog" ? L.T("Catalog_Tab") : L.T("Sign_SellCrate");
         _panel.Visible = true;
         Refresh();
         Ui.FocusFirst(_panel);
@@ -62,9 +62,23 @@ public partial class StoreUi : CanvasLayer
 
         var me = Multiplayer.GetUniqueId();
         var coins = G.Loot.Count(me, "coin");
-        if (Mode == "shop")
+        if (Mode == "catalog")
+        {
+            var owned = G.Pets.MyStats.Keys.Where(k => k.StartsWith(Stamps.Owned)).Select(k => k[Stamps.Owned.Length..])
+                .Where(Stamps.Catalogs).OrderBy(i => ItemDef.Get(i)!.Slot).ThenBy(i => ItemDef.Get(i)!.Name).ToList();
+            Line(L.T("Catalog_Intro", owned.Count, ItemDef.All.Count(d => Stamps.Catalogs(d.Id)), coins));
+            Row(L.T("Catalog_Back"), "<", true, () => Open("shop"));
+            foreach (var item in owned)
+            {
+                var price = Shop.Price(ItemDef.Get(item)!);
+                var it = item;
+                Row(ItemDef.Get(item)!.Name, $"{price}", coins >= price, () => G.Shop.RequestOrder(it));
+            }
+        }
+        else if (Mode == "shop")
         {
             Line(L.T("Store_YouHave", coins));
+            Row(L.T("Catalog_Open"), ">", true, () => Open("catalog"));
             foreach (var (item, price) in Shop.Stock(G.Sky.DayCount))
             {
                 var def = ItemDef.Get(item)!;
@@ -85,10 +99,10 @@ public partial class StoreUi : CanvasLayer
             {
                 var def = ItemDef.Get(item)!;
                 var it = item;
-                var row = Row($"{def.Name} x{n}", $"+{G.Shop.Pay(def.Value, 1)}", true, () => G.Shop.RequestSell(it, 1));
+                var row = Row($"{def.Name} x{n}", $"+{G.Shop.Pay(def, 1, G.Pets.MyStats)}", true, () => G.Shop.RequestSell(it, 1));
                 if (n > 1)
                 {
-                    var all = new Button { Text = L.T("Store_SellAll", G.Shop.Pay(def.Value, n)) };
+                    var all = new Button { Text = L.T("Store_SellAll", G.Shop.Pay(def, n, G.Pets.MyStats)) };
                     var count = n;
                     all.Pressed += () => G.Shop.RequestSell(it, count);
                     row.AddChild(all);

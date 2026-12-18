@@ -85,6 +85,8 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Cooking (pot on the plaza):** Fish Stew (+20% damage), Goo Jelly (+20% speed), Golden Sushi (both). Eat food from the bag. It heals, and the buff lasts 60–90 s.
 - **Crafting (workbench on the plaza):** weapons, charms and furniture from goo, fish, berries and boots.
 - **Your own house (Cozy Lane, portal on the town's west path):** walk to a free plot's mailbox and press F to move in. Press F at your mailbox again to paint walls, roof and door and pick round or square windows. Walk through the door to go inside, and press B there to decorate with furniture from your bag. At your mailbox you can also expand the house: a bigger room (10 wood, 6 stone), then a second floor (15 wood, 10 stone, 2 crystal shards) reached by stairs. Your house is saved under your character's name.
+- **Decorating outdoors (B):** outside works too: anywhere in town, around your own plot in Cozy Lane (only you and your spouse can decorate there), and on the farm. Place furniture, or outdoor decor from the workbench: flower beds, hedges, garden lamps, park benches, birdbaths, wood and stone paths, fences. The shop has two outdoor pieces each day. Nothing goes in front of shops, doors, signs or portals.
+- **Catalog (at the shop):** everything decorative you've ever owned (furniture, wallpaper, floors, outdoor decor) stays in your catalog. Open it from the top of the shop window and order any of it again, any day, for the shop's price.
 - **Our Home (fenced plot east of the plaza):** stand inside and click furniture in your bag to place it. F next to a piece picks it up. Everyone can decorate.
 
 ## Days, seasons and village life
@@ -100,6 +102,8 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Fertilizer:** make it at the workbench (2 goo) or buy it at the shop, stand on a soil tile and click it in your bag. The crop on that tile gives one more at every harvest until it's gone.
 - **Crows:** from the first summer on, crows visit at night and may peck up a crop on a busy field. A scarecrow keeps them off every field within about 9 steps.
 - **Sprinklers:** make one at the anvil, stand on an empty farm tile and click it in your bag. Every morning it waters the crops around it. Press F on it to pick it back up.
+- **Today's goals:** once Mira's first-day guide is done, the line under the party list shows today's goals: open requests, birthdays, the festival, ready machines and ripe crops.
+- **Stamps:** long goals like catching 100 fish, harvesting 300 crops, owning 25 kinds of decor or getting married. Each pays coins once. They're listed in the quest log (J) under your quests.
 - **Every morning** the chat tells you what's new today: a festival, the traveling merchant, machines that are ready, ripe crops.
 - **Villagers keep their own day:** in the morning they're at home, then they head to the plaza, meet a neighbor for a chat after lunch, and go home in the evening. On rainy days and festival days they stay home.
 - **Farming (Sunny Farm, portal on the town's south path):** stand on a soil tile and press F to plant seeds from your bag (or click the seeds in your bag). Water each crop with F once a day; rain waters everything for you. Every watered day it grows a step; when it's ripe, press F to harvest. Strawberries and tomatoes keep growing back. Crops wither when their season ends, and the farm is shared, so anyone can water and harvest anything.

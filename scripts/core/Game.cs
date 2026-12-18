@@ -61,10 +61,12 @@ public partial class Game : Node3D
 
     /// Each level adds 10% HP and 8% damage on top of the class base.
     public int MaxHp(long id) =>
-        Mathf.RoundToInt(Roster[id].Look.ClassDef.MaxHp * (1 + 0.1f * (Lv(id) - 1))) + Loot.BonusHp(id);
+        Mathf.RoundToInt(Roster[id].Look.ClassDef.MaxHp * (1 + 0.1f * (Lv(id) - 1))) + Loot.BonusHp(id)
+        + Skills.BonusHp(Pets.StatsOf(id));
 
     public float DamageMult(long id) =>
-        (1 + 0.08f * (Lv(id) - 1)) * Loot.DamageMult(id) * (1 + 0.02f * Pets.Skill(id, Skills.Combat));
+        (1 + 0.08f * (Lv(id) - 1)) * Loot.DamageMult(id) * (1 + 0.02f * Pets.Skill(id, Skills.Combat))
+        * Skills.DamageMult(Pets.StatsOf(id));
     public void RefreshHud() => _hud.Refresh(this);
 
     /// The guide's goal under the coins (null hides it).

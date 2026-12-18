@@ -32,8 +32,8 @@ public partial class Shop : Node
             ItemDef.All.Where(i => i.Slot == slot && i.Value > 0 && !Festivals.Prizes.Contains(i.Id) && !Events.Rare.Contains(i.Id))
                 .OrderBy(_ => rng.Randi()).Take(n); // festival prizes and the merchant's rare things aren't sold here
 
-        foreach (var d in Pick("furniture", 4).Concat(Pick("wallpaper", 1)).Concat(Pick("floor", 1)))
-            list.Add((d.Id, Mathf.CeilToInt(d.Value * 3 / 10f) * 10));
+        foreach (var d in Pick("furniture", 4).Concat(Pick("wallpaper", 1)).Concat(Pick("floor", 1)).Concat(Pick("yard", 2)))
+            list.Add((d.Id, Price(d)));
         foreach (var t in FarmBuild.Trees) list.Add((t.Sapling, ItemDef.Get(t.Sapling)!.Value * 4)); // fruit trees, all year
         list.Add(("fertilizer", 30));
         list.Add(("net", 150)); // the basic tools are always on the shelf
@@ -43,7 +43,33 @@ public partial class Shop : Node
 
     // ---------- buying ----------
 
+    /// What the shop (and the catalog) charges for decor.
+    public static int Price(ItemDef d) => Mathf.CeilToInt(d.Value * 3 / 10f) * 10;
+
     public void RequestBuy(string item) => RpcId(1, nameof(Buy), item);
+
+    /// Catalog: order anything you have owned once, at the shop, any day, for the shop's price.
+    public void RequestOrder(string item) => RpcId(1, nameof(Order), item);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Order(string item)
+    {
+        if (!Multiplayer.IsServer()) return;
+        var id = Sender();
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || Near(GetTree(), "shop", p.GlobalPosition) == null ||
+            !Stamps.Catalogs(item) || G.Pets.Progress(id) is not { } prog || !prog.Stats.ContainsKey(Stamps.Owned + item)) return;
+        var price = Price(ItemDef.Get(item)!);
+        if (G.Loot.Count(id, "coin") < price)
+        {
+            RpcId(id, nameof(Note), L.Msg("Shop_NotEnough"));
+            return;
+        }
+
+        G.Loot.AddItem(id, "coin", -price);
+        G.Loot.AddItem(id, item, 1);
+        RpcId(id, nameof(Bought), item, price);
+        GD.Print($"ordered {item} for {price}");
+    }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Buy(string item)
@@ -88,7 +114,7 @@ public partial class Shop : Node
             G.Loot.Count(id, item) < n) return;
         G.Loot.AddItem(id, item, -n);
         var name = G.Roster[id].Name;
-        var pay = Pay(def.Value, n);
+        var pay = Pay(def, n, G.Pets.StatsOf(id));
         _crate[name] = _crate.GetValueOrDefault(name) + pay;
         RpcId(id, nameof(Sold), item, n, pay, _crate[name]);
         GD.Print($"sold {item} x{n} for {pay} by {name}");
@@ -96,8 +122,9 @@ public partial class Shop : Node
         G.Pets.Count(id, "sell");
     }
 
-    /// What the crate pays for n of something worth value each; the town's market stall adds 10%.
-    public int Pay(int value, int n) => Mathf.RoundToInt(value * n * (G.Projects.Built("market") ? 1.1f : 1f));
+    /// What the crate pays a player (their stats, for professions) for n of an item; the town's market stall adds 10%.
+    public int Pay(ItemDef def, int n, IReadOnlyDictionary<string, int> stats) =>
+        Mathf.RoundToInt(def.Value * n * (G.Projects.Built("market") ? 1.1f : 1f) * Skills.SellMult(stats, def.Id));
 
     public int InCrate(string name) => _crate.GetValueOrDefault(name);
 

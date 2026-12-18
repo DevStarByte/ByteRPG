@@ -745,7 +745,7 @@ fight!</value>
     <value>Click to place · R to rotate · right-click to pick up · B when you're done</value>
   </data>
   <data name="Deco_OwnHouse" xml:space="preserve">
-    <value>You can decorate inside your own house, or build on the farm (B).</value>
+    <value>Press B to decorate inside your own house, around your plot in Cozy Lane, in town, or to build on the farm.</value>
   </data>
   <data name="Deco_Nothing" xml:space="preserve">
     <value>Nothing to decorate with. Craft furniture, wallpaper and floors at the workbench in town!</value>
@@ -3367,7 +3367,7 @@ fight!</value>
     <value>Reel it in!</value>
   </data>
   <data name="Build_FarmOnly" xml:space="preserve">
-    <value>You can only build on the farm, not too close to the edge.</value>
+    <value>That only goes on the farm.</value>
   </data>
   <data name="Build_OnlyOne" xml:space="preserve">
     <value>The farm only has room for one: {0}.</value>
@@ -3458,5 +3458,155 @@ fight!</value>
   </data>
   <data name="Item_silo" xml:space="preserve">
     <value>Silo</value>
+  </data>
+  <data name="Build_NotHere" xml:space="preserve">
+    <value>You can decorate outdoors in town, around your own plot in Cozy Lane and on the farm.</value>
+  </data>
+  <data name="Yard_Nothing" xml:space="preserve">
+    <value>Nothing to put outside. Make flower beds, hedges, garden lamps, benches, birdbaths and paths at the workbench, or bring furniture!</value>
+  </data>
+  <data name="Catalog_Open" xml:space="preserve">
+    <value>Catalog: order anything you've owned</value>
+  </data>
+  <data name="Catalog_Back" xml:space="preserve">
+    <value>Back to today's shop</value>
+  </data>
+  <data name="Catalog_Tab" xml:space="preserve">
+    <value>Catalog</value>
+  </data>
+  <data name="Catalog_Intro" xml:space="preserve">
+    <value>{0} of {1} things collected. You have {2} coins.</value>
+  </data>
+  <data name="Goals_Requests" xml:space="preserve">
+    <value>{0} requests on the board</value>
+  </data>
+  <data name="Goals_Birthday" xml:space="preserve">
+    <value>{0}'s birthday</value>
+  </data>
+  <data name="Goals_Makers" xml:space="preserve">
+    <value>{0} machines ready</value>
+  </data>
+  <data name="Goals_Ripe" xml:space="preserve">
+    <value>{0} crops ripe</value>
+  </data>
+  <data name="Goals_Free" xml:space="preserve">
+    <value>a free day, go say hi to someone</value>
+  </data>
+  <data name="Stamp_Title" xml:space="preserve">
+    <value>Stamps {0}/{1}</value>
+  </data>
+  <data name="Stamp_EarnedYou" xml:space="preserve">
+    <value>You earned the {0} stamp! +{1} coins</value>
+  </data>
+  <data name="Stamp_Earned" xml:space="preserve">
+    <value>{0} earned the {1} stamp!</value>
+  </data>
+  <data name="Stamp_chatty" xml:space="preserve">
+    <value>Chatterbox</value>
+  </data>
+  <data name="Stamp_chatty_Do" xml:space="preserve">
+    <value>talk to villagers {0} times</value>
+  </data>
+  <data name="Stamp_generous" xml:space="preserve">
+    <value>Big Heart</value>
+  </data>
+  <data name="Stamp_generous_Do" xml:space="preserve">
+    <value>give {0} gifts</value>
+  </data>
+  <data name="Stamp_farmer" xml:space="preserve">
+    <value>Farmer</value>
+  </data>
+  <data name="Stamp_farmer_Do" xml:space="preserve">
+    <value>harvest {0} crops</value>
+  </data>
+  <data name="Stamp_harvest_moon" xml:space="preserve">
+    <value>Harvest Moon</value>
+  </data>
+  <data name="Stamp_harvest_moon_Do" xml:space="preserve">
+    <value>harvest {0} crops</value>
+  </data>
+  <data name="Stamp_angler" xml:space="preserve">
+    <value>Angler</value>
+  </data>
+  <data name="Stamp_angler_Do" xml:space="preserve">
+    <value>catch {0} fish</value>
+  </data>
+  <data name="Stamp_master_angler" xml:space="preserve">
+    <value>Master Angler</value>
+  </data>
+  <data name="Stamp_master_angler_Do" xml:space="preserve">
+    <value>catch {0} fish</value>
+  </data>
+  <data name="Stamp_forager" xml:space="preserve">
+    <value>Forager</value>
+  </data>
+  <data name="Stamp_forager_Do" xml:space="preserve">
+    <value>gather {0} times</value>
+  </data>
+  <data name="Stamp_rancher" xml:space="preserve">
+    <value>Rancher</value>
+  </data>
+  <data name="Stamp_rancher_Do" xml:space="preserve">
+    <value>pet animals {0} times</value>
+  </data>
+  <data name="Stamp_slime_buster" xml:space="preserve">
+    <value>Slime Buster</value>
+  </data>
+  <data name="Stamp_slime_buster_Do" xml:space="preserve">
+    <value>pop {0} slimes</value>
+  </data>
+  <data name="Stamp_miner" xml:space="preserve">
+    <value>Miner</value>
+  </data>
+  <data name="Stamp_miner_Do" xml:space="preserve">
+    <value>break {0} ore rocks</value>
+  </data>
+  <data name="Stamp_merchant" xml:space="preserve">
+    <value>Merchant</value>
+  </data>
+  <data name="Stamp_merchant_Do" xml:space="preserve">
+    <value>sell {0} things</value>
+  </data>
+  <data name="Stamp_donor" xml:space="preserve">
+    <value>Patron</value>
+  </data>
+  <data name="Stamp_donor_Do" xml:space="preserve">
+    <value>donate {0} things to the collection</value>
+  </data>
+  <data name="Stamp_builder" xml:space="preserve">
+    <value>Builder</value>
+  </data>
+  <data name="Stamp_builder_Do" xml:space="preserve">
+    <value>place {0} things outdoors</value>
+  </data>
+  <data name="Stamp_collector" xml:space="preserve">
+    <value>Collector</value>
+  </data>
+  <data name="Stamp_collector_Do" xml:space="preserve">
+    <value>own {0} kinds of decor</value>
+  </data>
+  <data name="Stamp_married" xml:space="preserve">
+    <value>Happily Ever After</value>
+  </data>
+  <data name="Stamp_married_Do" xml:space="preserve">
+    <value>get married</value>
+  </data>
+  <data name="Item_flower_bed" xml:space="preserve">
+    <value>Flower Bed</value>
+  </data>
+  <data name="Item_hedge" xml:space="preserve">
+    <value>Hedge</value>
+  </data>
+  <data name="Item_garden_lamp" xml:space="preserve">
+    <value>Garden Lamp</value>
+  </data>
+  <data name="Item_park_bench" xml:space="preserve">
+    <value>Park Bench</value>
+  </data>
+  <data name="Item_birdbath" xml:space="preserve">
+    <value>Birdbath</value>
+  </data>
+  <data name="Item_wood_path" xml:space="preserve">
+    <value>Wood Path</value>
   </data>
 </root>

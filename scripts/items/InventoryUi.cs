@@ -83,6 +83,13 @@ public partial class InventoryUi : CanvasLayer
         }
         if (pets.NextGoal() is { } next) Line(L.T("Bag_NextPet", Pets.Hint(next, pets.MyStats)), Toon.Ink.Lightened(0.3f));
         Line(L.T("Bag_Skills", Skills.Summary(pets.MyStats)), Toon.Mint.Darkened(0.45f));
+        if (Skills.Pending(pets.MyStats) is var (pathSkill, _))
+        {
+            var pb = new Button { Text = L.T("Bag_Path", Skills.Name(pathSkill)), Flat = true, Alignment = HorizontalAlignment.Left };
+            pb.AddThemeColorOverride("font_color", Toon.Butter.Darkened(0.45f));
+            pb.Pressed += pets.OpenPath;
+            _rows.AddChild(pb);
+        }
         // friendship with the villagers
         Line(L.T("Bag_Hearts", string.Join("  ", G.Story.Residents.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
         // top right under the clock, growing to the left; a full bag scrolls instead of running off the screen

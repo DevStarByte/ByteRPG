@@ -27,7 +27,8 @@ With Steam running, **Host** opens a friends-only Steam lobby and the game traff
     tests/story_test.sh   # story links, reachable endings, dead ends
     tests/life_test.sh    # host + client bots: shop, farm, sleep, sell crate, collection, gifts
     tests/cozy_test.sh    # host + client bots: mail, bugs, digging, requests, animals, the Mine, anvil, festival, merchant, stars
-    tests/farm_test.sh    # solo bots: building the farm, fruit trees, fertilizer, crows, dating and marrying a villager, the fishing minigame
+    tests/farm_test.sh    # solo bots: building the farm, fruit trees, fertilizer, crows, dating and marrying a villager, the fishing minigame,
+                          # decorating the town and your plot, the catalog, stamps, today's goals
     tests/lang_test.sh    # every language has every string, item name and story line
     tests/steam_test.sh   # the Steam co-op path without Steam (--fake-steam, UDP on this machine)
 

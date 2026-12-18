@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Farm-life self-check: a solo bot builds on the farm (fences, one coop, a silo, a scarecrow), grows a cherry tree
 # and picks it, fertilizes a turnip, lets crows in on a summer night, courts and marries a villager; a second solo
-# game fishes with the reel-in minigame.
+# game fishes with the reel-in minigame; a third decorates the town and its own plot, orders from the catalog, earns
+# a stamp and reads today's goals.
 # Usage: tests/farm_test.sh   (needs godot-mono on PATH, or GODOT=path, and free UDP ports (random, or PORT=n))
 set -u
 cd "$(dirname "$0")/.."
@@ -12,6 +13,7 @@ dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
 $GODOT --headless --path . -- --no-save --lang en --port $PORT --solo --name Farmy --farm-bot --quit-in 50 >"$LOG/farm.log" 2>&1 &
 $GODOT --headless --path . -- --no-save --lang en --port $((PORT + 1)) --solo --travel "res://scenes/levels/Farm.tscn@1" --fish 4 --quit-in 40 >"$LOG/fish.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $((PORT + 2)) --solo --name Decky --yard-bot --quit-in 30 >"$LOG/yard.log" 2>&1 &
 wait
 
 fail=0
@@ -39,6 +41,17 @@ check farm.log "spouse morning: " "a villager spouse has a morning round"
 check farm.log "bot: farm done" "the farm bot finished"
 check fish.log "hooked " "a bite is hooked"
 check fish.log "fish fight [a-z_]+: landed" "the reel-in minigame lands a fish"
+check yard.log "bot: today line Today: [0-9] requests on the board" "after the guide, the goal line lists today's requests"
+check yard.log "built flower_bed at" "puts a flower bed out in town"
+check yard.log "build refused: coop: That only goes on the farm" "a coop only goes on the farm"
+check yard.log "build refused: park_bench: Not enough room" "nothing goes right in front of the shop"
+check yard.log "ordered lamp for" "orders a lamp it owned once from the catalog"
+check yard.log "bot: bag lamp 1, crystal lamp 0" "never-owned things can't be ordered"
+check yard.log "stamp angler for Decky" "25 fish earn the Angler stamp"
+check yard.log "built hedge at" "a hedge goes beside your own house"
+check yard.log "build refused: hedge: You can decorate outdoors" "but not by a neighbour's"
+check yard.log "bot: yard done" "the yard bot finished"
+nope yard.log "ERROR|Unhandled exception" "no errors in the decorating game"
 nope farm.log "ERROR|Unhandled exception" "no errors in the farm game"
 nope fish.log "ERROR|Unhandled exception" "no errors in the fishing game"
 [ $fail = 0 ] && echo PASS || echo "logs in $LOG"

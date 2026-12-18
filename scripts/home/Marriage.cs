@@ -157,6 +157,7 @@ public partial class Marriage : CanvasLayer
         Rpc(nameof(SetPair), "sweet", me, "");
         Rpc(nameof(SetPair), "spouse", me, key);
         Rpc(nameof(Celebrate), from, from, L.Msg("Marry_NpcMarried", me, n.Name), 4);
+        G.Pets.Recheck(from);
         G.Mail.Send(me, "spouse_wedding", npcId, n.Loves?.FirstOrDefault(i => ItemDef.Get(i) is { Value: > 0 }) ?? "");
         GD.Print($"married: {me} + {npcId}");
     }
@@ -236,6 +237,8 @@ public partial class Marriage : CanvasLayer
         Rpc(nameof(SetPair), "sweet", a.Name, "");
         Rpc(nameof(SetPair), "spouse", a.Name, b.Name);
         Rpc(nameof(Celebrate), from, me, L.Msg("Marry_Married", a.Name, b.Name), 4);
+        G.Pets.Recheck(from);
+        G.Pets.Recheck(me);
         GD.Print($"married: {a.Name} + {b.Name}");
     }
 

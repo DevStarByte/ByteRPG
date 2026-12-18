@@ -73,7 +73,8 @@ public partial class Mine : Node
         var (item, tier) = ((string)ore.GetMeta("item"), (int)ore.GetMeta("tier"));
         if (tier > Tools.Pick(G.Loot, id)) return;
         _mined.Add(i);
-        var n = _rng.RandiRange(1, 2) + (_rng.Randf() < 0.04f * G.Pets.Skill(id, Skills.Gathering) ? 1 : 0);
+        var n = _rng.RandiRange(1, 2) + (_rng.Randf() < 0.04f * G.Pets.Skill(id, Skills.Gathering) ? 1 : 0)
+                + (G.Pets.Has(id, "miner") ? 1 : 0) + (G.Pets.Has(id, "prospector") && _rng.Randf() < 0.25f ? 1 : 0);
         G.Loot.AddItem(id, item, n);
         G.Pets.Count(id, "mine");
         G.GiveXp(p.GlobalPosition, 1 + tier);

@@ -125,7 +125,7 @@ public partial class Farm : Node
         }
         else if (Crop.Get(p.Crop) is { } c && p.Age >= c.Days)
         {
-            var n = (_rng.Randf() < 0.2f + 0.05f * G.Pets.Skill(id, Skills.Farming) ? 2 : 1) + (Fertilized(key) ? 1 : 0);
+            var n = (_rng.Randf() < 0.2f + 0.05f * G.Pets.Skill(id, Skills.Farming) + (G.Pets.Has(id, "grower") ? 0.15f : 0) ? 2 : 1) + (Fertilized(key) ? 1 : 0);
             G.Loot.AddItem(id, c.Id, n);
             if (c.Regrow > 0)
                 _plants[key] = p with { Age = c.Days - c.Regrow };

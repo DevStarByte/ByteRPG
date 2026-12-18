@@ -170,6 +170,15 @@ public partial class Quests : Node
             rows.Add(new($"✓ {L.T("Quest_" + q.Id)}", Color: Toon.Ink.Lightened(0.45f)));
         var locked = All.Count(q => State(q) == 0);
         if (locked > 0) rows.Add(new(L.T("Quest_Locked", locked), Color: Toon.Ink.Lightened(0.35f)));
+
+        // the stamp book: earned ones first, then the closest to done
+        var stats = G.Pets.MyStats;
+        var married = G.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var me) && G.Marriage.SpouseOf(me.Name) != null;
+        rows.Add(new(L.T("Stamp_Title", Stamps.All.Count(s => Stamps.Has(stats, s)), Stamps.All.Length), Color: Toon.Butter.Darkened(0.45f)));
+        foreach (var s in Stamps.All.OrderBy(s => !Stamps.Has(stats, s)).ThenByDescending(s => (float)Stamps.Progress(s, stats, married) / s.Need))
+            rows.Add(Stamps.Has(stats, s)
+                ? new($"✓ {L.T("Stamp_" + s.Id)}", Color: Toon.Ink.Lightened(0.45f))
+                : new($"   {L.T("Stamp_" + s.Id)}: {L.T("Stamp_" + s.Id + "_Do", s.Need)} ({Mathf.Min(Stamps.Progress(s, stats, married), s.Need)}/{s.Need})"));
         return rows;
     }
 }

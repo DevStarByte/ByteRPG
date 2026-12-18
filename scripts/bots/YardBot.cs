@@ -1,0 +1,87 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+
+namespace ByteRPG;
+
+/// Debug bot for decorating outdoors, the catalog, stamps and today's goals (`--yard-bot`, used by
+/// tests/farm_test.sh). Solo host; it gives itself what it needs and logs what happened.
+public partial class YardBot : Node
+{
+    public Game G = null!;
+    Player Me => G.Players.GetNodeOrNull<Player>("1")!;
+
+    public override async void _Ready()
+    {
+        await Wait(2);
+        await Travel(FarmBuild.Town);
+        foreach (var (item, n) in new[] { ("flower_bed", 2), ("park_bench", 1), ("coop", 1), ("hedge", 2), ("lamp", 1), ("garden_lamp", 1), ("birdbath", 1), ("wood_path", 3) })
+            G.Loot.AddItem(1, item, n);
+        G.Loot.AddItem(1, "coin", 2000);
+        GD.Print($"bot: today line {L.Show(Guide.TodayLine(G))}");
+
+        // town: a flower bed on open ground, a coop (farm only), something right in front of the shop (no room)
+        var town = World.Origin(FarmBuild.Town);
+        var open = town + new Vector3(-20, 0, 20);
+        Teleport(open + new Vector3(0, 0, 2));
+        await Wait(0.4);
+        G.Decorator.DebugPlaceAt("flower_bed", open);
+        await Wait(0.3);
+        G.Decorator.DebugPlaceAt("coop", open + new Vector3(4, 0, 0));
+        await Wait(0.3);
+        // a little garden for screenshots: a lamp, a birdbath and a path
+        G.Decorator.DebugPlaceAt("garden_lamp", open + new Vector3(-1.5f, 0, 0));
+        G.Decorator.DebugPlaceAt("birdbath", open + new Vector3(1.5f, 0, 0));
+        for (var i = 0; i < 3; i++) G.Decorator.DebugPlaceAt("wood_path", open + new Vector3(0, 0, 1 + i));
+        await Wait(1.5);
+        var shop = G.GetTree().GetNodesInGroup("shop").OfType<Node3D>().First(n => n.IsInsideTree() && G.World.At(n.GlobalPosition) == FarmBuild.Town);
+        Teleport(shop.GlobalPosition + new Vector3(0, 0, 2));
+        await Wait(0.4);
+        G.Decorator.DebugPlaceAt("park_bench", shop.GlobalPosition with { Y = 0 });
+        await Wait(0.3);
+
+        // the catalog: the lamp was owned once, so it can be ordered again; a crystal lamp never was
+        G.Loot.AddItem(1, "lamp", -1);
+        G.Shop.RequestOrder("lamp");
+        G.Shop.RequestOrder("crystal_lamp");
+        await Wait(0.5);
+        G.Store.Open("catalog");
+        await Wait(1.5);
+        G.Store.Close();
+        GD.Print($"bot: bag lamp {G.Loot.Count(1, "lamp")}, crystal lamp {G.Loot.Count(1, "crystal_lamp")}, catalog {G.Pets.MyStats.Keys.Count(k => k.StartsWith(Stamps.Owned))}");
+
+        // a stamp: 25 fish
+        G.Pets.Count(1, "fish", 25);
+        await Wait(0.3);
+        GD.Print($"bot: stamps {Stamps.All.Count(s => Stamps.Has(G.Pets.MyStats, s))}");
+
+        // my own plot in Cozy Lane: a hedge by my house is fine, one by a neighbour's plot isn't
+        await Travel(FarmBuild.Lane);
+        var plots = Houses.Plots(G.GetTree()).OrderBy(p => p.Index).ToList();
+        Teleport(plots[0].SignPos);
+        await Wait(0.4);
+        G.Houses.RequestClaim(plots[0].Index);
+        await Wait(0.5);
+        var mine = plots[0].ToGlobal(new Vector3(3.2f, 0, 0.5f)); // beside the house
+        Teleport(mine + new Vector3(0, 0, 1.5f));
+        await Wait(0.3);
+        G.Decorator.DebugPlaceAt("hedge", mine);
+        await Wait(0.3);
+        var theirs = plots[1].ToGlobal(new Vector3(3.2f, 0, 0.5f));
+        Teleport(theirs + new Vector3(0, 0, 1.5f));
+        await Wait(0.3);
+        G.Decorator.DebugPlaceAt("hedge", theirs);
+        await Wait(0.5);
+        GD.Print("bot: yard done");
+    }
+
+    async Task Travel(string level)
+    {
+        if (G.World.Current != level) G.RequestTravel(level);
+        for (var i = 0; i < 30 && G.World.Current != level; i++) await Wait(0.2);
+        await Wait(0.5);
+    }
+
+    void Teleport(Vector3 at) => G.Teleport(at with { Y = 0 });
+    Task Wait(double s) => ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout).ToTask();
+}

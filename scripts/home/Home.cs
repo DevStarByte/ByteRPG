@@ -46,26 +46,34 @@ public partial class Home : Node3D
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        var farm = FarmBuild.Is(item);
-        if ((ItemDef.Get(item)?.Slot != "furniture" && !farm) || G.Loot.Count(id, item) <= 0) return;
-        if (farm)
+        var slot = ItemDef.Get(item)?.Slot;
+        if (slot is not ("furniture" or "farm" or "yard") || G.Loot.Count(id, item) <= 0) return;
+        // outdoors: the farm, the town or around your own plot (see FarmBuild); indoors: your own room
+        var outdoor = G.Houses.InsideRoom(pos) == null && !(G.Players.GetNodeOrNull<Player>(id.ToString()) is { } me0 && G.Houses.InsideRoom(me0.GlobalPosition) != null);
+        if (outdoor)
         {
             if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || p.GlobalPosition.DistanceTo(pos) > BuildReach) return;
-            if (FarmBuild.Why(G, G.LevelOf(id), item, pos, _pieces.Values.Where(x => x.Level == FarmBuild.Level && FarmBuild.Is(x.Item)).Select(x => (x.Item, x.Pos))) is { } why)
+            var level = G.LevelOf(id);
+            if (FarmBuild.Why(G, level, item, pos, _pieces.Values.Where(x => x.Level == level).Select(x => (x.Item, x.Pos)), G.Roster[id].Name) is { } why)
             {
                 RpcId(id, nameof(Note), why);
                 GD.Print($"build refused: {item}: {L.Show(why)}");
                 return;
             }
         }
-        else if (!MayDecorate(id, pos)) return;
+        else if (slot != "furniture" || !MayDecorate(id, pos)) return;
 
         G.Loot.AddItem(id, item, -1);
         var piece = new Piece(_next++, item, pos with { Y = 0 }, Mathf.Snapped(rot, Mathf.Pi / 2), G.LevelOf(id), G.Roster[id].Name, G.Sky.DayCount);
         _pieces[piece.Id] = piece;
         Send(piece);
-        if (farm) CountBuilt();
-        GD.Print($"{(farm ? "built" : "decorated")} {item} at {pos.Snapped(Vector3.One * 0.1f)}");
+        if (outdoor)
+        {
+            CountBuilt();
+            G.Pets.Count(id, "build");
+        }
+
+        GD.Print($"{(outdoor ? "built" : "decorated")} {item} at {pos.Snapped(Vector3.One * 0.1f)}");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -83,10 +91,10 @@ public partial class Home : Node3D
         G.Roster.TryGetValue(id, out var r) && G.Houses.OwnedBy(r.Name) is { } plot && G.Houses.InsideRoom(pos) == plot
         && G.Players.GetNodeOrNull<Player>(id.ToString()) is { } p && G.Houses.InsideRoom(p.GlobalPosition) == plot;
 
-    /// The piece closest to a spot. Things built on the farm only count in decorating mode (farm: true), so walking
-    /// past a fence doesn't offer to pick it up.
-    public int? NearestPiece(Vector3 at, bool farm = false) => _views.Where(v => v.Value.GlobalPosition.DistanceTo(at) < PickRange
-            && (farm || !FarmBuild.Is((string)v.Value.GetMeta("item"))))
+    /// The piece closest to a spot. Outdoor decor and farm buildings only count in decorating mode (all: true), so
+    /// walking past a fence doesn't offer to pick it up.
+    public int? NearestPiece(Vector3 at, bool all = false) => _views.Where(v => v.Value.GlobalPosition.DistanceTo(at) < PickRange
+            && (all || !FarmBuild.Outdoor((string)v.Value.GetMeta("item"))))
         .OrderBy(v => v.Value.GlobalPosition.DistanceTo(at)).Select(v => (int?)v.Key).FirstOrDefault();
     public string NameOf(int id) => _views.TryGetValue(id, out var v) ? ItemDef.Get((string)v.GetMeta("item"))?.Name ?? "" : "";
 
@@ -99,10 +107,11 @@ public partial class Home : Node3D
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
         if (!_pieces.TryGetValue(pieceId, out var piece) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p) return;
-        // room furniture belongs to the house owner (who can grab it from anywhere in the room); the farm is everyone's,
-        // within building reach; elsewhere you must stand close
-        var reach = FarmBuild.Is(piece.Item) ? BuildReach : PickRange + 0.5f;
-        if (G.Houses.InsideRoom(piece.Pos) != null ? !MayDecorate(id, piece.Pos) : p.GlobalPosition.DistanceTo(piece.Pos) > reach) return;
+        // room furniture belongs to the house owner (who can grab it from anywhere in the room), and so does what stands
+        // around their plot in Cozy Lane; the farm and the town are everyone's, within decorating reach
+        if (G.Houses.InsideRoom(piece.Pos) != null ? !MayDecorate(id, piece.Pos) : p.GlobalPosition.DistanceTo(piece.Pos) > BuildReach) return;
+        if (FarmBuild.PlotOwnerAt(G, piece.Level, piece.Pos) is { } owner && owner != G.Roster[id].Name && G.Marriage.SpouseOf(G.Roster[id].Name) != owner)
+            return;
         _pieces.Remove(pieceId);
         Rpc(nameof(Removed), pieceId);
         G.Loot.AddItem(id, piece.Item, 1);
@@ -116,7 +125,7 @@ public partial class Home : Node3D
     /// Host: furniture from the world save (sent to everyone by SyncAll).
     public void Import(List<FurnitureSave> list)
     {
-        foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot is "furniture" or "farm"))
+        foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot is "furniture" or "farm" or "yard"))
         {
             var level = f.Level ?? "res://scenes/levels/Town.tscn";
             var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z) + World.Origin(level), f.Rot, level, f.Placer ?? "", f.Day, f.Picked);
@@ -233,7 +242,7 @@ public partial class Home : Node3D
     /// Furniture models from primitives (placeholder art, like the chibis).
     public static Node3D Build(string item)
     {
-        if (FarmBuild.Is(item)) return FarmBuild.Build(item, FarmBuild.TreeDays, 0);
+        if (FarmBuild.Outdoor(item)) return FarmBuild.Build(item, FarmBuild.TreeDays, 0);
         var n = new Node3D();
         var wood = new Color("#c9a27e");
         switch (item)

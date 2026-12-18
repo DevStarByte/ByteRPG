@@ -304,6 +304,7 @@ public partial class Villagers : Node
         G.Story.Set("museum_count", Museum.Count);
         if (Museum.Count == Collectibles.Length) G.Story.Set("museum_complete", 1);
         GD.Print($"donated {item} by {name} ({Museum.Count}/{Collectibles.Length})");
+        G.Pets.Count(id, "donate");
         Did("donate");
     }
 

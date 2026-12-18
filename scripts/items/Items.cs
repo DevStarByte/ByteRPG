@@ -139,6 +139,13 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("coop", "Coop", "farm", Toon.Cream),
         new("barn", "Barn", "farm", new Color("#ff9e9e")),
         new("silo", "Silo", "farm", Toon.Lilac),
+        // outdoor decor: town, your plot and the farm (decorating mode, B)
+        new("flower_bed", "Flower Bed", "yard", Toon.Pink, Value: 40),
+        new("hedge", "Hedge", "yard", Toon.Grass.Darkened(0.25f), Value: 25),
+        new("garden_lamp", "Garden Lamp", "yard", Toon.Butter, Value: 60),
+        new("park_bench", "Park Bench", "yard", new Color("#c9a27e"), Value: 70),
+        new("birdbath", "Birdbath", "yard", Toon.Sky, Value: 55),
+        new("wood_path", "Wood Path", "yard", new Color("#c9a27e"), Value: 5),
         // preserves from the jar on the farm (see Makers): worth twice the fruit or vegetable, and a bit more
         new("jar_berry", "Berry Preserves", "", new Color("#ff6f9f"), Heal: 40, Value: 45),
         new("jar_apple", "Apple Preserves", "", new Color("#ff8a8a"), Heal: 40, Value: 50),
