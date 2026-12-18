@@ -37,13 +37,21 @@ public partial class NpcSpot : PopUpProp
             st.Npcs.Remove(NpcId);
     }
 
+    /// Placed at once where the routine has them, before the first physics step, so no one stands at their editor
+    /// spot for a frame (all bunched up by the spawn, pulling the camera in).
+    public override void _Ready()
+    {
+        base._Ready();
+        if (!Engine.IsEditorHint()) _Process(0);
+    }
+
     public override void _Process(double delta)
     {
         base._Process(delta);
         if (Engine.IsEditorHint() || Game(this) is not { } g || g.World.At(GlobalPosition) != Routine.Town || !Shown) return;
         if (Story.Data.Npcs.FirstOrDefault(n => n.Id == NpcId) is not { Schedule: not null } def || Owner is not Node3D level)
             return;
-        if (g.Visits.Away(NpcId)) // at someone's house this afternoon (see Visits)
+        if (g.Visits.IsInsideTree() && g.Visits.Away(NpcId)) // at someone's house this afternoon (see Visits); at startup the town loads first
         {
             Visible = false;
             return;

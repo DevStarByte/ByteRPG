@@ -8,7 +8,7 @@ namespace Bytebloom;
 public partial class PopUpProp : Prop
 {
     bool _shown;
-    double _t;
+    double _t = 1; // first check on the first frame, so nothing stands at its editor spot for a second (villagers)
 
     protected bool Shown => Engine.IsEditorHint() || _shown;
     protected static Game? Game(Node n) => n.GetTree()?.Root.GetNodeOrNull<Game>("Main/Game");

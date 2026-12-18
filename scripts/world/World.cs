@@ -75,8 +75,8 @@ public partial class World : Node3D
         env.AdjustmentSaturation = 1.25f;
         env.AdjustmentContrast = 1.08f;
         s.GetNode<DirectionalLight3D>("Sun").ShadowBlur = 2;
+        _loaded[path] = s; // before AddChild, so its nodes' _Ready already know which level they are in (At)
         AddChild(s);
-        _loaded[path] = s;
         Settings.ApplyShadows(GetTree());
         GD.Print($"level loaded: {path}");
         return true;
