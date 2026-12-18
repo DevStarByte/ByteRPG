@@ -47,6 +47,8 @@ public static class Inputs
         Button("zoom_in", JoyButton.RightShoulder);
         Key("zoom_out", Godot.Key.Pagedown);
         Button("zoom_out", JoyButton.LeftShoulder);
+        Key("photo", Godot.Key.P);
+        Button("photo", JoyButton.Misc1); // share / capture button
         Key("chat", Godot.Key.Enter);
         Button("chat", JoyButton.Back);
     }
@@ -55,7 +57,7 @@ public static class Inputs
     public static readonly string[] Rebindable =
     {
         "move_forward", "move_back", "move_left", "move_right", "cam_left", "cam_right", "zoom_in", "zoom_out", "attack", "interact",
-        "inventory", "quests", "chat", "trade", "duel", "decorate", "emote_0", "emote_1", "emote_2", "emote_3"
+        "inventory", "quests", "chat", "trade", "duel", "decorate", "photo", "emote_0", "emote_1", "emote_2", "emote_3"
     };
 
     /// The first keyboard key of an action (None if it has none).

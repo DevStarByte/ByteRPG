@@ -79,7 +79,7 @@ public static class Skills
     public static string PathName(string prof) => L.T("Prof_" + prof);
     public static string PathDesc(string prof) => L.T("Prof_" + prof + "_Desc");
 
-    static readonly string[] Forage = { "wood", "apple", "stone", "flower", "crystal", "berry" };
+    public static readonly string[] Forage = { "wood", "apple", "stone", "flower", "crystal", "berry" };
 
     /// Sell price multiplier from professions for one item.
     public static float SellMult(IReadOnlyDictionary<string, int> stats, string item)

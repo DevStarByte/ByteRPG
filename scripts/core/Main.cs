@@ -58,6 +58,15 @@ public partial class Main : Node3D
             return;
         }
 
+        if (Has("--check-data"))
+        {
+            var errors = DataCheck.Run();
+            foreach (var e in errors) GD.PrintErr($"data: {e}");
+            GD.Print(errors.Count == 0 ? "data OK" : $"data has {errors.Count} problem(s)");
+            GetTree().Quit(errors.Count == 0 ? 0 : 1);
+            return;
+        }
+
         if (Has("--check-lang"))
         {
             var errors = L.Check(StoryFile.Load("res://data/story/slice.json"));
@@ -191,6 +200,19 @@ public partial class Main : Node3D
             };
         if (inGame && Steam.InLobby)
             _settings.Invite = Steam.Invite;
+        if (inGame && _game is { } pg)
+        {
+            _settings.Photo = () =>
+            {
+                OpenSettings(inGame); // closes it
+                pg.Photo.Toggle();
+            };
+            _settings.Scrapbook = () =>
+            {
+                OpenSettings(inGame);
+                pg.Scrapbook.Open();
+            };
+        }
         var layer = new CanvasLayer { Layer = 50 };
         layer.AddChild(_settings);
         _settings.TreeExited += () => layer.QueueFree();
@@ -348,6 +370,29 @@ public partial class Main : Node3D
         return i >= 0 && i + 1 < a.Length && !a[i + 1].StartsWith("--") ? a[i + 1] : def;
     }
 
+    /// `--photo-bot`: real key presses into photo mode (pose, fly the camera, snap), then the scrapbook and the photo.
+    async void PhotoBot()
+    {
+        async System.Threading.Tasks.Task Press(string action, double hold = 0.1)
+        {
+            Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = true });
+            await ToSignal(GetTree().CreateTimer(hold), SceneTreeTimer.SignalName.Timeout);
+            Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = false });
+            await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
+        }
+
+        await ToSignal(GetTree().CreateTimer(4), SceneTreeTimer.SignalName.Timeout);
+        if (_game == null) return;
+        await Press("photo");
+        await Press("emote_0"); // cheer
+        await Press("move_back", 0.8); // the camera backs off, you stay put
+        await Press("zoom_in", 0.6);
+        GD.Print($"bot: photo {PhotoMode.On}, me {_game.Players.GetNodeOrNull<Player>("1")?.GlobalPosition.Snapped(Vector3.One * 0.1f)}");
+        await Press("attack");
+        await Press("inventory"); // the scrapbook
+        GD.Print($"bot: photo {PhotoMode.On}, scrapbook {_game.Scrapbook.Count} open {_game.List.Id}");
+    }
+
     /// `--walk` holds forward, `--fight` runs a slime-hunting bot, `--say text` chats after 2s (or --say-at N), `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
     async void DebugArgs()
     {
@@ -361,6 +406,7 @@ public partial class Main : Node3D
                 Input.ParseInputEvent(new InputEventAction { Action = Arg("--press", "interact"), Pressed = true });
         if (Has("--fight"))
             FightBot();
+        if (Has("--photo-bot")) PhotoBot();
         if (Has("--use-all"))
             UseAllBot();
         // --time 0.75 --weather 1 --day 45: host-only sky override for screenshots (needs --time or --weather)

@@ -106,6 +106,12 @@ public partial class FarmBot : Node
         var turnip = ItemDef.Get("turnip")!;
         GD.Print($"bot: tiller {G.Pets.Has(1, "tiller")} rancher {G.Pets.Has(1, "rancher")}, 10 turnips pay " +
                  $"{G.Shop.Pay(turnip, 10, G.Pets.StatsOf(1))} instead of {G.Shop.Pay(turnip, 10, new Dictionary<string, int>())}");
+        // photo mode hides the HUD and holds you still; the scrapbook kept the sweethearts, the 8-heart event and the wedding
+        G.Photo.Toggle();
+        await Wait(0.2);
+        GD.Print($"bot: photo {PhotoMode.On} chat shown {G.Chat.Visible}, scrapbook {G.Scrapbook.Count}");
+        G.Photo.Toggle();
+        GD.Print($"bot: photo {PhotoMode.On} chat shown {G.Chat.Visible}");
         GD.Print("bot: farm done");
     }
 

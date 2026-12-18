@@ -61,11 +61,15 @@ public record FurnitureSave(
     string Level = "res://scenes/levels/Town.tscn",
     string? Placer = null,
     int Day = 0, // farm pieces: the day it was placed (fruit trees grow from it)
-    int Picked = -1 // fruit trees: the day they were last picked
+    int Picked = -1, // fruit trees: the day they were last picked
+    Dictionary<string, int>? Stash = null // chests: what's inside
 );
 
 /// JSON save files in user://. Writes go to a temp file first and are then swapped in, so a crash mid-save
 /// never destroys the previous save. Disabled with `--no-save` (tests and bots).
+/// One scrapbook page: a memory (wedding, festival win, heart event) or a photo, on a game day. Text is an L.Msg.
+public record Memory(int Day, string Text, string? Photo = null);
+
 public static class Save
 {
     public static bool Enabled = true;
@@ -133,9 +137,11 @@ public static class Save
     public static void DeleteSlot(int slot)
     {
         if (!Enabled) return;
-        foreach (var name in new[] { "character", "world" })
+        foreach (var name in new[] { "character", "world", "scrapbook" })
             if (FileAccess.FileExists(SlotPath(slot, name)))
                 DirAccess.RemoveAbsolute(SlotPath(slot, name));
+        if (DirAccess.DirExistsAbsolute(PhotoDir(slot)))
+            foreach (var f in DirAccess.GetFilesAt(PhotoDir(slot))) DirAccess.RemoveAbsolute($"{PhotoDir(slot)}/{f}");
     }
 
     public static void DeleteWorld()
@@ -143,6 +149,11 @@ public static class Save
         if (Enabled && FileAccess.FileExists(WorldPath))
             DirAccess.RemoveAbsolute(WorldPath);
     }
+
+    /// The scrapbook is this computer's own (like the character), so a guest keeps the photos they took.
+    public static List<Memory> LoadScrapbook() => Read<List<Memory>>(SlotPath(Slot, "scrapbook")) ?? new();
+    public static void SaveScrapbook(List<Memory> pages) => Write(SlotPath(Slot, "scrapbook"), pages);
+    public static string PhotoDir(int slot) => $"user://photos/slot{slot}";
 
     public static HashSet<string> SeenEndings() => Read<HashSet<string>>(EndingsPath) ?? new();
 

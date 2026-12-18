@@ -11,7 +11,11 @@ public partial class Home : Node3D
     public const float PickRange = 1.6f, BuildReach = 14f;
     // Level: shows only there; Placer: gets it back on separation; Day: when it was placed (fruit trees grow from it);
     // Picked: the day a fruit tree was last picked
-    record Piece(int Id, string Item, Vector3 Pos, float Rot, string Level, string Placer = "", int Day = 0, int Picked = -1);
+    // Stash: what's in a chest (see HomeChests)
+    record Piece(int Id, string Item, Vector3 Pos, float Rot, string Level, string Placer = "", int Day = 0, int Picked = -1)
+    {
+        public Dictionary<string, int>? Stash { get; set; }
+    }
     readonly Dictionary<int, Piece> _pieces = new();  // host
     readonly Dictionary<int, Node3D> _views = new();  // everyone
     int _next;
@@ -115,12 +119,13 @@ public partial class Home : Node3D
         _pieces.Remove(pieceId);
         Rpc(nameof(Removed), pieceId);
         G.Loot.AddItem(id, piece.Item, 1);
+        EmptyInto(piece, id);
         if (FarmBuild.Is(piece.Item)) CountBuilt();
     }
 
     /// Saved positions are inside the level (as if it sat at the origin), so they survive levels moving around.
     public List<FurnitureSave> Export() => _pieces.Values.Select(p => (p, at: p.Pos - World.Origin(p.Level)))
-        .Select(x => new FurnitureSave(x.p.Item, x.at.X, x.at.Y, x.at.Z, x.p.Rot, x.p.Level, x.p.Placer, x.p.Day, x.p.Picked)).ToList();
+        .Select(x => new FurnitureSave(x.p.Item, x.at.X, x.at.Y, x.at.Z, x.p.Rot, x.p.Level, x.p.Placer, x.p.Day, x.p.Picked, x.p.Stash is { Count: > 0 } s ? new(s) : null)).ToList();
 
     /// Host: furniture from the world save (sent to everyone by SyncAll).
     public void Import(List<FurnitureSave> list)
@@ -128,7 +133,7 @@ public partial class Home : Node3D
         foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot is "furniture" or "farm" or "yard"))
         {
             var level = f.Level ?? "res://scenes/levels/Town.tscn";
-            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z) + World.Origin(level), f.Rot, level, f.Placer ?? "", f.Day, f.Picked);
+            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z) + World.Origin(level), f.Rot, level, f.Placer ?? "", f.Day, f.Picked) { Stash = f.Stash };
             _pieces[p.Id] = p;
         }
 
@@ -143,6 +148,7 @@ public partial class Home : Node3D
             _pieces.Remove(piece.Id);
             Rpc(nameof(Removed), piece.Id);
             G.Loot.AddItem(toPeer, piece.Item, 1);
+            EmptyInto(piece, toPeer);
         }
     }
 
@@ -212,6 +218,41 @@ public partial class Home : Node3D
         foreach (var x in _pieces.Values.Where(x => x.Level == G.LevelOf(id))) RpcId(id, nameof(Placed), x.Id, x.Item, x.Pos, x.Rot, x.Level, x.Day, x.Picked);
     }
 
+    /// A teapot within reach, on this screen.
+    public int? TeapotNear(Vector3 at) => _views.Where(v => (string)v.Value.GetMeta("item") == "teapot" && v.Value.GlobalPosition.DistanceTo(at) < PickRange)
+        .Select(v => (int?)v.Key).FirstOrDefault();
+
+    readonly Dictionary<long, int> _teaDay = new(); // host: the day each player last had a warming cup
+
+    public void RequestTea(int piece) => RpcId(1, nameof(Tea), piece);
+
+    /// Host: a cup of tea from a placed teapot (anyone's, so visiting friends get one too). The first cup a day warms
+    /// you: a third of your HP back.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Tea(int pieceId)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        if (!_pieces.TryGetValue(pieceId, out var x) || x.Item != "teapot" ||
+            G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || p.GlobalPosition.DistanceTo(x.Pos) > PickRange + 1) return;
+        if (_teaDay.GetValueOrDefault(id, -1) != G.Sky.DayCount)
+        {
+            _teaDay[id] = G.Sky.DayCount;
+            G.HealPlayer(id, G.MaxHp(id) / 3);
+        }
+        Rpc(nameof(Sipped), id);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Sipped(long id)
+    {
+        if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p) return;
+        p.Say(L.T("Tea_Sip"));
+        Fx.Stars(p, Vector3.Up * 1.6f, Colors.White); // a puff of steam
+        Audio.PlayAt(p.GlobalPosition, "emote");
+    }
+
     /// Host: a placed bed near the position (its view may only exist on the sleeper's screen).
     public bool BedNear(Vector3 at) => _pieces.Values.Any(x => x.Item.StartsWith("bed_") && (x.Pos with { Y = at.Y }).DistanceTo(at) < Beds.Range);
 
@@ -232,6 +273,7 @@ public partial class Home : Node3D
         v.SetMeta("picked", picked);
         if (tree != null) v.SetMeta("tree", true);
         if (item.StartsWith("bed_")) v.AddToGroup("bed");
+        if (Resting.IsSeat(item)) v.AddToGroup("seat");
         AddChild(v);
         _views[id] = v;
     }
@@ -247,6 +289,8 @@ public partial class Home : Node3D
         var wood = new Color("#c9a27e");
         switch (item)
         {
+            case Chest:
+                return BuildChest();
             case "lamp":
                 Toon.Add(n, new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.12f, Height = 1.1f, RadialSegments = 12 }, wood, Vector3.Up * 0.55f);
                 Toon.Add(n, new SphereMesh { Radius = 0.2f, Height = 0.4f, RadialSegments = 16, Rings = 8 }, Toon.Butter, Vector3.Up * 1.2f);

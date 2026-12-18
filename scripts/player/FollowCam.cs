@@ -9,6 +9,12 @@ public partial class FollowCam : Node3D
 
     public float Yaw;
 
+    /// Photo mode: the move keys fly the camera around the target (within RoamRange) instead of following it.
+    public bool Roam;
+
+    const float RoamRange = 10;
+    Vector3 _roam;
+
     // Physics layers: 1 = world, 2 = players, 4 = tree crowns (only used to hide them when they block the view)
     public const uint WorldLayer = 1, PlayerLayer = 2, CameraLayer = 8;
 
@@ -84,7 +90,14 @@ public partial class FollowCam : Node3D
         _arm.SpringLength = Mathf.Lerp(_arm.SpringLength, Settings.CameraDistance, 1 - Mathf.Exp(-10 * (float)delta));
         Rotation = new Vector3(0, Yaw, 0);
         HideBlockers();
-        if (Target != null)
-            GlobalPosition = GlobalPosition.Lerp(Target.GlobalPosition, 1 - Mathf.Exp(-10 * (float)delta));
+        if (Target == null) return;
+        if (!Roam) _roam = Vector3.Zero;
+        else
+        {
+            var move = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+            _roam = (_roam + new Vector3(move.X, 0, move.Y).Rotated(Vector3.Up, Yaw) * 5 * (float)delta).LimitLength(RoamRange);
+        }
+
+        GlobalPosition = GlobalPosition.Lerp(Target.GlobalPosition + _roam, 1 - Mathf.Exp(-10 * (float)delta));
     }
 }

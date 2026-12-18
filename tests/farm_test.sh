@@ -2,7 +2,7 @@
 # Farm-life self-check: a solo bot builds on the farm (fences, one coop, a silo, a scarecrow), grows a cherry tree
 # and picks it, fertilizes a turnip, lets crows in on a summer night, courts and marries a villager; a second solo
 # game fishes with the reel-in minigame; a third decorates the town and its own plot, orders from the catalog, earns
-# a stamp and reads today's goals.
+# a stamp and reads today's goals. The farm bot's scrapbook keeps the big days, and photo mode hides the HUD.
 # The farm bot also reaches Farming 5 and picks the Tiller profession.
 # Usage: tests/farm_test.sh   (needs godot-mono on PATH, or GODOT=path, and free UDP ports (random, or PORT=n))
 set -u
@@ -39,6 +39,10 @@ check farm.log "isn't ready yet. Come back at 10 hearts" "no pendant before 10 h
 check farm.log "married: Farmy \+ " "a pendant at 10 hearts: married"
 check farm.log "bot: start after wedding spouse, spouse npc:" "the spouse talks like a spouse"
 check farm.log "spouse morning: " "a villager spouse has a morning round"
+check farm.log "scrapbook: .* sweethearts now" "the scrapbook keeps the day you started dating"
+check farm.log "scrapbook: .*married" "and the wedding"
+check farm.log "bot: photo True chat shown False, scrapbook 2" "photo mode hides the HUD"
+check farm.log "bot: photo False chat shown True" "and brings it back"
 check farm.log "bot: path pending \(0, 0\)" "Farming 5 offers a path"
 check farm.log "bot: tiller True rancher False, 10 turnips pay ([0-9]+) instead of" "picks Tiller once, the second pick is refused"
 read -r paid base < <(grep -oE "10 turnips pay [0-9]+ instead of [0-9]+" "$LOG/farm.log" | grep -oE "[0-9]+" | sed -n '2p;3p' | tr '\n' ' ')
@@ -55,6 +59,8 @@ check yard.log "bot: bag lamp 1, crystal lamp 0" "never-owned things can't be or
 check yard.log "stamp angler for Decky" "25 fish earn the Angler stamp"
 check yard.log "built hedge at" "a hedge goes beside your own house"
 check yard.log "build refused: hedge: You can decorate outdoors" "but not by a neighbour's"
+check yard.log "bot: chest holds wood 3, bag wood 2, window chest" "a chest in your room keeps what you put in"
+check yard.log "bot: chest picked up, bag wood 5 chest 1" "picking a chest up empties it into the bag"
 check yard.log "bot: yard done" "the yard bot finished"
 nope yard.log "ERROR|Unhandled exception" "no errors in the decorating game"
 nope farm.log "ERROR|Unhandled exception" "no errors in the farm game"

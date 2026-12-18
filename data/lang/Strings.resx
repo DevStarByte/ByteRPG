@@ -1479,6 +1479,30 @@ fight!</value>
   <data name="Item_stool" xml:space="preserve">
     <value>Little Stool</value>
   </data>
+  <data name="Item_chest" xml:space="preserve">
+    <value>Storage Chest</value>
+  </data>
+  <data name="Prompt_Chest" xml:space="preserve">
+    <value>[F] Open the chest</value>
+  </data>
+  <data name="Chest_Inside" xml:space="preserve">
+    <value>In the chest</value>
+  </data>
+  <data name="Chest_Empty" xml:space="preserve">
+    <value>Nothing in here yet.</value>
+  </data>
+  <data name="Chest_Take" xml:space="preserve">
+    <value>Take</value>
+  </data>
+  <data name="Chest_Bag" xml:space="preserve">
+    <value>In your bag</value>
+  </data>
+  <data name="Chest_Store" xml:space="preserve">
+    <value>Put in</value>
+  </data>
+  <data name="Chest_NotYours" xml:space="preserve">
+    <value>That chest isn't yours to open.</value>
+  </data>
   <data name="Item_crystal_lamp" xml:space="preserve">
     <value>Crystal Lamp</value>
   </data>
@@ -3698,5 +3722,74 @@ fight!</value>
   </data>
   <data name="Prof_defender_Desc" xml:space="preserve">
     <value>+30 max HP</value>
+  </data>
+  <data name="Prompt_GetUp" xml:space="preserve">
+    <value>[F] Get up</value>
+  </data>
+  <data name="Prompt_LieDown" xml:space="preserve">
+    <value>[F] Lie down</value>
+  </data>
+  <data name="Prompt_Sit" xml:space="preserve">
+    <value>[F] Sit down</value>
+  </data>
+  <data name="Prompt_Tea" xml:space="preserve">
+    <value>[F] Make a cup of tea</value>
+  </data>
+  <data name="Tea_Sip" xml:space="preserve">
+    <value>ahh~ warm tea</value>
+  </data>
+  <data name="Emote_Hug" xml:space="preserve">
+    <value>*hug*</value>
+  </data>
+  <data name="Villager_NewLook_0" xml:space="preserve">
+    <value>Ooh, a new look? It really suits you!</value>
+  </data>
+  <data name="Villager_NewLook_1" xml:space="preserve">
+    <value>Wait, did you change your outfit? So cute!</value>
+  </data>
+  <data name="Villager_NewLook_2" xml:space="preserve">
+    <value>Look at you, all dressed up today!</value>
+  </data>
+  <data name="Villager_Rain_0" xml:space="preserve">
+    <value>Pitter-patter... I love the sound of rain.</value>
+  </data>
+  <data name="Villager_Rain_1" xml:space="preserve">
+    <value>Don't catch a cold out here!</value>
+  </data>
+  <data name="Villager_Rain_2" xml:space="preserve">
+    <value>Good weather for the crops, at least!</value>
+  </data>
+  <data name="Action_photo" xml:space="preserve">
+    <value>Photo mode</value>
+  </data>
+  <data name="Photo_Hint" xml:space="preserve">
+    <value>{0}: snap  ·  {1}: pose  ·  move keys: camera  ·  {2}: scrapbook  ·  {3}: back</value>
+  </data>
+  <data name="Scrap_Title" xml:space="preserve">
+    <value>Scrapbook</value>
+  </data>
+  <data name="Scrap_Row" xml:space="preserve">
+    <value>Your scrapbook: {0} pages</value>
+  </data>
+  <data name="Scrap_Count" xml:space="preserve">
+    <value>Photos: {0}  ·  Memories: {1}</value>
+  </data>
+  <data name="Scrap_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Scrap_View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Scrap_Empty" xml:space="preserve">
+    <value>Nothing here yet. Press {0} for photo mode, and big days paste themselves in.</value>
+  </data>
+  <data name="Scrap_Photo" xml:space="preserve">
+    <value>Photo in {0}</value>
+  </data>
+  <data name="Scrap_Heart" xml:space="preserve">
+    <value>{0}'s {1}-heart event</value>
+  </data>
+  <data name="Scrap_Festival" xml:space="preserve">
+    <value>Won the {0} at the festival</value>
   </data>
 </root>

@@ -22,7 +22,7 @@ public partial class Finds : Node
 
     public static readonly string[] Fossils = { "fossil_shell", "fossil_leaf", "fossil_claw", "fossil_egg", "fossil_skull" };
 
-    static readonly string[] DigLevels =
+    public static readonly string[] DigLevels =
         { "res://scenes/levels/Town.tscn", "res://scenes/levels/Meadow.tscn", "res://scenes/levels/Forest.tscn", "res://scenes/levels/Farm.tscn" };
 
     readonly Dictionary<int, Find> _all = new(); // host: every level

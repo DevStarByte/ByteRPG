@@ -99,6 +99,28 @@
 - House: a third expansion, a bigger upstairs room
 - Self-check: a bot runs through the new loop (tests/cozy_test.sh)
 
+## Milestone 10: cozy extras
+Quality of life
+- Storage chests: a chest you craft and place in your room, a pantry or closet to decorate around
+- Sorting the bag by kind (crops, fish, furniture, ...)
+- A map of the world: town, Cozy Lane, farm, meadow, forest, cave and the mine, with where your friends are
+- A weather forecast for tomorrow (a TV or a notice board: "rain tomorrow, skip watering")
+
+Together in co-op
+- Instruments: play music with friends, a village band, a serenade
+- Hang out: picnics, a campfire to sit at and roast marshmallows, fireworks
+- Letters between players, with a gift attached
+- Villagers drop by your house and say something about how you decorated
+
+Seasonal touches
+- Snowmen in winter, kites in spring, umbrellas in the rain, swimming or a boat on the pond in summer
+- Fireworks at a festival, a New Year countdown at the end of winter
+
+Depth for long-term players
+- Crop quality (normal, silver, gold) that rewards care without punishing anyone
+- Cooking: a small kitchen at home and a recipe book filled from villagers' letters
+- A bedtime moment: a short scene when you sleep (a memory, a story hint, a note from your partner)
+
 ## Never
 - Dedicated servers, accounts, matchmaking
 

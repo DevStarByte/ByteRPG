@@ -28,6 +28,8 @@ check "dialog hazel/h2 speaker" "the 2-heart event plays"
 check "bot: hearts 4: h2 1, h4 1, h6 0" "the 4-heart event plays after it"
 check "dialog hazel/again speaker" "a heart event doesn't repeat"
 check "bot: hearts 6: h2 1, h4 1, h6 1" "the 6-heart event plays"
+check "scrapbook: Hazel's 6-heart event" "the scrapbook keeps a heart event"
+if [ "$(grep -c "scrapbook: Hazel's 4-heart event" "$LOG/v.log")" = 1 ]; then echo "ok   a heart event goes in the scrapbook once"; else echo "FAIL a heart event goes in the scrapbook once"; fail=1; fi
 check "small talk hazel: Fishing yesterday" "small talk mentions what happened yesterday"
 check "bot: town stars 5, cheer up 1 -> 17 of 17, mail [0-9]+ -> [0-9]+" "a better town gets stars and bunting"
 check "town rating: 5 stars" "the new rating is announced"

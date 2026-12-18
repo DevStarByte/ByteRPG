@@ -48,6 +48,8 @@ public partial class Game : Node3D
     public readonly Projects Projects = new() { Name = "Projects" };
     public readonly Makers Makers = new() { Name = "Makers" };
     public ListUi List = null!;
+    public Scrapbook Scrapbook = null!;
+    public PhotoMode Photo = null!;
     public StoreUi Store = null!;
     public MuseumUi MuseumUi = null!;
     public readonly World World = new();
@@ -168,6 +170,8 @@ public partial class Game : Node3D
         AddChild(Chat);
         AddChild(_hud);
         AddChild(new Guide { G = this });
+        AddChild(Scrapbook = new Scrapbook { G = this });
+        AddChild(Photo = new PhotoMode { G = this });
         Loot.Changed += RefreshHud; // coins in the corner
         Multiplayer.PeerDisconnected += OnPeerLeft;
         Multiplayer.ConnectedToServer += OnConnected;
@@ -382,11 +386,12 @@ public partial class Game : Node3D
 
     // Poses go through Game, which exists on every peer before any player does, so an update that
     // overtakes the roster for a new joiner is just ignored instead of failing on a missing node.
-    public void SendPose(Vector3 pos, float rot, bool walking) => Rpc(nameof(Pose), pos, rot, walking);
+    public void SendPose(Vector3 pos, float rot, bool walking, int rest) => Rpc(nameof(Pose), pos, rot, walking, rest);
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
-    void Pose(Vector3 pos, float rot, bool walking) =>
-        Players.GetNodeOrNull<Player>(Multiplayer.GetRemoteSenderId().ToString())?.ApplyPose(pos, rot, walking);
+    void Pose(Vector3 pos, float rot, bool walking, int rest) =>
+        Players.GetNodeOrNull<Player>(Multiplayer.GetRemoteSenderId().ToString())
+            ?.ApplyPose(pos, rot, walking, Mathf.Clamp(rest, Resting.None, Resting.Lie));
 
     /// Host: which level each player is in. Players go places on their own, like farmhands in Stardew Valley.
     public readonly Dictionary<long, string> Where = new();
@@ -625,6 +630,32 @@ public partial class Game : Node3D
         p.Say(EmoteText[n]);
         p.Chibi.Bump();
         Audio.PlayAt(p.GlobalPosition, "emote");
+        if (n == 1) Hug(p);
+    }
+
+    /// "<3" next to your sweetheart or spouse is a hug: you turn to each other and hearts pop up between you.
+    /// Every peer does this for itself, so nothing more goes over the network.
+    void Hug(Player p)
+    {
+        var partner = Marriage.SpouseOf(p.PlayerName) ?? Marriage.SweetheartOf(p.PlayerName);
+        if (partner == null) return;
+        Vector3 at;
+        if (Marriage.IsNpc(partner))
+        {
+            if (!Story.Npcs.TryGetValue(partner[Marriage.NpcMark.Length..], out var spot) || !spot.Visible) return;
+            at = spot.GlobalPosition;
+        }
+        else if (Players.GetChildren().OfType<Player>().FirstOrDefault(o => o.PlayerName == partner && o.Visible) is { } o)
+        {
+            at = o.GlobalPosition;
+            o.Face(p.GlobalPosition - at, 1);
+            o.Chibi.Hop();
+        }
+        else return;
+        if (at.DistanceTo(p.GlobalPosition) > Marriage.Range) return;
+        p.Face(at - p.GlobalPosition, 1);
+        p.Say(L.T("Emote_Hug"));
+        Fx.Stars(this, (at + p.GlobalPosition) / 2 + Vector3.Up * 1.3f, Toon.Pink);
     }
 
     /// Host only.

@@ -72,6 +72,30 @@ public partial class YardBot : Node
         await Wait(0.3);
         G.Decorator.DebugPlaceAt("hedge", theirs);
         await Wait(0.5);
+
+        // a storage chest in my room: put 5 wood in, take 2 out, pick it up and get the rest back
+        G.Loot.AddItem(1, "chest", 1);
+        G.Loot.AddItem(1, "wood", 5);
+        G.Houses.Enter(plots[0].Index);
+        await Wait(0.5);
+        var spot = Houses.RoomOrigin(plots[0].Index) + new Vector3(0, 0, -1);
+        Teleport(spot + new Vector3(0, 0, 1));
+        await Wait(0.3);
+        G.Decorator.DebugPlaceAt("chest", spot);
+        await Wait(0.5);
+        if (G.Home.NearestPiece(spot) is { } chest && G.Home.IsChest(chest))
+        {
+            G.Home.OpenChest(chest);
+            G.Home.RequestMove(chest, "wood", 5);
+            G.Home.RequestMove(chest, "wood", -2);
+            G.Home.RequestMove(chest, "wood", -9); // more than is in there: ignored
+            await Wait(0.5);
+            GD.Print($"bot: chest holds {G.Home.OpenStashText}, bag wood {G.Loot.Count(1, "wood")}, window {G.List.Id}");
+            G.Home.RequestPickUp(chest);
+            await Wait(0.5);
+            GD.Print($"bot: chest picked up, bag wood {G.Loot.Count(1, "wood")} chest {G.Loot.Count(1, "chest")}");
+        }
+        else GD.Print("bot: no chest placed");
         GD.Print("bot: yard done");
     }
 

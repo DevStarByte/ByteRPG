@@ -99,6 +99,9 @@ public partial class Story : Node
             ? visible.Select(i => StoryFile.Fill(L.Or($"Story_{npcId}_{node}_{i}", choices[i].Text), Vars)).ToArray()
             : new[] { L.T("Story_Bye") };
         var who = G.Roster.TryGetValue(speaker, out var r) ? r.Name : "?";
+        // heart events are nodes h2, h4, ... h10, each shown once per world
+        if (speaker == Multiplayer.GetUniqueId() && node.Length > 1 && node[0] == 'h' && int.TryParse(node[1..], out var hearts))
+            G.Scrapbook.Once(L.Msg("Scrap_Heart", npc.Name, hearts)); // once: walking off mid-scene shows it again
         _ui.Show(npc.Name, StoryFile.Fill(L.Or($"Story_{npcId}_{node}", d.Text), Vars), texts,
             speaker == Multiplayer.GetUniqueId(), who);
     }

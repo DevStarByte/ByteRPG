@@ -41,6 +41,8 @@ check host.log "today: festival False, merchant (True|False), makers 2, ripe 0" 
 check host.log "bot: preserves 3" "takes three jars of strawberry preserves the next morning"
 check season1.log "farm: [0-9]+ of [0-9]+ crops grew, [1-9][0-9]* withered" "out-of-season crops wither when summer starts"
 check season2.log "farm: [0-9]+ of [0-9]+ crops grew, 0 withered" "with the greenhouse built nothing withers"
+# --farm-demo leaves every other crop dry: fewer grew than are still there, so a missed watering only pauses a crop
+if grep -E "farm: [0-9]+ of [0-9]+ crops grew" "$LOG/season2.log" | awk '{exit !($2 < $4)}'; then echo "ok   season2.log: dry crops wait instead of dying"; else echo "FAIL season2.log: dry crops wait instead of dying"; fail=1; fi
 check host.log "maker Loom1: filled wool x2" "puts wool on the loom"
 check host.log "bot: cloth 2" "takes two soft cloths off the loom the next morning"
 check host.log "bot: requests 3, with bell tower 4" "the bell tower adds a fourth daily request"

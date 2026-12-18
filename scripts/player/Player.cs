@@ -44,7 +44,7 @@ public partial class Player : CharacterBody3D
 
     public override void _PhysicsProcess(double delta)
     {
-        _tag.Visible = Settings.ShowNames;
+        _tag.Visible = Settings.ShowNames && !PhotoMode.On;
         if (Cam == null)
         {
             FollowSync(delta);
@@ -52,14 +52,24 @@ public partial class Player : CharacterBody3D
         } // remote players are moved by sync, not physics
 
         var game = GetParent().GetParent<Game>();
-        // downed, decorating (clicks place furniture) or bonked by a snowball: stand still
-        var down = game.Downed.Contains(PeerId) || game.Decorator.Active || game.Arena.Bonked(PeerId);
+        // downed, decorating (clicks place furniture), bonked by a snowball or posing for a photo: stand still
+        var down = game.Downed.Contains(PeerId) || game.Decorator.Active || game.Arena.Bonked(PeerId) || PhotoMode.On;
         // gamepad in a menu: the stick moves the focus, not you
         var inMenu = Ui.Pad && GetViewport().GuiGetFocusOwner() is { } f && f.IsVisibleInTree();
         var input = Chat.Typing || game.Story.IAmSpeaking || down || inMenu
             ? Vector2.Zero
             : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var dir = down ? Vector3.Zero : AutoMove ?? new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Cam.Yaw);
+        if (Chibi.Rest != Resting.None)
+        {
+            if (down || dir.LengthSquared() > 0.01f || Input.IsActionJustPressed("attack")) GetUp();
+            else
+            {
+                Velocity = Vector3.Zero; // no MoveAndSlide: the seat or bed would push us off
+                if ((_sendT += delta) >= 0.05) { _sendT = 0; game.SendPose(GlobalPosition, Chibi.Rotation.Y, false, Chibi.Rest); }
+                return;
+            }
+        }
         var v = dir * Look.ClassDef.Speed * game.Loot.SpeedMult(PeerId);
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
         Velocity = v;
@@ -76,7 +86,7 @@ public partial class Player : CharacterBody3D
         if ((_sendT += delta) >= 0.05) // 20 Hz
         {
             _sendT = 0;
-            game.SendPose(GlobalPosition, Chibi.Rotation.Y, Chibi.Walking);
+            game.SendPose(GlobalPosition, Chibi.Rotation.Y, Chibi.Walking, Resting.None);
         }
     }
 
@@ -108,9 +118,32 @@ public partial class Player : CharacterBody3D
         };
     }
 
-    /// Pose from the owning peer, routed through Game.Pose.
-    public void ApplyPose(Vector3 pos, float rot, bool walking)
+    Vector3 _standAt;
+
+    /// Local: sit or lie down at a spot from Resting.
+    public void RestAt(int kind, (Vector3 At, float Yaw) spot)
     {
+        if (Chibi.Rest == Resting.None) _standAt = GlobalPosition;
+        GlobalPosition = spot.At;
+        Velocity = Vector3.Zero;
+        Chibi.Rotation = new Vector3(0, spot.Yaw, 0);
+        Chibi.Rest = kind;
+    }
+
+    /// Local: back on your feet where you stood (unless a teleport took you elsewhere meanwhile).
+    public void GetUp()
+    {
+        if (Chibi.Rest == Resting.None) return;
+        if (GlobalPosition.DistanceTo(_standAt) < 3) GlobalPosition = _standAt;
+        Chibi.Rest = Resting.None;
+        var game = GetParent().GetParent<Game>();
+        if (game.Sky.InBed.Contains(PeerId)) game.Sky.RequestSleep(); // up before morning: no longer counted asleep
+    }
+
+    /// Pose from the owning peer, routed through Game.Pose.
+    public void ApplyPose(Vector3 pos, float rot, bool walking, int rest)
+    {
+        if (Chibi.Rest != rest) Chibi.Rest = rest;
         if (!_synced || pos.DistanceTo(_target) > 50) GlobalPosition = pos; // first pose, or a trip to another level
         _synced = true;
         _target = pos;

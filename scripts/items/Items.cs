@@ -28,6 +28,7 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("chair_pink", "Pink Chair", "furniture", Toon.Pink, Value: 50), new("chair_sky", "Sky Chair", "furniture", Toon.Sky, Value: 50), new("chair_mint", "Mint Chair", "furniture", Toon.Mint, Value: 50),
         new("cushion_pink", "Pink Cushion", "furniture", Toon.Pink, Value: 40), new("cushion_sky", "Sky Cushion", "furniture", Toon.Sky, Value: 40), new("cushion_mint", "Mint Cushion", "furniture", Toon.Mint, Value: 40),
         new("shelf", "Wood Shelf", "furniture", new Color("#c9a27e"), Value: 45), new("stool", "Little Stool", "furniture", new Color("#c9a27e"), Value: 15),
+        new("chest", "Storage Chest", "furniture", new Color("#c9a27e"), Value: 60),
         new("crystal_lamp", "Crystal Lamp", "furniture", Toon.Lilac, Value: 110), new("fruit_basket", "Fruit Basket", "furniture", new Color("#ff8a8a"), Value: 70),
         new("flower_pot", "Flower Pot", "furniture", Toon.Pink, Value: 35), new("picture", "Picture Frame", "furniture", Toon.Sky, Value: 40),
         new("wallpaper_berry", "Berry Wallpaper", "wallpaper", new Color("#ffd3e4"), Value: 40), new("wallpaper_sky", "Sky Wallpaper", "wallpaper", new Color("#d3ebff"), Value: 40),

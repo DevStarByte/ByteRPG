@@ -143,6 +143,8 @@ public partial class Festivals : Node
     void Won(string who, string prize)
     {
         G.Chat.Add(L.T("Festival_Won", who, ItemDef.Get(prize)?.Name), Toon.Butter);
+        if (G.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var me) && me.Name == who)
+            G.Scrapbook.Add(L.Msg("Scrap_Festival", L.ItemRef(prize)));
         Audio.Play("fanfare");
     }
 }

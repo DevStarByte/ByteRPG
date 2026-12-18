@@ -10,6 +10,23 @@ public partial class Chibi : Node3D
 {
     public Look Look;
     public bool Walking;
+
+    /// Photo mode pose, held until cleared: 1 cheer, 2 wave, 3 hop, 4 doze. Local only, like the rest of the animation.
+    public int Posed;
+    bool _wasPosed;
+
+    /// Resting.None, Sit or Lie: sitting puts the feet forward, lying tips the chibi onto its back with eyes shut.
+    public int Rest
+    {
+        get => _rest;
+        set
+        {
+            _rest = value;
+            if (_rig != null) _rig.Rotation = Vector3.Zero;
+        }
+    }
+
+    int _rest;
     Node3D _rig = null!;
     double _t, _blinkIn = 2, _blink;
     double _squash, _hop, _yawn, _yawnIn = 6; // seconds left of each one-shot pose
@@ -352,13 +369,13 @@ public partial class Chibi : Node3D
             for (var i = 0; i < 2; i++)
             {
                 var side = i == 0 ? 1 : -1;
-                _feet[i].Position = _feet[i].Position with { Z = -0.04f + step * side * 0.12f, Y = 0.08f + Mathf.Max(0, step * side) * 0.06f };
+                _feet[i].Position = _feet[i].Position with { Z = (Rest == Resting.Sit ? -0.2f : -0.04f) + step * side * 0.12f, Y = 0.08f + Mathf.Max(0, step * side) * 0.06f };
                 _arms[i].Position = _arms[i].Position with { Z = -step * side * 0.1f };
             }
         }
         if ((_blinkIn -= delta) <= 0) { _blink = 0.12; _blinkIn = GD.RandRange(2.0, 5.0); }
         _blink -= delta;
-        foreach (var e in _eyes) e.Scale = e.Scale with { Y = _blink > 0 || _yawn > 0 ? 0.15f : 1.3f };
+        foreach (var e in _eyes) e.Scale = e.Scale with { Y = _blink > 0 || _yawn > 0 || Rest == Resting.Lie ? 0.15f : 1.3f };
         if (_dust == null && !Engine.IsEditorHint() && IsInsideTree() && GetParent() is Player)
         {
             _dust = new CpuParticles3D
@@ -401,6 +418,8 @@ public partial class Chibi : Node3D
     /// The one-shot poses on top of the walk hop and breathing: (lift, scale).
     (float, Vector3) Pose(double delta)
     {
+        if (Posed == 3 && _hop <= 0) _hop = HopTime;
+        if (Posed == 4) _yawn = YawnTime / 2 + delta; // held at the sleepiest point
         var yawning = _yawn > 0; // still true on the frame it ends, so the lean and arms settle back to rest
         _squash = Mathf.Max(0, _squash - delta);
         _hop = Mathf.Max(0, _hop - delta);
@@ -426,6 +445,24 @@ public partial class Chibi : Node3D
             _rig.Rotation = _rig.Rotation with { X = 0.22f * a };
             for (var i = 0; i < _arms.Count; i++) _arms[i].Position = _arms[i].Position with { Y = 0.45f + 0.2f * a };
         }
+        else if (Posed is 1 or 2)
+        {
+            // cheer stretches up and leans back, wave sways; species models have no arm meshes, so the body does it
+            if (Posed == 1) scale *= new Vector3(0.95f, 1.12f, 0.95f);
+            _rig.Rotation = new Vector3(Posed == 1 ? -0.15f : 0, 0, Posed == 2 ? Mathf.Sin((float)_t * 4) * 0.15f : 0);
+            for (var i = 0; i < _arms.Count; i++)
+                _arms[i].Position = _arms[i].Position with
+                {
+                    Y = i == 1 && Posed == 2 ? 0.45f : 0.8f,
+                    X = (i == 0 ? 1 : -1) * (0.3f + (Posed == 2 ? Mathf.Sin((float)_t * 4) * 0.06f : 0)),
+                };
+        }
+        else if (_wasPosed) // back to rest once, so attack swings still tween the rig
+        {
+            _rig.Rotation = Vector3.Zero;
+            for (var i = 0; i < _arms.Count; i++) _arms[i].Position = new Vector3((i == 0 ? 1 : -1) * 0.3f, 0.45f, _arms[i].Position.Z);
+        }
+        _wasPosed = Posed is 1 or 2;
         return (lift, scale);
     }
 
@@ -441,5 +478,6 @@ public partial class Chibi : Node3D
         _t += delta * (Walking ? 12 : 2.5);
         _rig.Position = new Vector3(0, (Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0) + lift, 0);
         _rig.Scale = new Vector3(1, Walking ? 1 : 1 + Mathf.Sin((float)_t) * 0.02f, 1) * pose;
+        if (Rest == Resting.Lie) _rig.Rotation = _rig.Rotation with { X = Mathf.Pi / 2 }; // on its back, whatever else leans
     }
 }

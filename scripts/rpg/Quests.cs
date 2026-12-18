@@ -157,7 +157,7 @@ public partial class Quests : Node
 
     List<ListUi.Row> Rows()
     {
-        var rows = new List<ListUi.Row>();
+        var rows = new List<ListUi.Row> { new(L.T("Scrap_Row", G.Scrapbook.Count), L.T("Scrap_Title"), G.Scrapbook.Open) };
         foreach (var q in All.Where(q => State(q) is > 0 and < Done))
         {
             var s = Current(q)!;

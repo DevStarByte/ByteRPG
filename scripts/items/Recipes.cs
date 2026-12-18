@@ -38,6 +38,7 @@ public record Recipe(string Id, string Station, string Output, Dictionary<string
         new("bouquet", "bench", "bouquet", new() { ["flower"] = 4 }),
         new("pendant", "bench", "pendant", new() { ["golden_fish"] = 1, ["crystal"] = 2, ["berry"] = 2 }),
         new("stool", "bench", "stool", new() { ["wood"] = 1 }),
+        new("chest", "bench", "chest", new() { ["wood"] = 4, ["goo"] = 1 }),
         new("crystal_lamp", "bench", "crystal_lamp", new() { ["crystal"] = 1, ["stone"] = 1 }),
         new("fruit_basket", "bench", "fruit_basket", new() { ["apple"] = 3, ["wood"] = 1 }),
         new("flower_pot", "bench", "flower_pot", new() { ["stone"] = 1, ["berry"] = 1 }),

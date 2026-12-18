@@ -162,7 +162,7 @@ public partial class Marriage : CanvasLayer
         GD.Print($"married: {me} + {npcId}");
     }
 
-    static readonly string[] Breakfasts = { "omelet", "pancakes", "pie", "soup", "salad" };
+    public static readonly string[] Breakfasts = { "omelet", "pancakes", "pie", "soup", "salad" };
     readonly RandomNumberGenerator _rng = new();
 
     /// Host, mornings: each villager spouse may water the farm (not on rainy days, the rain does that) or leave
@@ -270,6 +270,7 @@ public partial class Marriage : CanvasLayer
     {
         G.Chat.Add(text, Ui.Bubblegum);
         Audio.Play(bursts > 1 ? "wedding" : "revive");
+        if (Multiplayer.GetUniqueId() is var me && (me == a || me == b)) G.Scrapbook.Add(text);
         GD.Print(L.Show(text));
         foreach (var p in new[] { P(a), P(b) }.OfType<Player>())
         {

@@ -55,12 +55,20 @@ public partial class Interact : Node
             ? L.T("Prompt_EnterHouse", G.Houses.Styles[door].Owner)
             : G.Houses.SignNear(me.GlobalPosition) is { } plot
             ? (G.HouseUi.IsOpen ? "" : G.Houses.Prompt(plot))
+            : me.Chibi.Rest != Resting.None
+            ? L.T("Prompt_GetUp")
             : Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null
             ? L.T("Prompt_Sleep")
+            : Beds.Near(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_LieDown")
+            : Resting.SeatNear(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_Sit")
+            : G.Home.TeapotNear(me.GlobalPosition) != null
+            ? L.T("Prompt_Tea")
             : G.Home.TreeNear(me.GlobalPosition) is { } tree
             ? G.Home.TreePrompt(tree)
             : G.Home.NearestPiece(me.GlobalPosition) is { } piece
-            ? L.T("Prompt_PickUp", G.Home.NameOf(piece))
+            ? (G.Home.IsChest(piece) ? (MenuOpen ? "" : L.T("Prompt_Chest")) : L.T("Prompt_PickUp", G.Home.NameOf(piece)))
             : Shop.Near(GetTree(), "shop", me.GlobalPosition) != null
             ? (G.Store.IsOpen ? "" : L.T("Prompt_Shop"))
             : Shop.Near(GetTree(), "sell_crate", me.GlobalPosition) != null
@@ -201,12 +209,23 @@ public partial class Interact : Node
             else if (plot.Index == G.Houses.Mine)
                 G.HouseUi.Open(s);
         }
+        else if (me.Chibi.Rest != Resting.None)
+            me.GetUp();
         else if (Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null)
-            G.Sky.RequestSleep();
+            G.Sky.RequestSleep(); // Sky.Sleeping lays you down
+        else if (Beds.Near(GetTree(), me.GlobalPosition) is { } bed)
+            me.RestAt(Resting.Lie, Resting.LieIn(bed));
+        else if (Resting.SeatNear(GetTree(), me.GlobalPosition) is { } seat)
+            me.RestAt(Resting.Sit, Resting.SitOn(seat, me.GlobalPosition));
+        else if (G.Home.TeapotNear(me.GlobalPosition) is { } teapot)
+            G.Home.RequestTea(teapot);
         else if (G.Home.TreeNear(me.GlobalPosition) is { } tree)
             G.Home.RequestPickFruit(tree);
         else if (G.Home.NearestPiece(me.GlobalPosition) is { } piece)
-            G.Home.RequestPickUp(piece);
+        {
+            if (G.Home.IsChest(piece)) G.Home.OpenChest(piece); // picked up in decorating mode instead
+            else G.Home.RequestPickUp(piece);
+        }
         else if (Shop.Near(GetTree(), "shop", me.GlobalPosition) != null)
             G.Store.Open("shop");
         else if (Shop.Near(GetTree(), "sell_crate", me.GlobalPosition) != null)

@@ -144,6 +144,23 @@ public partial class Villagers : Node
     static string FirstSentence(string text) =>
         System.Text.RegularExpressions.Regex.Match(text, @"^.+?[.!?…][""“”»«']*(?=\s|$)").Value is { Length: > 0 } s ? s : text;
 
+    readonly Dictionary<string, string> _seenLook = new(); // local: npc -> the hat, outfit and accessory they last saw on you
+
+    /// Instead of small talk, a villager may notice something: a new look since they last saw you (this session), or
+    /// the rain on some days.
+    static string LookKey(Player me) => $"{me.Look.Hat}|{me.Look.Outfit}|{me.Look.OutfitColor}|{me.Look.Accessory}";
+
+    string? Noticed(string npcId, Player me)
+    {
+        var look = LookKey(me);
+        var changed = _seenLook.TryGetValue(npcId, out var was) && was != look;
+        _seenLook[npcId] = look;
+        var seed = G.Sky.DayCount * 3 + npcId.Sum(c => c);
+        if (changed) return L.T($"Villager_NewLook_{seed % 3}");
+        if (G.Sky.Raining && seed % 2 == 0) return L.T($"Villager_Rain_{seed / 2 % 3}");
+        return null;
+    }
+
     /// Today's small-talk line (Daily_<npc>_<n> in the .resx, else the English line from the story file). Some days
     /// it's about what someone did yesterday instead: always when the villager cares about it (Yesterday_<what>_<npc>),
     /// otherwise about every other day (Yesterday_<what>).
@@ -276,9 +293,9 @@ public partial class Villagers : Node
         {
             if (!G.Story.Here(id) || !spot.Visible || spot.GlobalPosition.DistanceTo(me.GlobalPosition) > ChatRange) continue;
             if (Story.Data.Npc(id).Daily is not { Length: > 0 } lines ||
-                !_greeted.Add($"{G.Sky.DayCount}|{id}")) continue;
+                !_greeted.Add($"{G.Sky.DayCount}|{id}|{LookKey(me)}")) continue; // a new look gets noticed the same day
             var npc = Story.Data.Npc(id);
-            var line = Birthday(npc, G.Sky.DayCount) ? L.T("Villager_MyBirthday") : DailyLine(id, lines);
+            var line = Birthday(npc, G.Sky.DayCount) ? L.T("Villager_MyBirthday") : Noticed(id, me) ?? DailyLine(id, lines);
             Bubble(id, line);
             Audio.PlayAt(spot.GlobalPosition, "blip", -4);
             GD.Print($"small talk {id}: {line}");

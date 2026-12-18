@@ -17,6 +17,7 @@
 | Interact (talk, fish, gather, cook, craft, farm, shop, sleep, revive, enter houses) | F | A / Cross |
 | Open / close bag | I or Tab | Y / Triangle |
 | Quest log | J | — |
+| Photo mode (also in the Esc menu) | P | Share / capture button, or the Esc menu |
 | Pick a dialogue answer | 1–4 or click | — |
 | Chat | Enter (type, Enter again to send) | Back / Select |
 | Settings (also language: English / Deutsch) / leave game | Esc | — |
@@ -77,6 +78,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Crafting (workbench on the plaza):** weapons, charms and furniture from goo, fish, berries and boots.
 - **Your own house (Cozy Lane, portal on the town's west path):** walk to a free plot's mailbox and press F to move in. Press F at your mailbox again to paint walls, roof and door and pick round or square windows. Walk through the door to go inside, and press B there to decorate with furniture from your bag. At your mailbox you can also expand the house: a bigger room (10 wood, 6 stone), then a second floor (15 wood, 10 stone, 2 crystal shards) reached by stairs. Your house is saved under your character's name.
 - **Decorating outdoors (B):** outside works too: anywhere in town, around your own plot in Cozy Lane (only you and your spouse can decorate there), and on the farm. Place furniture, or outdoor decor from the workbench: flower beds, hedges, garden lamps, park benches, birdbaths, wood and stone paths, fences. The shop has two outdoor pieces each day. Nothing goes in front of shops, doors, signs or portals.
+- **Storage chests (workbench: 4 wood, 1 goo):** place one like any furniture and press F next to it to put things in or take them out. A chest in your house opens only for you and your spouse; one in Our Home is everyone's. To pick a chest up, right-click it in decorating mode (B). Whatever is inside goes back into your bag.
 - **Catalog (at the shop):** everything decorative you've ever owned (furniture, wallpaper, floors, outdoor decor) stays in your catalog. Open it from the top of the shop window and order any of it again, any day, for the shop's price.
 - **Our Home (fenced plot east of the plaza):** stand inside and click furniture in your bag to place it. F next to a piece picks it up. Everyone can decorate.
 
@@ -95,6 +97,8 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Sprinklers:** make one at the anvil, stand on an empty farm tile and click it in your bag. Every morning it waters the crops around it. Press F on it to pick it back up.
 - **Today's goals:** once Mira's first-day guide is done, the line under the party list shows today's goals: open requests, birthdays, the festival, ready machines and ripe crops.
 - **Stamps:** long goals like catching 100 fish, harvesting 300 crops, owning 25 kinds of decor or getting married. Each pays coins once. They're listed in the quest log (J) under your quests.
+- **Photo mode (P):** the HUD and name tags hide and you stand still. The move keys fly the camera around you (Q/E turn, PgUp/PgDn zoom), Z/X/C/V strike a pose (cheer, wave, hop, doze) facing the camera, Space or a click takes the photo, and I opens the scrapbook. The world keeps going while you pose.
+- **Scrapbook (quest log, J):** your photos and big days, newest first: becoming sweethearts, your wedding, festival prizes and heart events paste themselves in. "Folder" opens the PNGs on your computer. Each player keeps their own, with their character's save slot.
 - **Every morning** the chat tells you what's new today: a festival, the traveling merchant, machines that are ready, ripe crops.
 - **Villagers keep their own day:** in the morning they're at home, then they head to the plaza, meet a neighbor for a chat after lunch, and go home in the evening. On rainy days and festival days they stay home.
 - **Farming (Sunny Farm, portal on the town's south path):** stand on a soil tile and press F to plant seeds from your bag (or click the seeds in your bag). Water each crop with F once a day; rain waters everything for you. Every watered day it grows a step; when it's ripe, press F to harvest. Strawberries and tomatoes keep growing back. Crops wither when their season ends, and the farm is shared, so anyone can water and harvest anything.
