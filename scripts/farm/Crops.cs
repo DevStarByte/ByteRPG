@@ -33,6 +33,26 @@ public record Crop(
     };
 
     public string Seeds => Id + "_seeds";
+    // quality: a silver or gold crop is its own item, worth more, and counts as the plain one anywhere a crop is asked for
+    public string Silver => Id + "_silver";
+    public string Gold => Id + "_gold";
+    public string[] Kinds => new[] { Id, Silver, Gold };
     public static Crop? Get(string id) => All.FirstOrDefault(c => c.Id == id);
+
+    /// The crop an item is any quality of (a gold pumpkin is a pumpkin), or null.
+    public static Crop? Of(string item) => All.FirstOrDefault(c => c.Kinds.Contains(item));
+
+    /// The plain item for a silver or gold crop; anything else stays as it is.
+    public static string Plain(string item) => Of(item)?.Id ?? item;
+
+    /// Harvest quality, 0 normal, 1 silver, 2 gold, from a roll r in [0,1). Care only ever helps: a crop that went
+    /// dry some days is never worse than normal, fertilizer and every farming level make silver and gold likelier,
+    /// and a crop watered every single day gets a bit more.
+    public static int Quality(float r, bool fertilized, int farming, bool neverDry)
+    {
+        var gold = 0.02f * farming + (fertilized ? 0.15f : 0) + (neverDry ? 0.05f : 0);
+        var silver = gold + 0.1f + 0.03f * farming + (fertilized ? 0.2f : 0) + (neverDry ? 0.1f : 0);
+        return r < gold ? 2 : r < silver ? 1 : 0;
+    }
     public static Crop? FromSeeds(string item) => All.FirstOrDefault(c => c.Seeds == item);
 }

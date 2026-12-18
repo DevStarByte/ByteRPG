@@ -39,6 +39,10 @@ public partial class Scrapbook : CanvasLayer
         GD.Print($"scrapbook: {L.Show(text)}");
     }
 
+    /// A page picked by roll in [0,1): "day: what happened", or null with none yet (bedtime remembers it).
+    public string? Memory(float roll) => _pages.Count == 0 ? null
+        : _pages[Mathf.Min((int)(roll * _pages.Count), _pages.Count - 1)] is var p ? $"{Calendar.Date(p.Day)}: {L.Show(p.Text)}" : null;
+
     public void Once(string text)
     {
         if (!_pages.Any(p => p.Text == text)) Add(text);

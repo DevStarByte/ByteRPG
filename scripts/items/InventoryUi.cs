@@ -69,8 +69,14 @@ public partial class InventoryUi : CanvasLayer
         }
         var bag = Loot.Bags.GetValueOrDefault(me);
         if (bag == null || bag.All(b => b.Key == "coin")) Line(L.T("Bag_Empty"), Toon.Ink.Lightened(0.4f));
-        else foreach (var (id, n) in bag.Where(b => b.Key != "coin").OrderBy(b => b.Key))
-            if (ItemDef.Get(id) is { } def) Button($"{def.Name} x{n}{(_npcNear != null ? "" : Hint(def))}", id, def.Color.Darkened(0.45f));
+        else foreach (var kind in bag.Where(b => b.Key != "coin" && ItemDef.Get(b.Key) != null)
+                     .Select(b => (Def: ItemDef.Get(b.Key)!, N: b.Value)).GroupBy(b => b.Def.Kind)
+                     .OrderBy(g => System.Array.IndexOf(ItemDef.Kinds, g.Key)))
+        {
+            Line(L.T("Kind_" + kind.Key), Toon.Ink.Lightened(0.45f));
+            foreach (var (def, n) in kind.OrderBy(b => b.Def.Name))
+                Button($"{def.Name} x{n}{(_npcNear != null ? "" : Hint(def))}", def.Id, def.Color.Darkened(0.45f));
+        }
         // pets: click to switch between the ones befriended; the closest one still to win over
         var pets = G.Pets;
         var myPet = G.Roster.TryGetValue(me, out var r) ? r.Look.Pet : 0;

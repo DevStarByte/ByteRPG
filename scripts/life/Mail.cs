@@ -8,7 +8,7 @@ namespace ByteRPG;
 /// the world), so letters wait for players who aren't here. A letter is "key|from|item|n": the text is Mail_<key>
 /// in the .resx ({0} = sender, {1} = item, {2} = how many), from is a villager id or "town", and the gift is
 /// optional. Letters come for a first visit, hearts milestones, festivals, quests, lost things, and now and then
-/// just to say hello.
+/// just to say hello. A "recipe" letter carries a recipe id with n = 0: taking it writes the dish into your recipe book.
 public partial class Mail : Node
 {
     readonly Dictionary<string, List<string>> _box = new(); // host: player name -> letters
@@ -69,8 +69,18 @@ public partial class Mail : Node
             Send(name, "welcome", "mira", seeds, 5);
         }
 
+        RecipeLetters(id);
         SendBox(id);
         if (_box.GetValueOrDefault(name)?.Count > 0) Tell(id);
+    }
+
+    /// Host: each villager at Recipe.BookHearts or more writes their recipe to everyone who hasn't had it yet.
+    void RecipeLetters(long id)
+    {
+        var name = G.Roster[id].Name;
+        foreach (var r in Recipe.Book.Where(r => Villagers.Hearts(G.Story.Vars, r.Teacher) >= Recipe.BookHearts && !Recipe.Knows(G.Pets.StatsOf(id), r)))
+            if (G.Story.Vars.TryAdd($"mail_recipe_{r.Id}_{name}", 1))
+                Send(name, "recipe", r.Teacher, r.Id, 0);
     }
 
     /// Host: a villager's hearts went from before to after (gifts, requests): milestone letters with a present.
@@ -88,6 +98,7 @@ public partial class Mail : Node
     /// Host: morning. Now and then a villager who likes you writes just to say hello.
     void Morning()
     {
+        foreach (var id in G.Roster.Keys.ToList()) RecipeLetters(id);
         foreach (var r in G.Roster.Values.ToList())
         {
             if (_rng.Randf() > 0.2f) continue;
@@ -143,7 +154,8 @@ public partial class Mail : Node
             var p = _mine[i].Split('|');
             var gift = p.Length >= 4 && ItemDef.Get(p[2]) is { } d ? $"{d.Name} x{p[3]}" : "";
             var (letter, i0) = (_mine[i], i);
-            rows.Add(new(Text(letter), gift != "" ? L.T("Mail_Take", gift) : L.T("Mail_Ok"), () => RpcId(1, nameof(Take), i0, letter)));
+            var button = p[0] == "recipe" ? L.T("Mail_Learn") : gift != "" ? L.T("Mail_Take", gift) : L.T("Mail_Ok");
+            rows.Add(new(Text(letter), button, () => RpcId(1, nameof(Take), i0, letter)));
         }
 
         return rows;
@@ -162,6 +174,11 @@ public partial class Mail : Node
         var p = letter.Split('|');
         if (p.Length >= 4 && ItemDef.Get(p[2]) != null && int.TryParse(p[3], out var n) && n > 0)
             G.Loot.AddItem(id, p[2], Mathf.Min(n, 99));
+        if (p[0] == "recipe" && Recipe.Get(p[2]) is { Teacher: not "" } learned)
+        {
+            G.Pets.Count(id, Recipe.Learned + learned.Id);
+            GD.Print($"recipe learned: {learned.Id} by {r.Name}");
+        }
         SendBox(id);
     }
 

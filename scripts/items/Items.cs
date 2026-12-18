@@ -64,6 +64,14 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("salad", "Garden Salad", "", Toon.Mint, Heal: 50, BuffDmg: 0.1f, BuffSecs: 90, Value: 160),
         new("pie", "Pumpkin Pie", "", new Color("#ff9a3c"), Heal: 90, BuffDmg: 0.2f, BuffSecs: 90, Value: 380),
         new("soup", "Cozy Soup", "", Toon.Peach, Heal: 60, BuffDmg: 0.1f, BuffSpeed: 0.1f, BuffSecs: 90, Value: 220),
+        // the kitchen at home and its recipe book (see Recipe.Book)
+        new("stove", "Little Kitchen", "furniture", Toon.Peach, Value: 150),
+        new("shortcake", "Strawberry Shortcake", "", new Color("#ff8fa8"), Heal: 80, BuffSpeed: 0.2f, BuffSecs: 120, Value: 330),
+        new("tomato_omelet", "Tomato Omelet", "", new Color("#ff8a6a"), Heal: 70, BuffDmg: 0.15f, BuffSecs: 120, Value: 190),
+        new("sorbet", "Melon Sorbet", "", new Color("#bdf0a0"), Heal: 60, BuffSpeed: 0.25f, BuffSecs: 120, Value: 300),
+        new("fish_pie", "Fisher's Pie", "", new Color("#e8c08a"), Heal: 100, BuffDmg: 0.2f, BuffSecs: 120, Value: 260),
+        new("carrot_cake", "Carrot Cake", "", new Color("#ffb070"), Heal: 90, BuffDmg: 0.1f, BuffSpeed: 0.15f, BuffSecs: 120, Value: 310),
+        new("hotpot", "Snowy Hotpot", "", new Color("#f4e6ff"), Heal: 110, BuffDmg: 0.2f, BuffSpeed: 0.1f, BuffSecs: 120, Value: 290),
         // tools: carried in the bag, they work on their own (see Tools)
         new("net", "Bug Net", "tool", new Color("#d6f5e0")),
         new("shovel", "Shovel", "tool", new Color("#c9a27e")),
@@ -118,6 +126,7 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("blue_ribbon", "Blue Ribbon", "furniture", Toon.Sky, Value: 150),
         new("star_lantern", "Star Lantern", "furniture", Toon.Butter.Lightened(0.2f), Value: 150),
         new("teapot", "Teapot", "furniture", Toon.Mint.Lightened(0.1f), Value: 180),
+        new("tv", "Forecast TV", "furniture", Toon.Lilac, Value: 120), // F: tomorrow's weather
         new("music_box", "Music Box", "furniture", Toon.Pink, Value: 260),
         new("globe", "Little Globe", "furniture", Toon.Sky, Value: 220),
         new("slime_plush", "Slime Plush", "furniture", Toon.Mint, Value: 200),
@@ -154,9 +163,24 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
     {
         new(c.Id, c.En, "", c.Color, Heal: c.Heal, Value: c.Value),
         new(c.Seeds, $"{c.En} Seeds", "", c.Color.Lerp(new Color("#c9a27e"), 0.6f), Value: c.SeedPrice / 2),
+        new(c.Silver, $"Silver {c.En}", "", c.Color.Lightened(0.15f), Heal: c.Heal + 5, Value: c.Value * 5 / 4),
+        new(c.Gold, $"Gold {c.En}", "", c.Color.Lerp(Toon.Butter, 0.35f), Heal: c.Heal + 10, Value: c.Value * 3 / 2),
     })).ToArray();
     static readonly Dictionary<string, ItemDef> ById = All.ToDictionary(i => i.Id);
     public static ItemDef? Get(string id) => ById.GetValueOrDefault(id);
     public static readonly string[] Slots = { "weapon", "outfit", "charm" };
     public bool IsFood => Slot == "" && Heal > 0;
+
+    /// What the bag groups by, in bag order (header Kind_<kind>).
+    public static readonly string[] Kinds = { "tool", "gear", "crop", "seeds", "fish", "food", "find", "other", "decor" };
+
+    public string Kind =>
+        Slot == "tool" ? "tool" :
+        Slots.Contains(Slot) ? "gear" :
+        Slot != "" ? "decor" : // furniture, wallpaper, floor, farm buildings, yard decor
+        Crop.Of(Id) != null || Id == "berry" || FarmBuild.Trees.Any(t => t.Fruit == Id) ? "crop" :
+        Crop.FromSeeds(Id) != null ? "seeds" :
+        Fishing.Catches.Any(c => c.Item == Id) ? "fish" :
+        Finds.Bugs.Any(b => b.Item == Id) || Finds.Fossils.Contains(Id) ? "find" :
+        IsFood ? "food" : "other";
 }

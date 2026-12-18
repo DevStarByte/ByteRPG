@@ -12,6 +12,11 @@ public partial class Hud : CanvasLayer
     PanelContainer _panel = null!;
     readonly SkyClock _skyClock = new() { CustomMinimumSize = new Vector2(26, 26) };
     readonly ColorRect _fade = new() { Color = Toon.Ink with { A = 0 }, MouseFilter = Control.MouseFilterEnum.Ignore };
+    readonly Label _caption = new() // a line on the dark of the fade (bedtime)
+    {
+        Modulate = Colors.Transparent, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
     Game? _game;
 
     public override void _Ready()
@@ -54,6 +59,13 @@ public partial class Hud : CanvasLayer
         _coins.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Butter, 6, 2, 5, 0));
         AddChild(_fade);
         _fade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _caption.Theme = Ui.Cute(13);
+        _caption.AddThemeColorOverride("font_color", Toon.Cream);
+        AddChild(_caption);
+        _caption.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _caption.OffsetLeft = _caption.OffsetRight = 0;
+        _caption.AnchorLeft = 0.15f;
+        _caption.AnchorRight = 0.85f;
     }
 
     static Label Corner(Container box)
@@ -79,12 +91,19 @@ public partial class Hud : CanvasLayer
     }
 
     /// Fades the screen to night and back (sleeping).
-    public void Fade(double secs)
+    public void Fade(double secs, string caption = "")
     {
         var t = _fade.CreateTween();
         t.TweenProperty(_fade, "color:a", 1f, secs * 0.4);
         t.TweenInterval(secs * 0.2);
         t.TweenProperty(_fade, "color:a", 0f, secs * 0.4);
+        if (caption == "") return;
+        _caption.Text = caption;
+        var c = _caption.CreateTween();
+        c.TweenInterval(secs * 0.25);
+        c.TweenProperty(_caption, "modulate:a", 1f, secs * 0.15);
+        c.TweenInterval(secs * 0.3);
+        c.TweenProperty(_caption, "modulate:a", 0f, secs * 0.15);
     }
 
     public void Refresh(Game g)

@@ -174,7 +174,7 @@ schlacht!</value>
     <value>Wähl etwas aus. B schließt.</value>
   </data>
   <data name="Controls_Pad" xml:space="preserve">
-    <value>Gamepad: A benutzen · X angreifen · Y Tasche · LT Aufträge · RT einrichten · L3 handeln · R3 Duell · B schließen · Back Chat</value>
+    <value>Gamepad: A benutzen · X angreifen · Y Tasche · LT Aufträge · RT einrichten · L3 handeln · R3 Duell · B schließen · Back Chat · Start Karte</value>
   </data>
   <data name="Settings_RenderScale" xml:space="preserve">
     <value>Auflösung</value>
@@ -1640,6 +1640,9 @@ schlacht!</value>
   </data>
   <data name="Item_star_lantern" xml:space="preserve">
     <value>Sternenlaterne</value>
+  </data>
+  <data name="Item_tv" xml:space="preserve">
+    <value>Wetter-Fernseher</value>
   </data>
   <data name="Item_teapot" xml:space="preserve">
     <value>Teekanne</value>
@@ -3937,6 +3940,9 @@ schlacht!</value>
   <data name="Prompt_Sit" xml:space="preserve">
     <value>[F] Hinsetzen</value>
   </data>
+  <data name="Prompt_Tv" xml:space="preserve">
+    <value>[F] Den Wetterbericht schauen</value>
+  </data>
   <data name="Prompt_Tea" xml:space="preserve">
     <value>[F] Eine Tasse Tee kochen</value>
   </data>
@@ -3996,5 +4002,158 @@ schlacht!</value>
   </data>
   <data name="Scrap_Festival" xml:space="preserve">
     <value>{0} beim Fest gewonnen</value>
+  </data>
+  <data name="Forecast_Line" xml:space="preserve">
+    <value>Morgen: {0}.</value>
+  </data>
+  <data name="Forecast_Rain" xml:space="preserve">
+    <value>Der Regen gießt die Felder, Gießen kannst du dir sparen!</value>
+  </data>
+  <data name="Kind_tool" xml:space="preserve">
+    <value>Werkzeuge</value>
+  </data>
+  <data name="Kind_gear" xml:space="preserve">
+    <value>Ausrüstung</value>
+  </data>
+  <data name="Kind_crop" xml:space="preserve">
+    <value>Ernte und Obst</value>
+  </data>
+  <data name="Kind_seeds" xml:space="preserve">
+    <value>Samen</value>
+  </data>
+  <data name="Kind_fish" xml:space="preserve">
+    <value>Fische</value>
+  </data>
+  <data name="Kind_food" xml:space="preserve">
+    <value>Essen</value>
+  </data>
+  <data name="Kind_find" xml:space="preserve">
+    <value>Insekten und Fossilien</value>
+  </data>
+  <data name="Kind_other" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="Kind_decor" xml:space="preserve">
+    <value>Möbel und Deko</value>
+  </data>
+  <data name="Map_Title" xml:space="preserve">
+    <value>Weltkarte</value>
+  </data>
+  <data name="Map_Row" xml:space="preserve">
+    <value>Wo sind alle?</value>
+  </data>
+  <data name="Map_You" xml:space="preserve">
+    <value>du</value>
+  </data>
+  <data name="Action_map" xml:space="preserve">
+    <value>Weltkarte</value>
+  </data>
+  <data name="Portal_OnlyIn" xml:space="preserve">
+    <value>öffnet im {0}</value>
+  </data>
+  <data name="NewYear_Happy" xml:space="preserve">
+    <value>Frohes neues Jahr!</value>
+  </data>
+  <data name="NewYear_Chat" xml:space="preserve">
+    <value>Frohes neues Jahr! Willkommen im Jahr {0}.</value>
+  </data>
+  <data name="Farm_Silver" xml:space="preserve">
+    <value>Eine silberne! Du hast {0} geerntet.</value>
+  </data>
+  <data name="Farm_Gold" xml:space="preserve">
+    <value>Eine goldene! Du hast {0} geerntet.</value>
+  </data>
+  <data name="Mail_recipe" xml:space="preserve">
+    <value>Ich habe dir mein Rezept für {1} aufgeschrieben. Koch es in einer kleinen Küche zu Hause (von der Werkbank)! ({0})</value>
+  </data>
+  <data name="Mail_Learn" xml:space="preserve">
+    <value>Ins Rezeptbuch</value>
+  </data>
+  <data name="Book_Count" xml:space="preserve">
+    <value>Rezeptbuch: {0} von {1} Rezepten</value>
+  </data>
+  <data name="Book_Unknown" xml:space="preserve">
+    <value>??? (ein Brief von {0} bei {1} Herzen)</value>
+  </data>
+  <data name="Station_Kitchen" xml:space="preserve">
+    <value>Kleine Küche</value>
+  </data>
+  <data name="Bed_From" xml:space="preserve">
+    <value>Ein Zettel auf deinem Kissen von {0}: „{1}“</value>
+  </data>
+  <data name="Bed_Note" xml:space="preserve">
+    <value>Schlaf gut. Ich gieße morgen früh die Blumen.|Du hast heute so fleißig gearbeitet. Ich bin stolz auf dich.|Träum was Süßes.|Morgen mache ich das Frühstück.|Danke für heute.</value>
+  </data>
+  <data name="Bed_Memory" xml:space="preserve">
+    <value>Beim Einschlafen erinnerst du dich… {0}</value>
+  </data>
+  <data name="Bed_Hint" xml:space="preserve">
+    <value>Im Halbschlaf ein Gedanke: {0}</value>
+  </data>
+  <data name="Bed_Dream" xml:space="preserve">
+    <value>Du träumst von Erdbeerfeldern.|Du träumst von einem leise singenden Schleimchor.|Du träumst, die Sterne gießen deinen Garten.|Eine ruhige, gemütliche Nacht.</value>
+  </data>
+  <data name="Item_turnip_silver" xml:space="preserve">
+    <value>Rübe (Silber)</value>
+  </data>
+  <data name="Item_turnip_gold" xml:space="preserve">
+    <value>Rübe (Gold)</value>
+  </data>
+  <data name="Item_strawberry_silver" xml:space="preserve">
+    <value>Erdbeere (Silber)</value>
+  </data>
+  <data name="Item_strawberry_gold" xml:space="preserve">
+    <value>Erdbeere (Gold)</value>
+  </data>
+  <data name="Item_tomato_silver" xml:space="preserve">
+    <value>Tomate (Silber)</value>
+  </data>
+  <data name="Item_tomato_gold" xml:space="preserve">
+    <value>Tomate (Gold)</value>
+  </data>
+  <data name="Item_melon_silver" xml:space="preserve">
+    <value>Melone (Silber)</value>
+  </data>
+  <data name="Item_melon_gold" xml:space="preserve">
+    <value>Melone (Gold)</value>
+  </data>
+  <data name="Item_carrot_silver" xml:space="preserve">
+    <value>Karotte (Silber)</value>
+  </data>
+  <data name="Item_carrot_gold" xml:space="preserve">
+    <value>Karotte (Gold)</value>
+  </data>
+  <data name="Item_pumpkin_silver" xml:space="preserve">
+    <value>Kürbis (Silber)</value>
+  </data>
+  <data name="Item_pumpkin_gold" xml:space="preserve">
+    <value>Kürbis (Gold)</value>
+  </data>
+  <data name="Item_snow_radish_silver" xml:space="preserve">
+    <value>Schneeradieschen (Silber)</value>
+  </data>
+  <data name="Item_snow_radish_gold" xml:space="preserve">
+    <value>Schneeradieschen (Gold)</value>
+  </data>
+  <data name="Item_stove" xml:space="preserve">
+    <value>Kleine Küche</value>
+  </data>
+  <data name="Item_shortcake" xml:space="preserve">
+    <value>Erdbeer-Biskuit</value>
+  </data>
+  <data name="Item_tomato_omelet" xml:space="preserve">
+    <value>Tomatenomelett</value>
+  </data>
+  <data name="Item_sorbet" xml:space="preserve">
+    <value>Melonensorbet</value>
+  </data>
+  <data name="Item_fish_pie" xml:space="preserve">
+    <value>Fischerpastete</value>
+  </data>
+  <data name="Item_carrot_cake" xml:space="preserve">
+    <value>Karottenkuchen</value>
+  </data>
+  <data name="Item_hotpot" xml:space="preserve">
+    <value>Schnee-Eintopf</value>
   </data>
 </root>

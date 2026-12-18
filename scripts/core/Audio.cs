@@ -197,10 +197,12 @@ public partial class Audio : Node
     }
 
     /// Music for a level: its Music field, or else its file name (Town.tscn -> "town").
-    public static void MusicFor(Level? level, string path)
+    public static void MusicFor(Level? level, string path) => Music(SongFor(level, path));
+
+    public static string SongFor(Level? level, string path)
     {
         var song = level?.Music is { Length: > 0 } m ? m : path.GetFile().GetBaseName().ToLowerInvariant();
-        Music(LevelSongs.GetValueOrDefault(song, song));
+        return LevelSongs.GetValueOrDefault(song, song);
     }
 
     static readonly Dictionary<string, string> LevelSongs = new() { ["lane"] = "home", ["snowfield"] = "arena" };
@@ -342,6 +344,11 @@ public partial class Audio : Node
             Note(b, 0, 0.12, 380, 980, Wave.Sine, 0.45f, 0.003, 10);
             Note(b, 0.08, 0.27, Hz(96), Hz(96), Wave.Bell, 0.12f, 0.003, 10);
         }),
+        ["firework"] = () => Mix(One(0.5, b => Note(b, 0, 0.5, 160, 60, Wave.Noise, 0.5f, 0.002, 7)), // the boom, then crackles
+            One(1.0, b =>
+            {
+                for (var i = 0; i < 9; i++) Note(b, 0.2 + i * 0.08, 0.05, 4000, 2500, Wave.Noise, 0.12f, 0.001, 50);
+            })),
         ["hurt"] = () => One(0.22, b => Note(b, 0, 0.22, 420, 230, Wave.Triangle, 0.35f, 0.005, 9)),
         ["down"] = () => One(0.7, b =>
         {
@@ -545,6 +552,7 @@ public partial class Audio : Node
         ["cave"] = new(61, 66, 64, true, new[] { 0, 5, 0, 6 }, Wave.Bell, 0.3f, 0.5), // E minor, sparse drips
         ["arena"] = new(79, 126, 62, false, new[] { 0, 4, 5, 3 }, Wave.Pluck, 0.75f, 0.2), // D major, bouncy
         ["farm"] = new(89, 96, 67, false, new[] { 0, 3, 4, 0 }, Wave.Pluck, 0.55f, 0.3), // G major, sunny banjo-ish
+        ["festival"] = new(97, 116, 69, false, new[] { 0, 4, 5, 4 }, Wave.Bell, 0.8f, 0.2), // A major, fairground bells
     };
 
     static readonly int[] MajorScale = { 0, 2, 4, 5, 7, 9, 11 }, MinorScale = { 0, 2, 3, 5, 7, 8, 10 };

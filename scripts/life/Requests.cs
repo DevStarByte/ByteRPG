@@ -55,15 +55,18 @@ public partial class Requests : Node
     List<ListUi.Row> Rows()
     {
         var me = Multiplayer.GetUniqueId();
-        var rows = new List<ListUi.Row> { new(L.T("Board_Intro"), Color: Toon.Ink.Lightened(0.3f)) };
+        var rows = new List<ListUi.Row>
+        {
+            new(G.Sky.Forecast, Color: Toon.Sky.Darkened(0.4f)), new(L.T("Board_Intro"), Color: Toon.Ink.Lightened(0.3f))
+        };
         foreach (var (r, i) in Today(G.Sky.DayCount, G.Story.Vars).Select((r, i) => (r, i)))
         {
             var text = L.T("Board_Line", Story.Data.Npc(r.Npc).Name, r.N, ItemDef.Get(r.Item)?.Name, r.Coins);
             var i0 = i;
             rows.Add(Done(i)
                 ? new(text + "  ✓", Color: Toon.Ink.Lightened(0.45f))
-                : new(text + $" ({G.Loot.Count(me, r.Item)}/{r.N})", L.T("Board_Deliver"),
-                    G.Loot.Count(me, r.Item) >= r.N ? () => RpcId(1, nameof(Deliver), i0) : null));
+                : new(text + $" ({G.Loot.Have(me, r.Item)}/{r.N})", L.T("Board_Deliver"),
+                    G.Loot.Have(me, r.Item) >= r.N ? () => RpcId(1, nameof(Deliver), i0) : null));
         }
 
         return rows;
@@ -79,8 +82,8 @@ public partial class Requests : Node
         if (i < 0 || i >= today.Count || Done(i) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
             BoardNear(GetTree(), p.GlobalPosition) == null) return;
         var r = today[i];
-        if (G.Loot.Count(id, r.Item) < r.N) return;
-        G.Loot.AddItem(id, r.Item, -r.N);
+        if (G.Loot.Have(id, r.Item) < r.N) return;
+        G.Loot.Take(id, r.Item, r.N);
         G.Loot.AddItem(id, "coin", r.Coins);
         var vars = G.Story.Vars;
         vars[$"req_{G.Sky.DayCount}_{i}"] = 1;

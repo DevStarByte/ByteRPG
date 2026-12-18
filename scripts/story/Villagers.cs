@@ -59,9 +59,11 @@ public partial class Villagers : Node
         }
 
         G.Loot.AddItem(id, item, -1);
-        var tier = npc.Loves?.Contains(item) == true ? 3 :
-            npc.Likes?.Contains(item) == true ? 2 :
-            npc.Dislikes?.Contains(item) == true ? -1 : 1;
+        var plain = Crop.Plain(item);
+        var tier = npc.Loves?.Contains(plain) == true ? 3 :
+            npc.Likes?.Contains(plain) == true ? 2 :
+            npc.Dislikes?.Contains(plain) == true ? -1 : 1;
+        if (plain != item && tier is 1 or 2) tier++; // a silver or gold crop is a nicer present
         var bday = Birthday(npc, G.Sky.DayCount);
         var change = bday && tier > 0 ? tier * 2 : tier;
         var before = Hearts(G.Story.Vars, npcId);

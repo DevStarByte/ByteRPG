@@ -95,7 +95,7 @@ public partial class Quests : Node
     /// Host: called when a player gives an item to a villager; true if a quest wanted it.
     public bool TryHandIn(long id, string npcId, string item)
     {
-        var q = All.FirstOrDefault(q => q.Npc == npcId && Current(q) is { Kind: "bring" } s && s.Arg == item);
+        var q = All.FirstOrDefault(q => q.Npc == npcId && Current(q) is { Kind: "bring" } s && s.Arg == Crop.Plain(item));
         if (q == null) return false;
         G.Loot.AddItem(id, item, -1);
         Vars["qp_" + q.Id] = Progress(q) + 1;
@@ -157,7 +157,8 @@ public partial class Quests : Node
 
     List<ListUi.Row> Rows()
     {
-        var rows = new List<ListUi.Row> { new(L.T("Scrap_Row", G.Scrapbook.Count), L.T("Scrap_Title"), G.Scrapbook.Open) };
+        var rows = new List<ListUi.Row> { new(L.T("Scrap_Row", G.Scrapbook.Count), L.T("Scrap_Title"), G.Scrapbook.Open),
+            new(L.T("Map_Row"), L.T("Map_Title"), G.Map.Toggle) };
         foreach (var q in All.Where(q => State(q) is > 0 and < Done))
         {
             var s = Current(q)!;

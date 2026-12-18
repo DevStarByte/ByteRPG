@@ -27,9 +27,10 @@ public static class Resting
     /// A bench has room for two, so you take the end you walked up to.
     public static (Vector3 At, float Yaw) SitOn(Node3D seat, Vector3 from)
     {
-        var item = (string)seat.GetMeta("item");
+        var item = (string)seat.GetMeta("item", "");
         var x = item == "park_bench" ? Mathf.Clamp(seat.ToLocal(from).X, -0.45f, 0.45f) : 0;
-        var h = Seats.First(s => s.Item == item).Height;
+        // seats that aren't placed items (the summer boat) carry their own height
+        var h = seat.HasMeta("height") ? (float)seat.GetMeta("height") : Seats.First(s => s.Item == item).Height;
         return (seat.ToGlobal(new Vector3(x, h - 0.07f, 0.04f)), seat.GlobalRotation.Y + Mathf.Pi);
     }
 

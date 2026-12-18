@@ -22,9 +22,14 @@ public partial class Sky : Node
 
     public double Time = 0.3; // 0..1, 0.25 = morning, 0.5 = noon, 0.75 = sunset, 0 = midnight
     public int Weather;
+    public int Tomorrow; // the forecast: the weather the next day starts with (the host rolls it a day ahead)
     public int DayCount; // days since Spring 1, year 1
     public int Season => Calendar.Season(DayCount);
     public bool Raining => Weather == 1;
+
+    /// "Tomorrow: Rain. ..." for the request board.
+    public string Forecast => L.T("Forecast_Line", Tomorrow == 0 ? L.T("Weather_Sunny") : WeatherNames[Tomorrow]) +
+                              (Tomorrow == 1 ? " " + L.T("Forecast_Rain") : "");
 
     /// Host: a new day began (after DayCount changed). Bool: the season changed too.
     public System.Action<bool>? DayStarted;
@@ -104,7 +109,7 @@ public partial class Sky : Node
             {
                 _weatherT = _rng.RandfRange(400, 800); // a few weather changes a day
                 var was = Weather;
-                Weather = RollWeather();
+                Weather = RollWeather(Season);
                 Push();
                 if (was != Weather) WeatherChanged?.Invoke();
             }
@@ -119,9 +124,9 @@ public partial class Sky : Node
         Apply();
     }
 
-    int RollWeather()
+    int RollWeather(int season)
     {
-        var table = SeasonWeather[Season];
+        var table = SeasonWeather[season];
         var r = _rng.Randf() * table.Sum(t => t.Weight);
         foreach (var (w, weight) in table)
         {
@@ -137,7 +142,8 @@ public partial class Sky : Node
         var season = Season;
         DayCount++;
         Sleepers.Clear();
-        Weather = RollWeather();
+        Weather = Tomorrow;
+        Tomorrow = RollWeather(Calendar.Season(DayCount + 1));
         _weatherT = _rng.RandfRange(400, 800); // a few weather changes a day
         GD.Print($"new day: {Calendar.Date(DayCount)}, {WeatherNames[Weather]}");
         Push();
@@ -149,16 +155,18 @@ public partial class Sky : Node
     {
         DayCount = Mathf.Max(0, dayCount);
         Time = time is >= 0 and < 1 ? time : 0.3;
-        Weather = RollWeather();
+        Weather = RollWeather(Season);
+        Tomorrow = RollWeather(Calendar.Season(DayCount + 1));
         Push();
     }
 
     /// Host: send clock, date and weather (periodically, and to catch up new joiners).
-    public void Push() => Rpc(nameof(SetSky), Time, Weather, DayCount);
+    public void Push() => Rpc(nameof(SetSky), Time, Weather, DayCount, Tomorrow);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void SetSky(double time, int weather, int dayCount)
+    void SetSky(double time, int weather, int dayCount, int tomorrow)
     {
+        Tomorrow = tomorrow;
         Time = time;
         if (weather != Weather) GD.Print($"weather: {WeatherNames[weather]}");
         Weather = weather;
@@ -230,7 +238,7 @@ public partial class Sky : Node
     {
         InBed.Clear();
         Audio.Play("sleep");
-        G.Fade(2.4);
+        G.Fade(5, Bedtime.Line(G, GD.Randf()));
     }
 
     // ---------- visuals ----------
@@ -239,8 +247,7 @@ public partial class Sky : Node
     {
         if (_shownSeason != Season || TownTree.Season != Season) ShowSeason();
         // inside a house room (a player's or a villager's): only the room, in a warm dark, like its own level
-        var room = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } me &&
-                   (G.Houses.AreaAt(me.GlobalPosition) != null || TownHouse.RoomAt(GetTree(), me.GlobalPosition) != null);
+        var room = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } me && InRoom(me.GlobalPosition);
         var indoor = G.World.Level?.Indoor == true || room;
         _rain.Emitting = !indoor && Weather == 1;
         _petals.Emitting = !indoor && Weather == 2;
@@ -272,6 +279,12 @@ public partial class Sky : Node
         w.Sun.Rotation = new Vector3(-Mathf.Lerp(0.5f, 1.3f, Mathf.Abs(Mathf.Sin(arc))), arc, 0);
     }
 
+    /// Inside a house room (a player's or a villager's).
+    public bool InRoom(Vector3 at) => G.Houses.AreaAt(at) != null || TownHouse.RoomAt(GetTree(), at) != null;
+
+    /// Under the open sky in the level shown here: umbrellas and kites come out.
+    public bool Outdoors(Vector3 at) => G.World.Level is { Indoor: false } && !InRoom(at);
+
     /// Recolor trees and grass for the season (also after a level loads, since the new level's props start plain).
     void ShowSeason()
     {
@@ -285,9 +298,11 @@ public partial class Sky : Node
     {
         TownTree.Season = TownGround.Season = -1;
         Audio.Hush();
+        Audio.Music("menu"); // Apply may have picked a level song after Main asked for the menu's this frame
     }
 
     /// Background loops: weather and the hour outdoors, rain on the roof and a fire in a house room, nothing in caves.
+    /// Music too: the lullaby in a house room, fairground bells in town on festival day, else the level's song.
     void Ambience(bool indoor, bool room)
     {
         var outside = !indoor;
@@ -298,6 +313,10 @@ public partial class Sky : Node
         Audio.Bed("crickets", outside && Time is > 0.8 or < 0.2 && Season != 3 && Weather != 1 && !snowy, -16);
         Audio.Bed("wind", outside && (snowy || Weather == 3), -14);
         Audio.Bed("fire", room, -12);
+        var level = G.World.Current;
+        Audio.Music(room ? "home"
+            : level.EndsWith("Town.tscn") && Festivals.Today(DayCount) ? "festival"
+            : Audio.SongFor(G.World.Level, level));
     }
 
     /// Level changed: its props are built for no season yet.

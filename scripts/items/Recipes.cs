@@ -5,8 +5,17 @@ namespace ByteRPG;
 
 /// What each station makes. Station "pot" = cooking, "bench" = crafting, "anvil" = tools and gear from ore.
 /// Coins count like any other item, and an upgrade uses up the tool it improves.
-public record Recipe(string Id, string Station, string Output, Dictionary<string, int> Needs)
+/// Station "stove" = the kitchen at home (a placed Little Kitchen), which also cooks every pot recipe. Its own dishes
+/// are in the recipe book: each is taught by a villager (Teacher), whose letter comes at BookHearts hearts.
+public record Recipe(string Id, string Station, string Output, Dictionary<string, int> Needs, string Teacher = "")
 {
+    public const string Kitchen = "stove";
+    public const int BookHearts = 3;
+    public const string Learned = "recipe_"; // + recipe id: a stat, so each character keeps their own book
+
+    public static bool Knows(IReadOnlyDictionary<string, int> stats, Recipe r) => r.Teacher == "" || stats.GetValueOrDefault(Learned + r.Id) > 0;
+    public static IEnumerable<Recipe> Book => All.Where(r => r.Teacher != "");
+
     public static readonly Recipe[] All =
     {
         new("stew", "pot", "stew", new() { ["fish"] = 2, ["berry"] = 1 }),
@@ -83,6 +92,15 @@ public record Recipe(string Id, string Station, string Output, Dictionary<string
         new("iron_vest", "anvil", "iron_vest", new() { ["copper_vest"] = 1, ["iron_ore"] = 5 }),
         new("gold_vest", "anvil", "gold_vest", new() { ["iron_vest"] = 1, ["gold_ore"] = 5 }),
         new("star_wand", "anvil", "star_wand", new() { ["star_fragment"] = 3, ["gold_ore"] = 2 }),
+        new("tv", "bench", "tv", new() { ["wood"] = 4, ["copper_ore"] = 2, ["crystal"] = 1 }),
+        new("stove", "bench", "stove", new() { ["wood"] = 6, ["stone"] = 6, ["copper_ore"] = 2 }),
+        // the recipe book: cooked in the kitchen at home
+        new("shortcake", Kitchen, "shortcake", new() { ["strawberry"] = 2, ["egg"] = 1, ["milk"] = 1 }, "mira"),
+        new("tomato_omelet", Kitchen, "tomato_omelet", new() { ["tomato"] = 1, ["egg"] = 2 }, "barnaby"),
+        new("sorbet", Kitchen, "sorbet", new() { ["melon"] = 1, ["berry"] = 2 }, "pip"),
+        new("fish_pie", Kitchen, "fish_pie", new() { ["fish"] = 2, ["carrot"] = 1, ["egg"] = 1 }, "willow"),
+        new("carrot_cake", Kitchen, "carrot_cake", new() { ["carrot"] = 2, ["egg"] = 1, ["milk"] = 1 }, "hazel"),
+        new("hotpot", Kitchen, "hotpot", new() { ["snow_radish"] = 2, ["turnip"] = 1, ["fish"] = 1 }, "gus"),
     };
     public static Recipe? Get(string id) => All.FirstOrDefault(r => r.Id == id);
 }

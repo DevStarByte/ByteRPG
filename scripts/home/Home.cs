@@ -219,7 +219,15 @@ public partial class Home : Node3D
     }
 
     /// A teapot within reach, on this screen.
-    public int? TeapotNear(Vector3 at) => _views.Where(v => (string)v.Value.GetMeta("item") == "teapot" && v.Value.GlobalPosition.DistanceTo(at) < PickRange)
+    public int? TeapotNear(Vector3 at) => PieceNear("teapot", at);
+
+    /// A Forecast TV within reach, on this screen (F shows tomorrow's weather).
+    public int? TvNear(Vector3 at) => PieceNear("tv", at);
+
+    /// A Little Kitchen within reach, on this screen (F cooks there; it's picked up in decorating mode).
+    public int? KitchenNear(Vector3 at) => PieceNear(Recipe.Kitchen, at);
+
+    int? PieceNear(string item, Vector3 at) => _views.Where(v => (string)v.Value.GetMeta("item") == item && v.Value.GlobalPosition.DistanceTo(at) < PickRange)
         .Select(v => (int?)v.Key).FirstOrDefault();
 
     readonly Dictionary<long, int> _teaDay = new(); // host: the day each player last had a warming cup
@@ -291,6 +299,16 @@ public partial class Home : Node3D
         {
             case Chest:
                 return BuildChest();
+            case Recipe.Kitchen: // a little peach stove with two rings, a pan and an oven door
+                Toon.Add(n, new BoxMesh { Size = new Vector3(1.0f, 0.85f, 0.6f) }, Toon.Peach, Vector3.Up * 0.425f);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(1.04f, 0.06f, 0.64f) }, Toon.Cream, Vector3.Up * 0.88f);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.6f, 0.4f, 0.04f) }, Toon.Ink.Lightened(0.3f), new Vector3(0, 0.4f, 0.3f), false);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.4f, 0.05f, 0.05f) }, Toon.Butter, new Vector3(0, 0.66f, 0.32f), false);
+                foreach (var x in new[] { -0.25f, 0.25f })
+                    Toon.Add(n, new TorusMesh { InnerRadius = 0.1f, OuterRadius = 0.15f, Rings = 16, RingSegments = 6 }, Toon.Ink.Lightened(0.35f), new Vector3(x, 0.92f, 0), false);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.13f, Height = 0.1f, RadialSegments = 14 }, Toon.Ink.Lightened(0.2f), new Vector3(0.25f, 0.98f, 0));
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.02f, Height = 0.3f, RadialSegments = 6 }, wood, new Vector3(0.45f, 1.0f, 0)).Rotation = new Vector3(0, 0, Mathf.Pi / 2);
+                break;
             case "lamp":
                 Toon.Add(n, new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.12f, Height = 1.1f, RadialSegments = 12 }, wood, Vector3.Up * 0.55f);
                 Toon.Add(n, new SphereMesh { Radius = 0.2f, Height = 0.4f, RadialSegments = 16, Rings = 8 }, Toon.Butter, Vector3.Up * 1.2f);
@@ -367,6 +385,13 @@ public partial class Home : Node3D
             case "star_lantern":
                 Toon.Add(n, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.1f, Height = 1.2f, RadialSegments = 12 }, wood, Vector3.Up * 0.6f);
                 Toon.Add(n, new PrismMesh { Size = new Vector3(0.4f, 0.4f, 0.12f) }, Toon.Butter.Lightened(0.2f), Vector3.Up * 1.35f);
+                break;
+            case "tv":
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.7f, 0.5f, 0.35f) }, Toon.Lilac, Vector3.Up * 0.35f);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.56f, 0.36f, 0.02f) }, Toon.Sky.Lightened(0.3f), new Vector3(0, 0.36f, 0.18f), false);
+                foreach (var x in new[] { -0.08f, 0.08f }) // rabbit-ear antenna
+                    Toon.Add(n, new BoxMesh { Size = new Vector3(0.02f, 0.3f, 0.02f) }, Toon.Ink, new Vector3(x * 2, 0.72f, 0)).Rotation = new Vector3(0, 0, -x * 4);
+                Toon.Add(n, new BoxMesh { Size = new Vector3(0.5f, 0.1f, 0.3f) }, wood.Darkened(0.2f), Vector3.Up * 0.05f);
                 break;
             case "teapot":
                 Toon.Add(n, new SphereMesh { Radius = 0.22f, Height = 0.36f, RadialSegments = 20, Rings = 10 }, Toon.Mint.Lightened(0.1f), Vector3.Up * 0.2f);

@@ -179,7 +179,8 @@ public partial class Story : Node
         VarsChanged?.Invoke();
     }
 
-    string Tracker() => string.Join("\n",
+    /// The story goals shown in the tracker right now (bedtime hints read it too).
+    public string Tracker() => string.Join("\n",
         Data.Trackers.Select((t, i) => (t, i)).Where(x => StoryFile.Ok(x.t.If, Vars))
             .Select(x => StoryFile.Fill(L.Or($"Tracker_{x.i}", x.t.Text), Vars)));
 

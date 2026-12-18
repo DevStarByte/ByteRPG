@@ -73,7 +73,7 @@ public partial class Festivals : Node
                 break;
             case 1 or 2:
                 if (Got(name)) break;
-                var show = bag.Keys.Where(k => season == 1 ? Fishing.Catches.Any(c => c.Item == k && k != "boot") : Crop.Get(k) != null)
+                var show = bag.Keys.Where(k => season == 1 ? Fishing.Catches.Any(c => c.Item == k && k != "boot") : Crop.Of(k) != null)
                     .OrderByDescending(k => ItemDef.Get(k)!.Value).ToList();
                 if (show.Count == 0) rows.Add(new(L.T(season == 1 ? "Festival_NoFish" : "Festival_NoCrop"), Color: Toon.Ink.Lightened(0.45f)));
                 foreach (var item in show.Take(6))
@@ -122,7 +122,7 @@ public partial class Festivals : Node
                 G.Loot.AddItem(id, "painted_egg", -3);
                 break;
             case 1 when Fishing.Catches.Any(c => c.Item == item && item != "boot") && G.Loot.Count(id, item) > 0:
-            case 2 when Crop.Get(item) != null && G.Loot.Count(id, item) > 0:
+            case 2 when Crop.Of(item) != null && G.Loot.Count(id, item) > 0: // a silver or gold one earns more
                 G.Loot.AddItem(id, item, -1);
                 G.Loot.AddItem(id, "coin", ItemDef.Get(item)!.Value * (season + 1));
                 break;

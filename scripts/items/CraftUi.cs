@@ -53,10 +53,24 @@ public partial class CraftUi : CanvasLayer
         title.AddThemeColorOverride("font_color", Ui.Ink.Lightened(0.35f));
         title.AddThemeFontSizeOverride("font_size", 9);
         _rows.AddChild(title);
-        foreach (var r in Recipe.All.Where(r => r.Station == Station))
+        var stats = Loot.GetParent<Game>().Pets.MyStats;
+        if (Station == Recipe.Kitchen) // the recipe book: what I know, and who will write me the rest
         {
-            var can = r.Needs.All(n => Loot.Count(me, n.Key) >= n.Value);
-            var needs = string.Join(", ", r.Needs.Select(n => $"{ItemDef.Get(n.Key)?.Name} {Loot.Count(me, n.Key)}/{n.Value}"));
+            var book = new Label { Text = L.T("Book_Count", Recipe.Book.Count(r => Recipe.Knows(stats, r)), Recipe.Book.Count()), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+            book.AddThemeColorOverride("font_color", Toon.Peach.Darkened(0.45f));
+            _rows.AddChild(book);
+            foreach (var r in Recipe.Book.Where(r => !Recipe.Knows(stats, r)))
+            {
+                var hint = new Label { Text = "   " + L.T("Book_Unknown", Story.Data.Npc(r.Teacher).Name, Recipe.BookHearts), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+                hint.AddThemeColorOverride("font_color", Toon.Ink.Lightened(0.45f));
+                _rows.AddChild(hint);
+            }
+        }
+        foreach (var r in Recipe.All.Where(r => (r.Station == Station || Station == Recipe.Kitchen && r.Station == "pot") && Recipe.Knows(stats, r))
+                     .OrderBy(r => r.Station == "pot"))
+        {
+            var can = r.Needs.All(n => Loot.Have(me, n.Key) >= n.Value);
+            var needs = string.Join(", ", r.Needs.Select(n => $"{ItemDef.Get(n.Key)?.Name} {Loot.Have(me, n.Key)}/{n.Value}"));
             var b = new Button { Text = $"{ItemDef.Get(r.Output)?.Name}\n   {needs}", Flat = true, Alignment = HorizontalAlignment.Left, Disabled = !can, AutowrapMode = TextServer.AutowrapMode.WordSmart };
             b.AddThemeColorOverride("font_color", Toon.Ink);
             b.AddThemeColorOverride("font_disabled_color", Toon.Ink.Lightened(0.45f));

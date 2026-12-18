@@ -34,6 +34,8 @@ public static class Inputs
         Key("decorate", Godot.Key.B);
         Axis("decorate", JoyAxis.TriggerRight, 1);
         Key("quests", Godot.Key.J);
+        Key("map", Godot.Key.M);
+        Button("map", JoyButton.Start); // B already works as Esc, so Start is free
         Axis("quests", JoyAxis.TriggerLeft, 1);
         Key("emote_0", Godot.Key.Z);
         Button("emote_0", JoyButton.DpadUp);
@@ -57,7 +59,7 @@ public static class Inputs
     public static readonly string[] Rebindable =
     {
         "move_forward", "move_back", "move_left", "move_right", "cam_left", "cam_right", "zoom_in", "zoom_out", "attack", "interact",
-        "inventory", "quests", "chat", "trade", "duel", "decorate", "photo", "emote_0", "emote_1", "emote_2", "emote_3"
+        "inventory", "quests", "map", "chat", "trade", "duel", "decorate", "photo", "emote_0", "emote_1", "emote_2", "emote_3"
     };
 
     /// The first keyboard key of an action (None if it has none).

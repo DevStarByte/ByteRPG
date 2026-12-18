@@ -177,7 +177,7 @@ fight!</value>
     <value>Pick something to make. B closes.</value>
   </data>
   <data name="Controls_Pad" xml:space="preserve">
-    <value>Gamepad: A use · X attack · Y bag · LT quests · RT decorate · L3 trade · R3 duel · B close · Back chat</value>
+    <value>Gamepad: A use · X attack · Y bag · LT quests · RT decorate · L3 trade · R3 duel · B close · Back chat · Start map</value>
   </data>
   <data name="Settings_RenderScale" xml:space="preserve">
     <value>Render scale</value>
@@ -1796,6 +1796,9 @@ fight!</value>
   </data>
   <data name="Item_star_lantern" xml:space="preserve">
     <value>Star Lantern</value>
+  </data>
+  <data name="Item_tv" xml:space="preserve">
+    <value>Forecast TV</value>
   </data>
   <data name="Item_teapot" xml:space="preserve">
     <value>Teapot</value>
@@ -3732,6 +3735,9 @@ fight!</value>
   <data name="Prompt_Sit" xml:space="preserve">
     <value>[F] Sit down</value>
   </data>
+  <data name="Prompt_Tv" xml:space="preserve">
+    <value>[F] Watch the weather forecast</value>
+  </data>
   <data name="Prompt_Tea" xml:space="preserve">
     <value>[F] Make a cup of tea</value>
   </data>
@@ -3791,5 +3797,95 @@ fight!</value>
   </data>
   <data name="Scrap_Festival" xml:space="preserve">
     <value>Won the {0} at the festival</value>
+  </data>
+  <data name="Forecast_Line" xml:space="preserve">
+    <value>Tomorrow: {0}.</value>
+  </data>
+  <data name="Forecast_Rain" xml:space="preserve">
+    <value>The rain will water the crops, skip watering!</value>
+  </data>
+  <data name="Kind_tool" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Kind_gear" xml:space="preserve">
+    <value>Gear</value>
+  </data>
+  <data name="Kind_crop" xml:space="preserve">
+    <value>Crops and fruit</value>
+  </data>
+  <data name="Kind_seeds" xml:space="preserve">
+    <value>Seeds</value>
+  </data>
+  <data name="Kind_fish" xml:space="preserve">
+    <value>Fish</value>
+  </data>
+  <data name="Kind_food" xml:space="preserve">
+    <value>Food</value>
+  </data>
+  <data name="Kind_find" xml:space="preserve">
+    <value>Bugs and fossils</value>
+  </data>
+  <data name="Kind_other" xml:space="preserve">
+    <value>Materials</value>
+  </data>
+  <data name="Kind_decor" xml:space="preserve">
+    <value>Furniture and decor</value>
+  </data>
+  <data name="Map_Title" xml:space="preserve">
+    <value>World map</value>
+  </data>
+  <data name="Map_Row" xml:space="preserve">
+    <value>Where is everyone?</value>
+  </data>
+  <data name="Map_You" xml:space="preserve">
+    <value>you</value>
+  </data>
+  <data name="Action_map" xml:space="preserve">
+    <value>World map</value>
+  </data>
+  <data name="Portal_OnlyIn" xml:space="preserve">
+    <value>opens in {0}</value>
+  </data>
+  <data name="NewYear_Happy" xml:space="preserve">
+    <value>Happy New Year!</value>
+  </data>
+  <data name="NewYear_Chat" xml:space="preserve">
+    <value>Happy New Year! Welcome to year {0}.</value>
+  </data>
+  <data name="Farm_Silver" xml:space="preserve">
+    <value>A silver one! You harvested {0}.</value>
+  </data>
+  <data name="Farm_Gold" xml:space="preserve">
+    <value>A gold one! You harvested {0}.</value>
+  </data>
+  <data name="Mail_recipe" xml:space="preserve">
+    <value>I wrote down my recipe for {1} for you. Cook it in a Little Kitchen at home (made at the workbench)! ({0})</value>
+  </data>
+  <data name="Mail_Learn" xml:space="preserve">
+    <value>Add to recipe book</value>
+  </data>
+  <data name="Book_Count" xml:space="preserve">
+    <value>Recipe book: {0} of {1} recipes</value>
+  </data>
+  <data name="Book_Unknown" xml:space="preserve">
+    <value>??? (a letter from {0} at {1} hearts)</value>
+  </data>
+  <data name="Station_Kitchen" xml:space="preserve">
+    <value>Little Kitchen</value>
+  </data>
+  <data name="Bed_From" xml:space="preserve">
+    <value>A note on your pillow from {0}: “{1}”</value>
+  </data>
+  <data name="Bed_Note" xml:space="preserve">
+    <value>Sleep well. I'll water the flowers in the morning.|You worked so hard today. I'm proud of you.|Dream of something sweet.|Tomorrow, breakfast is on me.|Thank you for today.</value>
+  </data>
+  <data name="Bed_Memory" xml:space="preserve">
+    <value>As you drift off, you remember… {0}</value>
+  </data>
+  <data name="Bed_Hint" xml:space="preserve">
+    <value>Half asleep, a thought: {0}</value>
+  </data>
+  <data name="Bed_Dream" xml:space="preserve">
+    <value>You dream of fields of strawberries.|You dream of a slime choir singing softly.|You dream the stars are watering your garden.|A quiet, cozy night.</value>
   </data>
 </root>

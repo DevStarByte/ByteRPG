@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/life/AnimalPen.cs" id="AnimalPen"]
 
 [ext_resource type="Script" path="res://scripts/farm/Maker.cs" id="Maker"]
+[ext_resource type="Script" path="res://scripts/world/Snowman.cs" id="Snowman"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -343,3 +344,8 @@ Kind = "loom"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -5)
 script = ExtResource("Maker")
 Kind = "smoker"
+
+[node name="Snowman" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 16.5)
+script = ExtResource("Snowman")
+Scarf = Color(0.72, 0.94, 0.78, 1)

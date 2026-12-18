@@ -16,7 +16,7 @@ public partial class Makers : Node
     /// input -> output, per machine kind.
     public static readonly Dictionary<string, Dictionary<string, string>> Recipes = new()
     {
-        ["jar"] = Crop.All.Select(c => c.Id).Concat(new[] { "berry", "apple" }).ToDictionary(i => i, i => $"jar_{i}"),
+        ["jar"] = Crop.All.SelectMany(c => c.Kinds).Concat(new[] { "berry", "apple" }).ToDictionary(i => i, i => $"jar_{Crop.Plain(i)}"),
         ["press"] = new() { ["milk"] = "cheese" },
         ["loom"] = new() { ["wool"] = "cloth" },
         ["smoker"] = Fishing.Catches.Select(c => c.Item).Where(i => i is not ("boot" or "golden_fish" or "koi"))

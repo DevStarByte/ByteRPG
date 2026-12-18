@@ -466,9 +466,61 @@ public partial class Chibi : Node3D
         return (lift, scale);
     }
 
+    // ---------- seasonal carry: an umbrella in the rain, a kite on a spring blossom-wind day, outdoors only ----------
+
+    Node3D? _carry;
+    int _carrying; // 0 nothing, 1 umbrella, 2 kite
+    double _carryIn;
+
+    void Carry(double delta)
+    {
+        if (_carry != null && _carrying == 2) // the kite tugs and sways
+            _carry.Rotation = new Vector3(Mathf.Sin((float)_t * 0.7f) * 0.06f, 0, Mathf.Sin((float)_t * 0.45f) * 0.12f);
+        if ((_carryIn -= delta) > 0) return;
+        _carryIn = 0.5;
+        var want = Rest == Resting.None && GetTree()?.Root.GetNodeOrNull<Game>("Main/Game")?.Sky is { } sky && sky.Outdoors(GlobalPosition)
+            ? sky.Raining ? 1 : sky.Season == 0 && sky.Weather == 2 ? 2 : 0
+            : 0;
+        if (want == _carrying) return;
+        _carrying = want;
+        _carry?.QueueFree();
+        _carry = want == 0 ? null : new Node3D { Position = new Vector3(-0.32f, 0.45f, 0) }; // in the left hand; the right holds the weapon
+        if (_carry == null) return;
+        _rig.AddChild(_carry);
+        if (want == 1) Umbrella(_carry);
+        else Kite(_carry);
+    }
+
+    void Umbrella(Node3D hand)
+    {
+        hand.Rotation = new Vector3(0, 0, -0.2f); // leans in so the canopy is over the head
+        Toon.Add(hand, new CylinderMesh { TopRadius = 0.022f, BottomRadius = 0.022f, Height = 1.5f, RadialSegments = 6 }, Toon.Ink.Lightened(0.3f),
+            Vector3.Up * 0.75f, false);
+        Toon.Add(hand, new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.8f, Height = 0.32f, RadialSegments = 12 }, Look.AccentColor, Vector3.Up * 1.55f);
+        Toon.Add(hand, Ball(0.05f), Look.AccentColor.Darkened(0.2f), Vector3.Up * 1.73f, false);
+    }
+
+    void Kite(Node3D hand)
+    {
+        var at = new Vector3(-0.6f, 2.8f, 2.6f); // up and behind (the chibi faces -Z)
+        var kite = new Node3D { Position = at };
+        hand.AddChild(kite);
+        Toon.Add(kite, new BoxMesh { Size = new Vector3(0.55f, 0.55f, 0.03f) }, Look.AccentColor, Vector3.Zero).Rotation = new Vector3(0, 0, Mathf.Pi / 4);
+        Toon.Add(kite, new BoxMesh { Size = new Vector3(0.04f, 0.76f, 0.04f) }, Look.BodyColor, new Vector3(0, 0, 0.02f), false);
+        for (var i = 1; i <= 3; i++) // a tail of little bows
+            Toon.Add(kite, new BoxMesh { Size = new Vector3(0.14f, 0.06f, 0.02f) }, i % 2 == 0 ? Toon.Butter : Toon.Pink,
+                new Vector3(Mathf.Sin(i) * 0.06f, -0.38f - i * 0.18f, 0), false);
+        // the string: a thin stick from the hand to the kite
+        var line = new Node3D { Basis = Basis.LookingAt(at, Vector3.Up) };
+        hand.AddChild(line);
+        Toon.Add(line, new CylinderMesh { TopRadius = 0.006f, BottomRadius = 0.006f, Height = at.Length(), RadialSegments = 4 }, Toon.Cream,
+            Vector3.Forward * at.Length() / 2, false).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+    }
+
     public override void _Process(double delta)
     {
         Animate(delta);
+        Carry(delta);
         Yawn(delta);
         var (lift, pose) = Pose(delta);
         // a model's own "walk" / "idle" clips play when it has them; the hop below still adds the chibi bounce

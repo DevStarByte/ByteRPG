@@ -8,12 +8,14 @@ namespace ByteRPG;
 /// Plant seeds (F on an empty tile, or click seeds in the bag), water once a day (rain does it for you), and a
 /// watered crop grows one day each morning. Anyone can water or harvest anything: the farm is shared.
 /// Fertilizer on a tile gives one more crop at every harvest until the crop is gone. From summer on, crows come at
-/// night and peck up a crop on fields with no scarecrow nearby (see FarmBuild).
+/// night and peck up a crop on fields with no scarecrow nearby (see FarmBuild). A harvest can come out silver or gold
+/// (Crop.Quality): fertilizer, farming levels and never letting the crop go dry make it likelier.
 public partial class Farm : Node
 {
     public const float Reach = 0.9f;
 
-    record Plant(string Crop, int Age, bool Watered);
+    // Dry: it spent a morning unwatered while growing (only costs it the never-dry bonus to quality)
+    record Plant(string Crop, int Age, bool Watered, bool Dry = false);
 
     readonly Dictionary<string, Plant> _plants = new(); // host: every level
     readonly Dictionary<string, Plant> _here = new(); // everyone: plants in the current level
@@ -126,9 +128,11 @@ public partial class Farm : Node
         else if (Crop.Get(p.Crop) is { } c && p.Age >= c.Days)
         {
             var n = (_rng.Randf() < 0.2f + 0.05f * G.Pets.Skill(id, Skills.Farming) + (G.Pets.Has(id, "grower") ? 0.15f : 0) ? 2 : 1) + (Fertilized(key) ? 1 : 0);
-            G.Loot.AddItem(id, c.Id, n);
+            var quality = Crop.Quality(_rng.Randf(), Fertilized(key), G.Pets.Skill(id, Skills.Farming), !p.Dry);
+            G.Loot.AddItem(id, c.Kinds[quality], n);
+            if (quality > 0) RpcId(id, nameof(Note), L.Msg(quality == 2 ? "Farm_Gold" : "Farm_Silver", L.ItemRef(c.Kinds[quality])));
             if (c.Regrow > 0)
-                _plants[key] = p with { Age = c.Days - c.Regrow };
+                _plants[key] = p with { Age = c.Days - c.Regrow, Dry = false };
             else
             {
                 _plants.Remove(key);
@@ -137,7 +141,7 @@ public partial class Farm : Node
             Rpc(nameof(Did), key, "harvest");
             G.GiveXp(me.GlobalPosition, 3);
             G.Pets.Count(id, "harvest");
-            GD.Print($"harvested {c.Id} x{n}");
+            GD.Print($"harvested {c.Kinds[quality]} x{n}");
             G.Villagers.Did("harvest");
         }
         else if (!p.Watered)
@@ -347,7 +351,7 @@ public partial class Farm : Node
                 continue;
             }
 
-            _plants[key] = new Plant(p.Crop, p.Watered ? Mathf.Min(p.Age + 1, c.Days) : p.Age, false);
+            _plants[key] = new Plant(p.Crop, p.Watered ? Mathf.Min(p.Age + 1, c.Days) : p.Age, false, p.Dry || !p.Watered && p.Age < c.Days);
             if (p.Watered)
                 grew++;
         }
@@ -489,12 +493,12 @@ public partial class Farm : Node
     // ---------- save ----------
 
     public List<CropSave> Export() =>
-        _plants.Select(p => new CropSave(p.Key, p.Value.Crop, p.Value.Age, p.Value.Watered)).ToList();
+        _plants.Select(p => new CropSave(p.Key, p.Value.Crop, p.Value.Age, p.Value.Watered, p.Value.Dry)).ToList();
 
     public void Import(List<CropSave> list)
     {
         foreach (var s in list.Where(s => Crop.Get(s.Crop) != null && s.Tile.Contains('|')))
-            _plants[s.Tile] = new Plant(s.Crop, Mathf.Clamp(s.Age, 0, Crop.Get(s.Crop)!.Days), s.Watered);
+            _plants[s.Tile] = new Plant(s.Crop, Mathf.Clamp(s.Age, 0, Crop.Get(s.Crop)!.Days), s.Watered, s.Dry);
     }
 
     /// Debug (screenshots): fill the current level's plots with every crop at every stage.

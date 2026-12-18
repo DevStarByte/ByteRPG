@@ -212,6 +212,11 @@ public partial class Main : Node3D
                 OpenSettings(inGame);
                 pg.Scrapbook.Open();
             };
+            _settings.Map = () =>
+            {
+                OpenSettings(inGame);
+                if (!pg.Map.IsOpen) pg.Map.Toggle();
+            };
         }
         var layer = new CanvasLayer { Layer = 50 };
         layer.AddChild(_settings);

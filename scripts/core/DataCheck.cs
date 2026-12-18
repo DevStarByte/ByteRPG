@@ -39,7 +39,9 @@ public static class DataCheck
         Unique("recipes", Recipe.All.Select(r => r.Id));
         foreach (var r in Recipe.All)
         {
-            if (r.Station is not ("pot" or "bench" or "anvil")) errors.Add($"recipe {r.Id}: unknown station '{r.Station}'");
+            if (r.Station is not ("pot" or "bench" or "anvil" or Recipe.Kitchen)) errors.Add($"recipe {r.Id}: unknown station '{r.Station}'");
+            if ((r.Station == Recipe.Kitchen) != (r.Teacher != "")) errors.Add($"recipe {r.Id}: kitchen recipes, and only they, need a teacher");
+            if (r.Teacher != "") Npc($"recipe {r.Id}", r.Teacher);
             Item($"recipe {r.Id}", r.Output);
             Items($"recipe {r.Id}", r.Needs.Keys);
             if (r.Needs.Count == 0 || r.Needs.Values.Any(n => n <= 0)) errors.Add($"recipe {r.Id}: needs nothing or a count below 1");
@@ -51,7 +53,20 @@ public static class DataCheck
             Item($"crop {c.Id}", c.Seeds);
             if (c.Season is < 0 or > 3 || c.Days <= 0 || c.Regrow < 0) errors.Add($"crop {c.Id}: bad season or days");
             if (c.Value <= c.SeedPrice) errors.Add($"crop {c.Id}: sells for {c.Value}, seeds cost {c.SeedPrice}");
+            Items($"crop {c.Id}", c.Kinds);
+            if (ItemDef.Get(c.Silver)?.Value <= c.Value || ItemDef.Get(c.Gold)?.Value <= ItemDef.Get(c.Silver)?.Value)
+                errors.Add($"crop {c.Id}: silver and gold must sell for more");
+            if (Crop.Plain(c.Gold) != c.Id || Crop.Plain(c.Seeds) != c.Seeds) errors.Add($"crop {c.Id}: Plain doesn't map its kinds");
         }
+        // quality: care only ever helps, and a roll near 1 is always a plain crop
+        for (var r = 0f; r < 1; r += 0.01f)
+        {
+            if (Crop.Quality(r, true, 10, true) < Crop.Quality(r, false, 0, false) || Crop.Quality(r, true, 3, false) < Crop.Quality(r, false, 3, false))
+                errors.Add($"crop quality: more care gave a worse crop at roll {r}");
+            if (Crop.Quality(r, true, Skills.Max, true) is < 0 or > 2) errors.Add("crop quality: out of range");
+        }
+        if (Crop.Quality(0.999f, false, 0, false) != 0 || Crop.Quality(0, false, 0, false) != 1 || Crop.Quality(0, true, 0, false) != 2)
+            errors.Add("crop quality: the odds are off");
 
         Unique("quests", Quests.All.Select(q => q.Id));
         foreach (var q in Quests.All)
@@ -142,6 +157,13 @@ public static class DataCheck
             }
         }
 
+        // the world map: real levels, one sticker each; the bag knows what kind every item is
+        foreach (var p in WorldMap.Places) Level("world map", p.Path);
+        Unique("world map", WorldMap.Places.Select(p => p.Path));
+        foreach (var (id, kind) in new[] { ("turnip", "crop"), ("turnip_gold", "crop"), ("apple", "crop"), ("turnip_seeds", "seeds"), ("koi", "fish"), ("ladybug", "find"),
+                     ("pie", "food"), ("wood", "other"), ("shovel", "tool"), ("blade", "gear"), ("chest", "decor") })
+            if (ItemDef.Get(id)?.Kind != kind) errors.Add($"bag: {id} is a '{ItemDef.Get(id)?.Kind}', not a '{kind}'");
+        foreach (var i in ItemDef.All.Where(i => !ItemDef.Kinds.Contains(i.Kind))) errors.Add($"bag: {i.Id} has unknown kind '{i.Kind}'");
         Items("seats", Resting.Seats.Select(x => x.Item));
         Unique("professions", Skills.Paths.SelectMany(p => p.SelectMany(t => t)));
         return errors;

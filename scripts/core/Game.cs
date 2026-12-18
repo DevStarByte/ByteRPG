@@ -50,6 +50,7 @@ public partial class Game : Node3D
     public ListUi List = null!;
     public Scrapbook Scrapbook = null!;
     public PhotoMode Photo = null!;
+    public WorldMap Map = null!;
     public StoreUi Store = null!;
     public MuseumUi MuseumUi = null!;
     public readonly World World = new();
@@ -73,7 +74,7 @@ public partial class Game : Node3D
 
     /// The guide's goal under the coins (null hides it).
     public void Goal(string? text) => _hud.Goal(text);
-    public void Fade(double secs) => _hud.Fade(secs);
+    public void Fade(double secs, string caption = "") => _hud.Fade(secs, caption);
 
     /// Host: after gear changes, keep HP within the new max.
     public void ClampHp(long id)
@@ -172,6 +173,8 @@ public partial class Game : Node3D
         AddChild(new Guide { G = this });
         AddChild(Scrapbook = new Scrapbook { G = this });
         AddChild(Photo = new PhotoMode { G = this });
+        AddChild(new Seasonal { G = this, Name = "Seasonal" });
+        AddChild(Map = new WorldMap { G = this });
         Loot.Changed += RefreshHud; // coins in the corner
         Multiplayer.PeerDisconnected += OnPeerLeft;
         Multiplayer.ConnectedToServer += OnConnected;

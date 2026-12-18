@@ -97,6 +97,20 @@ public partial class Loot : Node3D
 
     public int Count(long id, string item) => Bags.TryGetValue(id, out var b) ? b.GetValueOrDefault(item) : 0;
 
+    /// Like Count, but silver and gold crops count as the plain crop (recipes, requests, quests).
+    public int Have(long id, string item) => (Crop.Get(item)?.Kinds ?? new[] { item }).Sum(k => Count(id, k));
+
+    /// Host: take n of an item, plain crops first, then silver, then gold. Check Have first.
+    public void Take(long id, string item, int n)
+    {
+        foreach (var k in Crop.Get(item)?.Kinds ?? new[] { item })
+            if (Mathf.Min(n, Count(id, k)) is var m and > 0)
+            {
+                AddItem(id, k, -m);
+                n -= m;
+            }
+    }
+
     void SendBag(long id)
     {
         var bag = Bags.GetValueOrDefault(id) ?? new();
@@ -190,11 +204,13 @@ public partial class Loot : Node3D
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         var r = Recipe.Get(recipeId);
         if (p == null || r == null) return;
+        // the home kitchen is a placed piece (its view may not exist on the host's screen), and it cooks pot recipes too
         var atStation = GetTree().GetNodesInGroup("station").OfType<CraftStation>()
             .Any(s => s.Kind == r.Station && s.IsInsideTree() &&
-                      s.GlobalPosition.DistanceTo(p.GlobalPosition) < CraftStation.Range + 0.5f);
-        if (!atStation || r.Needs.Any(n => Count(id, n.Key) < n.Value)) return;
-        foreach (var (item, n) in r.Needs) AddItem(id, item, -n);
+                      s.GlobalPosition.DistanceTo(p.GlobalPosition) < CraftStation.Range + 0.5f)
+            || r.Station is "pot" or Recipe.Kitchen && G.Home.Positions(Recipe.Kitchen, G.LevelOf(id)).Any(k => k.DistanceTo(p.GlobalPosition) < CraftStation.Range + 0.5f);
+        if (!atStation || !Recipe.Knows(G.Pets.StatsOf(id), r) || r.Needs.Any(n => Have(id, n.Key) < n.Value)) return;
+        foreach (var (item, n) in r.Needs) Take(id, item, n);
         AddItem(id, r.Output, 1);
         RpcId(id, nameof(Crafted));
         GD.Print($"crafted {r.Output} by {id}");

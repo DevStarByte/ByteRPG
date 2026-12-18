@@ -38,7 +38,7 @@ public record WorldSave(
     Dictionary<string, CharacterSave>? Farmhands = null
 );
 
-public record CropSave(string Tile, string Crop, int Age, bool Watered);
+public record CropSave(string Tile, string Crop, int Age, bool Watered, bool Dry = false);
 
 public record HouseSave(
     int Plot,

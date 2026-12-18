@@ -20,7 +20,7 @@ public partial class CraftStation : Prop
     }
 
     string _kind = "pot";
-    public string Title => L.T(Kind switch { "pot" => "Station_Pot", "anvil" => "Station_Anvil", _ => "Station_Bench" });
+    public string Title => L.T(Kind switch { "pot" => "Station_Pot", Recipe.Kitchen => "Station_Kitchen", "anvil" => "Station_Anvil", _ => "Station_Bench" });
 
     protected override void Build(Node3D g)
     {

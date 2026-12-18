@@ -65,6 +65,10 @@ public partial class Interact : Node
             ? L.T("Prompt_Sit")
             : G.Home.TeapotNear(me.GlobalPosition) != null
             ? L.T("Prompt_Tea")
+            : G.Home.TvNear(me.GlobalPosition) != null
+            ? L.T("Prompt_Tv")
+            : G.Home.KitchenNear(me.GlobalPosition) != null
+            ? (G.Craft.IsOpen ? "" : L.T("Prompt_Use", L.T("Station_Kitchen")))
             : G.Home.TreeNear(me.GlobalPosition) is { } tree
             ? G.Home.TreePrompt(tree)
             : G.Home.NearestPiece(me.GlobalPosition) is { } piece
@@ -111,7 +115,7 @@ public partial class Interact : Node
             ? L.T("Prompt_Gather", L.T(g.Verb))
             : ""
         );
-        if (G.Craft.IsOpen && NearStation(me.GlobalPosition) == null)
+        if (G.Craft.IsOpen && NearStation(me.GlobalPosition) == null && G.Home.KitchenNear(me.GlobalPosition) == null)
             G.Craft.Close(); // walked away
         if (G.HouseUi.IsOpen && G.Houses.SignNear(me.GlobalPosition) == null)
             G.HouseUi.Close();
@@ -139,6 +143,7 @@ public partial class Interact : Node
         else if (G.HouseUi.IsOpen) G.HouseUi.Close();
         else if (G.List.IsOpen) G.List.Close();
         else if (G.Bag.IsOpen) G.Bag.Close();
+        else if (G.Map.IsOpen) G.Map.Close();
         else return false;
         return true;
     }
@@ -219,6 +224,10 @@ public partial class Interact : Node
             me.RestAt(Resting.Sit, Resting.SitOn(seat, me.GlobalPosition));
         else if (G.Home.TeapotNear(me.GlobalPosition) is { } teapot)
             G.Home.RequestTea(teapot);
+        else if (G.Home.TvNear(me.GlobalPosition) != null)
+            G.Chat.Add(G.Sky.Forecast, Toon.Sky.Darkened(0.4f)); // Tomorrow is synced to every peer
+        else if (G.Home.KitchenNear(me.GlobalPosition) != null)
+            G.Craft.Open(Recipe.Kitchen, L.T("Station_Kitchen"));
         else if (G.Home.TreeNear(me.GlobalPosition) is { } tree)
             G.Home.RequestPickFruit(tree);
         else if (G.Home.NearestPiece(me.GlobalPosition) is { } piece)

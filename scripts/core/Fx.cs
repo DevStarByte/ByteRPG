@@ -43,6 +43,30 @@ public static class Fx
         FreeAfter(p, 1.2);
     }
 
+    /// A firework: a sphere of glowing sparks that drift down and fade.
+    public static void Firework(Node3D parent, Vector3 pos, Color c)
+    {
+        var p = new CpuParticles3D
+        {
+            Position = pos, OneShot = true, Amount = 48, Lifetime = 1.6, Explosiveness = 1, Spread = 180,
+            InitialVelocityMin = 4, InitialVelocityMax = 5.5f, Gravity = new Vector3(0, -2.5f, 0), DampingMin = 2, DampingMax = 3,
+            ScaleAmountMin = 0.7f, ScaleAmountMax = 1.3f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            ColorRamp = new Gradient { Colors = new[] { c.Lightened(0.4f), c, c with { A = 0 } }, Offsets = new[] { 0f, 0.6f, 1f } },
+            Mesh = new SphereMesh
+            {
+                Radius = 0.09f, Height = 0.18f, RadialSegments = 6, Rings = 3,
+                Material = new StandardMaterial3D
+                {
+                    VertexColorUseAsAlbedo = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                },
+            },
+        };
+        parent.AddChild(p);
+        p.Emitting = true;
+        FreeAfter(p, 2.2);
+    }
+
     /// Squash a node flat and let it spring back (a crop being pulled up).
     public static void Squash(Node3D n)
     {

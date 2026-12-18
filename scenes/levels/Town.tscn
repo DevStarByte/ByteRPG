@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/life/FestivalBooth.cs" id="FestivalBooth"]
 [ext_resource type="Script" path="res://scripts/shop/MerchantCart.cs" id="MerchantCart"]
 [ext_resource type="Script" path="res://scripts/life/ProjectSite.cs" id="ProjectSite"]
+[ext_resource type="Script" path="res://scripts/world/Snowman.cs" id="Snowman"]
 
 [sub_resource type="Environment" id="Environment_ecsv0"]
 background_mode = 1
@@ -626,6 +627,7 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 43.0
 script = ExtResource("7_portal")
 Target = "res://scenes/levels/Snowfield.tscn"
 Label = "Snowball Field"
+Season = 3
 
 [node name="Shop" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4.2)
@@ -903,3 +905,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.000, 0, 2.600)
 
 [node name="riverbank" type="Marker3D" parent="Places"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38.000, 0, -2.600)
+
+[node name="Snowman1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0, 9.6)
+script = ExtResource("Snowman")
+Scarf = Color(1, 0.7, 0.82, 1)
+
+[node name="Snowman2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 12.5)
+script = ExtResource("Snowman")
+Scarf = Color(0.7, 0.86, 1, 1)
