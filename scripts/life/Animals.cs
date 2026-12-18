@@ -6,7 +6,8 @@ namespace ByteRPG;
 
 /// Farm animals in the pen on the farm, shared by the whole world like the fields. Buy them at the pen gate, pet
 /// each one once a day (F next to it) for hearts, and every animal petted yesterday leaves something in the pen
-/// the next morning: eggs (golden ones from very happy chickens), milk, wool. Upgrading the pen makes room for more.
+/// the next morning: eggs (golden ones from very happy chickens), milk, wool. Upgrading the pen makes room for more,
+/// and so do a coop and a barn built on the farm; with a silo there, animals nobody petted still make something.
 /// Everything is kept in story variables (saved and synced already):
 ///   animals_<kind> = how many, aheart_<kind>_<i> = hearts 0..10, apet_<kind>_<i> = day petted + 1,
 ///   prod_<item> = waiting to be collected, pen_tier = 0..2.
@@ -42,6 +43,9 @@ public partial class Animals : Node
     int Count(string kind) => Vars.GetValueOrDefault("animals_" + kind);
     int Total => Kinds.Sum(k => Count(k.Kind));
     int Tier => Mathf.Clamp(Vars.GetValueOrDefault("pen_tier"), 0, Tiers.Length - 1);
+
+    /// Room in the pen: its tier, plus 4 for a coop and 4 for a barn built on the farm (see Home, built_<item>).
+    int Room => Tiers[Tier].Room + (Vars.GetValueOrDefault("built_coop") > 0 ? 4 : 0) + (Vars.GetValueOrDefault("built_barn") > 0 ? 4 : 0);
     int Hearts(string kind, int i) => Vars.GetValueOrDefault($"aheart_{kind}_{i}");
     bool PettedToday(string kind, int i) => Vars.GetValueOrDefault($"apet_{kind}_{i}") == G.Sky.DayCount + 1;
     static string KindName(string kind) => L.T("Animal_" + kind);
@@ -109,7 +113,7 @@ public partial class Animals : Node
     List<ListUi.Row> Rows()
     {
         var me = Multiplayer.GetUniqueId();
-        var rows = new List<ListUi.Row> { new(L.T("Pen_Room", Total, Tiers[Tier].Room), Color: Toon.Ink.Lightened(0.3f)) };
+        var rows = new List<ListUi.Row> { new(L.T("Pen_Room", Total, Room), Color: Toon.Ink.Lightened(0.3f)) };
         foreach (var (kind, product, _) in Kinds)
         {
             for (var i = 0; i < Count(kind); i++)
@@ -122,12 +126,12 @@ public partial class Animals : Node
 
         foreach (var (kind, _, price) in Kinds)
             rows.Add(new(L.T("Pen_BuyLine", KindName(kind), price), L.T("Pen_Buy"),
-                Total < Tiers[Tier].Room && G.Loot.Count(me, "coin") >= price ? () => RpcId(1, nameof(Buy), kind) : null));
+                Total < Room && G.Loot.Count(me, "coin") >= price ? () => RpcId(1, nameof(Buy), kind) : null));
         if (Tier + 1 < Tiers.Length)
         {
             var next = Tiers[Tier + 1];
             var cost = string.Join(", ", next.Cost.Select(c => $"{ItemDef.Get(c.Key)?.Name} {G.Loot.Count(me, c.Key)}/{c.Value}"));
-            rows.Add(new(L.T("Pen_Upgrade", next.Room, cost), L.T("Pen_UpgradeButton"),
+            rows.Add(new(L.T("Pen_Upgrade", next.Room + Room - Tiers[Tier].Room, cost), L.T("Pen_UpgradeButton"),
                 next.Cost.All(c => G.Loot.Count(me, c.Key) >= c.Value) ? () => RpcId(1, nameof(Upgrade)) : null));
         }
 
@@ -140,7 +144,7 @@ public partial class Animals : Node
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
         var k = Kinds.FirstOrDefault(x => x.Kind == kind);
-        if (!AtPen(id) || k.Kind == null || Total >= Tiers[Tier].Room || G.Loot.Count(id, "coin") < k.Price) return;
+        if (!AtPen(id) || k.Kind == null || Total >= Room || G.Loot.Count(id, "coin") < k.Price) return;
         G.Loot.AddItem(id, "coin", -k.Price);
         var i = Count(kind);
         Vars["animals_" + kind] = i + 1;
@@ -178,7 +182,7 @@ public partial class Animals : Node
         foreach (var (item, n) in cost) G.Loot.AddItem(id, item, -n);
         Vars["pen_tier"] = Tier + 1;
         G.Story.PushVars();
-        Rpc(nameof(Note), L.Msg("Pen_Upgraded", G.Roster[id].Name, Tiers[Tier].Room));
+        Rpc(nameof(Note), L.Msg("Pen_Upgraded", G.Roster[id].Name, Room));
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -191,7 +195,8 @@ public partial class Animals : Node
         foreach (var (kind, product, _) in Kinds)
             for (var i = 0; i < Count(kind); i++)
             {
-                if (Vars.GetValueOrDefault($"apet_{kind}_{i}") != G.Sky.DayCount) continue; // petted yesterday = day - 1 + 1
+                // petted yesterday (day - 1 + 1), or fed from the silo on the farm
+                if (Vars.GetValueOrDefault($"apet_{kind}_{i}") != G.Sky.DayCount && Vars.GetValueOrDefault("built_silo") == 0) continue;
                 var item = kind == "chicken" && Hearts(kind, i) >= 8 && _rng.Randf() < 0.3f ? "golden_egg" : product;
                 Vars["prod_" + item] = Vars.GetValueOrDefault("prod_" + item) + 1;
                 made++;

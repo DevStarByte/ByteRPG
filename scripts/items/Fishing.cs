@@ -4,13 +4,33 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Fishing: cast, wait for the host to say a fish bites, press F again in time. The host checks the timing and rolls the catch.
+/// Fishing: cast, wait for the host to say a fish bites, press F again in time to hook it, then reel it in with the
+/// FishFight minigame. The host rolls the catch at the bite, checks the hook timing and that the fight took a
+/// believable time, and hands out the fish.
 public partial class Fishing : Node
 {
     public const double Window = 1.1; // seconds to react after a bite
+    const double MinFight = 1.2; // a fight can't be won faster than this
     readonly Dictionary<long, double> _bites = new(); // host: when each player's fish bites
+    readonly Dictionary<long, (string Item, double Start)> _fights = new(); // host: hooked fish being reeled in
     readonly RandomNumberGenerator _rng = new();
+    readonly FishFight _fight = new() { Name = "FishFight" };
     public bool Waiting, Biting;
+    public bool Fighting => _fight.Active;
+    bool _wasFighting;
+
+    /// How hard each catch fights, 0..1 (anything not listed: 0.4).
+    static readonly Dictionary<string, float> Difficulty = new()
+    {
+        ["boot"] = 0.1f, ["fish"] = 0.3f, ["carp"] = 0.35f, ["sunfish"] = 0.4f, ["icefish"] = 0.5f, ["trout"] = 0.55f,
+        ["salmon"] = 0.6f, ["catfish"] = 0.65f, ["koi"] = 0.8f, ["golden_fish"] = 0.9f,
+    };
+
+    public override void _Ready()
+    {
+        AddChild(_fight);
+        _fight.Done = won => RpcId(1, nameof(Land), won);
+    }
 
     /// What can bite: item, seasons (bit 0 = spring .. bit 3 = winter), when (0 any, 1 day, 2 night), weight.
     public static readonly (string Item, int Seasons, int When, float Weight)[] Catches =
@@ -40,6 +60,7 @@ public partial class Fishing : Node
     /// Local: F pressed while fishing or next to a pond.
     public void Press()
     {
+        if (Fighting) return; // the minigame reads the held button itself
         if (Biting) RpcId(1, nameof(Reel));
         else if (!Waiting) { Waiting = true; Audio.Play("splash", -4); RpcId(1, nameof(Cast)); }
     }
@@ -67,25 +88,55 @@ public partial class Fishing : Node
         GetTree().CreateTimer(Window + 1.0).Timeout += () => { if (Biting) { Biting = Waiting = false; G.Chat.Add(L.T("Fish_GotAway"), Toon.Ink.Lightened(0.5f)); } };
     }
 
+    /// Host: F pressed after the bite. In time: the fish is hooked and the minigame starts on that player's screen.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Reel()
     {
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
-        // fishing skill and the copper rod give more time to react and better luck
+        // fishing skill and the copper rod give more time to react, better luck and a bigger net
         var (skill, rod) = (G.Pets.Skill(id, Skills.Fishing), Tools.Rod(G.Loot, id));
         var window = Window + 0.04 * skill + (rod ? 0.3 : 0);
         var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + window && P(id) is { } p && NearestSpot(GetTree(), p.GlobalPosition) != null;
-        var item = ok ? Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0)) : "";
+        if (!ok) { RpcId(id, nameof(Result), ""); return; }
+        var item = Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0));
+        _fights[id] = (item, Now);
+        GD.Print($"hooked {item}");
+        RpcId(id, nameof(Hooked), Difficulty.GetValueOrDefault(item, 0.4f), 0.24f + 0.012f * skill + (rod ? 0.06f : 0));
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Hooked(float difficulty, float net)
+    {
+        Biting = false;
+        _wasFighting = true;
+        Audio.Play("splash", -2);
+        _fight.Start(difficulty, net);
+    }
+
+    /// Host: the minigame ended on the player's screen.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Land(bool won)
+    {
+        if (!Multiplayer.IsServer()) return;
+        var id = Sender();
+        if (!_fights.Remove(id, out var f)) return;
+        var item = won && Now - f.Start >= MinFight ? f.Item : "";
+        GD.Print($"fish fight {f.Item}: {(item != "" ? "landed" : "got away")}");
         if (item != "") { G.Loot.AddItem(id, item, 1); G.Pets.Count(id, "fish"); }
         RpcId(id, nameof(Result), item);
     }
+
+    /// Host: a player left mid-fight.
+    public void PeerLeft(long id) { _fights.Remove(id); _bites.Remove(id); }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Result(string item)
     {
         Waiting = Biting = false;
-        if (item == "") return;
+        _fight.Stop();
+        if (item == "") { if (_wasFighting) G.Chat.Add(L.T("Fish_GotAway"), Toon.Ink.Lightened(0.5f)); _wasFighting = false; return; }
+        _wasFighting = false;
         G.Chat.Add(L.T("Fish_Caught", ItemDef.Get(item)?.Name), Toon.Sky);
         Audio.Play("catch");
         GD.Print($"caught {item}");

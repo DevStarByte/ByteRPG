@@ -27,6 +27,7 @@ With Steam running, **Host** opens a friends-only Steam lobby and the game traff
     tests/story_test.sh   # story links, reachable endings, dead ends
     tests/life_test.sh    # host + client bots: shop, farm, sleep, sell crate, collection, gifts
     tests/cozy_test.sh    # host + client bots: mail, bugs, digging, requests, animals, the Mine, anvil, festival, merchant, stars
+    tests/farm_test.sh    # solo bots: building the farm, fruit trees, fertilizer, crows, dating and marrying a villager, the fishing minigame
     tests/lang_test.sh    # every language has every string, item name and story line
     tests/steam_test.sh   # the Steam co-op path without Steam (--fake-steam, UDP on this machine)
 
@@ -75,7 +76,7 @@ All dialogue lives in `data/story/slice.json`: NPCs, nodes, choices with conditi
 
 Town villagers also have a `home` (a `TownHouse` node under `Houses` in `scenes/levels/Town.tscn`) and a `schedule`: a list of rules, and the first one whose `when` tokens all match today is the day they live. Tokens are `mon`..`sun`, `weekday`, `weekend`, `spring`..`winter`, `sunny`, `rain`, `windy` and `snow`. A rule's `plan` is a list like `"9:30 pond"`: from that hour they walk the roads there. Places are `home` (they go inside), `home:<villager>` (a visit at the door) or a `Marker3D` under `Places` in Town. Before their first entry they're still at home, and every plan ends with `home`. On festival days everyone goes to the festival. The story check reports unknown places, tokens and houses.
 
-Heart events are ordinary story nodes `h2`, `h4`, `h6` (with a `_yes` reply) behind entries like `["hearts_hazel>=4", "!hazel_h4", "hazel_h2"]`, so they come in order and once each. A new villager needs `hearts_<id>` and `thanked_<id>` in `gameVars`. Small talk about yesterday comes from `Yesterday_<what>` strings (and optional `Yesterday_<what>_<villager>`); the game marks an activity with `G.Villagers.Did("<what>")`, see `Villagers.Activities`.
+Heart events are ordinary story nodes `h2`, `h4`, `h6` (with a `_yes` reply) behind entries like `["hearts_hazel>=4", "!hazel_h4", "hazel_h2"]`, so they come in order and once each. A new villager needs `hearts_<id>` and `thanked_<id>` in `gameVars`. A villager with `"romance": true` can be dated and married (see `scripts/home/Marriage.cs`): the game sets `dating_<id>` and `married_<id>` (also in `gameVars`), and their story has `h8` and `h10` events behind `dating_<id>` (after `h6`), plus a `date` line for sweethearts and a `spouse` line once married. Small talk about yesterday comes from `Yesterday_<what>` strings (and optional `Yesterday_<what>_<villager>`); the game marks an activity with `G.Villagers.Did("<what>")`, see `Villagers.Activities`.
 
 The main story, *The Heart of Puffwell*, keeps its choices in three variables: `spring_focus` (Mira, spring: 1 farm, 2 meadow, 3 cozy), `festival_plan` (Barnaby's meeting, summer or later: 1 fortify, 2 picnic, 3 trail) and `crystal_choice` (Pip, after the King Slime: 1 plaza, 2 greenhouse, 3 lanterns, 4 mercy). On Snowball Eve (winter) Mira's entry list picks the ending: the first matching line wins, so its order is the priority. `tests/story_test.sh` checks that every ending comes out for the right variables; `--story-ending "season=3,festival_plan=1,crystal_choice=2"` prints the ending for a set of variables.
 

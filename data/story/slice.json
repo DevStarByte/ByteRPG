@@ -113,6 +113,24 @@
         },
         {
           "if": [
+            "dating_mira",
+            "hearts_mira>=10",
+            "mira_h8",
+            "!mira_h10"
+          ],
+          "goto": "h10"
+        },
+        {
+          "if": [
+            "dating_mira",
+            "hearts_mira>=8",
+            "!mira_h8",
+            "mira_h6"
+          ],
+          "goto": "h8"
+        },
+        {
+          "if": [
             "season==3",
             "festival_plan",
             "crystal_choice",
@@ -228,6 +246,18 @@
             "mira_h2"
           ],
           "goto": "journal"
+        },
+        {
+          "if": [
+            "married_mira"
+          ],
+          "goto": "spouse"
+        },
+        {
+          "if": [
+            "dating_mira"
+          ],
+          "goto": "date"
         },
         {
           "if": [
@@ -503,6 +533,70 @@
               "text": "I'd have liked her too."
             }
           ]
+        },
+        "h8": {
+          "text": "Grandma's journal has a pressed flower on every page where something wonderful happened. I've run out of flowers this season. Because of you.",
+          "choices": [
+            {
+              "text": "Then let's go pick more together.",
+              "set": {
+                "mira_h8": 1
+              },
+              "add": {
+                "friend_mira": 1
+              },
+              "goto": "h8_yes"
+            },
+            {
+              "text": "I'll bring you the whole meadow.",
+              "set": {
+                "mira_h8": 1
+              }
+            }
+          ]
+        },
+        "h8_yes": {
+          "text": "Tomorrow at sunrise, by the lantern. It's a date. A real one! I'm writing it down before I lose my nerve.",
+          "choices": [
+            {
+              "text": "I'll be there."
+            }
+          ]
+        },
+        "h10": {
+          "text": "The lantern glows warmest when two people stand close to it. Grandma said that's how she knew. If someone ever gave me a Promise Pendant... I think I'd say yes before they finished asking.",
+          "choices": [
+            {
+              "text": "Then I'd better start asking.",
+              "set": {
+                "mira_h10": 1
+              },
+              "add": {
+                "friend_mira": 1
+              },
+              "goto": "h10_yes"
+            },
+            {
+              "text": "Hold that thought.",
+              "set": {
+                "mira_h10": 1
+              }
+            }
+          ]
+        },
+        "h10_yes": {
+          "text": "Don't laugh, but I've already picked the page in the journal. It's blank. We'll fill it together.",
+          "choices": [
+            {
+              "text": "Together."
+            }
+          ]
+        },
+        "date": {
+          "text": "Every time you visit, the lantern flickers. I'm choosing to believe it's jealous."
+        },
+        "spouse": {
+          "text": "Good morning, love! Today's journal page just says: happy. That's the whole entry."
         }
       },
       "loves": [
@@ -593,7 +687,8 @@
         ],
         "wallpaper": "wallpaper_berry",
         "floor": "floor_wood"
-      }
+      },
+      "romance": true
     },
     {
       "id": "barnaby",
@@ -1272,6 +1367,24 @@
         },
         {
           "if": [
+            "dating_willow",
+            "hearts_willow>=10",
+            "willow_h8",
+            "!willow_h10"
+          ],
+          "goto": "h10"
+        },
+        {
+          "if": [
+            "dating_willow",
+            "hearts_willow>=8",
+            "!willow_h8",
+            "willow_h6"
+          ],
+          "goto": "h8"
+        },
+        {
+          "if": [
             "hearts_willow>=6",
             "!willow_h6",
             "willow_cafe"
@@ -1293,6 +1406,18 @@
             "willow_h2"
           ],
           "goto": "cafe"
+        },
+        {
+          "if": [
+            "married_willow"
+          ],
+          "goto": "spouse"
+        },
+        {
+          "if": [
+            "dating_willow"
+          ],
+          "goto": "date"
         },
         {
           "if": [
@@ -1441,6 +1566,70 @@
               "text": "It's good to have you too."
             }
           ]
+        },
+        "h8": {
+          "text": "Built a bench. Two seats. Didn't need two seats until recently.",
+          "choices": [
+            {
+              "text": "Is the other seat for me?",
+              "set": {
+                "willow_h8": 1
+              },
+              "add": {
+                "friend_willow": 1
+              },
+              "goto": "h8_yes"
+            },
+            {
+              "text": "It's a very good bench.",
+              "set": {
+                "willow_h8": 1
+              }
+            }
+          ]
+        },
+        "h8_yes": {
+          "text": "...It doesn't wobble. I made sure. Sit. Stay a while. Stay a long while.",
+          "choices": [
+            {
+              "text": "I'm not going anywhere."
+            }
+          ]
+        },
+        "h10": {
+          "text": "Measure twice, cut once. I've measured us a hundred times. If you ever brought me a Promise Pendant, I wouldn't need to measure again.",
+          "choices": [
+            {
+              "text": "Then I'll bring one.",
+              "set": {
+                "willow_h10": 1
+              },
+              "add": {
+                "friend_willow": 1
+              },
+              "goto": "h10_yes"
+            },
+            {
+              "text": "Measure a little longer.",
+              "set": {
+                "willow_h10": 1
+              }
+            }
+          ]
+        },
+        "h10_yes": {
+          "text": "Good. I'll start on a bigger table. One that fits two cups of cocoa every morning.",
+          "choices": [
+            {
+              "text": "With cinnamon."
+            }
+          ]
+        },
+        "date": {
+          "text": "Saved you the good mug. The one without the chip. Don't tell anyone."
+        },
+        "spouse": {
+          "text": "Fixed the squeaky door this morning. Then left one hinge squeaky. Reminds me you're home."
         }
       },
       "loves": [
@@ -1471,7 +1660,8 @@
         "Soup is just tea that is trying very hard. I respect it.",
         "The bread rose nicely today. So did I. Eventually.",
         "Cozy Lane gets the morning sun. Good spot for... things. Never mind."
-      ]
+      ],
+      "romance": true
     },
     {
       "id": "juniper",
@@ -1487,6 +1677,24 @@
       ],
       "movesIn": "garden",
       "entry": [
+        {
+          "if": [
+            "dating_juniper",
+            "hearts_juniper>=10",
+            "juniper_h8",
+            "!juniper_h10"
+          ],
+          "goto": "h10"
+        },
+        {
+          "if": [
+            "dating_juniper",
+            "hearts_juniper>=8",
+            "!juniper_h8",
+            "juniper_h6"
+          ],
+          "goto": "h8"
+        },
         {
           "if": [
             "hearts_juniper>=6",
@@ -1510,6 +1718,18 @@
             "met_juniper"
           ],
           "goto": "h2"
+        },
+        {
+          "if": [
+            "married_juniper"
+          ],
+          "goto": "spouse"
+        },
+        {
+          "if": [
+            "dating_juniper"
+          ],
+          "goto": "date"
         },
         {
           "if": [
@@ -1636,6 +1856,70 @@
               "text": "I'll stay rooted."
             }
           ]
+        },
+        "h8": {
+          "text": "I planted two seeds in one pot, right next to each other. The roots are already holding hands. Is that silly? It feels like a sign.",
+          "choices": [
+            {
+              "text": "It's a sign.",
+              "set": {
+                "juniper_h8": 1
+              },
+              "add": {
+                "friend_juniper": 1
+              },
+              "goto": "h8_yes"
+            },
+            {
+              "text": "Gerald approves.",
+              "set": {
+                "juniper_h8": 1
+              }
+            }
+          ]
+        },
+        "h8_yes": {
+          "text": "Then I'll call them us. Don't tell Gerald, he gets jealous of new flowers.",
+          "choices": [
+            {
+              "text": "Our secret."
+            }
+          ]
+        },
+        "h10": {
+          "text": "In the city, people gave rings. Here I'd want a Promise Pendant. If you gave me one, I'd plant something that blooms for the rest of our lives.",
+          "choices": [
+            {
+              "text": "I'll find one for you.",
+              "set": {
+                "juniper_h10": 1
+              },
+              "add": {
+                "friend_juniper": 1
+              },
+              "goto": "h10_yes"
+            },
+            {
+              "text": "Let it grow a little longer.",
+              "set": {
+                "juniper_h10": 1
+              }
+            }
+          ]
+        },
+        "h10_yes": {
+          "text": "I'm already picking the spot. Somewhere sunny. Somewhere with room for two.",
+          "choices": [
+            {
+              "text": "Room for two."
+            }
+          ]
+        },
+        "date": {
+          "text": "I told every flower about you. Now they all lean your way when you walk past."
+        },
+        "spouse": {
+          "text": "Morning, sweetheart! The garden says hello. Gerald says it louder."
         }
       },
       "loves": [
@@ -1708,7 +1992,8 @@
         ],
         "wallpaper": "wallpaper_mint",
         "floor": "floor_wood"
-      }
+      },
+      "romance": true
     },
     {
       "id": "bramble",
@@ -1724,6 +2009,24 @@
       ],
       "movesIn": "market",
       "entry": [
+        {
+          "if": [
+            "dating_bramble",
+            "hearts_bramble>=10",
+            "bramble_h8",
+            "!bramble_h10"
+          ],
+          "goto": "h10"
+        },
+        {
+          "if": [
+            "dating_bramble",
+            "hearts_bramble>=8",
+            "!bramble_h8",
+            "bramble_h6"
+          ],
+          "goto": "h8"
+        },
         {
           "if": [
             "hearts_bramble>=6",
@@ -1747,6 +2050,18 @@
             "met_bramble"
           ],
           "goto": "h2"
+        },
+        {
+          "if": [
+            "married_bramble"
+          ],
+          "goto": "spouse"
+        },
+        {
+          "if": [
+            "dating_bramble"
+          ],
+          "goto": "date"
         },
         {
           "if": [
@@ -1873,6 +2188,70 @@
               "text": "Better than butter."
             }
           ]
+        },
+        "h8": {
+          "text": "I baked a pie with two crusts braided together. Took four tries. I wanted it perfect, because it's for us.",
+          "choices": [
+            {
+              "text": "It's perfect.",
+              "set": {
+                "bramble_h8": 1
+              },
+              "add": {
+                "friend_bramble": 1
+              },
+              "goto": "h8_yes"
+            },
+            {
+              "text": "Can I have a bigger slice?",
+              "set": {
+                "bramble_h8": 1
+              }
+            }
+          ]
+        },
+        "h8_yes": {
+          "text": "A baker on the road never stays anywhere long. I'm staying. That's my whole recipe now.",
+          "choices": [
+            {
+              "text": "Stay."
+            }
+          ]
+        },
+        "h10": {
+          "text": "My mother kept a Promise Pendant in her recipe tin, next to the cinnamon. If one ended up in mine... I wouldn't need another secret ingredient.",
+          "choices": [
+            {
+              "text": "I'll put one there.",
+              "set": {
+                "bramble_h10": 1
+              },
+              "add": {
+                "friend_bramble": 1
+              },
+              "goto": "h10_yes"
+            },
+            {
+              "text": "Keep the tin open.",
+              "set": {
+                "bramble_h10": 1
+              }
+            }
+          ]
+        },
+        "h10_yes": {
+          "text": "Then the oven stays warm. Every morning, for two.",
+          "choices": [
+            {
+              "text": "For two."
+            }
+          ]
+        },
+        "date": {
+          "text": "First cinnamon roll of the morning is yours. Baker's rules. I just made them up."
+        },
+        "spouse": {
+          "text": "Breakfast's ready, love. I made too much again. On purpose."
         }
       },
       "loves": [
@@ -1934,7 +2313,8 @@
         ],
         "wallpaper": "wallpaper_cream",
         "floor": "floor_wood"
-      }
+      },
+      "romance": true
     },
     {
       "id": "nimbus",
@@ -1950,6 +2330,24 @@
       ],
       "movesIn": "well",
       "entry": [
+        {
+          "if": [
+            "dating_nimbus",
+            "hearts_nimbus>=10",
+            "nimbus_h8",
+            "!nimbus_h10"
+          ],
+          "goto": "h10"
+        },
+        {
+          "if": [
+            "dating_nimbus",
+            "hearts_nimbus>=8",
+            "!nimbus_h8",
+            "nimbus_h6"
+          ],
+          "goto": "h8"
+        },
         {
           "if": [
             "hearts_nimbus>=6",
@@ -1973,6 +2371,18 @@
             "met_nimbus"
           ],
           "goto": "h2"
+        },
+        {
+          "if": [
+            "married_nimbus"
+          ],
+          "goto": "spouse"
+        },
+        {
+          "if": [
+            "dating_nimbus"
+          ],
+          "goto": "date"
         },
         {
           "if": [
@@ -2099,6 +2509,70 @@
               "text": "Looking up."
             }
           ]
+        },
+        "h8": {
+          "text": "I named a new star tonight. Not Pancake. I named it after you. Then I named the one next to it after me. They're very close.",
+          "choices": [
+            {
+              "text": "They look happy together.",
+              "set": {
+                "nimbus_h8": 1
+              },
+              "add": {
+                "friend_nimbus": 1
+              },
+              "goto": "h8_yes"
+            },
+            {
+              "text": "Can mine be brighter?",
+              "set": {
+                "nimbus_h8": 1
+              }
+            }
+          ]
+        },
+        "h8_yes": {
+          "text": "They are. I checked. Twice. ...Would you watch them with me every clear night?",
+          "choices": [
+            {
+              "text": "Every clear night."
+            }
+          ]
+        },
+        "h10": {
+          "text": "I've never wished for anything twice. But if you ever gave me a Promise Pendant, I'd wish on every star that it was real.",
+          "choices": [
+            {
+              "text": "It will be.",
+              "set": {
+                "nimbus_h10": 1
+              },
+              "add": {
+                "friend_nimbus": 1
+              },
+              "goto": "h10_yes"
+            },
+            {
+              "text": "Keep wishing.",
+              "set": {
+                "nimbus_h10": 1
+              }
+            }
+          ]
+        },
+        "h10_yes": {
+          "text": "Then I'll stop counting stars. I'll just count the days until then.",
+          "choices": [
+            {
+              "text": "Not many."
+            }
+          ]
+        },
+        "date": {
+          "text": "Clear skies tonight. I saved you the good spot on the hill."
+        },
+        "spouse": {
+          "text": "I made a wish this morning, just out of habit. Then I remembered it already came true."
         }
       },
       "loves": [
@@ -2155,7 +2629,8 @@
         ],
         "wallpaper": "wallpaper_sky",
         "floor": "floor_crystal"
-      }
+      },
+      "romance": true
     },
     {
       "id": "hazel",
@@ -3374,6 +3849,24 @@
       "entry": [
         {
           "if": [
+            "dating_iris",
+            "hearts_iris>=10",
+            "iris_h8",
+            "!iris_h10"
+          ],
+          "goto": "h10"
+        },
+        {
+          "if": [
+            "dating_iris",
+            "hearts_iris>=8",
+            "!iris_h8",
+            "iris_h6"
+          ],
+          "goto": "h8"
+        },
+        {
+          "if": [
             "hearts_iris>=6",
             "!iris_h6",
             "iris_h4"
@@ -3395,6 +3888,18 @@
             "met_iris"
           ],
           "goto": "h2"
+        },
+        {
+          "if": [
+            "married_iris"
+          ],
+          "goto": "spouse"
+        },
+        {
+          "if": [
+            "dating_iris"
+          ],
+          "goto": "date"
         },
         {
           "if": [
@@ -3521,6 +4026,70 @@
               "text": "I love being a dot."
             }
           ]
+        },
+        "h8": {
+          "text": "I painted us. The two of us at the pond, in the pinkest pink I had left. I didn't run out after all. I saved it for this.",
+          "choices": [
+            {
+              "text": "Can I keep it?",
+              "set": {
+                "iris_h8": 1
+              },
+              "add": {
+                "friend_iris": 1
+              },
+              "goto": "h8_yes"
+            },
+            {
+              "text": "You got my nose right.",
+              "set": {
+                "iris_h8": 1
+              }
+            }
+          ]
+        },
+        "h8_yes": {
+          "text": "It's yours. I'll paint a new one every season, so we can watch ourselves get old and happy.",
+          "choices": [
+            {
+              "text": "Every season."
+            }
+          ]
+        },
+        "h10": {
+          "text": "Every painting needs a finishing touch. Ours needs a Promise Pendant. If you brought me one, I'd sign the corner with both our names.",
+          "choices": [
+            {
+              "text": "I'll bring one.",
+              "set": {
+                "iris_h10": 1
+              },
+              "add": {
+                "friend_iris": 1
+              },
+              "goto": "h10_yes"
+            },
+            {
+              "text": "Leave it unfinished a while.",
+              "set": {
+                "iris_h10": 1
+              }
+            }
+          ]
+        },
+        "h10_yes": {
+          "text": "Then I'll mix a new color for it. I'm calling it Forever Pink.",
+          "choices": [
+            {
+              "text": "Perfect."
+            }
+          ]
+        },
+        "date": {
+          "text": "You're in every sketch now. I don't even plan it. My hand just does it."
+        },
+        "spouse": {
+          "text": "Morning! I'm painting the sunrise. You're in it. You're always in it."
         }
       },
       "loves": [
@@ -3610,7 +4179,8 @@
         ],
         "wallpaper": "wallpaper_berry",
         "floor": "floor_wood"
-      }
+      },
+      "romance": true
     }
   ],
   "gameVars": [
@@ -3643,6 +4213,18 @@
     "hearts_gus",
     "thanked_gus",
     "hearts_iris",
-    "thanked_iris"
+    "thanked_iris",
+    "dating_mira",
+    "married_mira",
+    "dating_willow",
+    "married_willow",
+    "dating_juniper",
+    "married_juniper",
+    "dating_bramble",
+    "married_bramble",
+    "dating_nimbus",
+    "married_nimbus",
+    "dating_iris",
+    "married_iris"
   ]
 }

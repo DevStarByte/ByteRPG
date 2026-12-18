@@ -4,15 +4,23 @@ using Godot;
 
 namespace ByteRPG;
 
-/// Furniture placed in the HomePlot. The host keeps the list; anyone can place from their bag or pick a piece back up.
+/// Furniture placed in the HomePlot and rooms, and what's built on the farm (see FarmBuild). The host keeps the list;
+/// anyone can place from their bag or pick a piece back up.
 public partial class Home : Node3D
 {
-    public const float PickRange = 1.6f;
-    record Piece(int Id, string Item, Vector3 Pos, float Rot, string Level, string Placer = ""); // Level: shows only there; Placer: gets it back on separation
+    public const float PickRange = 1.6f, BuildReach = 14f;
+    // Level: shows only there; Placer: gets it back on separation; Day: when it was placed (fruit trees grow from it);
+    // Picked: the day a fruit tree was last picked
+    record Piece(int Id, string Item, Vector3 Pos, float Rot, string Level, string Placer = "", int Day = 0, int Picked = -1);
     readonly Dictionary<int, Piece> _pieces = new();  // host
     readonly Dictionary<int, Node3D> _views = new();  // everyone
     int _next;
     Game G => GetParent<Game>();
+
+    public override void _Ready()
+    {
+        if (Multiplayer.IsServer()) G.Sky.DayStarted += _ => SyncTrees(); // trees grow and fruit overnight
+    }
 
     HomePlot? PlotAt(Vector3 at) => GetTree().GetNodesInGroup("home_plot").OfType<HomePlot>().FirstOrDefault(p => p.IsInsideTree() && p.Contains(at));
 
@@ -24,7 +32,7 @@ public partial class Home : Node3D
         var piece = new Piece(_next++, item, p.GlobalPosition with { Y = 0 } - p.Chibi.GlobalBasis.Z * 0.9f, p.Chibi.Rotation.Y, G.LevelOf(id), p.PlayerName);
         if (!plot.Contains(piece.Pos)) piece = piece with { Pos = p.GlobalPosition with { Y = 0 } };
         _pieces[piece.Id] = piece;
-        Rpc(nameof(Placed), piece.Id, piece.Item, piece.Pos, piece.Rot, piece.Level);
+        Send(piece);
         GD.Print($"placed {item}");
         return true;
     }
@@ -38,12 +46,36 @@ public partial class Home : Node3D
         if (!Multiplayer.IsServer()) return;
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
-        if (ItemDef.Get(item)?.Slot != "furniture" || G.Loot.Count(id, item) <= 0 || !MayDecorate(id, pos)) return;
+        var farm = FarmBuild.Is(item);
+        if ((ItemDef.Get(item)?.Slot != "furniture" && !farm) || G.Loot.Count(id, item) <= 0) return;
+        if (farm)
+        {
+            if (G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || p.GlobalPosition.DistanceTo(pos) > BuildReach) return;
+            if (FarmBuild.Why(G, G.LevelOf(id), item, pos, _pieces.Values.Where(x => x.Level == FarmBuild.Level && FarmBuild.Is(x.Item)).Select(x => (x.Item, x.Pos))) is { } why)
+            {
+                RpcId(id, nameof(Note), why);
+                GD.Print($"build refused: {item}: {L.Show(why)}");
+                return;
+            }
+        }
+        else if (!MayDecorate(id, pos)) return;
+
         G.Loot.AddItem(id, item, -1);
-        var piece = new Piece(_next++, item, pos with { Y = 0 }, Mathf.Snapped(rot, Mathf.Pi / 2), G.LevelOf(id), G.Roster[id].Name);
+        var piece = new Piece(_next++, item, pos with { Y = 0 }, Mathf.Snapped(rot, Mathf.Pi / 2), G.LevelOf(id), G.Roster[id].Name, G.Sky.DayCount);
         _pieces[piece.Id] = piece;
-        Rpc(nameof(Placed), piece.Id, piece.Item, piece.Pos, piece.Rot, piece.Level);
-        GD.Print($"decorated {item} at {pos.Snapped(Vector3.One * 0.1f)}");
+        Send(piece);
+        if (farm) CountBuilt();
+        GD.Print($"{(farm ? "built" : "decorated")} {item} at {pos.Snapped(Vector3.One * 0.1f)}");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Note(string text) => G.Chat.Add(text, Toon.Ink.Lightened(0.5f));
+
+    /// Host: coop, barn and silo counts go in story vars (built_<item>), so the pen knows on every computer.
+    void CountBuilt()
+    {
+        foreach (var b in FarmBuild.Buildings) G.Story.Vars[$"built_{b}"] = _pieces.Values.Count(x => x.Item == b);
+        G.Story.PushVars();
     }
 
     /// Host: the player is in their own room and pos is inside it.
@@ -51,7 +83,10 @@ public partial class Home : Node3D
         G.Roster.TryGetValue(id, out var r) && G.Houses.OwnedBy(r.Name) is { } plot && G.Houses.InsideRoom(pos) == plot
         && G.Players.GetNodeOrNull<Player>(id.ToString()) is { } p && G.Houses.InsideRoom(p.GlobalPosition) == plot;
 
-    public int? NearestPiece(Vector3 at) => _views.Where(v => v.Value.GlobalPosition.DistanceTo(at) < PickRange)
+    /// The piece closest to a spot. Things built on the farm only count in decorating mode (farm: true), so walking
+    /// past a fence doesn't offer to pick it up.
+    public int? NearestPiece(Vector3 at, bool farm = false) => _views.Where(v => v.Value.GlobalPosition.DistanceTo(at) < PickRange
+            && (farm || !FarmBuild.Is((string)v.Value.GetMeta("item"))))
         .OrderBy(v => v.Value.GlobalPosition.DistanceTo(at)).Select(v => (int?)v.Key).FirstOrDefault();
     public string NameOf(int id) => _views.TryGetValue(id, out var v) ? ItemDef.Get((string)v.GetMeta("item"))?.Name ?? "" : "";
 
@@ -64,26 +99,31 @@ public partial class Home : Node3D
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
         if (!_pieces.TryGetValue(pieceId, out var piece) || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p) return;
-        // room furniture belongs to the house owner (who can grab it from anywhere in the room); elsewhere you must stand close
-        if (G.Houses.InsideRoom(piece.Pos) != null ? !MayDecorate(id, piece.Pos) : p.GlobalPosition.DistanceTo(piece.Pos) > PickRange + 0.5f) return;
+        // room furniture belongs to the house owner (who can grab it from anywhere in the room); the farm is everyone's,
+        // within building reach; elsewhere you must stand close
+        var reach = FarmBuild.Is(piece.Item) ? BuildReach : PickRange + 0.5f;
+        if (G.Houses.InsideRoom(piece.Pos) != null ? !MayDecorate(id, piece.Pos) : p.GlobalPosition.DistanceTo(piece.Pos) > reach) return;
         _pieces.Remove(pieceId);
         Rpc(nameof(Removed), pieceId);
         G.Loot.AddItem(id, piece.Item, 1);
+        if (FarmBuild.Is(piece.Item)) CountBuilt();
     }
 
     /// Saved positions are inside the level (as if it sat at the origin), so they survive levels moving around.
     public List<FurnitureSave> Export() => _pieces.Values.Select(p => (p, at: p.Pos - World.Origin(p.Level)))
-        .Select(x => new FurnitureSave(x.p.Item, x.at.X, x.at.Y, x.at.Z, x.p.Rot, x.p.Level, x.p.Placer)).ToList();
+        .Select(x => new FurnitureSave(x.p.Item, x.at.X, x.at.Y, x.at.Z, x.p.Rot, x.p.Level, x.p.Placer, x.p.Day, x.p.Picked)).ToList();
 
     /// Host: furniture from the world save (sent to everyone by SyncAll).
     public void Import(List<FurnitureSave> list)
     {
-        foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot == "furniture"))
+        foreach (var f in list.Where(f => ItemDef.Get(f.Item)?.Slot is "furniture" or "farm"))
         {
             var level = f.Level ?? "res://scenes/levels/Town.tscn";
-            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z) + World.Origin(level), f.Rot, level, f.Placer ?? "");
+            var p = new Piece(_next++, f.Item, new Vector3(f.X, f.Y, f.Z) + World.Origin(level), f.Rot, level, f.Placer ?? "", f.Day, f.Picked);
             _pieces[p.Id] = p;
         }
+
+        CountBuilt();
     }
 
     /// Host: move every piece inside a house's rooms into someone's bag (only pieces placed by `placer`, or all if null).
@@ -97,13 +137,70 @@ public partial class Home : Node3D
         }
     }
 
+    /// Host: where every piece of one item stands in a level (scarecrows for the crows).
+    public IEnumerable<Vector3> Positions(string item, string level) =>
+        _pieces.Values.Where(x => x.Item == item && x.Level == level).Select(x => x.Pos);
+
+    // ---------- fruit trees ----------
+
+    /// Host: send one piece to everyone (each shows it only in its level).
+    void Send(Piece x) => Rpc(nameof(Placed), x.Id, x.Item, x.Pos, x.Rot, x.Level, x.Day, x.Picked);
+
+    /// Host, mornings: trees look older and may have fruit now.
+    void SyncTrees()
+    {
+        foreach (var x in _pieces.Values.Where(x => FarmBuild.TreeOf(x.Item) != null)) Send(x);
+    }
+
+    /// Debug: make every fruit tree days older.
+    public void DebugAgeTrees(int days)
+    {
+        foreach (var x in _pieces.Values.Where(x => FarmBuild.TreeOf(x.Item) != null).ToList()) _pieces[x.Id] = x with { Day = x.Day - days };
+        SyncTrees();
+    }
+
+    /// The fruit tree next to a spot, if any.
+    public int? TreeNear(Vector3 at) => _views.Where(v => v.Value.HasMeta("tree") && (v.Value.GlobalPosition with { Y = at.Y }).DistanceTo(at) < PickRange)
+        .OrderBy(v => v.Value.GlobalPosition.DistanceTo(at)).Select(v => (int?)v.Key).FirstOrDefault();
+
+    int FruitOn(Node3D v) => FarmBuild.Fruit(FarmBuild.TreeOf((string)v.GetMeta("item"))!, (int)v.GetMeta("day"), (int)v.GetMeta("picked"), G.Sky.DayCount);
+
+    public string TreePrompt(int id)
+    {
+        var v = _views[id];
+        var t = FarmBuild.TreeOf((string)v.GetMeta("item"))!;
+        var age = G.Sky.DayCount - (int)v.GetMeta("day");
+        return age < FarmBuild.TreeDays ? L.T("Tree_Growing", ItemDef.Get(t.Sapling)?.Name, age, FarmBuild.TreeDays)
+            : FruitOn(v) is var n and > 0 ? L.T("Tree_Pick", n, ItemDef.Get(t.Fruit)?.Name)
+            : L.T("Tree_NoFruit", ItemDef.Get(t.Fruit)?.Name, L.Season(t.Season));
+    }
+
+    public void RequestPickFruit(int piece) => RpcId(1, nameof(PickFruit), piece);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void PickFruit(int pieceId)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        if (!_pieces.TryGetValue(pieceId, out var x) || FarmBuild.TreeOf(x.Item) is not { } t ||
+            G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p || p.GlobalPosition.DistanceTo(x.Pos) > PickRange + 1) return;
+        var n = FarmBuild.Fruit(t, x.Day, x.Picked, G.Sky.DayCount);
+        if (n <= 0) return;
+        _pieces[pieceId] = x = x with { Picked = G.Sky.DayCount };
+        G.Loot.AddItem(id, t.Fruit, n);
+        Send(x);
+        G.Villagers.Did("harvest");
+        GD.Print($"picked {t.Fruit} x{n}");
+    }
+
     /// Host: (re)send all furniture, e.g. to a new joiner or after returning to the level with the home.
-    public void SyncAll() { foreach (var x in _pieces.Values) Rpc(nameof(Placed), x.Id, x.Item, x.Pos, x.Rot, x.Level); }
+    public void SyncAll() { foreach (var x in _pieces.Values) Send(x); }
 
     /// Host: (re)send the furniture of the level a player just arrived in.
     public void SyncTo(long id)
     {
-        foreach (var x in _pieces.Values.Where(x => x.Level == G.LevelOf(id))) RpcId(id, nameof(Placed), x.Id, x.Item, x.Pos, x.Rot, x.Level);
+        foreach (var x in _pieces.Values.Where(x => x.Level == G.LevelOf(id))) RpcId(id, nameof(Placed), x.Id, x.Item, x.Pos, x.Rot, x.Level, x.Day, x.Picked);
     }
 
     /// Host: a placed bed near the position (its view may only exist on the sleeper's screen).
@@ -113,13 +210,18 @@ public partial class Home : Node3D
     public void ClearViews() { foreach (var v in _views.Values) v.QueueFree(); _views.Clear(); }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Placed(int id, string item, Vector3 pos, float rot, string level)
+    void Placed(int id, string item, Vector3 pos, float rot, string level, int day, int picked)
     {
-        if (_views.ContainsKey(id) || level != G.World.Current) return;
-        var v = Build(item);
+        if (level != G.World.Current) return;
+        if (_views.Remove(id, out var old)) old.QueueFree(); // sent again: a tree grew or was picked
+        var tree = FarmBuild.TreeOf(item);
+        var v = tree != null ? FarmBuild.Build(item, G.Sky.DayCount - day, FarmBuild.Fruit(tree, day, picked, G.Sky.DayCount)) : Build(item);
         v.Position = pos;
         v.Rotation = new Vector3(0, rot, 0);
         v.SetMeta("item", item);
+        v.SetMeta("day", day);
+        v.SetMeta("picked", picked);
+        if (tree != null) v.SetMeta("tree", true);
         if (item.StartsWith("bed_")) v.AddToGroup("bed");
         AddChild(v);
         _views[id] = v;
@@ -131,6 +233,7 @@ public partial class Home : Node3D
     /// Furniture models from primitives (placeholder art, like the chibis).
     public static Node3D Build(string item)
     {
+        if (FarmBuild.Is(item)) return FarmBuild.Build(item, FarmBuild.TreeDays, 0);
         var n = new Node3D();
         var wood = new Color("#c9a27e");
         switch (item)

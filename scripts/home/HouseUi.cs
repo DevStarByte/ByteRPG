@@ -55,7 +55,7 @@ public partial class HouseUi : CanvasLayer
         var myName = game.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var mr) ? mr.Name : "";
         if ((game.Marriage.SpouseOf(myName) ?? game.Marriage.SweetheartOf(myName)) is { } partner)
         {
-            var sep = new Button { Text = L.T("House_Separate", partner) };
+            var sep = new Button { Text = L.T("House_Separate", Marriage.NameOf(partner)) };
             sep.Pressed += () =>
             {
                 if (sep.Text != L.T("House_ReallySeparate")) { sep.Text = L.T("House_ReallySeparate"); return; }

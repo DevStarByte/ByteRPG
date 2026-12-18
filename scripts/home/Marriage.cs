@@ -8,6 +8,8 @@ namespace ByteRPG;
 /// a Bouquet makes you sweethearts (♡), then a Promise Pendant (sweethearts only) gets you married (♥).
 /// The other player always chooses; nothing happens without a yes. Married players share one house.
 /// Kept by character name on the host and saved with the world.
+/// Villagers with Romance in the story file can be courted too: a Bouquet at 8 hearts, a Promise Pendant at 10. They
+/// answer at once, and stand in the same lists as "npc:<id>". A villager spouse helps out some mornings.
 public partial class Marriage : CanvasLayer
 {
     public const float Range = 3.5f;
@@ -21,6 +23,12 @@ public partial class Marriage : CanvasLayer
     StickerTab _tab = null!;
     Button _yes = null!;
     Game G => GetParent<Game>();
+
+    public const string NpcMark = "npc:";
+    public static bool IsNpc(string partner) => partner.StartsWith(NpcMark);
+
+    /// A partner's name for messages: a player's name, or the villager's.
+    public static string NameOf(string partner) => IsNpc(partner) ? Story.Data.Npc(partner[NpcMark.Length..]).Name : partner;
 
     public string? SpouseOf(string name) => Spouses.GetValueOrDefault(name);
     public string? SweetheartOf(string name) => Sweethearts.GetValueOrDefault(name);
@@ -43,6 +51,7 @@ public partial class Marriage : CanvasLayer
         col.AddChild(row);
         _yes = new Button { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _yes.Pressed += () => Answer(true);
+        if (Multiplayer.IsServer()) G.Sky.DayStarted += _ => CallDeferred(MethodName.SpouseMorning); // after the farm's own morning
         var no = new Button { Text = L.T("Marry_NotNow"), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         no.Pressed += () => Answer(false);
         row.AddChild(_yes);
@@ -64,6 +73,12 @@ public partial class Marriage : CanvasLayer
         var target = G.Players.GetChildren().OfType<Player>()
             .Where(o => o != p && o.GlobalPosition.DistanceTo(p.GlobalPosition) < Range)
             .OrderBy(o => o.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault();
+        if (target == null && G.Story.NearestNpc(p.GlobalPosition) is { } npc)
+        {
+            OfferNpc(from, me.Name, npc, item);
+            return;
+        }
+
         var why =
             SpouseOf(me.Name) != null
                 ? L.Msg("Marry_AlreadyMarried")
@@ -77,7 +92,7 @@ public partial class Marriage : CanvasLayer
                         item == "bouquet" && SweetheartOf(me.Name) is { } s1
                             ? (s1 == target.PlayerName
                                 ? L.Msg("Marry_AlreadySweethearts")
-                                : L.Msg("Marry_AlreadySweetheartsWith", s1))
+                                : L.Msg("Marry_AlreadySweetheartsWith", NameOf(s1)))
                             :
                             item == "bouquet" && SweetheartOf(target.PlayerName) != null
                                 ?
@@ -102,6 +117,68 @@ public partial class Marriage : CanvasLayer
     }
 
     void Tell(long id, string text) => RpcId(id, nameof(Note), text);
+
+    /// Host: a Bouquet or Promise Pendant given to the villager next to you. They decide right away.
+    void OfferNpc(long from, string me, string npcId, string item)
+    {
+        var n = Story.Data.Npc(npcId);
+        var key = NpcMark + npcId;
+        var hearts = Villagers.Hearts(G.Story.Vars, npcId);
+        var mine = SweetheartOf(me) == key;
+        var why =
+            SpouseOf(me) != null ? L.Msg("Marry_AlreadyMarried")
+            : !n.Romance ? L.Msg("Marry_NpcFriends", n.Name)
+            : SpouseOf(key) != null || (SweetheartOf(key) is { } s && s != me) ? L.Msg("Marry_NpcTaken", n.Name)
+            : item == "bouquet"
+                ? (mine ? L.Msg("Marry_AlreadySweethearts")
+                    : SweetheartOf(me) is { } other ? L.Msg("Marry_AlreadySweetheartsWith", NameOf(other))
+                    : hearts < Villagers.RomanceCap ? L.Msg("Marry_NpcNotYet", n.Name, Villagers.RomanceCap) : null)
+            : !mine ? L.Msg("Marry_BouquetFirst", n.Name)
+            : hearts < Villagers.MaxHearts ? L.Msg("Marry_NpcNotYet", n.Name, Villagers.MaxHearts) : null;
+        if (why != null)
+        {
+            Tell(from, why);
+            return;
+        }
+
+        G.Loot.AddItem(from, item, -1);
+        if (item == "bouquet")
+        {
+            G.Story.Vars[$"dating_{npcId}"] = 1;
+            G.Story.PushVars();
+            Rpc(nameof(SetPair), "sweet", me, key);
+            Rpc(nameof(Celebrate), from, from, L.Msg("Marry_NpcSweethearts", me, n.Name), 1);
+            GD.Print($"dating: {me} + {npcId}");
+            return;
+        }
+
+        G.Story.Vars[$"married_{npcId}"] = 1;
+        G.Story.PushVars();
+        Rpc(nameof(SetPair), "sweet", me, "");
+        Rpc(nameof(SetPair), "spouse", me, key);
+        Rpc(nameof(Celebrate), from, from, L.Msg("Marry_NpcMarried", me, n.Name), 4);
+        G.Mail.Send(me, "spouse_wedding", npcId, n.Loves?.FirstOrDefault(i => ItemDef.Get(i) is { Value: > 0 }) ?? "");
+        GD.Print($"married: {me} + {npcId}");
+    }
+
+    static readonly string[] Breakfasts = { "omelet", "pancakes", "pie", "soup", "salad" };
+    readonly RandomNumberGenerator _rng = new();
+
+    /// Host, mornings: each villager spouse may water the farm (not on rainy days, the rain does that) or leave
+    /// breakfast in the mailbox.
+    void SpouseMorning()
+    {
+        foreach (var (player, partner) in Spouses.Where(x => !IsNpc(x.Key) && IsNpc(x.Value)).ToList())
+        {
+            var npcId = partner[NpcMark.Length..];
+            var roll = _rng.Randf();
+            if (roll < 0.4f && !G.Sky.Raining && G.Farm.WaterEverything() > 0)
+                Rpc(nameof(Note), L.Msg("Marry_SpouseWatered", Story.Data.Npc(npcId).Name));
+            else if (roll < 0.75f)
+                G.Mail.Send(player, "spouse_breakfast", npcId, Breakfasts[_rng.RandiRange(0, Breakfasts.Length - 1)]);
+            GD.Print($"spouse morning: {npcId} for {player}, roll {roll:0.00}");
+        }
+    }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Note(string text)
@@ -209,10 +286,19 @@ public partial class Marriage : CanvasLayer
         if (!Multiplayer.IsServer() || !G.Roster.TryGetValue(Sender(), out var r)) return;
         var partner = SpouseOf(r.Name) ?? SweetheartOf(r.Name);
         if (partner == null) return;
-        if (SpouseOf(r.Name) != null) G.Houses.SplitAfterSeparation(r.Name, partner);
+        if (IsNpc(partner))
+        {
+            // a villager takes it hard: back to good friends, and the courting starts over
+            var npcId = partner[NpcMark.Length..];
+            G.Story.Vars.Remove($"dating_{npcId}");
+            G.Story.Vars.Remove($"married_{npcId}");
+            G.Story.Vars[$"hearts_{npcId}"] = Mathf.Min(Villagers.Hearts(G.Story.Vars, npcId), 5);
+            G.Story.PushVars();
+        }
+        else if (SpouseOf(r.Name) != null) G.Houses.SplitAfterSeparation(r.Name, partner);
         Rpc(nameof(SetPair), "spouse", r.Name, "");
         Rpc(nameof(SetPair), "sweet", r.Name, "");
-        Rpc(nameof(Note), L.Msg("Marry_Separated", r.Name, partner));
+        Rpc(nameof(Note), L.Msg("Marry_Separated", r.Name, NameOf(partner)));
     }
 
     /// Host: send pairs to everyone (joiners, world load).

@@ -324,6 +324,7 @@ public partial class Main : Node3D
         if (me == null || pond == null)
             return;
         me.GlobalPosition = pond.GlobalPosition + new Vector3(0, 0, 2.4f);
+        FishFight.Auto = true;
         for (var i = 0; i < n && IsInstanceValid(this); i++)
         {
             _game!.Fishing.Press();
@@ -332,6 +333,8 @@ public partial class Main : Node3D
             await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
             if (_game.Fishing.Biting)
                 _game.Fishing.Press();
+            while (_game.Fishing.Waiting) // hooked: the minigame plays itself (FishFight.Auto)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
         }
     }
@@ -426,6 +429,11 @@ public partial class Main : Node3D
             GetTree().CreateTimer(0.5).Timeout += () =>
             {
                 if (_game != null) _game.AddChild(new CozyBot { G = _game });
+            };
+        if (Has("--farm-bot"))
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                if (_game != null) _game.AddChild(new FarmBot { G = _game });
             };
         if (Has("--village-bot"))
             GetTree().CreateTimer(0.5).Timeout += () =>

@@ -59,7 +59,9 @@ public record FurnitureSave(
     float Z,
     float Rot,
     string Level = "res://scenes/levels/Town.tscn",
-    string? Placer = null
+    string? Placer = null,
+    int Day = 0, // farm pieces: the day it was placed (fruit trees grow from it)
+    int Picked = -1 // fruit trees: the day they were last picked
 );
 
 /// JSON save files in user://. Writes go to a temp file first and are then swapped in, so a crash mid-save

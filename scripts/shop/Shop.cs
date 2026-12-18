@@ -34,6 +34,8 @@ public partial class Shop : Node
 
         foreach (var d in Pick("furniture", 4).Concat(Pick("wallpaper", 1)).Concat(Pick("floor", 1)))
             list.Add((d.Id, Mathf.CeilToInt(d.Value * 3 / 10f) * 10));
+        foreach (var t in FarmBuild.Trees) list.Add((t.Sapling, ItemDef.Get(t.Sapling)!.Value * 4)); // fruit trees, all year
+        list.Add(("fertilizer", 30));
         list.Add(("net", 150)); // the basic tools are always on the shelf
         list.Add(("shovel", 150));
         return list;

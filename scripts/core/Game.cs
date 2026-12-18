@@ -323,6 +323,7 @@ public partial class Game : Node3D
         Duel.PeerLeft(id);
         Arena.PeerLeft(id);
         Story.PeerLeft(id);
+        Fishing.PeerLeft(id);
         Sky.PeerLeft(id);
         Pets.PeerLeft(id);
         if (Where.Remove(id, out var was)) Sweep(was);

@@ -123,7 +123,7 @@ public partial class Events : Node
         G.Loot.AddItem(id, item, -1);
         G.Loot.AddItem(id, "coin", l.Coins);
         var before = Villagers.Hearts(Vars, npcId);
-        Vars[$"hearts_{npcId}"] = Mathf.Min(before + 2, Villagers.MaxHearts);
+        Vars[$"hearts_{npcId}"] = Mathf.Min(before + 2, Villagers.Cap(Vars, npcId));
         Vars[item] = 3;
         G.Story.PushVars();
         G.Mail.HeartsChanged(id, npcId, before, Villagers.Hearts(Vars, npcId));

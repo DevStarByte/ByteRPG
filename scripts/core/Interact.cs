@@ -29,7 +29,9 @@ public partial class Interact : Node
         }
 
         G.Story.SetPrompt(
-            G.Fishing.Biting
+            G.Fishing.Fighting
+            ? L.T("Prompt_Fight")
+            : G.Fishing.Biting
             ? L.T("Prompt_Reel")
             : G.Fishing.Waiting
             ? L.T("Prompt_WaitBite")
@@ -55,6 +57,8 @@ public partial class Interact : Node
             ? (G.HouseUi.IsOpen ? "" : G.Houses.Prompt(plot))
             : Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null
             ? L.T("Prompt_Sleep")
+            : G.Home.TreeNear(me.GlobalPosition) is { } tree
+            ? G.Home.TreePrompt(tree)
             : G.Home.NearestPiece(me.GlobalPosition) is { } piece
             ? L.T("Prompt_PickUp", G.Home.NameOf(piece))
             : Shop.Near(GetTree(), "shop", me.GlobalPosition) != null
@@ -199,6 +203,8 @@ public partial class Interact : Node
         }
         else if (Beds.Bedtime(G.Sky.Time) && Beds.Near(GetTree(), me.GlobalPosition) != null)
             G.Sky.RequestSleep();
+        else if (G.Home.TreeNear(me.GlobalPosition) is { } tree)
+            G.Home.RequestPickFruit(tree);
         else if (G.Home.NearestPiece(me.GlobalPosition) is { } piece)
             G.Home.RequestPickUp(piece);
         else if (Shop.Near(GetTree(), "shop", me.GlobalPosition) != null)

@@ -38,7 +38,8 @@ public record NpcDef(
     string? MovesIn = null, // a town project id: this villager moves to Puffwell the morning after it is built
     string? Home = null, // their house in Town (a node under Houses), see Routine
     ScheduleRule[]? Schedule = null,
-    RoomDef? Room = null); // how the inside of their house looks (see TownHouse); housemates' furniture is combined
+    RoomDef? Room = null, // how the inside of their house looks (see TownHouse); housemates' furniture is combined
+    bool Romance = false); // can be dated with a Bouquet at 8 hearts and married with a Promise Pendant at 10 (see Marriage)
 
 /// A villager's room: wallpaper and floor item ids, and furniture item ids in the order they fill the walls.
 public record RoomDef(string[]? Furniture = null, string? Wallpaper = null, string? Floor = null);

@@ -84,7 +84,7 @@ public partial class Requests : Node
         G.Loot.AddItem(id, "coin", r.Coins);
         var vars = G.Story.Vars;
         vars[$"req_{G.Sky.DayCount}_{i}"] = 1;
-        vars[$"hearts_{r.Npc}"] = Mathf.Min(Villagers.Hearts(vars, r.Npc) + 1, Villagers.MaxHearts);
+        vars[$"hearts_{r.Npc}"] = Mathf.Min(Villagers.Hearts(vars, r.Npc) + 1, Villagers.Cap(vars, r.Npc));
         G.Story.PushVars();
         G.Quests.Check();
         Rpc(nameof(Delivered), G.Roster[id].Name, r.Npc, r.Item, r.N, r.Coins);

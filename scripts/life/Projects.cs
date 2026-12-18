@@ -96,7 +96,7 @@ public partial class Projects : Node
             // the town thanks everyone: every villager likes you a little more (the statue: a lot more)
             foreach (var npc in G.Story.Residents)
                 vars[$"hearts_{npc.Id}"] = Mathf.Min(Villagers.Hearts(vars, npc.Id) + (id == "statue" ? 2 : 1),
-                    Villagers.MaxHearts);
+                    Villagers.Cap(vars, npc.Id));
         }
 
         G.Story.PushVars();

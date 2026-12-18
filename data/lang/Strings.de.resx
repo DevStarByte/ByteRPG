@@ -735,7 +735,7 @@ schlacht!</value>
     <value>Klicken zum Platzieren · R zum Drehen · Rechtsklick zum Aufheben · B, wenn du fertig bist</value>
   </data>
   <data name="Deco_OwnHouse" xml:space="preserve">
-    <value>Du kannst in deinem eigenen Haus einrichten (B).</value>
+    <value>Du kannst in deinem eigenen Haus einrichten oder auf dem Hof bauen (B).</value>
   </data>
   <data name="Deco_Nothing" xml:space="preserve">
     <value>Nichts zum Einrichten da. Bastle Möbel, Tapeten und Böden an der Werkbank in der Stadt!</value>
@@ -3348,5 +3348,320 @@ schlacht!</value>
   </data>
   <data name="House_Locked" xml:space="preserve">
     <value>Die Tür von {0} ist abgeschlossen. Das Haus ist von 9 bis 20 Uhr offen, für gute Freunde immer.</value>
+  </data>
+  <data name="Prompt_Fight" xml:space="preserve">
+    <value>Halte [F], damit das Netz am Fisch bleibt!</value>
+  </data>
+  <data name="Fish_FightTitle" xml:space="preserve">
+    <value>Einholen!</value>
+  </data>
+  <data name="Story_mira_h8" xml:space="preserve">
+    <value>Omas Tagebuch hat eine gepresste Blume auf jeder Seite, auf der etwas Wunderbares passiert ist. Mir sind diese Saison die Blumen ausgegangen. Wegen dir.</value>
+  </data>
+  <data name="Story_mira_h8_0" xml:space="preserve">
+    <value>Dann pflücken wir zusammen neue.</value>
+  </data>
+  <data name="Story_mira_h8_1" xml:space="preserve">
+    <value>Ich bring dir die ganze Wiese.</value>
+  </data>
+  <data name="Story_mira_h8_yes" xml:space="preserve">
+    <value>Morgen bei Sonnenaufgang, an der Laterne. Ein Date. Ein echtes! Ich schreib's auf, bevor mich der Mut verlässt.</value>
+  </data>
+  <data name="Story_mira_h8_yes_0" xml:space="preserve">
+    <value>Ich werde da sein.</value>
+  </data>
+  <data name="Story_mira_h10" xml:space="preserve">
+    <value>Die Laterne leuchtet am wärmsten, wenn zwei Leute nah bei ihr stehen. Oma sagte, so wusste sie es. Wenn mir jemand ein Versprechensamulett schenken würde... ich glaube, ich würde Ja sagen, bevor die Frage zu Ende ist.</value>
+  </data>
+  <data name="Story_mira_h10_0" xml:space="preserve">
+    <value>Dann fang ich besser an zu fragen.</value>
+  </data>
+  <data name="Story_mira_h10_1" xml:space="preserve">
+    <value>Merk dir den Gedanken.</value>
+  </data>
+  <data name="Story_mira_h10_yes" xml:space="preserve">
+    <value>Nicht lachen, aber ich hab die Seite im Tagebuch schon ausgesucht. Sie ist leer. Wir füllen sie zusammen.</value>
+  </data>
+  <data name="Story_mira_h10_yes_0" xml:space="preserve">
+    <value>Zusammen.</value>
+  </data>
+  <data name="Story_mira_date" xml:space="preserve">
+    <value>Jedes Mal, wenn du vorbeikommst, flackert die Laterne. Ich glaube einfach, sie ist eifersüchtig.</value>
+  </data>
+  <data name="Story_mira_spouse" xml:space="preserve">
+    <value>Guten Morgen, Liebling! Auf der heutigen Tagebuchseite steht nur: glücklich. Das ist der ganze Eintrag.</value>
+  </data>
+  <data name="Story_willow_h8" xml:space="preserve">
+    <value>Hab eine Bank gebaut. Zwei Plätze. Hab bis vor Kurzem keine zwei Plätze gebraucht.</value>
+  </data>
+  <data name="Story_willow_h8_0" xml:space="preserve">
+    <value>Ist der andere Platz für mich?</value>
+  </data>
+  <data name="Story_willow_h8_1" xml:space="preserve">
+    <value>Das ist eine sehr gute Bank.</value>
+  </data>
+  <data name="Story_willow_h8_yes" xml:space="preserve">
+    <value>...Sie wackelt nicht. Hab drauf geachtet. Setz dich. Bleib ein bisschen. Bleib lange.</value>
+  </data>
+  <data name="Story_willow_h8_yes_0" xml:space="preserve">
+    <value>Ich geh nirgendwohin.</value>
+  </data>
+  <data name="Story_willow_h10" xml:space="preserve">
+    <value>Zweimal messen, einmal sägen. Ich hab uns hundertmal vermessen. Wenn du mir je ein Versprechensamulett bringst, muss ich nie wieder messen.</value>
+  </data>
+  <data name="Story_willow_h10_0" xml:space="preserve">
+    <value>Dann bring ich eins.</value>
+  </data>
+  <data name="Story_willow_h10_1" xml:space="preserve">
+    <value>Miss noch ein bisschen.</value>
+  </data>
+  <data name="Story_willow_h10_yes" xml:space="preserve">
+    <value>Gut. Dann fang ich einen größeren Tisch an. Einen, auf den jeden Morgen zwei Tassen Kakao passen.</value>
+  </data>
+  <data name="Story_willow_h10_yes_0" xml:space="preserve">
+    <value>Mit Zimt.</value>
+  </data>
+  <data name="Story_willow_date" xml:space="preserve">
+    <value>Hab dir die gute Tasse aufgehoben. Die ohne Macke. Sag's niemandem.</value>
+  </data>
+  <data name="Story_willow_spouse" xml:space="preserve">
+    <value>Hab heute früh die quietschende Tür repariert. Ein Scharnier hab ich quietschen lassen. Dann weiß ich, dass du zu Hause bist.</value>
+  </data>
+  <data name="Story_juniper_h8" xml:space="preserve">
+    <value>Ich hab zwei Samen in einen Topf gepflanzt, ganz nah beieinander. Die Wurzeln halten schon Händchen. Ist das albern? Es fühlt sich an wie ein Zeichen.</value>
+  </data>
+  <data name="Story_juniper_h8_0" xml:space="preserve">
+    <value>Es ist ein Zeichen.</value>
+  </data>
+  <data name="Story_juniper_h8_1" xml:space="preserve">
+    <value>Gerald ist einverstanden.</value>
+  </data>
+  <data name="Story_juniper_h8_yes" xml:space="preserve">
+    <value>Dann nenne ich sie wir. Sag's nicht Gerald, er wird eifersüchtig auf neue Blumen.</value>
+  </data>
+  <data name="Story_juniper_h8_yes_0" xml:space="preserve">
+    <value>Unser Geheimnis.</value>
+  </data>
+  <data name="Story_juniper_h10" xml:space="preserve">
+    <value>In der Stadt hat man sich Ringe geschenkt. Hier hätte ich gern ein Versprechensamulett. Wenn du mir eins schenkst, pflanze ich etwas, das für den Rest unseres Lebens blüht.</value>
+  </data>
+  <data name="Story_juniper_h10_0" xml:space="preserve">
+    <value>Ich finde eins für dich.</value>
+  </data>
+  <data name="Story_juniper_h10_1" xml:space="preserve">
+    <value>Lass es noch ein bisschen wachsen.</value>
+  </data>
+  <data name="Story_juniper_h10_yes" xml:space="preserve">
+    <value>Ich suche schon den Platz aus. Irgendwo sonnig. Irgendwo mit Platz für zwei.</value>
+  </data>
+  <data name="Story_juniper_h10_yes_0" xml:space="preserve">
+    <value>Platz für zwei.</value>
+  </data>
+  <data name="Story_juniper_date" xml:space="preserve">
+    <value>Ich hab jeder Blume von dir erzählt. Jetzt neigen sie sich alle zu dir, wenn du vorbeigehst.</value>
+  </data>
+  <data name="Story_juniper_spouse" xml:space="preserve">
+    <value>Morgen, Schatz! Der Garten sagt Hallo. Gerald sagt es lauter.</value>
+  </data>
+  <data name="Story_bramble_h8" xml:space="preserve">
+    <value>Ich hab einen Kuchen mit zwei ineinander geflochtenen Teigen gebacken. Vier Versuche. Er sollte perfekt sein, weil er für uns ist.</value>
+  </data>
+  <data name="Story_bramble_h8_0" xml:space="preserve">
+    <value>Er ist perfekt.</value>
+  </data>
+  <data name="Story_bramble_h8_1" xml:space="preserve">
+    <value>Krieg ich ein größeres Stück?</value>
+  </data>
+  <data name="Story_bramble_h8_yes" xml:space="preserve">
+    <value>Ein Bäcker auf Reisen bleibt nirgends lange. Ich bleibe. Das ist jetzt mein ganzes Rezept.</value>
+  </data>
+  <data name="Story_bramble_h8_yes_0" xml:space="preserve">
+    <value>Bleib.</value>
+  </data>
+  <data name="Story_bramble_h10" xml:space="preserve">
+    <value>Meine Mutter hatte ein Versprechensamulett in ihrer Rezeptdose, neben dem Zimt. Wenn eins in meiner landen würde... bräuchte ich keine geheime Zutat mehr.</value>
+  </data>
+  <data name="Story_bramble_h10_0" xml:space="preserve">
+    <value>Ich leg eins hinein.</value>
+  </data>
+  <data name="Story_bramble_h10_1" xml:space="preserve">
+    <value>Lass die Dose offen.</value>
+  </data>
+  <data name="Story_bramble_h10_yes" xml:space="preserve">
+    <value>Dann bleibt der Ofen warm. Jeden Morgen, für zwei.</value>
+  </data>
+  <data name="Story_bramble_h10_yes_0" xml:space="preserve">
+    <value>Für zwei.</value>
+  </data>
+  <data name="Story_bramble_date" xml:space="preserve">
+    <value>Die erste Zimtschnecke des Morgens gehört dir. Bäckerregel. Hab ich mir gerade ausgedacht.</value>
+  </data>
+  <data name="Story_bramble_spouse" xml:space="preserve">
+    <value>Frühstück ist fertig, Liebling. Ich hab wieder zu viel gemacht. Mit Absicht.</value>
+  </data>
+  <data name="Story_nimbus_h8" xml:space="preserve">
+    <value>Ich hab heute Nacht einen neuen Stern benannt. Nicht Pfannkuchen. Ich hab ihn nach dir benannt. Und den daneben nach mir. Sie sind ganz nah beieinander.</value>
+  </data>
+  <data name="Story_nimbus_h8_0" xml:space="preserve">
+    <value>Sie sehen glücklich aus zusammen.</value>
+  </data>
+  <data name="Story_nimbus_h8_1" xml:space="preserve">
+    <value>Kann meiner heller sein?</value>
+  </data>
+  <data name="Story_nimbus_h8_yes" xml:space="preserve">
+    <value>Sind sie. Hab nachgesehen. Zweimal. ...Schaust du sie dir mit mir an, jede klare Nacht?</value>
+  </data>
+  <data name="Story_nimbus_h8_yes_0" xml:space="preserve">
+    <value>Jede klare Nacht.</value>
+  </data>
+  <data name="Story_nimbus_h10" xml:space="preserve">
+    <value>Ich hab mir noch nie etwas zweimal gewünscht. Aber wenn du mir je ein Versprechensamulett schenkst, wünsche ich mir bei jedem Stern, dass es wahr ist.</value>
+  </data>
+  <data name="Story_nimbus_h10_0" xml:space="preserve">
+    <value>Das wird es.</value>
+  </data>
+  <data name="Story_nimbus_h10_1" xml:space="preserve">
+    <value>Wünsch weiter.</value>
+  </data>
+  <data name="Story_nimbus_h10_yes" xml:space="preserve">
+    <value>Dann hör ich auf, Sterne zu zählen. Ich zähle nur noch die Tage bis dahin.</value>
+  </data>
+  <data name="Story_nimbus_h10_yes_0" xml:space="preserve">
+    <value>Nicht viele.</value>
+  </data>
+  <data name="Story_nimbus_date" xml:space="preserve">
+    <value>Heute Nacht ist es klar. Ich hab dir den guten Platz auf dem Hügel freigehalten.</value>
+  </data>
+  <data name="Story_nimbus_spouse" xml:space="preserve">
+    <value>Ich hab mir heute früh aus Gewohnheit was gewünscht. Dann fiel mir ein, dass es schon wahr geworden ist.</value>
+  </data>
+  <data name="Story_iris_h8" xml:space="preserve">
+    <value>Ich hab uns gemalt. Wir zwei am Teich, im rosigsten Rosa, das ich noch hatte. Es war gar nicht alle. Ich hab's dafür aufgehoben.</value>
+  </data>
+  <data name="Story_iris_h8_0" xml:space="preserve">
+    <value>Darf ich es behalten?</value>
+  </data>
+  <data name="Story_iris_h8_1" xml:space="preserve">
+    <value>Meine Nase hast du gut getroffen.</value>
+  </data>
+  <data name="Story_iris_h8_yes" xml:space="preserve">
+    <value>Es gehört dir. Ich male jede Saison ein neues, dann sehen wir uns beim Alt- und Glücklichwerden zu.</value>
+  </data>
+  <data name="Story_iris_h8_yes_0" xml:space="preserve">
+    <value>Jede Saison.</value>
+  </data>
+  <data name="Story_iris_h10" xml:space="preserve">
+    <value>Jedes Bild braucht den letzten Pinselstrich. Unseres braucht ein Versprechensamulett. Wenn du mir eins bringst, signiere ich die Ecke mit unseren beiden Namen.</value>
+  </data>
+  <data name="Story_iris_h10_0" xml:space="preserve">
+    <value>Ich bring dir eins.</value>
+  </data>
+  <data name="Story_iris_h10_1" xml:space="preserve">
+    <value>Lass es noch ein bisschen unfertig.</value>
+  </data>
+  <data name="Story_iris_h10_yes" xml:space="preserve">
+    <value>Dann mische ich eine neue Farbe dafür. Sie heißt Für-immer-Rosa.</value>
+  </data>
+  <data name="Story_iris_h10_yes_0" xml:space="preserve">
+    <value>Perfekt.</value>
+  </data>
+  <data name="Story_iris_date" xml:space="preserve">
+    <value>Du bist jetzt in jeder Skizze. Ich plane das nicht mal. Meine Hand macht das einfach.</value>
+  </data>
+  <data name="Story_iris_spouse" xml:space="preserve">
+    <value>Morgen! Ich male den Sonnenaufgang. Du bist drauf. Du bist immer drauf.</value>
+  </data>
+  <data name="Build_FarmOnly" xml:space="preserve">
+    <value>Bauen geht nur auf dem Hof, nicht zu nah am Rand.</value>
+  </data>
+  <data name="Build_OnlyOne" xml:space="preserve">
+    <value>Auf dem Hof ist nur Platz für eins: {0}.</value>
+  </data>
+  <data name="Build_NoRoom" xml:space="preserve">
+    <value>Dafür ist dort kein Platz.</value>
+  </data>
+  <data name="Build_Nothing" xml:space="preserve">
+    <value>Nichts zum Bauen da. Bastle Zäune, Steinwege, eine Vogelscheuche oder Hofgebäude an der Werkbank, oder kauf Obstbäume im Laden!</value>
+  </data>
+  <data name="Tree_Growing" xml:space="preserve">
+    <value>{0}: wächst, Tag {1} von {2}</value>
+  </data>
+  <data name="Tree_Pick" xml:space="preserve">
+    <value>[F] {1} x{0} pflücken</value>
+  </data>
+  <data name="Tree_NoFruit" xml:space="preserve">
+    <value>Erntezeit für {0}: {1}</value>
+  </data>
+  <data name="Farm_Fertilized" xml:space="preserve">
+    <value>gedüngt</value>
+  </data>
+  <data name="Farm_Crows" xml:space="preserve">
+    <value>In der Nacht kamen Krähen und haben {0} Pflanze(n) gefressen. Eine Vogelscheuche hält sie von den Feldern in ihrer Nähe fern.</value>
+  </data>
+  <data name="Loot_FertilizerHint" xml:space="preserve">
+    <value>Stell dich auf ein Feld (ohne Sprinkler), um es zu düngen. Gedüngte Pflanzen geben bei jeder Ernte eine mehr.</value>
+  </data>
+  <data name="Loot_BuildHint" xml:space="preserve">
+    <value>Das baust du auf dem Hof: drück dort B.</value>
+  </data>
+  <data name="Marry_NpcFriends" xml:space="preserve">
+    <value>{0} lächelt lieb, möchte aber lieber gute Freunde bleiben.</value>
+  </data>
+  <data name="Marry_NpcTaken" xml:space="preserve">
+    <value>{0} ist schon vergeben.</value>
+  </data>
+  <data name="Marry_NpcNotYet" xml:space="preserve">
+    <value>{0} wird rot, ist aber noch nicht so weit. Komm bei {1} Herzen wieder.</value>
+  </data>
+  <data name="Marry_NpcSweethearts" xml:space="preserve">
+    <value>{1} nimmt den Strauß von {0} mit einem breiten Lächeln an. {0} und {1} sind jetzt ein Paar~</value>
+  </data>
+  <data name="Marry_NpcMarried" xml:space="preserve">
+    <value>{1} hat Ja gesagt! {0} und {1} haben geheiratet! Herzlichen Glückwunsch~</value>
+  </data>
+  <data name="Marry_SpouseWatered" xml:space="preserve">
+    <value>{0} hat heute früh die Felder gegossen.</value>
+  </data>
+  <data name="Mail_spouse_breakfast" xml:space="preserve">
+    <value>Frühstück für dich! Iss es, solange es warm ist. Alles Liebe, {0}</value>
+  </data>
+  <data name="Mail_spouse_wedding" xml:space="preserve">
+    <value>Wir sind wirklich verheiratet! Ich sag es immer wieder laut. Hier ist etwas, das ich liebe, für den Menschen, den ich liebe. ({0})</value>
+  </data>
+  <data name="Item_fertilizer" xml:space="preserve">
+    <value>Dünger</value>
+  </data>
+  <data name="Item_cherry" xml:space="preserve">
+    <value>Kirsche</value>
+  </data>
+  <data name="Item_peach" xml:space="preserve">
+    <value>Pfirsich</value>
+  </data>
+  <data name="Item_fence" xml:space="preserve">
+    <value>Zaun</value>
+  </data>
+  <data name="Item_stone_path" xml:space="preserve">
+    <value>Steinweg</value>
+  </data>
+  <data name="Item_scarecrow" xml:space="preserve">
+    <value>Vogelscheuche</value>
+  </data>
+  <data name="Item_cherry_sapling" xml:space="preserve">
+    <value>Kirschsetzling</value>
+  </data>
+  <data name="Item_peach_sapling" xml:space="preserve">
+    <value>Pfirsichsetzling</value>
+  </data>
+  <data name="Item_apple_sapling" xml:space="preserve">
+    <value>Apfelsetzling</value>
+  </data>
+  <data name="Item_coop" xml:space="preserve">
+    <value>Hühnerstall</value>
+  </data>
+  <data name="Item_barn" xml:space="preserve">
+    <value>Scheune</value>
+  </data>
+  <data name="Item_silo" xml:space="preserve">
+    <value>Silo</value>
   </data>
 </root>

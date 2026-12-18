@@ -745,7 +745,7 @@ fight!</value>
     <value>Click to place · R to rotate · right-click to pick up · B when you're done</value>
   </data>
   <data name="Deco_OwnHouse" xml:space="preserve">
-    <value>You can decorate inside your own house (B).</value>
+    <value>You can decorate inside your own house, or build on the farm (B).</value>
   </data>
   <data name="Deco_Nothing" xml:space="preserve">
     <value>Nothing to decorate with. Craft furniture, wallpaper and floors at the workbench in town!</value>
@@ -3359,5 +3359,104 @@ fight!</value>
   </data>
   <data name="House_Locked" xml:space="preserve">
     <value>{0}'s door is locked. Their house is open from 9 am to 8 pm, or any time for good friends.</value>
+  </data>
+  <data name="Prompt_Fight" xml:space="preserve">
+    <value>Hold [F] to keep the net on the fish!</value>
+  </data>
+  <data name="Fish_FightTitle" xml:space="preserve">
+    <value>Reel it in!</value>
+  </data>
+  <data name="Build_FarmOnly" xml:space="preserve">
+    <value>You can only build on the farm, not too close to the edge.</value>
+  </data>
+  <data name="Build_OnlyOne" xml:space="preserve">
+    <value>The farm only has room for one: {0}.</value>
+  </data>
+  <data name="Build_NoRoom" xml:space="preserve">
+    <value>Not enough room there.</value>
+  </data>
+  <data name="Build_Nothing" xml:space="preserve">
+    <value>Nothing to build with. Make fences, stone paths, a scarecrow or farm buildings at the workbench, or buy fruit trees at the shop!</value>
+  </data>
+  <data name="Tree_Growing" xml:space="preserve">
+    <value>{0}: growing, day {1} of {2}</value>
+  </data>
+  <data name="Tree_Pick" xml:space="preserve">
+    <value>[F] Pick {1} x{0}</value>
+  </data>
+  <data name="Tree_NoFruit" xml:space="preserve">
+    <value>{0} season: {1}</value>
+  </data>
+  <data name="Farm_Fertilized" xml:space="preserve">
+    <value>fertilized</value>
+  </data>
+  <data name="Farm_Crows" xml:space="preserve">
+    <value>Crows came in the night and pecked up {0} crop(s). A scarecrow keeps them off the fields near it.</value>
+  </data>
+  <data name="Loot_FertilizerHint" xml:space="preserve">
+    <value>Stand on a field tile (not a sprinkler) to fertilize it. A fertilized crop gives one more at every harvest.</value>
+  </data>
+  <data name="Loot_BuildHint" xml:space="preserve">
+    <value>Build this on the farm: press B there.</value>
+  </data>
+  <data name="Marry_NpcFriends" xml:space="preserve">
+    <value>{0} smiles kindly, but would rather stay good friends.</value>
+  </data>
+  <data name="Marry_NpcTaken" xml:space="preserve">
+    <value>{0} already has a sweetheart.</value>
+  </data>
+  <data name="Marry_NpcNotYet" xml:space="preserve">
+    <value>{0} blushes, but isn't ready yet. Come back at {1} hearts.</value>
+  </data>
+  <data name="Marry_NpcSweethearts" xml:space="preserve">
+    <value>{1} takes the bouquet from {0} with a big smile. {0} and {1} are sweethearts now~</value>
+  </data>
+  <data name="Marry_NpcMarried" xml:space="preserve">
+    <value>{1} said yes! {0} and {1} just got married! Congratulations~</value>
+  </data>
+  <data name="Marry_SpouseWatered" xml:space="preserve">
+    <value>{0} watered the crops this morning.</value>
+  </data>
+  <data name="Mail_spouse_breakfast" xml:space="preserve">
+    <value>Breakfast for you! Eat it while it's warm. Love, {0}</value>
+  </data>
+  <data name="Mail_spouse_wedding" xml:space="preserve">
+    <value>We're really married! I keep saying it out loud. Here's something I love, for the one I love. ({0})</value>
+  </data>
+  <data name="Item_fertilizer" xml:space="preserve">
+    <value>Fertilizer</value>
+  </data>
+  <data name="Item_cherry" xml:space="preserve">
+    <value>Cherry</value>
+  </data>
+  <data name="Item_peach" xml:space="preserve">
+    <value>Peach</value>
+  </data>
+  <data name="Item_fence" xml:space="preserve">
+    <value>Fence</value>
+  </data>
+  <data name="Item_stone_path" xml:space="preserve">
+    <value>Stone Path</value>
+  </data>
+  <data name="Item_scarecrow" xml:space="preserve">
+    <value>Scarecrow</value>
+  </data>
+  <data name="Item_cherry_sapling" xml:space="preserve">
+    <value>Cherry Sapling</value>
+  </data>
+  <data name="Item_peach_sapling" xml:space="preserve">
+    <value>Peach Sapling</value>
+  </data>
+  <data name="Item_apple_sapling" xml:space="preserve">
+    <value>Apple Sapling</value>
+  </data>
+  <data name="Item_coop" xml:space="preserve">
+    <value>Coop</value>
+  </data>
+  <data name="Item_barn" xml:space="preserve">
+    <value>Barn</value>
+  </data>
+  <data name="Item_silo" xml:space="preserve">
+    <value>Silo</value>
   </data>
 </root>

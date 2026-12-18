@@ -31,6 +31,13 @@ public partial class Villagers : Node
     public static int Hearts(IReadOnlyDictionary<string, int> vars, string npc) =>
         vars.TryGetValue($"hearts_{npc}", out var h) ? h : 0;
 
+    public const int RomanceCap = 8;
+
+    /// The most hearts gifts and favors can reach: a villager you can date stops at 8 until someone dates them.
+    /// Never lower than what they already have.
+    public static int Cap(IReadOnlyDictionary<string, int> vars, string npc) =>
+        Mathf.Max(Hearts(vars, npc), Story.Data.Npc(npc).Romance && !vars.ContainsKey($"dating_{npc}") ? RomanceCap : MaxHearts);
+
     static bool Birthday(NpcDef n, int dayCount) => n.Birthday is { Length: 2 } b &&
                                                     b[0] == Calendar.Season(dayCount) && b[1] == Calendar.Day(dayCount);
 
@@ -58,7 +65,7 @@ public partial class Villagers : Node
         var bday = Birthday(npc, G.Sky.DayCount);
         var change = bday && tier > 0 ? tier * 2 : tier;
         var before = Hearts(G.Story.Vars, npcId);
-        var hearts = Mathf.Clamp(before + change, 0, MaxHearts);
+        var hearts = Mathf.Clamp(before + change, 0, Cap(G.Story.Vars, npcId));
         G.Story.Vars[$"hearts_{npcId}"] = hearts;
         G.Mail.HeartsChanged(id, npcId, before, hearts);
         if (hearts >= MaxHearts && npc.Thanks is { } thanks && ItemDef.Get(thanks) != null &&
