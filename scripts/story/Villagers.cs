@@ -104,6 +104,7 @@ public partial class Villagers : Node
         {
             if (tier > 0) Fx.Number(G, spot.GlobalPosition + Vector3.Up * 2.2f, tier >= 3 ? "<3 <3" : "<3", Toon.Pink);
             Audio.PlayAt(spot.GlobalPosition, tier > 0 ? "gift" : "hurt", tier > 0 ? 0 : -6);
+            if (tier >= 3 && spot is NpcSpot npcSpot) npcSpot.Hop();
         }
     }
 

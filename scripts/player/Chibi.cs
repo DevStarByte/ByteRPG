@@ -12,6 +12,7 @@ public partial class Chibi : Node3D
     public bool Walking;
     Node3D _rig = null!;
     double _t, _blinkIn = 2, _blink;
+    double _squash, _hop, _yawn, _yawnIn = 6; // seconds left of each one-shot pose
     readonly List<MeshInstance3D> _feet = new(), _arms = new(), _eyes = new();
     CpuParticles3D? _dust;
     Node3D? _tail, _hand;
@@ -357,7 +358,7 @@ public partial class Chibi : Node3D
         }
         if ((_blinkIn -= delta) <= 0) { _blink = 0.12; _blinkIn = GD.RandRange(2.0, 5.0); }
         _blink -= delta;
-        foreach (var e in _eyes) e.Scale = e.Scale with { Y = _blink > 0 ? 0.15f : 1.3f };
+        foreach (var e in _eyes) e.Scale = e.Scale with { Y = _blink > 0 || _yawn > 0 ? 0.15f : 1.3f };
         if (_dust == null && !Engine.IsEditorHint() && IsInsideTree() && GetParent() is Player)
         {
             _dust = new CpuParticles3D
@@ -381,22 +382,64 @@ public partial class Chibi : Node3D
         t.TweenProperty(_rig, "rotation:x", 0f, 0.14);
     }
 
-    /// Squash when hurt.
-    public void Bump()
+    /// Squash and wobble back (hurt, harvest).
+    public void Bump() => _squash = SquashTime;
+
+    /// Two happy hops (a loved gift).
+    public void Hop() => _hop = HopTime;
+
+    const double SquashTime = 0.4, HopTime = 0.7, YawnTime = 1.6;
+
+    /// Idle at night: now and then a slow yawn, eyes shut, leaning back.
+    void Yawn(double delta)
     {
-        _rig.Scale = new Vector3(1.25f, 0.75f, 1.25f);
-        CreateTween().TweenProperty(_rig, "scale", Vector3.One, 0.25);
+        if ((_yawnIn -= delta) > 0) return;
+        _yawnIn = GD.RandRange(8.0, 16.0);
+        if (!Walking && GetTree()?.Root.GetNodeOrNull<Game>("Main/Game")?.Sky is { } sky && Beds.Bedtime(sky.Time)) _yawn = YawnTime;
+    }
+
+    /// The one-shot poses on top of the walk hop and breathing: (lift, scale).
+    (float, Vector3) Pose(double delta)
+    {
+        var yawning = _yawn > 0; // still true on the frame it ends, so the lean and arms settle back to rest
+        _squash = Mathf.Max(0, _squash - delta);
+        _hop = Mathf.Max(0, _hop - delta);
+        _yawn = Mathf.Max(0, _yawn - delta);
+        var lift = 0f;
+        var scale = Vector3.One;
+        if (_squash > 0)
+        {
+            var k = (float)(_squash / SquashTime);
+            var w = k * Mathf.Cos((1 - k) * 14); // squashed, then a few shrinking wobbles
+            scale *= new Vector3(1 + 0.22f * w, 1 - 0.3f * w, 1 + 0.22f * w);
+        }
+        if (_hop > 0)
+        {
+            var p = (float)(1 - _hop / HopTime);
+            lift += Mathf.Abs(Mathf.Sin(p * Mathf.Tau)) * 0.35f * (1 - p * 0.4f);
+            scale *= new Vector3(1, 1 + Mathf.Sin(p * Mathf.Tau * 2) * 0.08f, 1);
+        }
+        if (yawning)
+        {
+            var a = Mathf.Sin((float)(1 - _yawn / YawnTime) * Mathf.Pi);
+            scale *= new Vector3(1 - 0.03f * a, 1 + 0.07f * a, 1 - 0.03f * a);
+            _rig.Rotation = _rig.Rotation with { X = 0.22f * a };
+            for (var i = 0; i < _arms.Count; i++) _arms[i].Position = _arms[i].Position with { Y = 0.45f + 0.2f * a };
+        }
+        return (lift, scale);
     }
 
     public override void _Process(double delta)
     {
         Animate(delta);
+        Yawn(delta);
+        var (lift, pose) = Pose(delta);
         // a model's own "walk" / "idle" clips play when it has them; the hop below still adds the chibi bounce
         var clip = Walking ? "walk" : "idle";
         if (_anim != null && _anim.HasAnimation(clip) && _anim.CurrentAnimation != clip) _anim.Play(clip);
         // little hop while walking, gentle breathing while idle
         _t += delta * (Walking ? 12 : 2.5);
-        _rig.Position = new Vector3(0, Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0, 0);
-        _rig.Scale = new Vector3(1, Walking ? 1 : 1 + Mathf.Sin((float)_t) * 0.02f, 1);
+        _rig.Position = new Vector3(0, (Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0) + lift, 0);
+        _rig.Scale = new Vector3(1, Walking ? 1 : 1 + Mathf.Sin((float)_t) * 0.02f, 1) * pose;
     }
 }

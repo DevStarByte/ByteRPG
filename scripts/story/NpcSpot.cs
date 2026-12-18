@@ -24,6 +24,9 @@ public partial class NpcSpot : PopUpProp
     string _id = "";
     Chibi? _chibi;
 
+    /// A happy bounce (a loved gift).
+    public void Hop() => _chibi?.Hop();
+
     /// At home in their room (still visible there, but not out in the village).
     public bool Indoors { get; private set; }
 

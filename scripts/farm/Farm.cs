@@ -313,7 +313,13 @@ public partial class Farm : Node
         if (what == "water")
             Fx.Ring(v, Vector3.Zero, Toon.Sky, 0.6f);
         if (what == "harvest")
+        {
             Fx.Stars(v, Vector3.Up * 0.4f, Toon.Butter);
+            Fx.Squash(v);
+            // whoever stands closest pulled it up: they squash too
+            G.Players.GetChildren().OfType<Player>().Where(p => p.GlobalPosition.DistanceTo(v.GlobalPosition) < 2.5f)
+                .MinBy(p => p.GlobalPosition.DistanceTo(v.GlobalPosition))?.Chibi.Bump();
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

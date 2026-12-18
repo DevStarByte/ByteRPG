@@ -43,6 +43,13 @@ public static class Fx
         FreeAfter(p, 1.2);
     }
 
+    /// Squash a node flat and let it spring back (a crop being pulled up).
+    public static void Squash(Node3D n)
+    {
+        n.Scale = new Vector3(1.3f, 0.6f, 1.3f);
+        n.CreateTween().TweenProperty(n, "scale", Vector3.One, 0.45).SetTrans(Tween.TransitionType.Elastic).SetEase(Tween.EaseType.Out);
+    }
+
     public static void Number(Node3D parent, Vector3 pos, string text, Color c)
     {
         var l = new Label3D
