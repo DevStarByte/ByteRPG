@@ -114,8 +114,17 @@ public partial class TownGround : Prop
         var rng = new RandomNumberGenerator { Seed = (uint)GD.Hash(GetParent()?.Name ?? "") };
         var snowy = ground.S < 0.15f && ground.V > 0.85f; // white, not just bright: pale meadow green is bright too
         float R(float a, float b) => rng.RandfRange(a, b);
-        bool OnPath(float x, float z) => Paths && (x * x + z * z < 30 || Mathf.Abs(x) < 1.5f || Mathf.Abs(z) < 1.5f ||
-            Ring > 0 && Mathf.Abs(Mathf.Sqrt(x * x + z * z) - Ring) < 1.5f);
+        // home plots are siblings in the level, so their Transform is in our (level-local) space
+        var plots = new System.Collections.Generic.List<HomePlot>();
+        foreach (var n in GetParent()?.GetChildren() ?? new Godot.Collections.Array<Node>())
+            if (n is HomePlot p) plots.Add(p);
+        bool OnPlot(float x, float z) => plots.Exists(p =>
+        {
+            var l = p.Transform.AffineInverse() * new Vector3(x, 0, z);
+            return Mathf.Abs(l.X) < p.Size / 2 + 0.4f && Mathf.Abs(l.Z) < p.Size / 2 + 0.4f;
+        });
+        bool OnPath(float x, float z) => OnPlot(x, z) || Paths && (x * x + z * z < 30 || Mathf.Abs(x) < 1.5f ||
+            Mathf.Abs(z) < 1.5f || Ring > 0 && Mathf.Abs(Mathf.Sqrt(x * x + z * z) - Ring) < 1.5f);
 
         for (var i = 0; i < 16 * Edge * Edge / (World.Edge * World.Edge); i++)
         {
