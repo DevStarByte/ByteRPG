@@ -30,7 +30,7 @@ public partial class TownFountain : Prop
                     { AlbedoColor = new Color("#cfe9ff"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }
             },
         });
-        Audio.LoopAt(g, "fountain", -6);
+        Audio.LoopAt(g, "fountain", -12);
         Solid(g, new CylinderShape3D { Radius = 1.8f, Height = 2.5f }, Vector3.Up * 1.25f);
     }
 }

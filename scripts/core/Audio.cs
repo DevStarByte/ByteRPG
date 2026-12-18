@@ -153,14 +153,15 @@ public partial class Audio : Node
         }
     }
 
-    /// A looping sound from a spot in the world (the fountain), quieter with distance. Not in the editor or headless.
+    /// A looping sound from a spot in the world (the fountain), quieter with distance and never louder than volumeDb
+    /// (standing right next to it). Not in the editor or headless.
     public static void LoopAt(Node3D parent, string name, float volumeDb = 0)
     {
         if (_i == null || _i._silent || Get(name) is not { } s) return;
         if (s is AudioStreamOggVorbis o) o.Loop = true;
         parent.AddChild(new AudioStreamPlayer3D
         {
-            Stream = s, Bus = "Sfx", VolumeDb = volumeDb, UnitSize = 4, MaxDistance = 30, Autoplay = true,
+            Stream = s, Bus = "Sfx", VolumeDb = volumeDb, MaxDb = volumeDb, UnitSize = 4, MaxDistance = 30, Autoplay = true,
             AttenuationFilterCutoffHz = 20500,
         });
     }
