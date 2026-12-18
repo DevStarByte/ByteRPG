@@ -17,6 +17,9 @@ $GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 
 season() { $GODOT --headless --path . -- --no-save --lang en --port $((PORT + $1)) --solo --travel "res://scenes/levels/Farm.tscn@1" --farm-demo $2 --day 13 --time 0.247 --quit-in 12 >"$LOG/season$1.log" 2>&1; }
 season 1 "" &
 season 2 --projects &
+# seasonal touches: 11 s before midnight on Winter 14 (the countdown, then New Year fireworks); a festival evening in town
+$GODOT --headless --path . -- --no-save --lang en --port $((PORT + 3)) --solo --day 55 --time 0.995 --quit-in 18 >"$LOG/newyear.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $((PORT + 4)) --solo --day 7 --time 0.9 --quit-in 8 >"$LOG/fest.log" 2>&1 &
 wait
 
 fail=0
@@ -58,6 +61,11 @@ check host.log "bot: festival eggs hidden 12" "eggs are hidden in town on the eg
 check host.log "festival prize egg_basket" "trades painted eggs for the festival prize"
 check host.log "merchant sold [a-z_]+ for" "buys from the traveling merchant"
 check host.log "bot: star fragments 1" "wishes on a shooting star"
+check newyear.log "new year countdown 10" "the New Year countdown starts at 10 before midnight on Winter 14"
+check newyear.log "new year countdown 1$" "it counts down to 1"
+check newyear.log "new year!" "midnight wishes a happy New Year"
+check newyear.log "^firework" "fireworks after midnight"
+check fest.log "^firework" "fireworks over town on a festival evening"
 check host.log "quest open: bloom" "a quest opens"
 check host.log "guide: step 0 talk" "a new player's guide starts with saying hi"
 check host.log "bot: guide step 3$" "talking, the letter and planting finish the first three guide goals"
