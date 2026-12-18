@@ -370,20 +370,28 @@ public partial class Main : Node3D
         return i >= 0 && i + 1 < a.Length && !a[i + 1].StartsWith("--") ? a[i + 1] : def;
     }
 
-    /// `--photo-bot`: real key presses into photo mode (pose, fly the camera, snap), then the scrapbook and the photo.
+    /// `--photo-bot [dir]`: real input into photo mode (the gamepad share button, pose, fly the camera, snap), the
+    /// scrapbook and its View button, then photo mode from the Esc menu. Saves view.png (the photo shown) to dir.
     async void PhotoBot()
     {
-        async System.Threading.Tasks.Task Press(string action, double hold = 0.1)
+        async System.Threading.Tasks.Task Wait(double s) => await ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
+        async System.Threading.Tasks.Task Send(InputEvent down, InputEvent up, double hold = 0.1)
         {
-            Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = true });
-            await ToSignal(GetTree().CreateTimer(hold), SceneTreeTimer.SignalName.Timeout);
-            Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = false });
-            await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
+            Input.ParseInputEvent(down);
+            await Wait(hold);
+            Input.ParseInputEvent(up);
+            await Wait(0.4);
         }
+        System.Threading.Tasks.Task Press(string action, double hold = 0.1) =>
+            Send(new InputEventAction { Action = action, Pressed = true }, new InputEventAction { Action = action, Pressed = false }, hold);
+        Button? Find(string text) => GetTree().Root.FindChildren("*", "Button", true, false).OfType<Button>()
+            .FirstOrDefault(b => b.Text == text && b.IsVisibleInTree());
 
-        await ToSignal(GetTree().CreateTimer(4), SceneTreeTimer.SignalName.Timeout);
+        await Wait(4);
         if (_game == null) return;
-        await Press("photo");
+        await Send(new InputEventJoypadButton { ButtonIndex = JoyButton.Misc1, Pressed = true },
+            new InputEventJoypadButton { ButtonIndex = JoyButton.Misc1, Pressed = false }); // the share button
+        GD.Print($"bot: share button photo {PhotoMode.On}");
         await Press("emote_0"); // cheer
         await Press("move_back", 0.8); // the camera backs off, you stay put
         await Press("zoom_in", 0.6);
@@ -391,6 +399,20 @@ public partial class Main : Node3D
         await Press("attack");
         await Press("inventory"); // the scrapbook
         GD.Print($"bot: photo {PhotoMode.On}, scrapbook {_game.Scrapbook.Count} open {_game.List.Id}");
+        Find(L.T("Scrap_View"))?.EmitSignal(BaseButton.SignalName.Pressed);
+        await Wait(0.5);
+        GetViewport().GetTexture().GetImage().SavePng($"{Arg("--photo-bot", ".")}/view.png");
+        await Press("interact"); // any key puts the photo away
+        GD.Print($"bot: viewer closed, list still {_game.List.Id}");
+        await Press("ui_cancel"); // closes the list
+        await Press("ui_cancel"); // the Esc menu
+        var menu = Find(L.T("Action_photo"));
+        GD.Print($"bot: esc menu photo button {menu != null}");
+        menu?.EmitSignal(BaseButton.SignalName.Pressed);
+        await Wait(0.3);
+        GD.Print($"bot: esc menu photo {PhotoMode.On}");
+        await Press("ui_cancel");
+        GD.Print($"bot: photo after esc {PhotoMode.On}");
     }
 
     /// `--walk` holds forward, `--fight` runs a slime-hunting bot, `--say text` chats after 2s (or --say-at N), `--shot out.png` saves a frame after 1.5s (or --shot-delay N) and quits, `--quit-in N` quits after N seconds.
