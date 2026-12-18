@@ -112,6 +112,7 @@ public partial class FarmBot : Node
         GD.Print($"bot: photo {PhotoMode.On} chat shown {G.Chat.Visible}, scrapbook {G.Scrapbook.Count}");
         G.Photo.Toggle();
         GD.Print($"bot: photo {PhotoMode.On} chat shown {G.Chat.Visible}");
+        GD.Print($"bot: bedtime {Bedtime.Line(G, 0.1f)}"); // married: a note from the spouse
         GD.Print("bot: farm done");
     }
 

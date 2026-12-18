@@ -75,7 +75,7 @@ public partial class Mail : Node
     }
 
     /// Host: each villager at Recipe.BookHearts or more writes their recipe to everyone who hasn't had it yet.
-    void RecipeLetters(long id)
+    public void RecipeLetters(long id)
     {
         var name = G.Roster[id].Name;
         foreach (var r in Recipe.Book.Where(r => Villagers.Hearts(G.Story.Vars, r.Teacher) >= Recipe.BookHearts && !Recipe.Knows(G.Pets.StatsOf(id), r)))

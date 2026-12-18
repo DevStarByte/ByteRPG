@@ -85,7 +85,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 ## Days, seasons and village life
 
 - **Days and seasons:** the clock and date are in the top right. Time passes at one game minute every 1.5 seconds, so a whole day takes 36 minutes; a new one starts at 6:00 am. There are four seasons (Spring, Summer, Autumn, Winter) of 14 days each. Each season has its own weather (blossom wind in spring, falling leaves in autumn, snow in winter), tree colors and fish.
-- **Sleeping:** from 6 pm on, press F next to a bed (the bed by the farm cabin, or any bed you placed) to sleep until morning. With friends, everyone has to be in bed; press F again to get up.
+- **Sleeping:** from 6 pm on, press F next to a bed (the bed by the farm cabin, or any bed you placed) to sleep until morning. With friends, everyone has to be in bed; press F again to get up. As the night passes you see one line: a note from your spouse, a memory from your scrapbook, or a thought about the story.
 - **Coins:** shown in the top right and in your bag. New characters start with 200. Coins are saved with your character and can be traded (in tens).
 - **Shop (town plaza, east):** this season's seeds, plus a few pieces of furniture, wallpaper and flooring that change every day.
 - **Sell crate (town plaza, and on the farm):** put things in and you're paid the next morning. Fish, crops, food, furniture, materials: almost everything sells.
@@ -114,6 +114,8 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 | Snow Radish | Winter | 5 | 30 | 70 |
 
 - **Farm cooking (pot):** Strawberry Jam (3 strawberries), Garden Salad (turnip, tomato, apple), Pumpkin Pie (pumpkin, 2 berries), Cozy Soup (2 carrots, snow radish).
+- **Crop quality:** a harvest can come out silver or gold, worth more and a nicer gift. Fertilizer, farming levels and watering a crop every day it grows make it likelier; a missed day never makes a crop worse than normal. Silver and gold crops count as plain ones in recipes, requests, jars and quests.
+- **Kitchen and recipe book:** make a Little Kitchen at the workbench (6 wood, 6 stone, 2 copper ore) and place it at home. F on it cooks every pot recipe, plus the dishes in your recipe book. Mira, Barnaby, Pip, Willow, Hazel and Gus each write you a recipe once they have 3 hearts; take the letter at the mailbox to add it.
 - **Seasonal fish:** Pond Carp (spring, summer), Blossom Koi (spring days), Sunny Perch (summer days), Maple Salmon (autumn), Misty Trout (autumn, winter), Frost Fish (winter), Moon Catfish (any night), plus Fish, Golden Fish and the Old Boot all year.
 - **Villagers' days:** everyone in Puffwell lives in their own house and keeps a routine that depends on the weekday, season and weather. Hazel fishes in the rain, Bramble takes Mondays off, Nimbus only comes out in the evening. Indoors they can't be talked to, so look for them around town.
 - **Heart events:** at 2, 4 and 6 hearts every villager has a little moment to share with you. Just talk to them once you're close enough.

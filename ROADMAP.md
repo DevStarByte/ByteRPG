@@ -112,11 +112,6 @@ Together in co-op
 Seasonal touches
 - Snowmen in winter, kites in spring, umbrellas in the rain, swimming or a boat on the pond in summer
 
-Depth for long-term players
-- Crop quality (normal, silver, gold) that rewards care without punishing anyone
-- Cooking: a small kitchen at home and a recipe book filled from villagers' letters
-- A bedtime moment: a short scene when you sleep (a memory, a story hint, a note from your partner)
-
 ## Never
 - Dedicated servers, accounts, matchmaking
 

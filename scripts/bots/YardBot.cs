@@ -96,6 +96,26 @@ public partial class YardBot : Node
             GD.Print($"bot: chest picked up, bag wood {G.Loot.Count(1, "wood")} chest {G.Loot.Count(1, "chest")}");
         }
         else GD.Print("bot: no chest placed");
+
+        // a Little Kitchen in my room: pot recipes at once, a book recipe only after its villager's letter;
+        // gold strawberries count as strawberries
+        G.Loot.AddItem(1, Recipe.Kitchen, 1);
+        foreach (var (item, n) in new[] { ("egg", 4), ("milk", 1), ("strawberry_gold", 2) }) G.Loot.AddItem(1, item, n);
+        G.Decorator.DebugPlaceAt(Recipe.Kitchen, spot);
+        await Wait(0.5);
+        GD.Print($"bot: kitchen near {G.Home.KitchenNear(Me.GlobalPosition) != null}");
+        G.Loot.RequestCraft("shortcake"); // not in my book yet: refused
+        G.Loot.RequestCraft("omelet");
+        await Wait(0.4);
+        G.Story.Vars["hearts_mira"] = Recipe.BookHearts;
+        G.Mail.RecipeLetters(1);
+        await Wait(0.3);
+        G.Mail.DebugTakeAll();
+        await Wait(0.5);
+        G.Loot.RequestCraft("shortcake");
+        await Wait(0.4);
+        GD.Print($"bot: kitchen omelet {G.Loot.Count(1, "omelet")} shortcake {G.Loot.Count(1, "shortcake")} gold strawberries {G.Loot.Count(1, "strawberry_gold")}, " +
+                 $"book {Recipe.Book.Count(r => Recipe.Knows(G.Pets.MyStats, r))}");
         GD.Print("bot: yard done");
     }
 
