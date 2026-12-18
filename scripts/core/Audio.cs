@@ -7,7 +7,7 @@ namespace ByteRPG;
 
 /// Music and sound effects. Everything is synthesized in code (soft bells, plucks, pads), so the game is never
 /// silent and needs no files. Drop `assets/audio/sfx/<name>.ogg` or `assets/audio/music/<song>.ogg` in to replace
-/// any of them; the names are the keys of Sfx and Songs below. Lives under Main; local only, no network cost.
+/// any of them; the names are the keys of Sfx, Loops and Songs below. Lives under Main; local only, no network cost.
 public partial class Audio : Node
 {
     static Audio? _i;
@@ -109,8 +109,59 @@ public partial class Audio : Node
         if (Cache.TryGetValue(name, out var s)) return s;
         s = Assets.Sound($"audio/sfx/{name}");
         if (s == null && Sfx.TryGetValue(name, out var make)) s = Wav(make(), false);
+        else if (s == null && Loops.TryGetValue(name, out var loop)) s = Wav(loop(), true);
         else if (s == null) GD.PushWarning($"audio: no sound named {name}");
         return Cache[name] = s;
+    }
+
+    // ---------- ambience ----------
+
+    readonly Dictionary<string, AudioStreamPlayer> _beds = new();
+    readonly Dictionary<string, float> _bedDb = new();
+
+    /// A looping background sound (rain, birds, ...) that fades to volumeDb when on and out when off. Cheap to call every frame.
+    public static void Bed(string name, bool on, float volumeDb = 0)
+    {
+        if (_i == null || _i._silent) return;
+        if (!on)
+        {
+            _i._bedDb.Remove(name);
+            return;
+        }
+
+        _i._bedDb[name] = volumeDb;
+        if (_i._beds.ContainsKey(name) || Get(name) is not { } s) return;
+        if (s is AudioStreamOggVorbis o) o.Loop = true;
+        var p = new AudioStreamPlayer { Stream = s, Bus = "Sfx", VolumeDb = Off };
+        _i.AddChild(p);
+        p.Play();
+        _i._beds[name] = p;
+    }
+
+    /// Fades every background loop out (leaving the game).
+    public static void Hush() => _i?._bedDb.Clear();
+
+    const float Off = -50;
+
+    void FadeBeds(double delta)
+    {
+        foreach (var (name, p) in _beds)
+        {
+            p.VolumeDb = Mathf.MoveToward(p.VolumeDb, _bedDb.GetValueOrDefault(name, Off), (float)delta * 15);
+            p.StreamPaused = p.VolumeDb <= Off; // silent loops cost nothing
+        }
+    }
+
+    /// A looping sound from a spot in the world (the fountain), quieter with distance. Not in the editor or headless.
+    public static void LoopAt(Node3D parent, string name, float volumeDb = 0)
+    {
+        if (_i == null || _i._silent || Get(name) is not { } s) return;
+        if (s is AudioStreamOggVorbis o) o.Loop = true;
+        parent.AddChild(new AudioStreamPlayer3D
+        {
+            Stream = s, Bus = "Sfx", VolumeDb = volumeDb, UnitSize = 4, MaxDistance = 30, Autoplay = true,
+            AttenuationFilterCutoffHz = 20500,
+        });
     }
 
     // ---------- music ----------
@@ -156,6 +207,7 @@ public partial class Audio : Node
 
     public override void _Process(double delta)
     {
+        FadeBeds(delta);
         if (_render is not { IsCompleted: true } r) return;
         _render = null;
         if (r.IsFaulted)
@@ -379,6 +431,104 @@ public partial class Audio : Node
             {
                 foreach (var m in new[] { 48, 55, 64 }) Note(b, 0, 2.8, Hz(m), Hz(m), Wave.Triangle, 0.09f, 0.4, 1);
             })),
+    };
+
+    /// Filtered noise exactly `secs` long that loops without a seam: an extra half second is crossfaded over the start.
+    static float[] Hiss(double secs, double cutoff, float amp)
+    {
+        var len = (int)(secs * Rate);
+        var n = Rate / 2;
+        var b = new float[len + n];
+        Note(b, 0, (double)b.Length / Rate, cutoff, cutoff, Wave.Noise, amp, 0.005);
+        var o = new float[len];
+        Array.Copy(b, o, len);
+        for (var i = 0; i < n; i++) // equal power, so the noise doesn't dip at the seam
+        {
+            var k = (float)i / n;
+            o[i] = o[i] * MathF.Sqrt(k) + b[len + i] * MathF.Sqrt(1 - k);
+        }
+
+        return o;
+    }
+
+    /// Scales a loop so its loudest sample is `to`; the volume of each bed is then set where it plays (Sky).
+    static float[] Peak(float[] b, float to = 0.8f)
+    {
+        var peak = 0f;
+        foreach (var v in b) peak = Math.Max(peak, Math.Abs(v));
+        if (peak > 0)
+            for (var i = 0; i < b.Length; i++)
+                b[i] *= to / peak;
+        return b;
+    }
+
+    /// Background loops (Bed, LoopAt). Events stay inside the loop so only the noise beds need a crossfade.
+    static readonly Dictionary<string, Func<float[]>> Loops = new()
+    {
+        ["rain"] = () => Peak(Mix(Hiss(6, 4000, 0.35f), Hiss(6, 700, 1f), One(6, b =>
+        {
+            var r = new Random(1);
+            for (var t = 0.0; t < 5.9; t += r.NextDouble() * 0.06) // single drops on leaves and stone
+                Note(b, t, 0.02, 3000 + r.NextDouble() * 3000, 2500, Wave.Noise, 0.1f + (float)r.NextDouble() * 0.2f, 0.001, 80);
+        }))),
+        ["roof"] = () => Peak(Mix(Hiss(6, 450, 1f), One(6, b =>
+        {
+            var r = new Random(2);
+            for (var t = 0.0; t < 5.8; t += 0.04 + r.NextDouble() * 0.2) // dull taps on the roof, now and then a drip
+            {
+                Note(b, t, 0.03, 1400, 900, Wave.Noise, 0.12f + (float)r.NextDouble() * 0.12f, 0.001, 60);
+                if (r.NextDouble() < 0.08) Note(b, t, 0.15, 900 + r.NextDouble() * 400, 500, Wave.Sine, 0.08f, 0.002, 25);
+            }
+        }))),
+        ["wind"] = () =>
+        {
+            var b = Hiss(10, 350, 1f);
+            for (var i = 0; i < b.Length; i++) // gusts: whole cycles over the loop, so the seam stays smooth
+            {
+                var k = 2 * Math.PI * i / b.Length;
+                b[i] *= (float)(0.55 + 0.3 * Math.Sin(2 * k) + 0.15 * Math.Sin(5 * k + 1));
+            }
+
+            return Peak(b);
+        },
+        ["birds"] = () => Peak(One(12, b =>
+        {
+            var r = new Random(5);
+            for (var t = 0.3; t < 10.5; t += 0.6 + r.NextDouble() * 2.2)
+            {
+                var f = 2200 + r.NextDouble() * 1800;
+                var notes = 1 + r.Next(4);
+                var amp = 0.3f + (float)r.NextDouble() * 0.7f;
+                for (var k = 0; k < notes; k++, t += 0.11)
+                    Note(b, t, 0.08, f, f * (1.15 + r.NextDouble() * 0.2), Wave.Sine, amp, 0.01, 8);
+            }
+        })),
+        ["crickets"] = () => Peak(One(8, b =>
+        {
+            foreach (var (f, gap, seed) in new[] { (4400.0, 0.9, 1), (4750.0, 1.3, 2) })
+            {
+                var r = new Random(seed);
+                for (var t = r.NextDouble() * 0.5; t < 7.8; t += gap + r.NextDouble() * 0.3)
+                    for (var k = 0; k < 3; k++)
+                        Note(b, t + k * 0.035, 0.02, f, f, Wave.Sine, 0.5f, 0.003);
+            }
+        })),
+        ["fountain"] = () => Peak(Mix(Hiss(5, 2500, 0.5f), Hiss(5, 900, 1f), One(5, b =>
+        {
+            var r = new Random(7);
+            for (var t = 0.0; t < 4.9; t += 0.03 + r.NextDouble() * 0.1) // burbles
+                Note(b, t, 0.06, 500 + r.NextDouble() * 700, 900 + r.NextDouble() * 900, Wave.Sine, 0.08f, 0.005, 30);
+        }))),
+        ["fire"] = () => Peak(Mix(Hiss(6, 250, 1.5f), One(6, b =>
+        {
+            var r = new Random(9);
+            for (var t = 0.0; t < 5.9; t += -Math.Log(1 - r.NextDouble()) * 0.12) // crackles at random, like real ones
+            {
+                Note(b, t, 0.015 + r.NextDouble() * 0.03, 2500 + r.NextDouble() * 4000, 2500, Wave.Noise,
+                    0.2f + (float)r.NextDouble() * 0.6f, 0.0005, 60 + r.NextDouble() * 100);
+                if (r.NextDouble() < 0.05) Note(b, t, 0.08, 180, 90, Wave.Sine, 0.3f, 0.002, 30); // a log pops
+            }
+        }))),
     };
 
     /// A looping song: tempo, key (MIDI root), a chord loop in scale degrees, the lead instrument, mood.

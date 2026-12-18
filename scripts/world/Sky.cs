@@ -37,7 +37,7 @@ public partial class Sky : Node
     readonly RandomNumberGenerator _rng = new();
     double _syncT, _weatherT = 120;
     int _shownSeason = -1;
-    CpuParticles3D _rain = null!, _petals = null!, _leaves = null!, _snow = null!;
+    CpuParticles3D _rain = null!, _petals = null!, _leaves = null!, _snow = null!, _fireflies = null!;
     Game G => GetParent<Game>();
 
     // Keyframes: time -> (sky, ambient, sun color, sun energy)
@@ -62,6 +62,15 @@ public partial class Sky : Node
             new Vector3(1.2f, -1.6f, 0.4f), 4);
         _snow = Particles(new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 4, Rings = 2 }, Colors.White,
             300, new Vector3(0.3f, -1.4f, 0), 5);
+        // fireflies: slow glowing dots drifting around you at knee to head height
+        _fireflies = Particles(new SphereMesh { Radius = 0.045f, Height = 0.09f, RadialSegments = 6, Rings = 3 }, new Color("#fff3a0"), 40,
+            new Vector3(0, 0.08f, 0), 5);
+        _fireflies.Position = Vector3.Up * 0.8f;
+        _fireflies.EmissionBoxExtents = new Vector3(10, 0.8f, 10);
+        _fireflies.Direction = Vector3.Up;
+        _fireflies.Spread = 180;
+        _fireflies.InitialVelocityMin = 0.1f;
+        _fireflies.InitialVelocityMax = 0.4f;
         foreach (var p in new[] { _petals, _leaves })
         {
             p.AngularVelocityMin = -180;
@@ -207,6 +216,8 @@ public partial class Sky : Node
         else InBed.Remove(id);
         var p = G.Players.GetNodeOrNull<Player>(id.ToString());
         if (asleep) p?.Say("zzz");
+        if (asleep && id == Multiplayer.GetUniqueId() && p != null && p.Chibi.Rest == Resting.None && Beds.Near(GetTree(), p.GlobalPosition) is { } bed)
+            p.RestAt(Resting.Lie, Resting.LieIn(bed));
         var name = p?.PlayerName ?? "?";
         if (total > 1)
             G.Chat.Add(asleep ? L.T("Sky_WentToBed", name, sleeping, total) : L.T("Sky_GotUp", name),
@@ -235,6 +246,8 @@ public partial class Sky : Node
         _petals.Emitting = !indoor && Weather == 2;
         _leaves.Emitting = !indoor && Weather == 3;
         _snow.Emitting = !indoor && Weather == 4;
+        _fireflies.Emitting = !indoor && Season == 1 && Weather == 0 && Time is > 0.78 and < 0.97; // summer evenings
+        Ambience(indoor, room);
         if (indoor && !room) return; // caves keep the lighting set in their scene
         var i = 1;
         while (Keys[i].T < Time) i++;
@@ -268,7 +281,24 @@ public partial class Sky : Node
     }
 
     /// Back to the menu: its backdrop trees use their own colors again.
-    public override void _ExitTree() => TownTree.Season = TownGround.Season = -1;
+    public override void _ExitTree()
+    {
+        TownTree.Season = TownGround.Season = -1;
+        Audio.Hush();
+    }
+
+    /// Background loops: weather and the hour outdoors, rain on the roof and a fire in a house room, nothing in caves.
+    void Ambience(bool indoor, bool room)
+    {
+        var outside = !indoor;
+        var snowy = Weather == 4 || G.World.Level?.SceneFilePath.EndsWith("Snowfield.tscn") == true;
+        Audio.Bed("rain", outside && Weather == 1, -10);
+        Audio.Bed("roof", room && Weather == 1, -12);
+        Audio.Bed("birds", outside && Time is > 0.24 and < 0.78 && Weather is 0 or 2 or 3 && !snowy, -12);
+        Audio.Bed("crickets", outside && Time is > 0.8 or < 0.2 && Season != 3 && Weather != 1 && !snowy, -16);
+        Audio.Bed("wind", outside && (snowy || Weather == 3), -14);
+        Audio.Bed("fire", room, -12);
+    }
 
     /// Level changed: its props are built for no season yet.
     public void LevelLoaded() => _shownSeason = -1;
