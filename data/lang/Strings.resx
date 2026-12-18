@@ -1806,6 +1806,15 @@ fight!</value>
   <data name="Item_music_box" xml:space="preserve">
     <value>Music Box</value>
   </data>
+  <data name="Item_flute" xml:space="preserve">
+    <value>Flute</value>
+  </data>
+  <data name="Item_drum" xml:space="preserve">
+    <value>Drum</value>
+  </data>
+  <data name="Item_lute" xml:space="preserve">
+    <value>Lute</value>
+  </data>
   <data name="Item_globe" xml:space="preserve">
     <value>Little Globe</value>
   </data>
@@ -3899,5 +3908,134 @@ fight!</value>
   </data>
   <data name="Bed_Dream" xml:space="preserve">
     <value>You dream of fields of strawberries.|You dream of a slime choir singing softly.|You dream the stars are watering your garden.|A quiet, cozy night.</value>
+  </data>
+  <data name="Band_Together" xml:space="preserve">
+    <value>A little band! {0} are playing together.</value>
+  </data>
+  <data name="Band_Serenade" xml:space="preserve">
+    <value>{0} plays a tune for {1}.</value>
+  </data>
+  <data name="Mail_Write" xml:space="preserve">
+    <value>Write a letter to a friend</value>
+  </data>
+  <data name="Mail_WriteBtn" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="Mail_WriteTitle" xml:space="preserve">
+    <value>Write a letter</value>
+  </data>
+  <data name="Mail_WriteTo" xml:space="preserve">
+    <value>Who is it for?</value>
+  </data>
+  <data name="Mail_Pick" xml:space="preserve">
+    <value>Pick</value>
+  </data>
+  <data name="Mail_NoFriends" xml:space="preserve">
+    <value>Nobody to write to yet. Friends you play with, and everyone with a house in Cozy Lane, show up here.</value>
+  </data>
+  <data name="Mail_WriteWhat" xml:space="preserve">
+    <value>What do you want to tell {0}?</value>
+  </data>
+  <data name="Mail_WriteGift" xml:space="preserve">
+    <value>Tuck a present for {0} into the letter?</value>
+  </data>
+  <data name="Mail_NoGift" xml:space="preserve">
+    <value>Just the letter</value>
+  </data>
+  <data name="Mail_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Mail_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Mail_Full" xml:space="preserve">
+    <value>{0}'s mailbox is full. Wait until they read some letters.</value>
+  </data>
+  <data name="Mail_Sent" xml:space="preserve">
+    <value>Your letter to {0} is in the mailbox.</value>
+  </data>
+  <data name="Mail_player0" xml:space="preserve">
+    <value>Dear friend, I was thinking of you today. Hope your day is cozy! Love, {0}</value>
+  </data>
+  <data name="Mail_player1" xml:space="preserve">
+    <value>Thank you for all your help! You're the best. Love, {0}</value>
+  </data>
+  <data name="Mail_player2" xml:space="preserve">
+    <value>I found this and thought of you. Enjoy! Love, {0}</value>
+  </data>
+  <data name="Mail_player3" xml:space="preserve">
+    <value>Let's meet up soon! Maybe a picnic, or music by the campfire? Love, {0}</value>
+  </data>
+  <data name="Mail_visit" xml:space="preserve">
+    <value>Thank you for having me over yesterday! Your home is so lovely, I didn't want to leave. A little something for it: {1}. Love, {0}</value>
+  </data>
+  <data name="Mail_visit_bare" xml:space="preserve">
+    <value>Thank you for having me over yesterday! A few more things and your home will be the coziest in town. Love, {0}</value>
+  </data>
+  <data name="Visit_Arrived" xml:space="preserve">
+    <value>{0} dropped by your house this afternoon. Go say hi!</value>
+  </data>
+  <data name="Visit_Says" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Visit_Bare" xml:space="preserve">
+    <value>Oh, it's a bit empty in here! A chair, a lamp, a rug... it would feel like home in no time.</value>
+  </data>
+  <data name="Visit_Fave" xml:space="preserve">
+    <value>You have a {0}! I love those. You really know my taste.</value>
+  </data>
+  <data name="Visit_Plain" xml:space="preserve">
+    <value>Cozy furniture! Some wallpaper or a nice floor would make it perfect.</value>
+  </data>
+  <data name="Visit_Packed" xml:space="preserve">
+    <value>Wow, so many things! It's like a little museum of cozy.</value>
+  </data>
+  <data name="Visit_Cozy" xml:space="preserve">
+    <value>A warm bed and everything you need. I could nap here all afternoon!</value>
+  </data>
+  <data name="Visit_Nice_0" xml:space="preserve">
+    <value>What a sweet home! It feels just like you.</value>
+  </data>
+  <data name="Visit_Nice_1" xml:space="preserve">
+    <value>I love how you arranged everything. So comfy!</value>
+  </data>
+  <data name="Visit_Nice_2" xml:space="preserve">
+    <value>Thanks for having me! Your place always makes me smile.</value>
+  </data>
+  <data name="Prompt_Roast" xml:space="preserve">
+    <value>F: roast a marshmallow</value>
+  </data>
+  <data name="Campfire_Roast" xml:space="preserve">
+    <value>toasty~</value>
+  </data>
+  <data name="Campfire_NeedMallow" xml:space="preserve">
+    <value>You need a marshmallow to roast. The shop has them.</value>
+  </data>
+  <data name="Picnic_Shared" xml:space="preserve">
+    <value>Picnic! {0} shares {1} with {2} on the blanket.</value>
+  </data>
+  <data name="Firework_Outdoors" xml:space="preserve">
+    <value>Fireworks go up outdoors, under the open sky.</value>
+  </data>
+  <data name="Hint_Instrument" xml:space="preserve">
+    <value>Click to play a tune. Play together with friends for a village band!</value>
+  </data>
+  <data name="Hint_Firework" xml:space="preserve">
+    <value>Click outdoors to set it off.</value>
+  </data>
+  <data name="Item_marshmallow" xml:space="preserve">
+    <value>Marshmallow</value>
+  </data>
+  <data name="Item_toasted_marshmallow" xml:space="preserve">
+    <value>Toasted Marshmallow</value>
+  </data>
+  <data name="Item_firework" xml:space="preserve">
+    <value>Firework</value>
+  </data>
+  <data name="Item_campfire" xml:space="preserve">
+    <value>Campfire</value>
+  </data>
+  <data name="Item_picnic_blanket" xml:space="preserve">
+    <value>Picnic Blanket</value>
   </data>
 </root>

@@ -45,6 +45,8 @@ jobs:
         run: bash tests/life_test.sh
       - name: Cozy loop
         run: bash tests/cozy_test.sh
+      - name: Together (letters, band, campfire, picnic, fireworks, house visits)
+        run: bash tests/together_test.sh
       - name: Village life (routines, heart events, town rating)
         run: bash tests/village_test.sh
       - name: Steam co-op

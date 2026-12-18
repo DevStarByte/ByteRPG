@@ -110,6 +110,8 @@ public partial class InventoryUi : CanvasLayer
         d.Id == "pendant" ? L.T("Hint_Pendant") :
         d.Slot == "furniture" ? L.T("Hint_Furniture") :
         d.Slot == "tool" ? L.T("Hint_Tool") :
+        Band.Is(d.Id) ? L.T("Hint_Instrument") :
+        d.Id == Hangout.Rocket ? L.T("Hint_Firework") :
         Crop.FromSeeds(d.Id) is { } c ? L.T("Hint_Seeds", L.Season(c.Season)) :
         d.Slot is "wallpaper" or "floor" ? L.T("Hint_Decor") :
         d.Heal > 0 ? L.T("Hint_Eat", d.Heal) : d.DmgPct > 0 ? L.T("Hint_Dmg", d.DmgPct) : d.Hp > 0 ? L.T("Hint_Hp", d.Hp) : d.SpeedPct > 0 ? L.T("Hint_Speed", d.SpeedPct) : "";

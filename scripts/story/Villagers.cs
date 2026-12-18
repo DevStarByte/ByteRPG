@@ -124,7 +124,12 @@ public partial class Villagers : Node
     /// A speech bubble above a villager (everyone sees it, but it's local and short-lived).
     void Bubble(string npcId, string text)
     {
-        if (!G.Story.Npcs.TryGetValue(npcId, out var spot)) return;
+        if (G.Story.Npcs.TryGetValue(npcId, out var spot)) Bubble(spot, text);
+    }
+
+    /// A speech bubble above any character (a house visitor too).
+    public static void Bubble(Node3D spot, string text)
+    {
         var l = new Label3D
         {
             // bottom-anchored so wrapped lines grow up, away from the name tag at 1.75
@@ -136,7 +141,7 @@ public partial class Villagers : Node
         foreach (var old in spot.GetChildren().Where(c => c.HasMeta("bubble"))) old.QueueFree();
         l.SetMeta("bubble", true);
         spot.AddChild(l);
-        GetTree().CreateTimer(5).Timeout += () =>
+        spot.GetTree().CreateTimer(5).Timeout += () =>
         {
             if (IsInstanceValid(l)) l.QueueFree();
         };

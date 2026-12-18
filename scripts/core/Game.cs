@@ -47,6 +47,9 @@ public partial class Game : Node3D
     public readonly Mine Mine = new() { Name = "Mine" };
     public readonly Projects Projects = new() { Name = "Projects" };
     public readonly Makers Makers = new() { Name = "Makers" };
+    public readonly Band Band = new() { Name = "Band" };
+    public readonly Hangout Hangout = new() { Name = "Hangout" };
+    public readonly Visits Visits = new() { Name = "Visits" };
     public ListUi List = null!;
     public Scrapbook Scrapbook = null!;
     public PhotoMode Photo = null!;
@@ -164,6 +167,9 @@ public partial class Game : Node3D
         AddChild(Mine);
         AddChild(Projects);
         AddChild(Makers);
+        AddChild(Band);
+        AddChild(Hangout);
+        AddChild(Visits);
         AddChild(List = new ListUi { G = this });
         AddChild(Store = new StoreUi { G = this });
         AddChild(MuseumUi = new MuseumUi { G = this });

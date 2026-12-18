@@ -94,6 +94,12 @@ public record Recipe(string Id, string Station, string Output, Dictionary<string
         new("star_wand", "anvil", "star_wand", new() { ["star_fragment"] = 3, ["gold_ore"] = 2 }),
         new("tv", "bench", "tv", new() { ["wood"] = 4, ["copper_ore"] = 2, ["crystal"] = 1 }),
         new("stove", "bench", "stove", new() { ["wood"] = 6, ["stone"] = 6, ["copper_ore"] = 2 }),
+        new("flute", "bench", "flute", new() { ["wood"] = 2, ["berry"] = 1 }),
+        new("drum", "bench", "drum", new() { ["wood"] = 2, ["goo"] = 2 }),
+        new("lute", "bench", "lute", new() { ["wood"] = 3, ["goo"] = 2, ["crystal"] = 1 }),
+        new("campfire", "bench", "campfire", new() { ["wood"] = 3, ["stone"] = 4 }),
+        new("picnic_blanket", "bench", "picnic_blanket", new() { ["goo"] = 3, ["flower"] = 2 }),
+        new("firework", "bench", "firework", new() { ["goo"] = 2, ["stone"] = 1 }),
         // the recipe book: cooked in the kitchen at home
         new("shortcake", Kitchen, "shortcake", new() { ["strawberry"] = 2, ["egg"] = 1, ["milk"] = 1 }, "mira"),
         new("tomato_omelet", Kitchen, "tomato_omelet", new() { ["tomato"] = 1, ["egg"] = 2 }, "barnaby"),

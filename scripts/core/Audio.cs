@@ -339,6 +339,27 @@ public partial class Audio : Node
             {
                 for (var i = 0; i < 9; i++) Note(b, 0.2 + i * 0.08, 0.05, 4000, 2500, Wave.Noise, 0.12f, 0.001, 50);
             })),
+        // instruments (see Band): one C-major pentatonic phrase each, so friends playing together sound like a song
+        ["flute"] = () => One(1.4, b =>
+        {
+            var m = new[] { 72, 76, 79, 76, 74, 72 };
+            for (var i = 0; i < m.Length; i++) Note(b, i * 0.2, 0.3, Hz(m[i]), Hz(m[i]), Wave.Sine, 0.2f, 0.04, 2, 5);
+        }),
+        ["lute"] = () => One(1.4, b =>
+        {
+            var m = new[] { 60, 64, 67, 72, 67, 64 };
+            for (var i = 0; i < m.Length; i++) Note(b, i * 0.18, 0.5, Hz(m[i]), Hz(m[i]), Wave.Pluck, 0.25f, 0.003, 6);
+        }),
+        ["drum"] = () => One(1.2, b =>
+        {
+            foreach (var t in new[] { 0, 0.4, 0.6 }) Note(b, t, 0.25, 130, 55, Wave.Sine, 0.6f, 0.002, 12);
+            foreach (var t in new[] { 0.2, 0.8, 1.0 }) Note(b, t, 0.06, 3000, 1500, Wave.Noise, 0.2f, 0.001, 50);
+        }),
+        ["roast"] = () => One(0.9, b =>
+        {
+            for (var i = 0; i < 6; i++) Note(b, i * 0.13, 0.05, 2500, 1200, Wave.Noise, 0.18f, 0.001, 40);
+            Note(b, 0.6, 0.3, Hz(84), Hz(84), Wave.Bell, 0.12f, 0.003, 6);
+        }),
         ["hurt"] = () => One(0.22, b => Note(b, 0, 0.22, 420, 230, Wave.Triangle, 0.35f, 0.005, 9)),
         ["down"] = () => One(0.7, b =>
         {

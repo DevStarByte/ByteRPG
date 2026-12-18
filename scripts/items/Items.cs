@@ -128,6 +128,15 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("teapot", "Teapot", "furniture", Toon.Mint.Lightened(0.1f), Value: 180),
         new("tv", "Forecast TV", "furniture", Toon.Lilac, Value: 120), // F: tomorrow's weather
         new("music_box", "Music Box", "furniture", Toon.Pink, Value: 260),
+        new("flute", "Flute", "", new Color("#c9a27e"), Value: 80),
+        new("drum", "Drum", "", Toon.Peach, Value: 80),
+        new("lute", "Lute", "", Toon.Butter, Value: 120),
+        // hanging out together (see Hangout)
+        new("marshmallow", "Marshmallow", "", Toon.Cream, Heal: 5, Value: 5),
+        new("toasted_marshmallow", "Toasted Marshmallow", "", new Color("#e8b07a"), Heal: 25, BuffSpeed: 0.1f, BuffSecs: 60, Value: 20),
+        new("firework", "Firework", "", Toon.Pink.Lightened(0.1f), Value: 10),
+        new("campfire", "Campfire", "yard", new Color("#ff9a3c"), Value: 50),
+        new("picnic_blanket", "Picnic Blanket", "yard", Toon.Pink, Value: 45),
         new("globe", "Little Globe", "furniture", Toon.Sky, Value: 220),
         new("slime_plush", "Slime Plush", "furniture", Toon.Mint, Value: 200),
         // one-time lost things to bring back (see Events)

@@ -38,6 +38,7 @@ public partial class Shop : Node
         list.Add(("fertilizer", 30));
         list.Add(("net", 150)); // the basic tools are always on the shelf
         list.Add(("shovel", 150));
+        list.Add(("marshmallow", 20)); // for the campfire
         return list;
     }
 

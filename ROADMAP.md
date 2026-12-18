@@ -104,11 +104,6 @@ Quality of life
 - Storage chests: a chest you craft and place in your room, a pantry or closet to decorate around
 - Sorting the bag by kind (crops, fish, furniture, ...)
 
-Together in co-op
-- Instruments: play music with friends, a village band, a serenade
-- Hang out: picnics, a campfire to sit at and roast marshmallows, fireworks
-- Letters between players, with a gift attached
-
 Seasonal touches
 - Snowmen in winter, kites in spring, umbrellas in the rain, swimming or a boat on the pond in summer
 

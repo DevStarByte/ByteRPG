@@ -63,6 +63,8 @@ public partial class Interact : Node
             ? L.T("Prompt_LieDown")
             : Resting.SeatNear(GetTree(), me.GlobalPosition) != null
             ? L.T("Prompt_Sit")
+            : Hangout.FireNear(GetTree(), me.GlobalPosition) != null
+            ? L.T("Prompt_Roast")
             : G.Home.TeapotNear(me.GlobalPosition) != null
             ? L.T("Prompt_Tea")
             : G.Home.TvNear(me.GlobalPosition) != null
@@ -222,6 +224,8 @@ public partial class Interact : Node
             me.RestAt(Resting.Lie, Resting.LieIn(bed));
         else if (Resting.SeatNear(GetTree(), me.GlobalPosition) is { } seat)
             me.RestAt(Resting.Sit, Resting.SitOn(seat, me.GlobalPosition));
+        else if (Hangout.FireNear(GetTree(), me.GlobalPosition) != null)
+            G.Hangout.RequestRoast();
         else if (G.Home.TeapotNear(me.GlobalPosition) is { } teapot)
             G.Home.RequestTea(teapot);
         else if (G.Home.TvNear(me.GlobalPosition) != null)

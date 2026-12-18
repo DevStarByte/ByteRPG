@@ -43,6 +43,11 @@ public partial class NpcSpot : PopUpProp
         if (Engine.IsEditorHint() || Game(this) is not { } g || g.World.At(GlobalPosition) != Routine.Town || !Shown) return;
         if (Story.Data.Npcs.FirstOrDefault(n => n.Id == NpcId) is not { Schedule: not null } def || Owner is not Node3D level)
             return;
+        if (g.Visits.Away(NpcId)) // at someone's house this afternoon (see Visits)
+        {
+            Visible = false;
+            return;
+        }
         var plan = Routine.Plan(def, g.Sky.DayCount, g.Sky.Weather);
         var (from, to, walked) = Routine.At(plan, g.Sky.Time * 24);
         var key = $"{g.Sky.DayCount}|{g.Sky.Weather}|{from}|{to}";

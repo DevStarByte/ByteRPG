@@ -130,7 +130,7 @@ public partial class Mail : Node
 
     public static Node3D? BoxNear(SceneTree tree, Vector3 at) => Shop.Near(tree, "mailbox", at);
 
-    static string From(string from) => from == "town" ? L.T("Mail_FromTown") : Story.Data.Npc(from).Name;
+    static string From(string from) => from == "town" ? L.T("Mail_FromTown") : from.StartsWith('@') ? from[1..] : Story.Data.Npc(from).Name;
 
     /// A letter's text in my language.
     public static string Text(string letter)
@@ -147,8 +147,8 @@ public partial class Mail : Node
 
     List<ListUi.Row> Rows()
     {
-        if (_mine.Count == 0) return new() { new(L.T("Mail_Empty"), Color: Toon.Ink.Lightened(0.4f)) };
-        var rows = new List<ListUi.Row>();
+        var rows = new List<ListUi.Row> { new(L.T("Mail_Write"), L.T("Mail_WriteBtn"), OpenWrite) };
+        if (_mine.Count == 0) rows.Add(new(L.T("Mail_Empty"), Color: Toon.Ink.Lightened(0.4f)));
         for (var i = 0; i < _mine.Count; i++)
         {
             var p = _mine[i].Split('|');
@@ -181,6 +181,93 @@ public partial class Mail : Node
         }
         SendBox(id);
     }
+
+    // ---------- letters between players ----------
+
+    /// The set messages a player can write (Mail_player<n>), so every reader gets one in their own language.
+    public const int Notes = 4, Full = 30;
+    string? _to;
+    int _note = -1;
+
+    bool AtBox() => G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } me && BoxNear(GetTree(), me.GlobalPosition) != null;
+    string MyName => G.Roster.TryGetValue(Multiplayer.GetUniqueId(), out var r) ? r.Name : "";
+
+    /// Everyone I can write to: friends here now, and whoever has a house in Cozy Lane.
+    IEnumerable<string> Friends() => G.Roster.Values.Select(r => r.Name).Concat(G.Houses.Styles.Values.Select(s => s.Owner))
+        .Where(n => n != MyName).Distinct().OrderBy(n => n);
+
+    void OpenWrite()
+    {
+        (_to, _note) = (null, -1);
+        G.List.Open("mail_write", L.T("Mail_WriteTitle"), Toon.Pink, WriteRows, AtBox);
+    }
+
+    /// Who to, then which message, then a gift from the bag (or none).
+    List<ListUi.Row> WriteRows()
+    {
+        var head = Toon.Pink.Darkened(0.45f);
+        var rows = new List<ListUi.Row>();
+        if (_to == null)
+        {
+            rows.Add(new(L.T("Mail_WriteTo"), Color: head));
+            rows.AddRange(Friends().Select(n => new ListUi.Row(n, L.T("Mail_Pick"), () => { _to = n; G.List.Refresh(); })));
+            if (rows.Count == 1) rows.Add(new(L.T("Mail_NoFriends"), Color: Toon.Ink.Lightened(0.4f)));
+        }
+        else if (_note < 0)
+        {
+            rows.Add(new(L.T("Mail_WriteWhat", _to), Color: head));
+            for (var i = 0; i < Notes; i++)
+            {
+                var n = i;
+                rows.Add(new(L.T($"Mail_player{i}", MyName), L.T("Mail_Pick"), () => { _note = n; G.List.Refresh(); }));
+            }
+        }
+        else
+        {
+            rows.Add(new(L.T("Mail_WriteGift", _to), Color: head));
+            rows.Add(new(L.T("Mail_NoGift"), L.T("Mail_Send"), () => Write("")));
+            foreach (var (item, n) in (G.Loot.Bags.GetValueOrDefault(Multiplayer.GetUniqueId()) ?? new())
+                     .Where(b => b.Key != "coin" && ItemDef.Get(b.Key) != null).OrderBy(b => ItemDef.Get(b.Key)!.Name))
+                rows.Add(new($"{ItemDef.Get(item)!.Name} x{n}", L.T("Mail_Send"), () => Write(item)));
+        }
+
+        rows.Add(new("", L.T("Mail_Back"), OpenMenu));
+        return rows;
+    }
+
+    void Write(string gift)
+    {
+        if (_to != null && _note >= 0) RequestPost(_to, _note, gift);
+        OpenMenu();
+    }
+
+    public void RequestPost(string to, int note, string gift) => RpcId(1, nameof(Post), to, note, gift);
+
+    /// Host: a player posts a letter at the mailbox; a gift leaves their bag now and waits in the letter.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Post(string to, int note, string gift)
+    {
+        if (!Multiplayer.IsServer()) return;
+        long id = Multiplayer.GetRemoteSenderId();
+        if (id == 0) id = 1;
+        if (!G.Roster.TryGetValue(id, out var r) || note < 0 || note >= Notes || to == r.Name || G.Players.GetNodeOrNull<Player>(id.ToString()) is not { } p ||
+            BoxNear(GetTree(), p.GlobalPosition) == null) return;
+        if (!G.Roster.Values.Any(o => o.Name == to) && !G.Houses.Styles.Values.Any(s => s.Owner == to) && !_box.ContainsKey(to)) return;
+        if (gift != "" && (gift == "coin" || ItemDef.Get(gift) == null || G.Loot.Count(id, gift) < 1)) return;
+        if (_box.GetValueOrDefault(to)?.Count >= Full) // a full box would drop its oldest letter, maybe with a gift in it
+        {
+            RpcId(id, nameof(Note), L.Msg("Mail_Full", to));
+            return;
+        }
+
+        if (gift != "") G.Loot.AddItem(id, gift, -1);
+        Send(to, $"player{note}", "@" + r.Name.Replace("|", "/"), gift, 1);
+        RpcId(id, nameof(Note), L.Msg("Mail_Sent", to));
+        GD.Print($"letter from {r.Name} to {to}: player{note}, gift {(gift == "" ? "none" : gift)}");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Note(string text) => G.Chat.Add(text, Toon.Ink.Lightened(0.5f));
 
     /// Debug: take every letter in my box.
     public void DebugTakeAll()

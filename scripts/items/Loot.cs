@@ -264,6 +264,16 @@ public partial class Loot : Node3D
             RpcId(id, nameof(Hint), L.Msg("Loot_BuildHint"));
             return;
         }
+        else if (Band.Is(item))
+        {
+            G.Band.Play(id, item);
+            return;
+        }
+        else if (item == Hangout.Rocket)
+        {
+            if (!G.Hangout.Launch(id)) RpcId(id, nameof(Hint), L.Msg("Firework_Outdoors"));
+            return;
+        }
         else if (G.Villagers.TryGift(id, item)) return; // next to a villager: any item from the bag is a gift
         else if (Crop.FromSeeds(item) != null)
         {
@@ -292,6 +302,11 @@ public partial class Loot : Node3D
             AddItem(id, item, -1);
             G.HealPlayer(id, def.Heal);
             if (def.BuffSecs > 0) Rpc(nameof(SetBuff), id, def.BuffDmg, def.BuffSpeed, def.BuffSecs);
+            foreach (var f in G.Hangout.Picnic(id, item)) // friends on the same picnic blanket get a share
+            {
+                G.HealPlayer(f, def.Heal / 2);
+                if (def.BuffSecs > 0) Rpc(nameof(SetBuff), f, def.BuffDmg, def.BuffSpeed, def.BuffSecs);
+            }
             return;
         }
         else return; // materials do nothing on their own (crafting comes later)

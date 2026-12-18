@@ -518,6 +518,11 @@ public partial class Main : Node3D
             {
                 if (_game != null) _game.AddChild(new VillageBot { G = _game });
             };
+        if (Has("--together-bot") || Has("--visit-bot"))
+            GetTree().CreateTimer(0.5).Timeout += () =>
+            {
+                if (_game != null) _game.AddChild(new TogetherBot { G = _game, Visit = Has("--visit-bot") });
+            };
         if (Has("--life-bot"))
             GetTree().CreateTimer(0.5).Timeout += () =>
             {

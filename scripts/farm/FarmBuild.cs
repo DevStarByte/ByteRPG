@@ -65,6 +65,8 @@ public static class FarmBuild
         "silo" => 1.3f,
         _ when TreeOf(item) != null => 0.9f,
         "park_bench" => 0.8f,
+        "campfire" => 0.7f,
+        "picnic_blanket" => 0.9f,
         _ when ItemDef.Get(item)?.Slot == "furniture" => 0.6f,
         _ => 0.45f,
     };
@@ -191,6 +193,34 @@ public static class FarmBuild
             case "wood_path":
                 foreach (var x in new[] { -0.3f, 0f, 0.3f })
                     Toon.Add(n, new BoxMesh { Size = new Vector3(0.26f, 0.04f, 0.9f) }, wood.Lightened(0.05f), new Vector3(x, 0.02f, 0), false);
+                break;
+            case "campfire": // a ring of stones, crossed logs, a glowing flame and a few sparks; F roasts a marshmallow
+                n.AddToGroup(Hangout.Fire);
+                for (var i = 0; i < 7; i++)
+                    Toon.Add(n, new SphereMesh { Radius = 0.13f, Height = 0.18f, RadialSegments = 8, Rings = 4 }, Toon.Path.Darkened(0.2f),
+                        new Vector3(Mathf.Cos(i * 0.9f) * 0.45f, 0.08f, Mathf.Sin(i * 0.9f) * 0.45f));
+                foreach (var a in new[] { 0f, 1.05f, 2.1f })
+                    Toon.Add(n, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.05f, Height = 0.6f, RadialSegments = 6 }, wood.Darkened(0.2f), Vector3.Up * 0.12f)
+                        .Rotation = new Vector3(Mathf.Pi / 2, a, 0);
+                foreach (var (h, r, c) in new[] { (0.55f, 0.2f, new Color("#ff9a3c")), (0.35f, 0.11f, Toon.Butter) })
+                    n.AddChild(new MeshInstance3D
+                    {
+                        Mesh = new CylinderMesh { TopRadius = 0, BottomRadius = r, Height = h, RadialSegments = 8 }, Position = Vector3.Up * (0.15f + h / 2),
+                        MaterialOverride = new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+                    });
+                n.AddChild(new OmniLight3D { LightColor = new Color("#ffb060"), OmniRange = 5, LightEnergy = 1.4f, Position = Vector3.Up * 0.6f });
+                n.AddChild(new CpuParticles3D
+                {
+                    Amount = 8, Lifetime = 1.2, Direction = Vector3.Up, Spread = 15, InitialVelocityMin = 0.6f, InitialVelocityMax = 1.2f,
+                    Gravity = new Vector3(0, 0.3f, 0), Position = Vector3.Up * 0.4f,
+                    Mesh = new PrismMesh { Size = new Vector3(0.05f, 0.05f, 0.02f), Material = new StandardMaterial3D { AlbedoColor = Toon.Butter, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } },
+                });
+                break;
+            case "picnic_blanket": // pink and cream checks with a little basket in the corner
+                for (var x = 0; x < 4; x++)
+                for (var z = 0; z < 4; z++)
+                    Toon.Add(n, new BoxMesh { Size = new Vector3(0.4f, 0.03f, 0.4f) }, (x + z) % 2 == 0 ? Toon.Pink : Toon.Cream, new Vector3(-0.6f + x * 0.4f, 0.02f, -0.6f + z * 0.4f), false);
+                Toon.Add(n, new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.13f, Height = 0.18f, RadialSegments = 12 }, wood, new Vector3(0.65f, 0.11f, -0.65f));
                 break;
             default:
                 if (TreeOf(item) is { } t) FruitTree(n, t, age, fruit);

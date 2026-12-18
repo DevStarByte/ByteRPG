@@ -14,7 +14,7 @@ public static class Resting
     public static readonly (string Item, float Height)[] Seats =
     {
         ("chair_pink", 0.5f), ("chair_sky", 0.5f), ("chair_mint", 0.5f), ("stool", 0.45f),
-        ("cushion_pink", 0.28f), ("cushion_sky", 0.28f), ("cushion_mint", 0.28f), ("park_bench", 0.49f),
+        ("cushion_pink", 0.28f), ("cushion_sky", 0.28f), ("cushion_mint", 0.28f), ("park_bench", 0.49f), ("picnic_blanket", 0.06f),
     };
 
     public static bool IsSeat(string item) => Seats.Any(s => s.Item == item);
@@ -29,6 +29,12 @@ public static class Resting
     {
         var item = (string)seat.GetMeta("item", "");
         var x = item == "park_bench" ? Mathf.Clamp(seat.ToLocal(from).X, -0.45f, 0.45f) : 0;
+        if (item == "picnic_blanket") // room for everyone: sit where you walked up, facing the middle
+        {
+            var at = (seat.ToLocal(from) with { Y = 0 }).LimitLength(0.6f);
+            var face = seat.GlobalBasis * -at;
+            return (seat.ToGlobal(at with { Y = 0.06f - 0.07f }), at.Length() < 0.05f ? seat.GlobalRotation.Y : Mathf.Atan2(-face.X, -face.Z));
+        }
         // seats that aren't placed items (the summer boat) carry their own height
         var h = seat.HasMeta("height") ? (float)seat.GetMeta("height") : Seats.First(s => s.Item == item).Height;
         return (seat.ToGlobal(new Vector3(x, h - 0.07f, 0.04f)), seat.GlobalRotation.Y + Mathf.Pi);

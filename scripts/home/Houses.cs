@@ -32,6 +32,10 @@ public partial class Houses : Node3D
 
     public static Vector3 UpOrigin(int plot) => RoomOrigin(plot) + new Vector3(0, 0, 60);
 
+    /// In either room of the house on this plot (rooms are at most 12x8).
+    public static bool InHouse(int plot, Vector3 at) =>
+        new[] { RoomOrigin(plot), UpOrigin(plot) }.Any(o => Mathf.Abs(at.X - o.X) < 7 && Mathf.Abs(at.Z - o.Z) < 5);
+
     /// Tier 0: 8x6 room. Tier 1: 12x8. Tier 2: 12x8 plus an 8x6 upstairs room. Tier 3: the upstairs grows to 12x8.
     public static (float W, float D) MainSize(int tier) => tier >= 1 ? (12f, 8f) : (RoomW, RoomD);
 
