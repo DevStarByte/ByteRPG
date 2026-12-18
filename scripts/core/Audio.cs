@@ -154,18 +154,25 @@ public partial class Audio : Node
     }
 
     /// A looping sound from a spot in the world (the fountain), quieter with distance and never louder than volumeDb
-    /// (standing right next to it). Fades in over a second, like the beds, so a camera that starts on top of it
-    /// (the title screen's, for its first frame) gives no blast. Not in the editor or headless.
+    /// (standing right next to it). Fades in over a second, like the beds. Not in the editor or headless.
     public static void LoopAt(Node3D parent, string name, float volumeDb = 0)
     {
         if (_i == null || _i._silent || Get(name) is not { } s) return;
         if (s is AudioStreamOggVorbis o) o.Loop = true;
         var p = new AudioStreamPlayer3D
         {
-            Stream = s, Bus = "Sfx", VolumeDb = Off, MaxDb = volumeDb, UnitSize = 4, MaxDistance = 30, Autoplay = true,
+            Stream = s, Bus = "Sfx", VolumeDb = Off, MaxDb = volumeDb, UnitSize = 4, MaxDistance = 30,
             AttenuationFilterCutoffHz = 20500,
         };
-        p.Ready += () => p.CreateTween().TweenProperty(p, "volume_db", volumeDb, 1.0);
+        // Started a moment after it enters the tree: played (or autoplayed) at once, a 3D player gives ~50 ms at full
+        // level before its first volume update, a blast of water every time the title screen opens.
+        p.Ready += () =>
+        {
+            var t = p.CreateTween();
+            t.TweenInterval(0.2);
+            t.TweenCallback(Callable.From(() => p.Play()));
+            t.TweenProperty(p, "volume_db", volumeDb, 1.0);
+        };
         parent.AddChild(p);
     }
 
