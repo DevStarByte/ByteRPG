@@ -69,7 +69,7 @@ func button(text: String, color: Color, size: int) -> Control:
 func logo() -> Control:
 	var colors = ["#ffb3d1", "#ffd1b3", "#fff1a8", "#b8f0c8", "#b3dcff", "#d6c2ff", "#ffb3d1", "#ffd1b3", "#b8f0c8"] # Toon pastels, as TitleScreen
 	var size = 40 * S
-	var outline = 10 * S
+	var outline = 6 * S
 	var root = Control.new()
 	var letters = []
 	var x = 60
@@ -90,7 +90,7 @@ func logo() -> Control:
 		var edge = l.duplicate()
 		edge.add_theme_color_override("font_color", Color.WHITE)
 		edge.add_theme_color_override("font_outline_color", Color.WHITE)
-		edge.add_theme_constant_override("outline_size", outline + 28)
+		edge.add_theme_constant_override("outline_size", outline + 4 * S)
 		root.add_child(edge)
 		letters.append(l)
 		x += w + 4
