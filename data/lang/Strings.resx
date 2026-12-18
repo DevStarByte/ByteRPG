@@ -2472,6 +2472,12 @@ fight!</value>
   <data name="Settings_ShowChat" xml:space="preserve">
     <value>Chat log</value>
   </data>
+  <data name="Settings_Rumble" xml:space="preserve">
+    <value>Gamepad rumble</value>
+  </data>
+  <data name="Settings_ToggleReel" xml:space="preserve">
+    <value>Fishing: tap, not hold</value>
+  </data>
   <data name="Settings_MuteUnfocused" xml:space="preserve">
     <value>Mute in background</value>
   </data>

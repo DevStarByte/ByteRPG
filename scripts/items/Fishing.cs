@@ -85,6 +85,7 @@ public partial class Fishing : Node
         Biting = true;
         if (P(Multiplayer.GetUniqueId()) is { } p) Fx.Number(G, p.GlobalPosition + Vector3.Up * 2, "!", Toon.Butter);
         Audio.Play("bite");
+        Settings.Buzz(0.6f, 0.3f, 0.25f);
         GetTree().CreateTimer(Window + 1.0).Timeout += () => { if (Biting) { Biting = Waiting = false; G.Chat.Add(L.T("Fish_GotAway"), Toon.Ink.Lightened(0.5f)); } };
     }
 

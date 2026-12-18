@@ -20,6 +20,7 @@ public static class Settings
     public static float CameraDistance = 9.5f; // mouse wheel / zoom keys change it in play too
     public const float MinDistance = 4, MaxDistance = 15;
     public static bool MuteUnfocused = true, ShowNames = true, ShowChat = true;
+    public static bool Rumble = true, ToggleReel; // ToggleReel: tap F to switch the net between rising and sinking
     public static float MasterVolume = 1;
     public static float MusicVolume = 0.7f;
     public static int MaxFps; // 0 = no limit
@@ -45,6 +46,8 @@ public static class Settings
             MuteUnfocused = (bool)c.GetValue("audio", "mute_unfocused", MuteUnfocused);
             ShowNames = (bool)c.GetValue("general", "show_names", ShowNames);
             ShowChat = (bool)c.GetValue("general", "show_chat", ShowChat);
+            Rumble = (bool)c.GetValue("controls", "rumble", Rumble);
+            ToggleReel = (bool)c.GetValue("controls", "toggle_reel", ToggleReel);
             MaxFps = Mathf.Max((int)c.GetValue("video", "max_fps", MaxFps), 0);
             MasterVolume = Mathf.Clamp((float)c.GetValue("audio", "master", MasterVolume), 0, 1);
             MusicVolume = Mathf.Clamp((float)c.GetValue("audio", "music", MusicVolume), 0, 1);
@@ -73,6 +76,8 @@ public static class Settings
         c.SetValue("audio", "mute_unfocused", MuteUnfocused);
         c.SetValue("general", "show_names", ShowNames);
         c.SetValue("general", "show_chat", ShowChat);
+        c.SetValue("controls", "rumble", Rumble);
+        c.SetValue("controls", "toggle_reel", ToggleReel);
         c.SetValue("video", "max_fps", MaxFps);
         c.SetValue("audio", "master", MasterVolume);
         c.SetValue("audio", "music", MusicVolume);
@@ -108,6 +113,13 @@ public static class Settings
                 env.SsaoIntensity = 1.6f;
                 env.SsaoLightAffect = 0.2f;
             }
+    }
+
+    /// A short buzz on every connected gamepad, unless rumble is off.
+    public static void Buzz(float weak, float strong, float seconds)
+    {
+        if (!Rumble) return;
+        foreach (var pad in Input.GetConnectedJoypads()) Input.StartJoyVibration(pad, weak, strong, seconds);
     }
 
     /// Camera turn amount for mouse/stick input, with sensitivity and invert applied.

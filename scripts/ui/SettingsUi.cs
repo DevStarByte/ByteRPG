@@ -45,6 +45,8 @@ public partial class SettingsUi : Control
         Toggle(toggles, L.T("Settings_ShowNames"), Settings.ShowNames, v => Settings.ShowNames = v);
         Toggle(toggles, L.T("Settings_ShowChat"), Settings.ShowChat, v => Settings.ShowChat = v);
         Toggle(toggles, L.T("Settings_MuteUnfocused"), Settings.MuteUnfocused, v => Settings.MuteUnfocused = v);
+        Toggle(toggles, L.T("Settings_Rumble"), Settings.Rumble, v => Settings.Rumble = v);
+        Toggle(toggles, L.T("Settings_ToggleReel"), Settings.ToggleReel, v => Settings.ToggleReel = v);
         var sliders = _sliders = new GridContainer { Columns = 2 };
         sliders.AddThemeConstantOverride("h_separation", 14);
         col.AddChild(sliders);

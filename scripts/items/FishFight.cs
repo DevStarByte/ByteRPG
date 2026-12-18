@@ -4,7 +4,8 @@ using Godot;
 namespace ByteRPG;
 
 /// The reel-in minigame after a bite: a fish darts up and down a water meter, and you keep the green net over it by
-/// holding F (or A, or the left mouse button) to float it up and letting go to sink. While the fish is inside the net
+/// holding F (or A, or the left mouse button) to float it up and letting go to sink (or tapping to switch, with
+/// Settings.ToggleReel). While the fish is inside the net
 /// the catch meter fills, outside it drains: full lands the fish, empty lets it go. Harder fish dart faster and more
 /// often; fishing skill and a better rod make the net bigger. Local only: the host rolled the fish and checks the time.
 public partial class FishFight : CanvasLayer
@@ -12,6 +13,7 @@ public partial class FishFight : CanvasLayer
     const float H = 120, W = 22; // meter size in UI units
     public bool Active { get; private set; }
     public Action<bool>? Done;
+    bool _rising, _held; // toggle mode: the net's direction, and whether the button was down last frame
     float _fish, _fishTo, _fishSpeed, _net, _netV, _netSize, _progress, _difficulty, _retarget;
     readonly Random _rng = new();
     PanelContainer _panel = null!;
@@ -36,6 +38,7 @@ public partial class FishFight : CanvasLayer
     {
         (_difficulty, _netSize) = (Mathf.Clamp(difficulty, 0, 1), Mathf.Clamp(netSize, 0.12f, 0.6f));
         (_fish, _fishTo, _net, _netV, _progress, _retarget) = (0.5f, 0.5f, 0.5f - _netSize / 2, 0, 0.3f, 0);
+        (_rising, _held) = (false, true); // the hooking press must not flip the net
         Active = true;
         _panel.Visible = true;
         Ui.Place(_panel, Control.LayoutPreset.CenterRight, 40);
@@ -61,7 +64,10 @@ public partial class FishFight : CanvasLayer
         }
 
         _fish = Mathf.MoveToward(_fish, _fishTo, _fishSpeed * dt);
-        var up = Auto ? _fish - (_net + _netSize / 2) - _netV * 0.35f > 0 : Input.IsActionPressed("interact") || Input.IsMouseButtonPressed(MouseButton.Left);
+        var held = Input.IsActionPressed("interact") || Input.IsMouseButtonPressed(MouseButton.Left);
+        if (held && !_held) _rising = !_rising;
+        _held = held;
+        var up = Auto ? _fish - (_net + _netSize / 2) - _netV * 0.35f > 0 : Settings.ToggleReel ? _rising : held;
         _netV = Mathf.Clamp(_netV + (up ? 2.6f : -2.2f) * dt, -1.2f, 1.2f);
         _net += _netV * dt;
         if (_net < 0 || _net > 1 - _netSize) // bump the edge and stop
