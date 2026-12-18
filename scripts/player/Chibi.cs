@@ -337,27 +337,9 @@ public partial class Chibi : Node3D
     {
         var hand = new Node3D { Position = _hand == null ? new Vector3(0.36f, 0.45f, -0.08f) : Vector3.Zero };
         (_hand ?? _rig).AddChild(hand);
-        var wood = new Color("#c9a27e");
-        switch (Look.Class)
-        {
-            case 0: // Guardian: sword
-                Toon.Add(hand, new BoxMesh { Size = new Vector3(0.07f, 0.5f, 0.03f) }, new Color("#e6eef7"), new Vector3(0, 0.3f, 0));
-                Toon.Add(hand, new BoxMesh { Size = new Vector3(0.22f, 0.05f, 0.05f) }, Gold, new Vector3(0, 0.05f, 0));
-                break;
-            case 1: // Mage: staff with orb
-                Toon.Add(hand, new CylinderMesh { TopRadius = 0.025f, BottomRadius = 0.025f, Height = 0.9f, RadialSegments = 5 }, wood, new Vector3(0, 0.2f, 0));
-                Toon.Add(hand, Ball(0.09f), Toon.Lilac.Darkened(0.1f), new Vector3(0, 0.7f, 0));
-                break;
-            case 2: // Ranger: bow
-                var bow = Toon.Add(hand, new TorusMesh { InnerRadius = 0.24f, OuterRadius = 0.28f, Rings = 10, RingSegments = 4 }, wood, new Vector3(0.02f, 0.15f, 0));
-                bow.Rotation = new Vector3(0, 0, Mathf.Pi / 2);
-                bow.Scale = new Vector3(1, 1, 0.5f);
-                break;
-            case 3: // Healer: wand with a star-ish tip
-                Toon.Add(hand, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.02f, Height = 0.35f, RadialSegments = 5 }, Toon.Cream, new Vector3(0, 0.12f, 0));
-                Toon.Add(hand, Ball(0.08f), new Color("#ff8fb8"), new Vector3(0, 0.33f, 0));
-                break;
-        }
+        // sword
+        Toon.Add(hand, new BoxMesh { Size = new Vector3(0.07f, 0.5f, 0.03f) }, new Color("#e6eef7"), new Vector3(0, 0.3f, 0));
+        Toon.Add(hand, new BoxMesh { Size = new Vector3(0.22f, 0.05f, 0.05f) }, Gold, new Vector3(0, 0.05f, 0));
     }
 
     /// Steps, arm swing, blinking and dust puffs. Purely local, so it costs no network traffic.

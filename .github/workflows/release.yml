@@ -1,10 +1,10 @@
-# Tests, versions, builds and publishes ByteRPG, one stage after the other:
+# Tests, versions, builds and publishes Bytebloom, one stage after the other:
 #
 #   test -> version -> build (Windows, Linux) -> release -> arch-repo
 #
 #   Push a tag like v1.2.0  ->  every stage: a GitHub release that installed copies of the game find and update
 #                               themselves from (scripts/core/Updater.cs), then the [devstarbyte] pacman repo.
-#                               v1.3.0-beta.1 tags become pre-releases (byterpg-beta only).
+#                               v1.3.0-beta.1 tags become pre-releases (bytebloom-beta only).
 #   Run it by hand (Actions tab -> Release -> Run workflow)  ->  test, version and build only; downloads appear
 #                               as artifacts of the run.
 name: Release
@@ -66,7 +66,7 @@ jobs:
           fi
           echo "value=$ver" >> "$GITHUB_OUTPUT"
           [[ "$ver" == *-* ]] && echo "prerelease=true" >> "$GITHUB_OUTPUT" || echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          echo "ByteRPG $ver" >> "$GITHUB_STEP_SUMMARY"
+          echo "Bytebloom $ver" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build ${{ matrix.rid }}
@@ -130,7 +130,7 @@ jobs:
           | | Installer | No install |
           |---|---|---|
           | **Windows** | [ByteRPG-win-x64-Setup.exe]($dl/ByteRPG-win-x64-Setup.exe) | [Portable.zip]($dl/ByteRPG-win-x64-Portable.zip) |
-          | **Linux** | [ByteRPG-linux-x64.AppImage]($dl/ByteRPG-linux-x64.AppImage) | Arch: \`sudo pacman -S byterpg\` from [devstarbyte] |
+          | **Linux** | [ByteRPG-linux-x64.AppImage]($dl/ByteRPG-linux-x64.AppImage) | Arch: \`sudo pacman -S bytebloom\` from [devstarbyte] |
 
           Installed copies update themselves. The .nupkg and releases.*.json files are for the updater.
 
@@ -138,7 +138,7 @@ jobs:
 
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "ByteRPG $GITHUB_REF_NAME" \
+            --title "Bytebloom $GITHUB_REF_NAME" \
             --notes-file notes.md \
             --generate-notes $pre
 
@@ -146,8 +146,8 @@ jobs:
   # packaging/arch-repo/; this copies them into arch-repo's pkgs/ with pkgver and the tarball checksum set
   # and pushes. That push starts arch-repo's "Build packages" workflow, which builds, signs (its
   # GPG_PRIVATE_KEY stays there) and publishes them; computers get them on their next `pacman -Syu`.
-  #   pre-release vX.Y.Z-beta.N -> byterpg-beta
-  #   release     vX.Y.Z        -> byterpg and byterpg-beta (beta always carries the newest build)
+  #   pre-release vX.Y.Z-beta.N -> bytebloom-beta
+  #   release     vX.Y.Z        -> bytebloom and bytebloom-beta (beta always carries the newest build)
   # A package whose arch-repo version is already newer or equal is left alone (re-runs, old tags).
   # Needs the secret ARCH_REPO_TOKEN: a fine-grained token with "Contents: read and write" on
   # DevStarByte/arch-repo (the run's own GITHUB_TOKEN can't push there, and its pushes start no workflow).
@@ -169,7 +169,7 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
-          path: byterpg
+          path: bytebloom
 
       - uses: actions/download-artifact@v8
         with:
@@ -195,8 +195,8 @@ jobs:
       - name: Update the PKGBUILDs
         if: steps.checkout.outputs.ok == 'true'
         run: |
-          pkgs=byterpg-beta
-          [ "$PRERELEASE" = true ] || pkgs="byterpg $pkgs"
+          pkgs=bytebloom-beta
+          [ "$PRERELEASE" = true ] || pkgs="bytebloom $pkgs"
           changed=
           for name in $pkgs; do
             dest="arch-repo/pkgs/$name/PKGBUILD"
@@ -210,9 +210,17 @@ jobs:
             mkdir -p "$(dirname "$dest")"
             sed -e "s/^pkgver=.*/pkgver=$PKGVER/" -e "s/^pkgrel=.*/pkgrel=1/" \
               -e "s/^sha256sums=.*/sha256sums=('$SHA256')/" \
-              "byterpg/packaging/arch-repo/$name/PKGBUILD" > "$dest"
+              "bytebloom/packaging/arch-repo/$name/PKGBUILD" > "$dest"
             echo "$name: $PKGVER"
             changed="$changed $name"
+          done
+          # the game was called ByteRPG: its old packages leave the repo once the new ones are in
+          # (arch-repo's build drops a package whose pkgs/ folder is gone; bytebloom replaces=byterpg moves installs over)
+          for old in byterpg byterpg-beta; do
+            if [ -d "arch-repo/pkgs/$old" ] && [ -d arch-repo/pkgs/bytebloom-beta ]; then
+              git -C arch-repo rm -rq "pkgs/$old"
+              changed="$changed -$old"
+            fi
           done
           echo "CHANGED=$changed" >> "$GITHUB_ENV"
 
@@ -222,8 +230,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add pkgs
-          git commit -m "ByteRPG $GITHUB_REF_NAME:$CHANGED"
+          git add -A pkgs
+          git commit -m "Bytebloom $GITHUB_REF_NAME:$CHANGED"
           # arch-repo may have moved on (its own build commits); retry on top of it
           for i in 1 2 3; do
             git push origin HEAD:master && exit 0

@@ -74,16 +74,13 @@ public partial class Duel : Node
     }
 
     /// Host: called from attack resolution. True if the attack hit the attacker's duel opponent.
-    public bool TryHit(long attacker, Vector3 at, Vector3 dir, ClassDef cls, float dmg, bool melee)
+    public bool TryHit(long attacker, Vector3 at, Vector3 dir, ClassDef cls, float dmg)
     {
         var target = Opponent(attacker);
         if (target == 0 || G.Players.GetNodeOrNull<Player>(target.ToString()) is not { } t) return false;
         var d = t.GlobalPosition - at;
         d.Y = 0;
-        var along = d.Dot(dir);
-        var hit = melee
-            ? d.Length() < cls.Range && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f)
-            : along > 0 && along < cls.Range && (d - dir * along).Length() < 0.8f;
+        var hit = d.Length() < cls.Range && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f);
         if (!hit) return false;
         var hp = G.Hp.GetValueOrDefault(target);
         var amount = Mathf.Min(Mathf.RoundToInt(dmg), hp - 1);

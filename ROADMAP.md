@@ -1,4 +1,4 @@
-# ByteRPG roadmap: cute low-poly 3D chibi co-op RPG (Godot 4)
+# Bytebloom roadmap: cute low-poly 3D chibi co-op RPG (Godot 4)
 
 ## Vision
 - Cozy, pastel, anime-cute world with our own original characters, no Hello Kitty IP

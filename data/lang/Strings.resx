@@ -236,9 +236,6 @@ fight!</value>
   <data name="Menu_Pet" xml:space="preserve">
     <value>Pet</value>
   </data>
-  <data name="Menu_Class" xml:space="preserve">
-    <value>Class</value>
-  </data>
   <data name="Menu_Save" xml:space="preserve">
     <value>Save</value>
   </data>
@@ -260,9 +257,6 @@ fight!</value>
   <data name="Menu_Join" xml:space="preserve">
     <value>Join</value>
   </data>
-  <data name="Menu_ClassDesc" xml:space="preserve">
-    <value>{0} ({1} HP)</value>
-  </data>
   <data name="Look_Species" xml:space="preserve">
     <value>Bear|Bunny|Cat|Pup|Fox|Mouse</value>
     <comment>Keep the order and the | separators</comment>
@@ -278,30 +272,6 @@ fight!</value>
   <data name="Look_Pets" xml:space="preserve">
     <value>None|Chick|Mini slime|Puff|Frog|Bee</value>
     <comment>Keep the order and the | separators</comment>
-  </data>
-  <data name="Class_Guardian" xml:space="preserve">
-    <value>Guardian</value>
-  </data>
-  <data name="Class_Guardian_Desc" xml:space="preserve">
-    <value>Sturdy sword fighter. Hits all around.</value>
-  </data>
-  <data name="Class_Mage" xml:space="preserve">
-    <value>Mage</value>
-  </data>
-  <data name="Class_Mage_Desc" xml:space="preserve">
-    <value>Sparkly bolts that splash.</value>
-  </data>
-  <data name="Class_Ranger" xml:space="preserve">
-    <value>Ranger</value>
-  </data>
-  <data name="Class_Ranger_Desc" xml:space="preserve">
-    <value>Fast on their feet, shoots far.</value>
-  </data>
-  <data name="Class_Healer" xml:space="preserve">
-    <value>Healer</value>
-  </data>
-  <data name="Class_Healer_Desc" xml:space="preserve">
-    <value>Each cast heals nearby friends.</value>
   </data>
   <data name="Game_CantHost" xml:space="preserve">
     <value>Can't host on port {0} ({1})</value>
@@ -845,7 +815,7 @@ fight!</value>
     <value>Couldn't join your friend's game on Steam.</value>
   </data>
   <data name="Steam_NotByteRpg" xml:space="preserve">
-    <value>That Steam lobby isn't a ByteRPG game.</value>
+    <value>That Steam lobby isn't a Bytebloom game.</value>
   </data>
   <data name="Steam_LobbyReady" xml:space="preserve">
     <value>Hosting on Steam: friends join from the Steam friends list, or invite them in the settings (Esc).</value>
@@ -1332,7 +1302,7 @@ fight!</value>
     <value>Restart to update</value>
   </data>
   <data name="Update_ReadyChat" xml:space="preserve">
-    <value>A new version ({0}) is ready! It installs the next time you start ByteRPG, or right away from the settings (Esc).</value>
+    <value>A new version ({0}) is ready! It installs the next time you start Bytebloom, or right away from the settings (Esc).</value>
   </data>
   <data name="Update_Pacman" xml:space="preserve">
     <value>(installed with pacman: updates come with sudo pacman -Syu)</value>
@@ -3608,5 +3578,119 @@ fight!</value>
   </data>
   <data name="Item_wood_path" xml:space="preserve">
     <value>Wood Path</value>
+  </data>
+  <data name="Path_Title" xml:space="preserve">
+    <value>Pick a path: {0}</value>
+  </data>
+  <data name="Path_Pick" xml:space="preserve">
+    <value>Choose one. It stays with you for good.</value>
+  </data>
+  <data name="Path_Choose" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="Path_Chosen" xml:space="preserve">
+    <value>You are now a {0}!</value>
+  </data>
+  <data name="Path_Ready" xml:space="preserve">
+    <value>{0} can take a new path: open your bag (I) to choose.</value>
+  </data>
+  <data name="Bag_Path" xml:space="preserve">
+    <value>★ Choose a {0} path</value>
+  </data>
+  <data name="Prof_tiller" xml:space="preserve">
+    <value>Tiller</value>
+  </data>
+  <data name="Prof_tiller_Desc" xml:space="preserve">
+    <value>crops and fruit sell for 10% more</value>
+  </data>
+  <data name="Prof_rancher" xml:space="preserve">
+    <value>Rancher</value>
+  </data>
+  <data name="Prof_rancher_Desc" xml:space="preserve">
+    <value>eggs, milk and wool sell for 20% more</value>
+  </data>
+  <data name="Prof_artisan" xml:space="preserve">
+    <value>Artisan</value>
+  </data>
+  <data name="Prof_artisan_Desc" xml:space="preserve">
+    <value>machine goods sell for 25% more</value>
+  </data>
+  <data name="Prof_grower" xml:space="preserve">
+    <value>Grower</value>
+  </data>
+  <data name="Prof_grower_Desc" xml:space="preserve">
+    <value>+15% chance of a double harvest</value>
+  </data>
+  <data name="Prof_angler" xml:space="preserve">
+    <value>Angler</value>
+  </data>
+  <data name="Prof_angler_Desc" xml:space="preserve">
+    <value>fish sell for 25% more</value>
+  </data>
+  <data name="Prof_steady" xml:space="preserve">
+    <value>Steady Hand</value>
+  </data>
+  <data name="Prof_steady_Desc" xml:space="preserve">
+    <value>more time to react to a bite and a bigger net</value>
+  </data>
+  <data name="Prof_lucky" xml:space="preserve">
+    <value>Lucky Lure</value>
+  </data>
+  <data name="Prof_lucky_Desc" xml:space="preserve">
+    <value>rare fish bite more often</value>
+  </data>
+  <data name="Prof_netter" xml:space="preserve">
+    <value>Netter</value>
+  </data>
+  <data name="Prof_netter_Desc" xml:space="preserve">
+    <value>20% chance to land two fish</value>
+  </data>
+  <data name="Prof_forager" xml:space="preserve">
+    <value>Forager</value>
+  </data>
+  <data name="Prof_forager_Desc" xml:space="preserve">
+    <value>+20% chance of a double find when gathering</value>
+  </data>
+  <data name="Prof_miner" xml:space="preserve">
+    <value>Miner</value>
+  </data>
+  <data name="Prof_miner_Desc" xml:space="preserve">
+    <value>+1 ore from every rock in the mine</value>
+  </data>
+  <data name="Prof_botanist" xml:space="preserve">
+    <value>Botanist</value>
+  </data>
+  <data name="Prof_botanist_Desc" xml:space="preserve">
+    <value>wood, stone, flowers, berries and crystals sell for 25% more</value>
+  </data>
+  <data name="Prof_prospector" xml:space="preserve">
+    <value>Prospector</value>
+  </data>
+  <data name="Prof_prospector_Desc" xml:space="preserve">
+    <value>25% chance of one more ore</value>
+  </data>
+  <data name="Prof_fighter" xml:space="preserve">
+    <value>Fighter</value>
+  </data>
+  <data name="Prof_fighter_Desc" xml:space="preserve">
+    <value>+20 max HP</value>
+  </data>
+  <data name="Prof_scout" xml:space="preserve">
+    <value>Scout</value>
+  </data>
+  <data name="Prof_scout_Desc" xml:space="preserve">
+    <value>+10% damage</value>
+  </data>
+  <data name="Prof_brute" xml:space="preserve">
+    <value>Brute</value>
+  </data>
+  <data name="Prof_brute_Desc" xml:space="preserve">
+    <value>+15% damage</value>
+  </data>
+  <data name="Prof_defender" xml:space="preserve">
+    <value>Defender</value>
+  </data>
+  <data name="Prof_defender_Desc" xml:space="preserve">
+    <value>+30 max HP</value>
   </data>
 </root>

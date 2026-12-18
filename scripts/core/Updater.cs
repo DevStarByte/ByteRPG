@@ -9,10 +9,10 @@ namespace ByteRPG;
 
 /// Auto-update through Velopack: checks GitHub Releases, downloads a newer version in the background, and
 /// installs it the next time the game starts (or right away with "Restart to update" in the settings).
-/// Only copies installed with the ByteRPG installer (or its portable zip) update; the editor and `dotnet build` don't.
+/// Only copies installed with the Bytebloom installer (or its portable zip) update; the editor and `dotnet build` don't.
 public static class Updater
 {
-    const string Repository = "https://github.com/DevStarByte/ByteRPG";
+    const string Repository = "https://github.com/DevStarByte/Bytebloom";
 
     static UpdateManager? _manager;
     static UpdateInfo? _pending;

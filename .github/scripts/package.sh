@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exports ByteRPG for one runtime with Godot and builds its installer and update packages with Velopack.
+# Exports Bytebloom for one runtime with Godot and builds its installer and update packages with Velopack.
 #   usage: package.sh <rid> <version> <out-dir>
 #   rids:  win-x64 | linux-x64
 #   needs: $GODOT (Godot 4.8 mono, with its export templates installed) and vpk on PATH
@@ -47,10 +47,10 @@ if [[ "$rid" == linux-* ]]; then
 fi
 
 common=(
-  --packId ByteRPG
+  --packId ByteRPG  # kept from before the rename to Bytebloom: installed copies update only within one packId
   --packVersion "$version"
   --packDir "$work/app"
-  --packTitle ByteRPG
+  --packTitle Bytebloom
   --packAuthors DevStarByte
   --outputDir "$out"
   --runtime "$rid"

@@ -88,7 +88,7 @@ public partial class Main : Node3D
                         Arg("--species", "0").ToInt(),
                         Arg("--color", "0").ToInt(),
                         Arg("--hat", "0").ToInt(),
-                        Arg("--class", "0").ToInt(),
+                        0, // class: there is only one since professions replaced classes
                         Arg("--outfit", "0").ToInt(),
                         Arg("--outfit-color", "4").ToInt(),
                         Arg("--pet", "0").ToInt(),

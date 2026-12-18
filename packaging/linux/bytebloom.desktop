@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Bytebloom
+Comment=Cozy co-op farming and village life: grow crops, make friends and explore together
+Exec=bytebloom
+Terminal=false
+Categories=Game;Simulation;RolePlaying;
+Keywords=rpg;farming;cozy;coop;multiplayer;
+Icon=bytebloom
+StartupWMClass=Bytebloom

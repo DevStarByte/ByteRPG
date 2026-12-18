@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/readme/logo.png" width="520" alt="ByteRPG">
+  <img src="docs/readme/logo.png" width="520" alt="Bytebloom">
 </h1>
 
 <p align="center">
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DevStarByte/ByteRPG/releases/latest"><img src="docs/readme/btn-download.png" width="340" alt="Download for Windows"></a>
+  <a href="https://github.com/DevStarByte/Bytebloom/releases/latest"><img src="docs/readme/btn-download.png" width="340" alt="Download for Windows"></a>
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 
 Up to **8 players** share one world. Whoever hosts is the server: no accounts, no dedicated servers. With Steam running, friends join with **Join Game** in your friends list, no port forwarding needed. Without Steam, they join with your IP address.
 
-Nobody has to stick together: one friend can fish in the forest while another waters the farm. Fight side by side, trade, duel, have a snowball fight, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring a Healer.
+Nobody has to stick together: one friend can fish in the forest while another waters the farm. Fight side by side, trade, duel, have a snowball fight, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring friends.
 
 <br>
 
@@ -40,7 +40,7 @@ Nobody has to stick together: one friend can fish in the forest while another wa
     <td width="50%"><img src="docs/screenshots/creator.png" alt="The character creator with a pink bear holding a sword"></td>
     <td width="50%">
       <h3>Make your chibi</h3>
-      A bear, bunny, cat, pup, fox or mouse, in pastel colors, with a hat, an outfit and a face of your own. Then pick a class: Guardian, Mage, Ranger or Healer.
+      A bear, bunny, cat, pup, fox or mouse, in pastel colors, with a hat, an outfit and a face of your own. As your skills grow you pick a profession for each, like Rancher, Angler or Miner.
     </td>
   </tr>
   <tr>
@@ -110,11 +110,11 @@ You can also fish, cook, craft, gather, fill the town's collection board, and ea
 
 <h2><img src="docs/readme/h-install.png" width="164" alt="Install"></h2>
 
-**Windows:** download **ByteRPG-win-x64-Setup.exe** from the [latest release](https://github.com/DevStarByte/ByteRPG/releases/latest) and run it. ByteRPG gets a Start menu and desktop shortcut.
+**Windows:** download **ByteRPG-win-x64-Setup.exe** from the [latest release](https://github.com/DevStarByte/Bytebloom/releases/latest) and run it. Bytebloom gets a Start menu and desktop shortcut.
 
-**Linux:** download **ByteRPG-linux-x64.AppImage** from the same release, make it executable and run it. On Arch, add the [devstarbyte repo](https://github.com/DevStarByte/arch-repo) and run `sudo pacman -S byterpg`.
+**Linux:** download **ByteRPG-linux-x64.AppImage** from the same release, make it executable and run it. On Arch, add the [devstarbyte repo](https://github.com/DevStarByte/arch-repo) and run `sudo pacman -S bytebloom`.
 
-ByteRPG updates itself when a new version is out (the Arch package updates with `pacman -Syu` instead).
+Bytebloom updates itself when a new version is out (the Arch package updates with `pacman -Syu` instead).
 
 <h2><img src="docs/readme/h-yours.png" width="283" alt="Make it yours"></h2>
 
@@ -127,8 +127,8 @@ Everything in Puffwell is built in code, so you can swap any of it for your own 
 
 <h2><img src="docs/readme/h-more.png" width="131" alt="More"></h2>
 
-- **[How to play](docs/HOW_TO_PLAY.md):** controls, classes, farming, crafting, the world and the story.
-- **[Developing ByteRPG](docs/DEVELOPMENT.md):** build from source, run the tests, edit levels, write story and translations.
+- **[How to play](docs/HOW_TO_PLAY.md):** controls, farming, professions, crafting, the world and the story.
+- **[Developing Bytebloom](docs/DEVELOPMENT.md):** build from source, run the tests, edit levels, write story and translations.
 - **[Roadmap](ROADMAP.md):** what's coming next.
 
 <br>

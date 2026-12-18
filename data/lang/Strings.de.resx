@@ -233,9 +233,6 @@ schlacht!</value>
   <data name="Menu_Pet" xml:space="preserve">
     <value>Haustier</value>
   </data>
-  <data name="Menu_Class" xml:space="preserve">
-    <value>Klasse</value>
-  </data>
   <data name="Menu_Save" xml:space="preserve">
     <value>Spielstand</value>
   </data>
@@ -257,9 +254,6 @@ schlacht!</value>
   <data name="Menu_Join" xml:space="preserve">
     <value>Beitreten</value>
   </data>
-  <data name="Menu_ClassDesc" xml:space="preserve">
-    <value>{0} ({1} LP)</value>
-  </data>
   <data name="Look_Species" xml:space="preserve">
     <value>Bär|Häschen|Katze|Hündchen|Fuchs|Maus</value>
   </data>
@@ -271,30 +265,6 @@ schlacht!</value>
   </data>
   <data name="Look_Pets" xml:space="preserve">
     <value>Keins|Küken|Mini-Schleim|Puschel|Frosch|Biene</value>
-  </data>
-  <data name="Class_Guardian" xml:space="preserve">
-    <value>Wächter</value>
-  </data>
-  <data name="Class_Guardian_Desc" xml:space="preserve">
-    <value>Robuster Schwertkämpfer. Trifft rundherum.</value>
-  </data>
-  <data name="Class_Mage" xml:space="preserve">
-    <value>Magier</value>
-  </data>
-  <data name="Class_Mage_Desc" xml:space="preserve">
-    <value>Funkelnde Blitze, die spritzen.</value>
-  </data>
-  <data name="Class_Ranger" xml:space="preserve">
-    <value>Waldläufer</value>
-  </data>
-  <data name="Class_Ranger_Desc" xml:space="preserve">
-    <value>Flink auf den Beinen, schießt weit.</value>
-  </data>
-  <data name="Class_Healer" xml:space="preserve">
-    <value>Heiler</value>
-  </data>
-  <data name="Class_Healer_Desc" xml:space="preserve">
-    <value>Jeder Zauber heilt Freunde in der Nähe.</value>
   </data>
   <data name="Game_CantHost" xml:space="preserve">
     <value>Hosten auf Port {0} nicht möglich ({1})</value>
@@ -835,7 +805,7 @@ schlacht!</value>
     <value>Beitritt zum Spiel über Steam fehlgeschlagen.</value>
   </data>
   <data name="Steam_NotByteRpg" xml:space="preserve">
-    <value>Diese Steam-Lobby ist kein ByteRPG-Spiel.</value>
+    <value>Diese Steam-Lobby ist kein Bytebloom-Spiel.</value>
   </data>
   <data name="Steam_LobbyReady" xml:space="preserve">
     <value>Gehostet über Steam: Freunde treten über die Steam-Freundesliste bei, oder lade sie in den Einstellungen ein (Esc).</value>
@@ -3813,5 +3783,119 @@ schlacht!</value>
   </data>
   <data name="Item_wood_path" xml:space="preserve">
     <value>Holzweg</value>
+  </data>
+  <data name="Path_Title" xml:space="preserve">
+    <value>Wähle einen Weg: {0}</value>
+  </data>
+  <data name="Path_Pick" xml:space="preserve">
+    <value>Wähle einen. Er bleibt für immer.</value>
+  </data>
+  <data name="Path_Choose" xml:space="preserve">
+    <value>Wählen</value>
+  </data>
+  <data name="Path_Chosen" xml:space="preserve">
+    <value>Du bist jetzt {0}!</value>
+  </data>
+  <data name="Path_Ready" xml:space="preserve">
+    <value>{0} kann einen neuen Weg einschlagen: öffne deine Tasche (I) zum Wählen.</value>
+  </data>
+  <data name="Bag_Path" xml:space="preserve">
+    <value>★ Wähle einen Weg für {0}</value>
+  </data>
+  <data name="Prof_tiller" xml:space="preserve">
+    <value>Ackerbauer</value>
+  </data>
+  <data name="Prof_tiller_Desc" xml:space="preserve">
+    <value>Feldfrüchte und Obst bringen 10% mehr</value>
+  </data>
+  <data name="Prof_rancher" xml:space="preserve">
+    <value>Viehzüchter</value>
+  </data>
+  <data name="Prof_rancher_Desc" xml:space="preserve">
+    <value>Eier, Milch und Wolle bringen 20% mehr</value>
+  </data>
+  <data name="Prof_artisan" xml:space="preserve">
+    <value>Kunsthandwerker</value>
+  </data>
+  <data name="Prof_artisan_Desc" xml:space="preserve">
+    <value>Maschinenwaren bringen 25% mehr</value>
+  </data>
+  <data name="Prof_grower" xml:space="preserve">
+    <value>Gärtner</value>
+  </data>
+  <data name="Prof_grower_Desc" xml:space="preserve">
+    <value>+15% Chance auf doppelte Ernte</value>
+  </data>
+  <data name="Prof_angler" xml:space="preserve">
+    <value>Angler</value>
+  </data>
+  <data name="Prof_angler_Desc" xml:space="preserve">
+    <value>Fische bringen 25% mehr</value>
+  </data>
+  <data name="Prof_steady" xml:space="preserve">
+    <value>Ruhige Hand</value>
+  </data>
+  <data name="Prof_steady_Desc" xml:space="preserve">
+    <value>mehr Zeit beim Anbiss und ein größeres Netz</value>
+  </data>
+  <data name="Prof_lucky" xml:space="preserve">
+    <value>Glücksköder</value>
+  </data>
+  <data name="Prof_lucky_Desc" xml:space="preserve">
+    <value>seltene Fische beißen öfter</value>
+  </data>
+  <data name="Prof_netter" xml:space="preserve">
+    <value>Netzfischer</value>
+  </data>
+  <data name="Prof_netter_Desc" xml:space="preserve">
+    <value>20% Chance auf zwei Fische</value>
+  </data>
+  <data name="Prof_forager" xml:space="preserve">
+    <value>Sammler</value>
+  </data>
+  <data name="Prof_forager_Desc" xml:space="preserve">
+    <value>+20% Chance auf doppelten Fund beim Sammeln</value>
+  </data>
+  <data name="Prof_miner" xml:space="preserve">
+    <value>Bergmann</value>
+  </data>
+  <data name="Prof_miner_Desc" xml:space="preserve">
+    <value>+1 Erz aus jedem Stein in der Mine</value>
+  </data>
+  <data name="Prof_botanist" xml:space="preserve">
+    <value>Botaniker</value>
+  </data>
+  <data name="Prof_botanist_Desc" xml:space="preserve">
+    <value>Holz, Stein, Blumen, Beeren und Kristalle bringen 25% mehr</value>
+  </data>
+  <data name="Prof_prospector" xml:space="preserve">
+    <value>Schürfer</value>
+  </data>
+  <data name="Prof_prospector_Desc" xml:space="preserve">
+    <value>25% Chance auf ein weiteres Erz</value>
+  </data>
+  <data name="Prof_fighter" xml:space="preserve">
+    <value>Kämpfer</value>
+  </data>
+  <data name="Prof_fighter_Desc" xml:space="preserve">
+    <value>+20 max. LP</value>
+  </data>
+  <data name="Prof_scout" xml:space="preserve">
+    <value>Späher</value>
+  </data>
+  <data name="Prof_scout_Desc" xml:space="preserve">
+    <value>+10% Schaden</value>
+  </data>
+  <data name="Prof_brute" xml:space="preserve">
+    <value>Raufbold</value>
+  </data>
+  <data name="Prof_brute_Desc" xml:space="preserve">
+    <value>+15% Schaden</value>
+  </data>
+  <data name="Prof_defender" xml:space="preserve">
+    <value>Verteidiger</value>
+  </data>
+  <data name="Prof_defender_Desc" xml:space="preserve">
+    <value>+30 max. LP</value>
   </data>
 </root>

@@ -16,7 +16,7 @@ public partial class Menu : Control
     public static Look LastLook;
     LineEdit _name = null!, _ip = null!;
     Look _look = LastLook;
-    Label _classDesc = null!;
+    Label _petHint = null!;
     readonly Button[] _swatches = new Button[Toon.PlayerColors.Length];
     readonly Button[] _outfitSwatches = new Button[Toon.PlayerColors.Length];
     Node3D _stage = null!;
@@ -165,17 +165,15 @@ public partial class Menu : Control
         // not-yet-befriended pets show as ??? with how to befriend them below the preview
         var petNames = Pet.Names.Select((n, i) => Locked(i) ? "? ? ?" : n).ToArray();
         clothesPage.AddChild(Cycler(L.T("Menu_Pet"), petNames, () => _look.Pet, v => _look = _look with { Pet = v }));
-        var classNames = Array.ConvertAll(ClassDef.All, c => c.Name);
-        box.AddChild(Cycler(L.T("Menu_Class"), classNames, () => _look.Class, v => _look = _look with { Class = v }));
-        // class blurb sits under the preview so the left column fits in 270px
-        _classDesc = new Label
+        // how to befriend a locked pet sits under the preview so the left column fits in 270px
+        _petHint = new Label
         {
             Size = new Vector2(220, 34),
             AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center
         };
-        _classDesc.AddThemeColorOverride("font_color", Toon.Ink);
-        _classDesc.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Paper with { A = 0.94f }, 10, 3, 8, 3));
-        AddChild(_classDesc);
+        _petHint.AddThemeColorOverride("font_color", Toon.Ink);
+        _petHint.AddThemeStyleboxOverride("normal", Ui.Sticker(Ui.Paper with { A = 0.94f }, 10, 3, 8, 3));
+        AddChild(_petHint);
 
         var row = new HBoxContainer();
         box.AddChild(row);
@@ -209,7 +207,7 @@ public partial class Menu : Control
         _panel.Size = new Vector2(230, h - 18);
         _scroll.Size = new Vector2(210, h - 42);
         _slotSticker.Position = new Vector2(240 + (w - 220) / 2, 14);
-        _classDesc.Position = new Vector2(240 + (w - 220) / 2, h - 40);
+        _petHint.Position = new Vector2(240 + (w - 220) / 2, h - 40);
         _holder.Position = new Vector2(240, 0);
         FitPreview();
     }
@@ -294,9 +292,8 @@ public partial class Menu : Control
     void Changed()
     {
         Refresh?.Invoke();
-        _classDesc.Text = Locked(_look.Pet)
-            ? Pets.Hint(_look.Pet, _save?.Stats ?? new())
-            : L.T("Menu_ClassDesc", _look.ClassDef.Desc, _look.ClassDef.MaxHp);
+        _petHint.Visible = Locked(_look.Pet);
+        _petHint.Text = _petHint.Visible ? Pets.Hint(_look.Pet, _save?.Stats ?? new()) : "";
         Swatches(_swatches, _look.Color, c => c);
         Swatches(_outfitSwatches, _look.OutfitColor, c => c.Darkened(0.15f));
         _outfitSwatches[0].GetParent<Control>().Visible =

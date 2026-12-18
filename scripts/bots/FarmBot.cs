@@ -97,6 +97,15 @@ public partial class FarmBot : Node
         // a married villager helps out in the morning
         await Travel(FarmBuild.Level);
         await Sleep();
+        // professions: reach Farming 5, pick Tiller; a second pick for that path is refused; crops sell for more
+        G.Pets.Count(1, "harvest", Skills.Need(Skills.PathLevel1));
+        GD.Print($"bot: path pending {Skills.Pending(G.Pets.StatsOf(1))}");
+        G.Pets.RpcId(1, "ChoosePath", Skills.Farming, 0, 1);
+        G.Pets.RpcId(1, "ChoosePath", Skills.Farming, 0, 2);
+        await Wait(0.3);
+        var turnip = ItemDef.Get("turnip")!;
+        GD.Print($"bot: tiller {G.Pets.Has(1, "tiller")} rancher {G.Pets.Has(1, "rancher")}, 10 turnips pay " +
+                 $"{G.Shop.Pay(turnip, 10, G.Pets.StatsOf(1))} instead of {G.Shop.Pay(turnip, 10, new Dictionary<string, int>())}");
         GD.Print("bot: farm done");
     }
 

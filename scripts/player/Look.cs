@@ -2,7 +2,7 @@ using Godot;
 
 namespace ByteRPG;
 
-/// A character's appearance and class, sent over the network as Size ints.
+/// A character's appearance (Class is a leftover, always 0), sent over the network as Size ints.
 /// Eyes, Marks and Accessory came later: older saves and story NPCs that leave them out get the defaults.
 public record struct Look(
     int Species,
@@ -47,17 +47,9 @@ public record struct Look(
     }
 }
 
-/// Class stats. Attack behavior per class lives in Slimes.Attack.
-public record ClassDef(string En, string EnDesc, int MaxHp, float Speed, float Damage, float Range, float Cooldown)
+/// Everyone's base stats: a sword that hits all around (Slimes.Attack). Characters used to pick one of four classes;
+/// professions (Skills.Paths) replaced them, so Look.Class stays in the network/save layout but is always 0.
+public record ClassDef(int MaxHp, float Speed, float Damage, float Range, float Cooldown)
 {
-    public string Name => L.Or("Class_" + En, En);
-    public string Desc => L.Or("Class_" + En + "_Desc", EnDesc);
-
-    public static readonly ClassDef[] All =
-    {
-        new("Guardian", "Sturdy sword fighter. Hits all around.", 120, 4.6f, 7f, 1.9f, 0.45f),
-        new("Mage", "Sparkly bolts that splash.", 70, 5f, 9f, 8f, 0.8f),
-        new("Ranger", "Fast on their feet, shoots far.", 85, 5.8f, 5f, 11f, 0.4f),
-        new("Healer", "Each cast heals nearby friends.", 90, 5f, 3f, 6f, 0.7f),
-    };
+    public static readonly ClassDef[] All = { new(110, 5f, 7f, 1.9f, 0.45f) };
 }

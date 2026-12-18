@@ -11,10 +11,10 @@ GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --fake-steam $PORT --steam-host --name Hosty --class 0 --fight --say "hello from host" --say-at 6 --quit-in 30 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam $PORT --steam-host --name Hosty --fight --say "hello from host" --say-at 6 --quit-in 30 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join $PORT --name Mochi --species 1 --class 1 --fight --say "hi from mochi" --quit-in 26 >"$LOG/c1.log" 2>&1 &
-$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join $PORT --name Pip --species 2 --class 3 --fight --quit-in 12 >"$LOG/c2.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join $PORT --name Mochi --species 1 --fight --say "hi from mochi" --quit-in 26 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --fake-steam --steam-join $PORT --name Pip --species 2 --fight --quit-in 12 >"$LOG/c2.log" 2>&1 &
 wait
 # the host vanishes (window closed, no goodbye): the client must notice within the timeout and go back to the menu
 $GODOT --headless --path . -- --no-save --lang en --fake-steam $PORT --steam-host --name Gone --quit-in 8 >"$LOG/host2.log" 2>&1 &

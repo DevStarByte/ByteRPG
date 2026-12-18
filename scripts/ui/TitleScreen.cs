@@ -26,7 +26,7 @@ public partial class TitleScreen : Control
         col.AddChild(logo);
         var colors = new[] { Toon.Pink, Toon.Peach, Toon.Butter, Toon.Mint, Toon.Sky, Toon.Lilac, Toon.Pink };
         var i = 0;
-        foreach (var ch in "ByteRPG")
+        foreach (var ch in "Bytebloom")
         {
             // each letter sits in a fixed box so it can hop without moving its neighbours
             var w = Ui.Display.GetStringSize(ch.ToString(), HorizontalAlignment.Left, -1, 40).X;

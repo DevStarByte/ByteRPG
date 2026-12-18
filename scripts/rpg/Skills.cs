@@ -88,7 +88,7 @@ public static class Skills
         if (Has(stats, "tiller") && (Crop.Get(item) != null || FarmBuild.Trees.Any(t => t.Fruit == item))) m += 0.1f;
         if (Has(stats, "rancher") && Animals.Kinds.Any(k => k.Product == item)) m += 0.2f;
         if (Has(stats, "artisan") && Makers.Outputs.Contains(item)) m += 0.25f;
-        if (Has(stats, "angler") && Fishing.Catches.Any(c => c.Item == item)) m += 0.25f;
+        if (Has(stats, "angler") && ByteRPG.Fishing.Catches.Any(c => c.Item == item)) m += 0.25f;
         if (Has(stats, "botanist") && Forage.Contains(item)) m += 0.25f;
         return m;
     }

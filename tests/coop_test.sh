@@ -8,10 +8,10 @@ GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --port $PORT --host --easy-pets --name Hosty --class 0 --fight --say "hello from host" --say-at 6 --quit-in 22 >"$LOG/host.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --host --easy-pets --name Hosty --fight --say "hello from host" --say-at 6 --quit-in 22 >"$LOG/host.log" 2>&1 &
 sleep 2
-$GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Mochi --species 1 --class 1 --fight --say "hi from mochi" --quit-in 20 >"$LOG/c1.log" 2>&1 &
-$GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Pip --species 2 --class 3 --fight --quit-in 20 >"$LOG/c2.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Mochi --species 1 --fight --say "hi from mochi" --quit-in 20 >"$LOG/c1.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --join 127.0.0.1 --name Pip --species 2 --fight --quit-in 20 >"$LOG/c2.log" 2>&1 &
 wait
 
 fail=0

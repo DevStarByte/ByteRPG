@@ -256,39 +256,15 @@ public partial class Slimes : Node3D
         dir = dir.Normalized();
         var at = p.GlobalPosition;
         var from = at + Vector3.Up * 0.6f;
-        var to = from + dir * cls.Range;
-        if (p.Look.Class == 0)
+        foreach (var s in _s.Values.ToList())
         {
-            foreach (var s in _s.Values.ToList())
-            {
-                var d = s.Pos - at;
-                if (d.Length() < cls.Range + (s.Size - 1) * 0.5f && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f))
-                    Damage(s, dmg, id);
-            }
-
-            to = from + dir * 1.2f;
-        }
-        else
-        {
-            var best = _s.Values
-                .Select(s => (s, along: (s.Pos - at).Dot(dir)))
-                .Where(x => x.along > 0 && x.along < cls.Range && (x.s.Pos - at - dir * x.along).Length() < 0.8f * x.s.Size)
-                .OrderBy(x => x.along).Select(x => x.s).FirstOrDefault();
-            if (best != null)
-            {
-                to = best.Pos + Vector3.Up * 0.35f;
-                if (p.Look.Class == 1)
-                    foreach (var s in _s.Values.Where(s => s != best && s.Pos.DistanceTo(best.Pos) < 1.6f).ToList())
-                        Damage(s, dmg / 2, id);
-                Damage(best, dmg, id);
-            }
-
-            if (p.Look.Class == 3)
-                foreach (var friend in G.Players.GetChildren().Cast<Player>().Where(f => f.GlobalPosition.DistanceTo(at) < 5))
-                    G.HealPlayer(friend.PeerId, 12);
+            var d = s.Pos - at;
+            if (d.Length() < cls.Range + (s.Size - 1) * 0.5f && (d.Length() < 0.5f || d.Normalized().Dot(dir) > 0.2f))
+                Damage(s, dmg, id);
         }
 
-        G.Duel.TryHit(id, at, dir, cls, dmg, p.Look.Class == 0);
+        var to = from + dir * 1.2f;
+        G.Duel.TryHit(id, at, dir, cls, dmg);
         Rpc(nameof(AttackFx), id, from, to);
     }
 
@@ -371,22 +347,6 @@ public partial class Slimes : Node3D
             return;
         }
 
-        Audio.PlayAt(from, p.Look.Class switch {
-            1 => "zap",
-            2 => "bow",
-            3 => "heal", 
-            _ => "swing" 
-        });
-        switch (p.Look.Class)
-        {
-            case 1: 
-                Fx.Shot(this, from, to, Toon.Lilac.Darkened(0.1f), 0.14f); break;
-            case 2: 
-                Fx.Shot(this, from, to, new Color("#c9a27e"), 0.07f); break;
-            case 3:
-                Fx.Shot(this, from, to, new Color("#ff8fb8"), 0.1f);
-                Fx.Ring(this, p.GlobalPosition, Toon.Mint, 5);
-                break;
-        }
+        Audio.PlayAt(from, "swing");
     }
 }

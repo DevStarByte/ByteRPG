@@ -1,4 +1,4 @@
-# Developing ByteRPG
+# Developing Bytebloom
 
 Everything you need to build, test and change the game. For playing it, see [HOW_TO_PLAY.md](HOW_TO_PLAY.md).
 
@@ -9,7 +9,7 @@ Needs Godot 4.8 with .NET (`godot-mono`) and the .NET 10 SDK.
     dotnet run            # builds, then starts the game
     godot-mono -e         # open in the editor
 
-Pick a name, species, color, hat and class, then **Solo**, **Host**, or **Join** (host's IP, UDP port 7777).
+Pick a name, species, color and hat, then **Solo**, **Host**, or **Join** (host's IP, UDP port 7777).
 
 ## Steam
 
@@ -18,7 +18,7 @@ With Steam running, **Host** opens a friends-only Steam lobby and the game traff
     tools/get_steam_api.sh   # once: downloads Valve's steam_api library into steam/ (not committed)
 
 - Without that library, or without Steam running, the game works as before: Host and Join use IP.
-- ByteRPG has no App ID of its own yet, so it uses Valve's test app **480 (Spacewar)**: friends see "Spacewar" in Steam, and Join Game only works while ByteRPG is already running (otherwise Steam starts Spacewar). Change `Steam.AppId` in `scripts/net/Steam.cs` once there is a real one.
+- Bytebloom has no App ID of its own yet, so it uses Valve's test app **480 (Spacewar)**: friends see "Spacewar" in Steam, and Join Game only works while Bytebloom is already running (otherwise Steam starts Spacewar). Change `Steam.AppId` in `scripts/net/Steam.cs` once there is a real one.
 - Code: `scripts/net/Steam.cs` (lobby, invites, join requests), `RelayPeer.cs` (a Godot multiplayer peer over Steam messages, host in the middle), `Transport.cs` (Steam, and plain UDP for tests).
 
 ## Tests

@@ -1,4 +1,4 @@
-# How to play ByteRPG
+# How to play Bytebloom
 
 ## Controls
 
@@ -43,22 +43,13 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 ## Starting a game
 
-1. Pick a name and class, then your look in two tabs: **Body** (bear, bunny, cat, pup, fox or mouse, color, eyes, face)
+1. Pick a name, then your look in two tabs: **Body** (bear, bunny, cat, pup, fox or mouse, color, eyes, face)
    and **Clothes** (hat, outfit and its color, an extra like glasses or a backpack, and a pet once you have one).
 2. Press **Solo** to play alone, **Host** to open a game for friends, or type the host's IP and press **Join**.
    The host needs UDP port **7777** reachable (same Wi-Fi works; over the internet the host must forward the port).
    **With Steam running** there's nothing to forward: Host opens a Steam lobby, and friends press **Join Game** on you in
-   the Steam friends list (with ByteRPG already open), or you invite them with **Invite friends** in the settings (Esc).
+   the Steam friends list (with Bytebloom already open), or you invite them with **Invite friends** in the settings (Esc).
 3. Up to 8 players. Slimes get tougher and more numerous with each extra player.
-
-## Classes
-
-| Class | Style | HP |
-|---|---|---|
-| Guardian | Sword, hits everything in front of you | 120 |
-| Mage | Sparkly bolts that splash nearby slimes | 70 |
-| Ranger | Fastest, longest range | 85 |
-| Healer | Bolt that also heals friends within 5 m | 90 |
 
 ## Getting stronger
 
@@ -147,6 +138,15 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **The Mine (portal at the back of the crystal cave):** take the ladder down floor by floor. Break ore rocks with F: copper near the top, iron and gold deeper (iron needs a copper pickaxe, gold an iron one). Slimes get tougher the deeper you go. Every 5th floor is a checkpoint the cave portal brings you back to.
 - **Anvil (town plaza, west):** pickaxes, watering cans that water a row (copper) or a 3×3 square (gold), a better fishing rod, and copper, iron and gold swords and vests. Each tier is made from the one before, plus ore.
 - **Skills:** farming, fishing, gathering and combat level up (to 10) as you do them. Each level gives a small perk: more double harvests, more time and rarer fish, extra items, more damage. Your skills are listed in your bag.
+- **Professions:** at level 5 and again at level 10, each skill offers a choice of two paths. Pick it from the bag (I);
+  it stays for good.
+
+  | Skill | Level 5 | Level 10 |
+  |---|---|---|
+  | Farming | Tiller (crops and fruit +10%) or Rancher (eggs, milk, wool +20%) | Artisan (machine goods +25%) or Grower (+15% double harvests) |
+  | Fishing | Angler (fish +25%) or Steady Hand (more time, bigger net) | Lucky Lure (rarer fish) or Netter (20% two fish) |
+  | Gathering | Forager (+20% double finds) or Miner (+1 ore per rock) | Botanist (wood, stone, flowers, berries, crystals +25%) or Prospector (25% one more ore) |
+  | Combat | Fighter (+20 HP) or Scout (+10% damage) | Brute (+15% damage) or Defender (+30 HP) |
 - **House:** after the second floor you can make the upstairs bigger at your mailbox (25 wood, 8 iron ore, 3000 coins).
 
 ## Playing together

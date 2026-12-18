@@ -3,6 +3,7 @@
 # and picks it, fertilizes a turnip, lets crows in on a summer night, courts and marries a villager; a second solo
 # game fishes with the reel-in minigame; a third decorates the town and its own plot, orders from the catalog, earns
 # a stamp and reads today's goals.
+# The farm bot also reaches Farming 5 and picks the Tiller profession.
 # Usage: tests/farm_test.sh   (needs godot-mono on PATH, or GODOT=path, and free UDP ports (random, or PORT=n))
 set -u
 cd "$(dirname "$0")/.."
@@ -38,6 +39,10 @@ check farm.log "isn't ready yet. Come back at 10 hearts" "no pendant before 10 h
 check farm.log "married: Farmy \+ " "a pendant at 10 hearts: married"
 check farm.log "bot: start after wedding spouse, spouse npc:" "the spouse talks like a spouse"
 check farm.log "spouse morning: " "a villager spouse has a morning round"
+check farm.log "bot: path pending \(0, 0\)" "Farming 5 offers a path"
+check farm.log "bot: tiller True rancher False, 10 turnips pay ([0-9]+) instead of" "picks Tiller once, the second pick is refused"
+read -r paid base < <(grep -oE "10 turnips pay [0-9]+ instead of [0-9]+" "$LOG/farm.log" | grep -oE "[0-9]+" | sed -n '2p;3p' | tr '\n' ' ')
+if [ "${paid:-0}" -gt "${base:-0}" ]; then echo "ok   farm.log: Tiller crops sell for more ($paid > $base)"; else echo "FAIL farm.log: Tiller crops sell for more"; fail=1; fi
 check farm.log "bot: farm done" "the farm bot finished"
 check fish.log "hooked " "a bite is hooked"
 check fish.log "fish fight [a-z_]+: landed" "the reel-in minigame lands a fish"
