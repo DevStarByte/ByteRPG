@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>A cozy low-poly co-op RPG.</b><br>
-  Bop slimes, grow turnips, befriend the village, and bring up to 7 friends.
+  Bop slimes, grow turnips, befriend (or marry) the village, and bring up to 7 friends.
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 
 Up to **8 players** share one world. Whoever hosts is the server: no accounts, no dedicated servers. With Steam running, friends join with **Join Game** in your friends list, no port forwarding needed. Without Steam, they join with your IP address.
 
-Nobody has to stick together: one friend can fish in the forest while another waters the farm. Fight side by side, trade, duel, have a snowball fight, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring friends.
+Nobody has to stick together: one friend can fish in the forest while another waters the farm, and the **world map (M)** shows who's where. Fight side by side, trade, duel, have a snowball fight, play a tune together as a village band, or become sweethearts and move in together. Slimes get tougher with every friend who joins, so bring friends.
 
 <br>
 
@@ -46,7 +46,7 @@ Nobody has to stick together: one friend can fish in the forest while another wa
   <tr>
     <td width="50%">
       <h3>Grow a farm</h3>
-      Plant this season's seeds, water them every morning, and sell the harvest at the crate. Raise chickens, cows and sheep, and turn what you grow into jam, cheese and cloth in machines that work overnight. The farm is shared, so anyone can help.
+      Plant this season's seeds, water them every morning, and sell the harvest at the crate. Raise animals, build fences, paths and fruit trees, and keep crows off with a scarecrow. Turn what you grow into jam, cheese and cloth in machines that work overnight, or cook recipes from villagers' letters. Well-cared-for crops can turn silver or gold. The farm is shared, so anyone can help.
     </td>
     <td width="50%"><img src="docs/screenshots/farm.png" alt="A bunny in a straw hat between four crop fields, with the animal pen and preserves jars behind"></td>
   </tr>
@@ -54,13 +54,13 @@ Nobody has to stick together: one friend can fish in the forest while another wa
     <td width="50%"><img src="docs/screenshots/home.png" alt="A bunny decorating a cozy room with a pink bed, a flower pot, a lamp and a rug"></td>
     <td width="50%">
       <h3>Build a home</h3>
-      Move into Cozy Lane, paint your house, add a second floor, and fill it with furniture you crafted or bought.
+      Move into Cozy Lane, paint your house, add a second floor, and fill it with furniture you crafted or bought. Keep things in storage chests, sit or lie on your furniture, and take decorating outside with B: your yard, the town plaza or the farm. Anything you've ever owned can be reordered from the shop catalog.
     </td>
   </tr>
   <tr>
     <td width="50%">
       <h3>Talk to the village</h3>
-      Thirteen villagers have birthdays, favorite gifts and opinions, and they remember what happened yesterday. Get closer and they share heart events of their own. What you say changes the story, which has five endings, one of them secret.
+      Thirteen villagers have birthdays, favorite gifts and opinions, and they remember what happened yesterday. Get closer and they share heart events of their own; six can be dated and married, and a spouse lends a hand around the farm. What you say changes the story, which has five endings, one of them secret.
     </td>
     <td width="50%"><img src="docs/screenshots/story.png" alt="A dialogue box with Captain Barnaby of the Puffwell Guard"></td>
   </tr>
@@ -74,7 +74,7 @@ Nobody has to stick together: one friend can fish in the forest while another wa
   <tr>
     <td width="50%">
       <h3>Build up the town</h3>
-      Fill the town projects together, from a flower garden to a bell tower and a greenhouse, and new neighbors move in. Keep Puffwell lovely and it earns stars, bunting and more visits from the merchant.
+      Fill the town projects together, from a flower garden to a bell tower and a greenhouse, and new neighbors move in. Keep Puffwell lovely and it earns stars, bunting and more visits from the merchant. Today's goals and 15 stamps in the quest log give you little things to chase.
     </td>
     <td width="50%"><img src="docs/screenshots/town.png" alt="The town plaza with its fountain, lamp posts, bunting and villagers chatting in the sun"></td>
   </tr>
@@ -86,6 +86,8 @@ Nobody has to stick together: one friend can fish in the forest while another wa
     </td>
   </tr>
 </table>
+
+Press **P** for photo mode: the HUD hides, you strike a pose, and a click saves the shot to your **scrapbook (J)**, alongside big days like becoming sweethearts, your wedding and festival prizes. Each player keeps their own album with their save slot, and memories from it can show up as you drift off to sleep.
 
 <br>
 
@@ -104,7 +106,7 @@ Days pass, seasons turn, and the world changes with them. Here's the same corner
   </tr>
 </table>
 
-You can also fish, cook, craft, gather, fill the town's collection board, and earn pets that follow you around. New to Puffwell? Mira shows you around on your first day.
+You can also fish, cook, craft, gather, fill the town's collection board, and earn pets that follow you around. Build a snowman in winter, fly a kite in spring, raise an umbrella in the rain, and look up for fireworks on festival nights and at the New Year countdown. Rain on the roof, birdsong, crickets and a crackling fire play in the background, and a Forecast TV tells you tomorrow's weather. New to Puffwell? Mira shows you around on your first day.
 
 <br>
 
