@@ -99,6 +99,7 @@ public partial class Arena : CanvasLayer
         if (G.Players.GetNodeOrNull<Player>(target.ToString()) is { } p)
         {
             Fx.Stars(G, p.GlobalPosition + Vector3.Up * 1.2f, Colors.White);
+            Audio.PlayAt(p.GlobalPosition, "snowball");
             p.Chibi.Bump();
         }
     }

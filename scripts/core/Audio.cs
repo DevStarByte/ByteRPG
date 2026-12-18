@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -446,7 +447,12 @@ public partial class Audio : Node
             Note(b, 0, 0.25, 1800, 400, Wave.Noise, 0.4f, 0.002, 12);
             for (var i = 0; i < 4; i++) Note(b, 0.1 + i * 0.06, 0.04, 2600 - i * 300, 1400, Wave.Noise, 0.15f, 0.001, 50);
         }),
-        ["page"] = () => One(0.18, b => Note(b, 0, 0.18, 1800, 3400, Wave.Noise, 0.16f, 0.04, 14)), // a window opens: a paper rustle
+        ["page"] = () => One(0.18, b => Note(b, 0, 0.18, 1800, 3400, Wave.Noise, 0.3f, 0.04, 14)), // a window opens: a paper rustle
+        ["snowball"] = () => One(0.25, b => // a snowball bursts on someone: a soft puff and a thump
+        {
+            Note(b, 0, 0.2, 1400, 500, Wave.Noise, 0.35f, 0.003, 14);
+            Note(b, 0, 0.1, 200, 120, Wave.Sine, 0.3f, 0.002, 25);
+        }),
         ["step"] = () => One(0.09, b => // a soft footfall
         {
             Note(b, 0, 0.08, 120, 80, Wave.Sine, 0.3f, 0.003, 30);
@@ -687,6 +693,59 @@ public partial class Audio : Node
         }
 
         return data;
+    }
+
+    /// For tests (--check-sounds [dir]): renders every built-in sound, prints its length and loudness, and saves
+    /// it as dir/<kind>_<name>.wav to listen to. Problems: a silent sound, a click where a sound starts or ends
+    /// (or where a loop wraps), an instrument or a level song with no sound.
+    public static List<string> Check(string dir)
+    {
+        var errors = new List<string>();
+        var rms = new List<(string Name, double Db)>();
+        void One(string kind, string name, float[] buf, bool loop)
+        {
+            var peak = 0f;
+            foreach (var v in buf) peak = Math.Max(peak, Math.Abs(v));
+            if (peak == 0)
+            {
+                errors.Add($"{kind} {name}: silent");
+                return;
+            }
+            var gain = peak > 0.9f ? 0.9f / peak : 1f; // as Pcm plays it
+            var sum = 0.0;
+            foreach (var v in buf) sum += v * gain * (v * gain);
+            var db = 10 * Math.Log10(sum / buf.Length + 1e-12);
+            if (kind == "sfx") rms.Add((name, db));
+            GD.Print($"sound {kind,-5} {name,-10} {buf.Length / (double)Rate,5:0.00}s  rms {db,6:0.0} dB  peak {peak * gain:0.00}");
+            float At(int i) => Math.Abs(buf[i] * gain);
+            var step = 0.0; // the usual jump between neighbouring samples: noise jumps a lot, a seam must not stand out from it
+            for (var i = 1; i < buf.Length; i++) step += Math.Abs(buf[i] - buf[i - 1]);
+            if (loop && Math.Abs(buf[0] - buf[^1]) > Math.Max(6 * step / buf.Length, 0.02)) errors.Add($"{kind} {name}: the loop clicks where it wraps");
+            if (!loop && At(0) > 0.05f) errors.Add($"{kind} {name}: starts with a click");
+            if (!loop && At(buf.Length - 1) > 0.02f) errors.Add($"{kind} {name}: cut off at the end (a click)");
+            if (dir != "") Wav(buf, loop).SaveToWav($"{dir}/{kind}_{name}.wav");
+        }
+
+        foreach (var (name, make) in Sfx) One("sfx", name, make(), false);
+        foreach (var (name, make) in Loops) One("loop", name, make(), true);
+        foreach (var (name, spec) in Songs) One("song", name, Compose(spec), true);
+        if (rms.Count > 0)
+        {
+            var median = rms.OrderBy(r => r.Db).ElementAt(rms.Count / 2).Db;
+            foreach (var (name, db) in rms.Where(r => Math.Abs(r.Db - median) > 12))
+                GD.Print($"sound note: sfx {name} is {db - median:+0;-0} dB from the median sfx ({median:0.0} dB)");
+        }
+
+        foreach (var item in Band.Instruments.Where(i => !Sfx.ContainsKey(i))) errors.Add($"instrument {item}: no sound");
+        foreach (var (path, _, _, _) in WorldMap.Places)
+        {
+            var level = GD.Load<PackedScene>(path).Instantiate();
+            var song = SongFor(level as Level, path);
+            level.Free();
+            if (!Songs.ContainsKey(song) && !ResourceLoader.Exists($"res://assets/audio/music/{song}.ogg"))
+                errors.Add($"{path}: song '{song}' doesn't exist, so it plays town");
+        }
+        return errors;
     }
 
     static AudioStreamWav Wav(float[] buf, bool loop)

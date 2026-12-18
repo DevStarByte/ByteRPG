@@ -39,7 +39,9 @@ public partial class Player : CharacterBody3D
         if (Look.Pet == 0) return;
         _pet = new Pet { Owner_ = this };
         GetParent().GetParent().CallDeferred(Node.MethodName.AddChild, _pet);
-        if (sparkle) Fx.Stars(this, Vector3.Up * 0.5f, Toon.Pink);
+        if (!sparkle) return;
+        Fx.Stars(this, Vector3.Up * 0.5f, Toon.Pink);
+        Audio.PlayAt(GlobalPosition, "sparkle");
     }
 
     public override void _PhysicsProcess(double delta)

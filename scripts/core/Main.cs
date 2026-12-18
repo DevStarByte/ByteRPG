@@ -67,6 +67,15 @@ public partial class Main : Node3D
             return;
         }
 
+        if (Has("--check-sounds"))
+        {
+            var errors = Audio.Check(Arg("--check-sounds", ""));
+            foreach (var e in errors) GD.PrintErr($"sound: {e}");
+            GD.Print(errors.Count == 0 ? "sounds OK" : $"sounds have {errors.Count} problem(s)");
+            GetTree().Quit(errors.Count == 0 ? 0 : 1);
+            return;
+        }
+
         if (Has("--check-lang"))
         {
             var errors = L.Check(StoryFile.Load("res://data/story/slice.json"));

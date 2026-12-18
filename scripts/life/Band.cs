@@ -106,6 +106,8 @@ public partial class Band : Node
     void Serenaded(string npc, string from)
     {
         G.Chat.Add(L.T("Band_Serenade", from, Story.Data.Npc(npc).Name), Toon.Pink);
-        if (G.Story.Npcs.TryGetValue(npc, out var spot)) Fx.Number(G, spot.GlobalPosition + Vector3.Up * 2.2f, "<3", Toon.Pink);
+        if (!G.Story.Npcs.TryGetValue(npc, out var spot)) return;
+        Fx.Number(G, spot.GlobalPosition + Vector3.Up * 2.2f, "<3", Toon.Pink);
+        Audio.PlayAt(spot.GlobalPosition, "gift", -4);
     }
 }
