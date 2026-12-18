@@ -24,6 +24,13 @@ public partial class Snowman : Prop
     {
         AddToGroup("seasonal");
         if (!Engine.IsEditorHint() && TownTree.Season != 3) return;
+        Model(g, _scarf);
+        Solid(g, new CylinderShape3D { Radius = 0.4f, Height = 1.7f }, Vector3.Up * 0.85f);
+    }
+
+    /// Just the look, no collider: also the snowman players roll and place (see HomeSnow).
+    public static void Model(Node3D g, Color scarf)
+    {
         var snow = new Color("#f4f8ff");
         Toon.Add(g, new SphereMesh { Radius = 0.45f, Height = 0.85f, RadialSegments = 16, Rings = 8 }, snow, Vector3.Up * 0.4f);
         Toon.Add(g, new SphereMesh { Radius = 0.33f, Height = 0.64f, RadialSegments = 16, Rings = 8 }, snow, Vector3.Up * 1.02f);
@@ -36,8 +43,7 @@ public partial class Snowman : Prop
         }
         Toon.Add(g, new CylinderMesh { TopRadius = 0, BottomRadius = 0.045f, Height = 0.22f, RadialSegments = 8 }, new Color("#ff9a4d"),
             new Vector3(0, 1.48f, -0.33f), false).Rotation = new Vector3(-Mathf.Pi / 2, 0, 0); // carrot nose, pointing forward (-Z)
-        Toon.Add(g, new TorusMesh { InnerRadius = 0.2f, OuterRadius = 0.29f, Rings = 16, RingSegments = 8 }, _scarf, Vector3.Up * 1.28f);
-        Toon.Add(g, new BoxMesh { Size = new Vector3(0.12f, 0.3f, 0.05f) }, _scarf, new Vector3(0.14f, 1.15f, -0.27f)); // the loose end
-        Solid(g, new CylinderShape3D { Radius = 0.4f, Height = 1.7f }, Vector3.Up * 0.85f);
+        Toon.Add(g, new TorusMesh { InnerRadius = 0.2f, OuterRadius = 0.29f, Rings = 16, RingSegments = 8 }, scarf, Vector3.Up * 1.28f);
+        Toon.Add(g, new BoxMesh { Size = new Vector3(0.12f, 0.3f, 0.05f) }, scarf, new Vector3(0.14f, 1.15f, -0.27f)); // the loose end
     }
 }

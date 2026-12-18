@@ -86,6 +86,7 @@ public static class FarmBuild
     {
         if (ZoneFor(g, level, pos, name) is not { } zone) return L.Msg("Build_NotHere");
         if (!Fits(zone, item)) return L.Msg("Build_FarmOnly");
+        if (item == Home.Snowman && g.Sky.Season != 3) return L.Msg("Snow_Melts");
         var list = others.ToList();
         if (Buildings.Contains(item) && list.Any(p => p.Item == item)) return L.Msg("Build_OnlyOne", L.ItemRef(item));
         if (g.Farm.TilesWithin(pos, Radius(item)) || list.Any(p => (p.Pos with { Y = 0 }).DistanceTo(pos with { Y = 0 }) < (Radius(p.Item) + Radius(item)) * 0.9f)
@@ -185,14 +186,13 @@ public static class FarmBuild
                 foreach (var x in new[] { -0.65f, 0.65f })
                     Toon.Add(n, new BoxMesh { Size = new Vector3(0.08f, 0.45f, 0.45f) }, Toon.Ink.Lightened(0.35f), new Vector3(x, 0.22f, 0));
                 break;
+            case "snowman": // the villagers' snowman, with a sky-blue scarf so yours stand out
+                Snowman.Model(n, Toon.Sky);
+                break;
             case "birdbath":
                 Toon.Add(n, new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.22f, Height = 0.7f, RadialSegments = 10 }, Toon.Path.Darkened(0.1f), Vector3.Up * 0.35f);
                 Toon.Add(n, new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.3f, Height = 0.15f, RadialSegments = 14 }, Toon.Path.Darkened(0.1f), Vector3.Up * 0.75f);
                 Toon.Add(n, new CylinderMesh { TopRadius = 0.38f, BottomRadius = 0.38f, Height = 0.02f, RadialSegments = 14 }, Toon.Sky, Vector3.Up * 0.83f, false);
-                break;
-            case "wood_path":
-                foreach (var x in new[] { -0.3f, 0f, 0.3f })
-                    Toon.Add(n, new BoxMesh { Size = new Vector3(0.26f, 0.04f, 0.9f) }, wood.Lightened(0.05f), new Vector3(x, 0.02f, 0), false);
                 break;
             case "campfire": // a ring of stones, crossed logs, a glowing flame and a few sparks; F roasts a marshmallow
                 n.AddToGroup(Hangout.Fire);
@@ -221,6 +221,10 @@ public static class FarmBuild
                 for (var z = 0; z < 4; z++)
                     Toon.Add(n, new BoxMesh { Size = new Vector3(0.4f, 0.03f, 0.4f) }, (x + z) % 2 == 0 ? Toon.Pink : Toon.Cream, new Vector3(-0.6f + x * 0.4f, 0.02f, -0.6f + z * 0.4f), false);
                 Toon.Add(n, new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.13f, Height = 0.18f, RadialSegments = 12 }, wood, new Vector3(0.65f, 0.11f, -0.65f));
+                break;
+            case "wood_path":
+                foreach (var x in new[] { -0.3f, 0f, 0.3f })
+                    Toon.Add(n, new BoxMesh { Size = new Vector3(0.26f, 0.04f, 0.9f) }, wood.Lightened(0.05f), new Vector3(x, 0.02f, 0), false);
                 break;
             default:
                 if (TreeOf(item) is { } t) FruitTree(n, t, age, fruit);

@@ -229,14 +229,14 @@ public partial class Interact : Node
         else if (G.Home.TeapotNear(me.GlobalPosition) is { } teapot)
             G.Home.RequestTea(teapot);
         else if (G.Home.TvNear(me.GlobalPosition) != null)
+        {
+            Audio.Play("blip");
             G.Chat.Add(G.Sky.Forecast, Toon.Sky.Darkened(0.4f)); // Tomorrow is synced to every peer
+        }
         else if (G.Home.KitchenNear(me.GlobalPosition) != null)
             G.Craft.Open(Recipe.Kitchen, L.T("Station_Kitchen"));
         else if (G.Home.TreeNear(me.GlobalPosition) is { } tree)
-        {
-            Audio.Play("blip");
             G.Home.RequestPickFruit(tree);
-        }
         else if (G.Home.NearestPiece(me.GlobalPosition) is { } piece)
         {
             if (G.Home.IsChest(piece)) G.Home.OpenChest(piece); // picked up in decorating mode instead
@@ -278,6 +278,8 @@ public partial class Interact : Node
             G.Fishing.Press();
         else if (G.Gathering.Near(me.GlobalPosition) is { } g)
             G.Gathering.Request(g.Node);
+        else if (G.Sky.Season == 3 && G.Sky.Outdoors(me.GlobalPosition))
+            G.Home.RequestRollSnow(); // nothing else here: roll a snowman
         else
             return;
 

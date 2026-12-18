@@ -27,6 +27,10 @@ public partial class Chibi : Node3D
     }
 
     int _rest;
+
+    /// In a summer pond: sunk to the shoulders, bobbing, arms paddling. Worked out from where we are on every peer.
+    public bool Swimming { get; private set; }
+
     Node3D _rig = null!;
     double _t, _blinkIn = 2, _blink;
     double _squash, _hop, _yawn, _yawnIn = 6; // seconds left of each one-shot pose
@@ -415,6 +419,22 @@ public partial class Chibi : Node3D
         if (!Walking && GetTree()?.Root.GetNodeOrNull<Game>("Main/Game")?.Sky is { } sky && Beds.Bedtime(sky.Time)) _yawn = YawnTime;
     }
 
+    /// Into or out of the water: a splash and a ring on the surface; while in, the arms paddle.
+    void Swim()
+    {
+        var swim = Rest == Resting.None && IsInsideTree() && FishingSpot.InWater(GetTree(), GlobalPosition);
+        if (swim != Swimming)
+        {
+            Swimming = swim;
+            Audio.PlayAt(GlobalPosition, "splash");
+            if (GetParent() is Node3D p) Fx.Ring(p, Vector3.Up * 0.15f, Toon.Sky, 0.8f);
+            foreach (var arm in _arms) arm.Rotation = arm.Rotation with { X = 0 };
+        }
+        if (!Swimming) return;
+        for (var i = 0; i < _arms.Count; i++)
+            _arms[i].Rotation = _arms[i].Rotation with { X = Mathf.Sin((float)_t * 1.2f + i * Mathf.Pi) * 0.9f };
+    }
+
     /// The one-shot poses on top of the walk hop and breathing: (lift, scale).
     (float, Vector3) Pose(double delta)
     {
@@ -478,7 +498,7 @@ public partial class Chibi : Node3D
             _carry.Rotation = new Vector3(Mathf.Sin((float)_t * 0.7f) * 0.06f, 0, Mathf.Sin((float)_t * 0.45f) * 0.12f);
         if ((_carryIn -= delta) > 0) return;
         _carryIn = 0.5;
-        var want = Rest == Resting.None && GetTree()?.Root.GetNodeOrNull<Game>("Main/Game")?.Sky is { } sky && sky.Outdoors(GlobalPosition)
+        var want = Rest == Resting.None && !Swimming && GetTree()?.Root.GetNodeOrNull<Game>("Main/Game")?.Sky is { } sky && sky.Outdoors(GlobalPosition)
             ? sky.Raining ? 1 : sky.Season == 0 && sky.Weather == 2 ? 2 : 0
             : 0;
         if (want == _carrying) return;
@@ -520,6 +540,7 @@ public partial class Chibi : Node3D
     public override void _Process(double delta)
     {
         Animate(delta);
+        Swim();
         Carry(delta);
         Yawn(delta);
         var (lift, pose) = Pose(delta);
@@ -528,7 +549,8 @@ public partial class Chibi : Node3D
         if (_anim != null && _anim.HasAnimation(clip) && _anim.CurrentAnimation != clip) _anim.Play(clip);
         // little hop while walking, gentle breathing while idle
         _t += delta * (Walking ? 12 : 2.5);
-        _rig.Position = new Vector3(0, (Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0) + lift, 0);
+        _rig.Position = new Vector3(0, Swimming ? -0.55f + Mathf.Sin((float)_t * 0.5f) * 0.04f
+            : (Walking ? Mathf.Abs(Mathf.Sin((float)_t)) * 0.12f : 0) + lift, 0);
         _rig.Scale = new Vector3(1, Walking ? 1 : 1 + Mathf.Sin((float)_t) * 0.02f, 1) * pose;
         if (Rest == Resting.Lie) _rig.Rotation = _rig.Rotation with { X = Mathf.Pi / 2 }; // on its back, whatever else leans
     }

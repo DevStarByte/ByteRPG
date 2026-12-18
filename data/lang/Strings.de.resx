@@ -2506,15 +2506,6 @@ schlacht!</value>
   <data name="Settings_MuteUnfocused" xml:space="preserve">
     <value>Stumm im Hintergrund</value>
   </data>
-  <data name="Action_zoom_in" xml:space="preserve">
-    <value>Heranzoomen</value>
-  </data>
-  <data name="Action_zoom_out" xml:space="preserve">
-    <value>Herauszoomen</value>
-  </data>
-  <data name="Weekday_Names" xml:space="preserve">
-    <value>Mo|Di|Mi|Do|Fr|Sa|So</value>
-  </data>
   <data name="Settings_TabGame" xml:space="preserve">
     <value>Spiel</value>
   </data>
@@ -2526,6 +2517,15 @@ schlacht!</value>
   </data>
   <data name="Settings_TabComfort" xml:space="preserve">
     <value>Komfort</value>
+  </data>
+  <data name="Action_zoom_in" xml:space="preserve">
+    <value>Heranzoomen</value>
+  </data>
+  <data name="Action_zoom_out" xml:space="preserve">
+    <value>Herauszoomen</value>
+  </data>
+  <data name="Weekday_Names" xml:space="preserve">
+    <value>Mo|Di|Mi|Do|Fr|Sa|So</value>
   </data>
   <data name="Story_hazel_start" xml:space="preserve">
     <value>Psst, die Fische denken nach. Ich bin Hazel. Ich angle an diesem Teich, seit der Brunnen noch kein Wasser hatte.</value>
@@ -4182,6 +4182,21 @@ schlacht!</value>
   </data>
   <data name="Band_Serenade" xml:space="preserve">
     <value>{0} spielt ein Lied für {1}.</value>
+  </data>
+  <data name="Snow_Rolled" xml:space="preserve">
+    <value>Du hast einen Schneemann gerollt! Stell ihn im Dekomodus (B) auf.</value>
+  </data>
+  <data name="Snow_HaveOne" xml:space="preserve">
+    <value>Du hast schon einen Schneemann in der Tasche. Stell ihn erst auf (B).</value>
+  </data>
+  <data name="Snow_Plenty" xml:space="preserve">
+    <value>Du hast schon {0} Schneemänner stehen, das reicht!</value>
+  </data>
+  <data name="Snow_Melts" xml:space="preserve">
+    <value>Der würde schmelzen! Schneemänner gibt es nur im Winter.</value>
+  </data>
+  <data name="Item_snowman" xml:space="preserve">
+    <value>Schneemann</value>
   </data>
   <data name="Mail_Write" xml:space="preserve">
     <value>Einem Freund einen Brief schreiben</value>

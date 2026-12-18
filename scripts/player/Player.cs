@@ -70,7 +70,7 @@ public partial class Player : CharacterBody3D
                 return;
             }
         }
-        var v = dir * Look.ClassDef.Speed * game.Loot.SpeedMult(PeerId);
+        var v = dir * Look.ClassDef.Speed * game.Loot.SpeedMult(PeerId) * (Chibi.Swimming ? 0.6f : 1);
         v.Y = IsOnFloor() ? 0 : Velocity.Y - 20 * (float)delta;
         Velocity = v;
         MoveAndSlide();

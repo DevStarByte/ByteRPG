@@ -24,6 +24,7 @@ public partial class Home : Node3D
     public override void _Ready()
     {
         if (Multiplayer.IsServer()) G.Sky.DayStarted += _ => SyncTrees(); // trees grow and fruit overnight
+        if (Multiplayer.IsServer()) G.Sky.DayStarted += Melt;
     }
 
     HomePlot? PlotAt(Vector3 at) => GetTree().GetNodesInGroup("home_plot").OfType<HomePlot>().FirstOrDefault(p => p.IsInsideTree() && p.Contains(at));
@@ -156,12 +157,12 @@ public partial class Home : Node3D
         }
     }
 
-    /// Host: where every piece of one item stands in a level (scarecrows for the crows).
     /// Item ids of the furniture in a player's house (both floors): the host knows all of it, others what they see.
     public IEnumerable<string> HouseItems(int plot) => Multiplayer.IsServer()
         ? _pieces.Values.Where(x => Houses.InHouse(plot, x.Pos)).Select(x => x.Item)
         : _views.Values.Where(v => Houses.InHouse(plot, v.GlobalPosition)).Select(v => (string)v.GetMeta("item"));
 
+    /// Host: where every piece of one item stands in a level (scarecrows for the crows).
     public IEnumerable<Vector3> Positions(string item, string level) =>
         _pieces.Values.Where(x => x.Item == item && x.Level == level).Select(x => x.Pos);
 

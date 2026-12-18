@@ -2517,15 +2517,6 @@ fight!</value>
   <data name="Settings_MuteUnfocused" xml:space="preserve">
     <value>Mute in background</value>
   </data>
-  <data name="Action_zoom_in" xml:space="preserve">
-    <value>Zoom in</value>
-  </data>
-  <data name="Action_zoom_out" xml:space="preserve">
-    <value>Zoom out</value>
-  </data>
-  <data name="Weekday_Names" xml:space="preserve">
-    <value>Mon|Tue|Wed|Thu|Fri|Sat|Sun</value>
-  </data>
   <data name="Settings_TabGame" xml:space="preserve">
     <value>Game</value>
   </data>
@@ -2537,6 +2528,15 @@ fight!</value>
   </data>
   <data name="Settings_TabComfort" xml:space="preserve">
     <value>Comfort</value>
+  </data>
+  <data name="Action_zoom_in" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="Action_zoom_out" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="Weekday_Names" xml:space="preserve">
+    <value>Mon|Tue|Wed|Thu|Fri|Sat|Sun</value>
   </data>
   <data name="Story_hazel_start" xml:space="preserve">
     <value>Shh, the fish are thinking. I'm Hazel. Been fishing this pond since before the fountain had water in it.</value>
@@ -3914,6 +3914,18 @@ fight!</value>
   </data>
   <data name="Band_Serenade" xml:space="preserve">
     <value>{0} plays a tune for {1}.</value>
+  </data>
+  <data name="Snow_Rolled" xml:space="preserve">
+    <value>You rolled a snowman! Put it down with the decorating mode (B).</value>
+  </data>
+  <data name="Snow_HaveOne" xml:space="preserve">
+    <value>You already have a snowman in your bag. Put it down first (B).</value>
+  </data>
+  <data name="Snow_Plenty" xml:space="preserve">
+    <value>You have {0} snowmen standing already, that's plenty!</value>
+  </data>
+  <data name="Snow_Melts" xml:space="preserve">
+    <value>It would melt! Snowmen are for winter.</value>
   </data>
   <data name="Mail_Write" xml:space="preserve">
     <value>Write a letter to a friend</value>

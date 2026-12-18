@@ -409,9 +409,36 @@ public partial class Game : Node3D
     public IEnumerable<long> PeersIn(string level) => Roster.Keys.Where(id => LevelOf(id) == level);
 
     readonly Dictionary<long, double> _travelCd = new();
+    readonly Dictionary<long, string> _lastTrip = new();
+    string _asking = ""; // a trip the host has not confirmed yet (clients only)
+    double _askedAt;
+    int _asks;
 
-    /// Local player stepped into a portal.
-    public void RequestTravel(string path) => RpcId(1, nameof(TravelRequest), path);
+    static bool TravelPath(string path) => path.StartsWith("res://scenes/levels/") && ResourceLoader.Exists(path);
+
+    /// Local player stepped into a portal. A client goes there itself first: the host's reply is only a
+    /// confirmation, so a lost or delayed Steam relay packet cannot leave a joiner standing in the portal.
+    public void RequestTravel(string path)
+    {
+        RpcId(1, nameof(TravelRequest), path);
+        if (Multiplayer.IsServer() || !TravelPath(path)) return;
+        _asking = "";
+        Travel(path, path == Mine.Path ? Mine.Checkpoint : 1); // a direct call, not the RPC
+        _asking = path;
+        _askedAt = Time.GetTicksMsec() / 1000.0;
+        _asks = 0;
+    }
+
+    /// Keep asking until the host replies, so its idea of where we are catches up with us.
+    public override void _Process(double delta)
+    {
+        if (_asking == "" || Multiplayer.IsServer()) return;
+        var now = Time.GetTicksMsec() / 1000.0;
+        if (now - _askedAt < 2.5) return;
+        _askedAt = now;
+        if (++_asks >= 3) { _asking = ""; return; }
+        RpcId(1, nameof(TravelRequest), _asking);
+    }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void TravelRequest(string path)
@@ -420,9 +447,12 @@ public partial class Game : Node3D
         long id = Multiplayer.GetRemoteSenderId();
         if (id == 0) id = 1;
         var now = Time.GetTicksMsec() / 1000.0;
-        if (now < _travelCd.GetValueOrDefault(id) || !path.StartsWith("res://scenes/levels/") || !ResourceLoader.Exists(path))
-            return;
+        if (!TravelPath(path)) return;
+        // Repeats of the same trip are fine (a client retries until it hears back); jumping straight to a
+        // different place inside the cooldown is not.
+        if (now < _travelCd.GetValueOrDefault(id) && _lastTrip.GetValueOrDefault(id) != path) return;
         _travelCd[id] = now + 3;
+        _lastTrip[id] = path;
         // the cave portal: join friends already down the mine, else the last checkpoint
         var floor = path != Mine.Path ? 0 : World.Has(Mine.Path) && PeersIn(Mine.Path).Any() ? Mine.Floor : Mine.Checkpoint;
         Move(id, path, floor);
@@ -490,6 +520,11 @@ public partial class Game : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Travel(string path, int floor)
     {
+        // The client already made its own portal trip; this copy from the host just confirms it. A new mine
+        // floor still needs a fresh load, so only an identical arrival is skipped.
+        var confirming = !Multiplayer.IsServer() && _asking == path && floor == Mine.Floor;
+        _asking = "";
+        if (confirming) return;
         Mine.Floor = Mathf.Max(1, floor); // before the level loads: MineFloor lays out this floor
         if (!Multiplayer.IsServer() && path == World.Current) World.Unload(path, force: true); // the next mine floor
         World.Load(path);
@@ -522,6 +557,7 @@ public partial class Game : Node3D
         if (Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is not { } p) return;
         p.GlobalPosition = to;
         p.Velocity = Vector3.Zero;
+        Audio.Play("door"); // every teleport is a door, stairs or a house mat
         _cam.GlobalPosition = to;
     }
 
@@ -563,7 +599,6 @@ public partial class Game : Node3D
         else
             Downed.Remove(id);
         var p = Players.GetNodeOrNull<Player>(id.ToString());
-        Audio.Play("door"); // every teleport is a door, stairs or a house mat
         if (p == null)
             return;
         p.Chibi.Rotation = p.Chibi.Rotation with { X = down ? -Mathf.Pi / 2 : 0 }; // lie down / stand up

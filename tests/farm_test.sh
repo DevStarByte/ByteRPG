@@ -14,7 +14,7 @@ dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
 $GODOT --headless --path . -- --no-save --lang en --port $PORT --solo --name Farmy --farm-bot --quit-in 50 >"$LOG/farm.log" 2>&1 &
 $GODOT --headless --path . -- --no-save --lang en --port $((PORT + 1)) --solo --travel "res://scenes/levels/Farm.tscn@1" --fish 4 --quit-in 40 >"$LOG/fish.log" 2>&1 &
-$GODOT --headless --path . -- --no-save --lang en --port $((PORT + 2)) --solo --name Decky --yard-bot --quit-in 30 >"$LOG/yard.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $((PORT + 2)) --solo --name Decky --yard-bot --quit-in 40 >"$LOG/yard.log" 2>&1 &
 wait
 
 fail=0
@@ -60,6 +60,12 @@ check yard.log "bot: bag lamp 1, crystal lamp 0" "never-owned things can't be or
 check yard.log "stamp angler for Decky" "25 fish earn the Angler stamp"
 check yard.log "built hedge at" "a hedge goes beside your own house"
 check yard.log "build refused: hedge: You can decorate outdoors" "but not by a neighbour's"
+check yard.log "snowman rolled by Decky" "F on open snow in winter rolls a snowman"
+check yard.log "snowman refused: Decky has one" "one snowman in the bag at a time"
+check yard.log "bot: snowmen placed 1 bag 0" "a snowman goes down in town"
+check yard.log "bot: after spring snowmen 0" "spring melts it"
+check yard.log "bot: in the pond swimming True" "in summer you swim in the pond"
+check yard.log "bot: out of the pond swimming False" "and stop on dry land"
 check yard.log "bot: chest holds wood 3, bag wood 2, window chest" "a chest in your room keeps what you put in"
 check yard.log "bot: chest picked up, bag wood 5 chest 1" "picking a chest up empties it into the bag"
 check yard.log "bot: kitchen near True" "a Little Kitchen goes in your room"

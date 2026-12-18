@@ -161,7 +161,7 @@ public static class DataCheck
         foreach (var p in WorldMap.Places) Level("world map", p.Path);
         Unique("world map", WorldMap.Places.Select(p => p.Path));
         foreach (var (id, kind) in new[] { ("turnip", "crop"), ("turnip_gold", "crop"), ("apple", "crop"), ("turnip_seeds", "seeds"), ("koi", "fish"), ("ladybug", "find"),
-                     ("pie", "food"), ("wood", "other"), ("shovel", "tool"), ("blade", "gear"), ("chest", "decor") })
+                     ("pie", "food"), ("wood", "other"), ("shovel", "tool"), ("blade", "gear"), ("chest", "decor"), (Home.Snowman, "decor") })
             if (ItemDef.Get(id)?.Kind != kind) errors.Add($"bag: {id} is a '{ItemDef.Get(id)?.Kind}', not a '{kind}'");
         foreach (var i in ItemDef.All.Where(i => !ItemDef.Kinds.Contains(i.Kind))) errors.Add($"bag: {i.Id} has unknown kind '{i.Kind}'");
         Items("seats", Resting.Seats.Select(x => x.Item));

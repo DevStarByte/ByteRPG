@@ -165,6 +165,7 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("park_bench", "Park Bench", "yard", new Color("#c9a27e"), Value: 70),
         new("birdbath", "Birdbath", "yard", Toon.Sky, Value: 55),
         new("wood_path", "Wood Path", "yard", new Color("#c9a27e"), Value: 5),
+        new("snowman", "Snowman", "yard", new Color("#f4f8ff")), // rolled from snow in winter (see HomeSnow), never sold
         // preserves from the jar on the farm (see Makers): worth twice the fruit or vegetable, and a bit more
         new("jar_berry", "Berry Preserves", "", new Color("#ff6f9f"), Heal: 40, Value: 45),
         new("jar_apple", "Apple Preserves", "", new Color("#ff8a8a"), Heal: 40, Value: 50),

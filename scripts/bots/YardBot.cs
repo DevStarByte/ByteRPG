@@ -116,6 +116,38 @@ public partial class YardBot : Node
         await Wait(0.4);
         GD.Print($"bot: kitchen omelet {G.Loot.Count(1, "omelet")} shortcake {G.Loot.Count(1, "shortcake")} gold strawberries {G.Loot.Count(1, "strawberry_gold")}, " +
                  $"book {Recipe.Book.Count(r => Recipe.Knows(G.Pets.MyStats, r))}");
+        // winter: F on open snow rolls a snowman (one at a time), it goes down in town, and spring melts it
+        G.Houses.Leave(plots[0].Index);
+        await Travel(FarmBuild.Town);
+        G.Sky.DayCount = Calendar.DaysPerSeason * 3;
+        Teleport(open + new Vector3(0, 0, 6));
+        await Wait(0.4);
+        G.Home.RequestRollSnow();
+        await Wait(0.3);
+        G.Home.RequestRollSnow(); // still one in the bag: refused
+        await Wait(0.3);
+        foreach (var x in new[] { -6f, -3f, 3f, 6f }) // the first open spot beside the little garden
+        {
+            if (G.Loot.Count(1, Home.Snowman) == 0) break;
+            G.Decorator.DebugPlaceAt(Home.Snowman, open + new Vector3(x, 0, 5));
+            await Wait(0.3);
+        }
+        GD.Print($"bot: snowmen placed {G.Home.Positions(Home.Snowman, FarmBuild.Town).Count()} bag {G.Loot.Count(1, Home.Snowman)}");
+        G.Sky.DayCount = Calendar.DaysPerSeason * 4; // spring, year 2
+        G.Sky.DayStarted?.Invoke(true);
+        await Wait(0.4);
+        GD.Print($"bot: after spring snowmen {G.Home.Positions(Home.Snowman, FarmBuild.Town).Count()}");
+
+        // summer: the town pond lets you in and you swim
+        G.Sky.DayCount = Calendar.DaysPerSeason * 5;
+        await Wait(0.3);
+        var pond = G.GetTree().GetNodesInGroup("fishing_spot").OfType<Node3D>().First(n => n.IsInsideTree() && G.World.At(n.GlobalPosition) == FarmBuild.Town);
+        Teleport(pond.GlobalPosition);
+        await Wait(0.6);
+        GD.Print($"bot: in the pond swimming {Me.Chibi.Swimming}");
+        Teleport(pond.GlobalPosition + new Vector3(0, 0, 4));
+        await Wait(0.4);
+        GD.Print($"bot: out of the pond swimming {Me.Chibi.Swimming}");
         GD.Print("bot: yard done");
     }
 

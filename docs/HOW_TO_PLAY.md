@@ -85,6 +85,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 ## Days, seasons and village life
 
 - **Days and seasons:** the clock and date are in the top right. Time passes at one game minute every 1.5 seconds, so a whole day takes 36 minutes; a new one starts at 6:00 am. There are four seasons (Spring, Summer, Autumn, Winter) of 14 days each. Each season has its own weather (blossom wind in spring, falling leaves in autumn, snow in winter), tree colors and fish.
+- **Swimming and snowmen:** in summer, walk into a pond to swim (a little slower; the boat is still there to sit in). In winter, press F on open snow outdoors to roll a snowman, then put it down with the decorating mode (B) in town, on the farm or by your house (three each). They all melt when spring comes.
 - **Sleeping:** from 6 pm on, press F next to a bed (the bed by the farm cabin, or any bed you placed) to sleep until morning. With friends, everyone has to be in bed; press F again to get up. As the night passes you see one line: a note from your spouse, a memory from your scrapbook, or a thought about the story.
 - **Coins:** shown in the top right and in your bag. New characters start with 200. Coins are saved with your character and can be traded (in tens).
 - **Shop (town plaza, east):** this season's seeds, plus a few pieces of furniture, wallpaper and flooring that change every day.

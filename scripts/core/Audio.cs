@@ -434,6 +434,18 @@ public partial class Audio : Node
             })),
         ["buy"] = () => Mix(One(0.1, b => Note(b, 0, 0.06, 3000, 2000, Wave.Noise, 0.25f, 0.001, 40)),
             Arp(new[] { 88, 93 }, 0.07, 0.22f, 0.45)),
+        ["door"] = () => One(0.5, b => // a creak, then the latch
+        {
+            Note(b, 0, 0.3, 380, 520, Wave.Triangle, 0.12f, 0.05, 4, 8);
+            Note(b, 0.32, 0.12, 180, 120, Wave.Sine, 0.5f, 0.002, 20);
+            Note(b, 0.32, 0.04, 2200, 1200, Wave.Noise, 0.2f, 0.001, 60);
+        }),
+        ["crack"] = () => One(0.4, b => // a rock breaking: a thud and tumbling pebbles
+        {
+            Note(b, 0, 0.3, 160, 70, Wave.Sine, 0.6f, 0.002, 10);
+            Note(b, 0, 0.25, 1800, 400, Wave.Noise, 0.4f, 0.002, 12);
+            for (var i = 0; i < 4; i++) Note(b, 0.1 + i * 0.06, 0.04, 2600 - i * 300, 1400, Wave.Noise, 0.15f, 0.001, 50);
+        }),
         ["drop"] = () => One(0.3, b =>
         {
             Note(b, 0, 0.25, 210, 170, Wave.Pluck, 0.4f, 0.002, 14);
@@ -455,18 +467,6 @@ public partial class Audio : Node
     static float[] Hiss(double secs, double cutoff, float amp)
     {
         var len = (int)(secs * Rate);
-        ["door"] = () => One(0.5, b => // a creak, then the latch
-        {
-            Note(b, 0, 0.3, 380, 520, Wave.Triangle, 0.12f, 0.05, 4, 8);
-            Note(b, 0.32, 0.12, 180, 120, Wave.Sine, 0.5f, 0.002, 20);
-            Note(b, 0.32, 0.04, 2200, 1200, Wave.Noise, 0.2f, 0.001, 60);
-        }),
-        ["crack"] = () => One(0.4, b => // a rock breaking: a thud and tumbling pebbles
-        {
-            Note(b, 0, 0.3, 160, 70, Wave.Sine, 0.6f, 0.002, 10);
-            Note(b, 0, 0.25, 1800, 400, Wave.Noise, 0.4f, 0.002, 12);
-            for (var i = 0; i < 4; i++) Note(b, 0.1 + i * 0.06, 0.04, 2600 - i * 300, 1400, Wave.Noise, 0.15f, 0.001, 50);
-        }),
         var n = Rate / 2;
         var b = new float[len + n];
         Note(b, 0, (double)b.Length / Rate, cutoff, cutoff, Wave.Noise, amp, 0.005);
