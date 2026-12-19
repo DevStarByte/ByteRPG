@@ -5,7 +5,7 @@ using Godot;
 namespace Bytebloom;
 
 /// Little things lying around the world that you pick up with F: bugs (need a net), sparkly dig spots (need a
-/// shovel, new every morning), painted eggs on the spring festival and one-time lost items (see Events).
+/// shovel, new every morning), shells on the beach and glowing things in Lantern Vale (new every morning), painted eggs on the spring festival and one-time lost items (see Events).
 /// The host owns them all, in every level, and sends each player the ones in the level they are in.
 public partial class Finds : Node
 {
@@ -22,8 +22,17 @@ public partial class Finds : Node
 
     public static readonly string[] Fossils = { "fossil_shell", "fossil_leaf", "fossil_claw", "fossil_egg", "fossil_skull" };
 
+    public const string Beach = "res://scenes/levels/Beach.tscn", Valley = "res://scenes/levels/Valley.tscn";
+
+    /// What lies about in a level each morning, picked up with F (kind "shell"); the last of each list is rare.
+    public static readonly Dictionary<string, string[]> Daily = new()
+    {
+        [Beach] = new[] { "seashell", "conch", "starfish", "sand_dollar", "coral", "pearl" },
+        [Valley] = new[] { "moonpetal", "glowcap", "starmoss", "moonstone" },
+    };
+
     public static readonly string[] DigLevels =
-        { "res://scenes/levels/Town.tscn", "res://scenes/levels/Meadow.tscn", "res://scenes/levels/Forest.tscn", "res://scenes/levels/Farm.tscn" };
+        { "res://scenes/levels/Town.tscn", "res://scenes/levels/Meadow.tscn", "res://scenes/levels/Forest.tscn", "res://scenes/levels/Farm.tscn", Beach, Valley };
 
     readonly Dictionary<int, Find> _all = new(); // host: every level
     readonly Dictionary<int, Find> _here = new(); // everyone: the current level
@@ -45,7 +54,7 @@ public partial class Finds : Node
         };
         G.Sky.DayStarted += _ =>
         {
-            foreach (var f in _all.Values.Where(f => f.Kind is "dig" or "egg").ToList()) _all.Remove(f.Id);
+            foreach (var f in _all.Values.Where(f => f.Kind is "dig" or "egg" or "shell").ToList()) _all.Remove(f.Id);
             _made.Clear();
             foreach (var level in G.World.Loaded.ToList()) OnLevel(level);
         };
@@ -61,6 +70,8 @@ public partial class Finds : Node
     {
         if (G.World.LevelNode(level) is { Indoor: false } && DigLevels.Contains(level) && _made.Add($"{G.Sky.DayCount}|{level}|dig"))
             for (var i = 0; i < 3; i++) Add("dig", "", level);
+        if (Daily.TryGetValue(level, out var daily) && _made.Add($"{G.Sky.DayCount}|{level}|shell"))
+            for (var i = 0; i < 6; i++) Add("shell", _rng.Randf() < 0.05f ? daily[^1] : daily[_rng.RandiRange(0, daily.Length - 2)], level);
         foreach (var f in _all.Values.Where(f => f.Kind == "bug" && !G.World.Has(f.Level)).ToList()) _all.Remove(f.Id); // they flew off
         TopUpBugs();
         G.Festivals.OnLevel(level);
@@ -260,6 +271,12 @@ public partial class Finds : Node
             case "dig": // a little mound with a sparkle above it
                 Toon.Add(v, new SphereMesh { Radius = 0.35f, Height = 0.25f, RadialSegments = 8, Rings = 3 }, new Color("#c9a27e"), Vector3.Up * 0.02f, false);
                 Toon.Add(v, new PrismMesh { Size = new Vector3(0.16f, 0.2f, 0.04f) }, Toon.Butter.Lightened(0.3f), Vector3.Up * 0.5f, false).Name = "Sparkle";
+                break;
+            case "shell": // flat on the ground, a glint now and then; valley finds glow a little
+                if (f.Item is "moonpetal" or "glowcap" or "moonstone") v.AddChild(new OmniLight3D { LightColor = c, LightEnergy = 0.5f, OmniRange = 1.4f, Position = Vector3.Up * 0.3f });
+                Toon.Add(v, new SphereMesh { Radius = 0.16f, Height = 0.1f, RadialSegments = 10, Rings = 4 }, c, Vector3.Up * 0.04f)
+                    .Scale = new Vector3(1, 1, f.Item is "starfish" or "sand_dollar" ? 1 : 0.7f);
+                Toon.Add(v, new PrismMesh { Size = new Vector3(0.1f, 0.14f, 0.03f) }, Toon.Cream, Vector3.Up * 0.35f, false).Name = "Sparkle";
                 break;
             case "egg":
                 Toon.Add(v, new SphereMesh { Radius = 0.14f, Height = 0.36f, RadialSegments = 8, Rings = 4 },

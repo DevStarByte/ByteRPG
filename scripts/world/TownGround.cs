@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace Bytebloom;
@@ -123,7 +124,8 @@ public partial class TownGround : Prop
             var l = p.Transform.AffineInverse() * new Vector3(x, 0, z);
             return Mathf.Abs(l.X) < p.Size / 2 + 0.4f && Mathf.Abs(l.Z) < p.Size / 2 + 0.4f;
         });
-        bool OnPath(float x, float z) => OnPlot(x, z) || Paths && (x * x + z * z < 30 || Mathf.Abs(x) < 1.5f ||
+        var sea = GetParent()?.GetChildren().OfType<Sea>().FirstOrDefault(); // nothing grows in it, no hills behind it
+        bool OnPath(float x, float z) => OnPlot(x, z) || z < sea?.Shore || Paths && (x * x + z * z < 30 || Mathf.Abs(x) < 1.5f ||
             Mathf.Abs(z) < 1.5f || Ring > 0 && Mathf.Abs(Mathf.Sqrt(x * x + z * z) - Ring) < 1.5f);
 
         for (var i = 0; i < 16 * Edge * Edge / (World.Edge * World.Edge); i++)
@@ -151,7 +153,7 @@ public partial class TownGround : Prop
         for (var side = 0; side < 4; side++)
         for (var t = -Edge - 6; t <= Edge + 6; t += R(2.5f, 4))
         {
-            if (Paths && Mathf.Abs(t) < 2) continue; // leave the town's path ends open
+            if (Paths && Mathf.Abs(t) < 2 || side == 1 && sea != null) continue; // leave the town's path ends and the sea view open
             var size = R(2.5f, 4.5f);
             var off = Edge + size * 0.7f + R(0, 2);
             var pos = side switch

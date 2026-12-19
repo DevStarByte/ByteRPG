@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -5,6 +6,7 @@ namespace Bytebloom;
 
 /// Walk into it to go to Target (a level scene). Only you go: friends can be in other levels (the host allows it).
 /// With a Season set (0 spring .. 3 winter) it only opens in that season; otherwise it stands still and grey.
+/// With Needs set (a story variable) it isn't there at all until that variable is above 0 in this world.
 [Tool, GlobalClass]
 public partial class Portal : Prop
 {
@@ -42,10 +44,26 @@ public partial class Portal : Prop
         }
     }
 
+    [Export]
+    public string Needs
+    {
+        get => _needs;
+        set
+        {
+            _needs = value;
+            Rebuild();
+        }
+    }
+
     /// Open now: always in the editor and the menu (TownTree.Season -1 there).
     public bool Open => _season < 0 || TownTree.Season < 0 || TownTree.Season == _season;
 
-    string _target = "", _label = "";
+    /// Here at all: always in the editor; in a game once the story says so (every peer has the story variables).
+    bool Found => _needs == "" || Engine.IsEditorHint() ||
+        GetTree()?.Root.GetNodeOrNull<Game>("Main/Game")?.Story.Vars.GetValueOrDefault(_needs) > 0;
+
+    string _target = "", _label = "", _needs = "";
+    bool _found;
     int _season = -1;
     static double _cooldownUntil;
     MeshInstance3D? _ring;
@@ -53,6 +71,9 @@ public partial class Portal : Prop
 
     protected override void Build(Node3D g)
     {
+        _ring = null;
+        _sparks = null;
+        if (!(_found = Found)) return; // hidden: nothing to see or walk into
         if (_season >= 0) AddToGroup("seasonal"); // rebuilt when the season changes
         var open = Open;
         var ringColor = open ? Toon.Lilac : new Color("#b8b4c2");
@@ -115,7 +136,8 @@ public partial class Portal : Prop
             _ring.Rotation = _ring.Rotation with { Y = _ring.Rotation.Y + (float)delta * 0.8f }; // slow spin
             if (_sparks != null) _sparks.Rotation = _sparks.Rotation with { Y = _ring.Rotation.Y }; // sparks rise along the ring
         }
-        if (Engine.IsEditorHint() || Target == "" || !Open) return;
+        if (_found != Found && IsInsideTree()) Rebuild(); // the story just opened it (or a new world closed it)
+        if (Engine.IsEditorHint() || Target == "" || !Open || !_found) return;
         var now = Time.GetTicksMsec() / 1000.0;
         if (now < _cooldownUntil) return;
         var me = GetTree().GetNodesInGroup("players").OfType<Player>().FirstOrDefault(p => p.Cam != null);

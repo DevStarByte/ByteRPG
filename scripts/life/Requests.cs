@@ -24,7 +24,7 @@ public partial class Requests : Node
     {
         var season = Calendar.Season(day);
         var pool = Crop.All.Where(c => c.Season == season).Select(c => c.Id)
-            .Concat(Fishing.Catches.Where(c => (c.Seasons >> season & 1) == 1 && c.Item is not ("boot" or "golden_fish" or "koi")).Select(c => c.Item))
+            .Concat(Fishing.Catches.Where(c => (c.Seasons >> season & 1) == 1 && c.Water != 3 && c.Item is not ("boot" or "golden_fish" or "koi" or "swordfish")).Select(c => c.Item))
             .Concat(Finds.Bugs.Where(b => (b.Seasons >> season & 1) == 1).Select(b => b.Item))
             .Concat(new[] { "wood", "stone", "apple", "flower", "egg", "milk", "wool", "copper_ore", "iron_ore" })
             .Distinct().ToList();

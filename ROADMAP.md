@@ -112,6 +112,10 @@ Polish
 Seasonal touches
 - Snowmen in winter, kites in spring, umbrellas in the rain, swimming or a boat on the pond in summer
 
+More world
+- Sunny Shore: a summer-only beach past the farm, with shells to collect every morning, sea fish, palms and its own song and waves
+- Lantern Vale: a hidden twilight valley past the forest that appears after the ending, with glowing finds every morning, dig spots and the Starfin
+
 ## Never
 - Dedicated servers, accounts, matchmaking
 

@@ -109,6 +109,11 @@ public static class DataCheck
         Items("fish", Fishing.Catches.Select(c => c.Item));
         Items("bugs", Finds.Bugs.Select(b => b.Item));
         Items("fossils", Finds.Fossils);
+        foreach (var (l, items) in Finds.Daily)
+        {
+            Level("daily finds", l);
+            Items($"daily finds {l}", items);
+        }
         foreach (var l in Finds.DigLevels) Level("dig spots", l);
         Items("farm buildings", FarmBuild.Buildings);
         Items("fruit trees", FarmBuild.Trees.SelectMany(t => new[] { t.Sapling, t.Fruit }));
@@ -117,7 +122,7 @@ public static class DataCheck
         foreach (var t in FarmBuild.Trees.Where(t => t.Season is < 0 or > 3)) errors.Add($"tree {t.Sapling}: bad season");
 
         // every fish and bug sells (or the crate would take it for nothing)
-        foreach (var i in Fishing.Catches.Select(c => c.Item).Concat(Finds.Bugs.Select(b => b.Item)))
+        foreach (var i in Fishing.Catches.Select(c => c.Item).Concat(Finds.Bugs.Select(b => b.Item)).Concat(Finds.Daily.Values.SelectMany(d => d)))
             if (ItemDef.Get(i) is { Value: <= 0 }) errors.Add($"item {i}: can't be sold");
 
         // one year of shop, merchant and request-board days

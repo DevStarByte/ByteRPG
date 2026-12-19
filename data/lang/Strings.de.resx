@@ -4381,4 +4381,58 @@ schlacht!</value>
   <data name="Settings_Colorblind3" xml:space="preserve">
     <value>Blau-Schwäche</value>
   </data>
+  <data name="Place_SunnyShore" xml:space="preserve">
+    <value>Sonnenstrand</value>
+  </data>
+  <data name="Item_sardine" xml:space="preserve">
+    <value>Silbersardine</value>
+  </data>
+  <data name="Item_crab" xml:space="preserve">
+    <value>Strandkrabbe</value>
+  </data>
+  <data name="Item_pufferfish" xml:space="preserve">
+    <value>Pummeliger Kugelfisch</value>
+  </data>
+  <data name="Item_octopus" xml:space="preserve">
+    <value>Nachtkrake</value>
+  </data>
+  <data name="Item_swordfish" xml:space="preserve">
+    <value>Schwertfisch</value>
+  </data>
+  <data name="Item_seashell" xml:space="preserve">
+    <value>Rosa Muschel</value>
+  </data>
+  <data name="Item_conch" xml:space="preserve">
+    <value>Spiralschnecke</value>
+  </data>
+  <data name="Item_starfish" xml:space="preserve">
+    <value>Seestern</value>
+  </data>
+  <data name="Item_sand_dollar" xml:space="preserve">
+    <value>Sanddollar</value>
+  </data>
+  <data name="Item_coral" xml:space="preserve">
+    <value>Korallenzweig</value>
+  </data>
+  <data name="Item_pearl" xml:space="preserve">
+    <value>Perle</value>
+  </data>
+  <data name="Place_LanternVale" xml:space="preserve">
+    <value>Laternental</value>
+  </data>
+  <data name="Item_moonpetal" xml:space="preserve">
+    <value>Mondblüte</value>
+  </data>
+  <data name="Item_glowcap" xml:space="preserve">
+    <value>Leuchtpilz</value>
+  </data>
+  <data name="Item_starmoss" xml:space="preserve">
+    <value>Sternmoos</value>
+  </data>
+  <data name="Item_moonstone" xml:space="preserve">
+    <value>Mondstein</value>
+  </data>
+  <data name="Item_starfin" xml:space="preserve">
+    <value>Sternflosser</value>
+  </data>
 </root>

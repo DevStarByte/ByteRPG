@@ -491,6 +491,13 @@ public partial class Main : Node3D
                 foreach (var n in Story.Data.Npcs.Where(n => n.MovesIn != null)) _game.Story.Vars[$"resident_{n.Id}"] = 1;
                 _game.Story.PushVars();
             };
+        if (Has("--var")) // --var finale_done=1: set a story variable (host), e.g. to open Lantern Vale
+            GetTree().CreateTimer(1).Timeout += () =>
+            {
+                if (_game == null || !Multiplayer.IsServer()) return;
+                var kv = Arg("--var", "").Split('=');
+                _game.Story.Set(kv[0], kv.Length > 1 ? kv[1].ToInt() : 1);
+            };
         if (Has("--stars")) // screenshots: the town rating, e.g. --stars 5 (host)
             GetTree().CreateTimer(1).Timeout += () =>
             {

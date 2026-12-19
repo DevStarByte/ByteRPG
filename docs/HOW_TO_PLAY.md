@@ -117,7 +117,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Farm cooking (pot):** Strawberry Jam (3 strawberries), Garden Salad (turnip, tomato, apple), Pumpkin Pie (pumpkin, 2 berries), Cozy Soup (2 carrots, snow radish).
 - **Crop quality:** a harvest can come out silver or gold, worth more and a nicer gift. Fertilizer, farming levels and watering a crop every day it grows make it likelier; a missed day never makes a crop worse than normal. Silver and gold crops count as plain ones in recipes, requests, jars and quests.
 - **Kitchen and recipe book:** make a Little Kitchen at the workbench (6 wood, 6 stone, 2 copper ore) and place it at home. F on it cooks every pot recipe, plus the dishes in your recipe book. Mira, Barnaby, Pip, Willow, Hazel and Gus each write you a recipe once they have 3 hearts; take the letter at the mailbox to add it.
-- **Seasonal fish:** Pond Carp (spring, summer), Blossom Koi (spring days), Sunny Perch (summer days), Maple Salmon (autumn), Misty Trout (autumn, winter), Frost Fish (winter), Moon Catfish (any night), plus Fish, Golden Fish and the Old Boot all year.
+- **Seasonal fish:** Pond Carp (spring, summer), Blossom Koi (spring days), Sunny Perch (summer days), Maple Salmon (autumn), Misty Trout (autumn, winter), Frost Fish (winter), Moon Catfish (any night), plus Fish, Golden Fish and the Old Boot all year. The sea at Sunny Shore (summer) has its own: Silver Sardine, Beach Crab, Puffy Pufferfish (days), Night Octopus (nights) and the rare Swordfish (days). The pond in Lantern Vale has the Starfin (nights).
 - **Villagers' days:** everyone in Puffwell lives in their own house and keeps a routine that depends on the weekday, season and weather. Hazel fishes in the rain, Bramble takes Mondays off, Nimbus only comes out in the evening. Indoors they can't be talked to, so look for them around town.
 - **Heart events:** at 2, 4 and 6 hearts every villager has a little moment to share with you. Just talk to them once you're close enough.
 - **Dating and marriage:** Mira, Willow, Juniper, Bramble, Nimbus and Iris can be courted. Their hearts stop at 8 until someone dates them: give a Bouquet (workbench, 4 flowers) at 8 hearts to become sweethearts, and they have new heart events at 8 and 10. At 10 hearts a Promise Pendant gets you married, with a ceremony in town (see below). A villager spouse sometimes waters the farm in the morning or leaves you breakfast in the mailbox. Each villager can be with one player at a time, and "Separate" at your house mailbox ends it (their hearts drop back to 5).
@@ -125,7 +125,7 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Town rating:** Puffwell earns stars (the sign by the pond shows them) for town projects, good friends (4+ hearts) and a full collection board. Each new star brings a letter with a gift, bunting along the streets and more visits from the traveling merchant. On Mondays the morning message shows what counts.
 - **Gifts:** open your bag next to a villager and click an item to give it. One gift per villager per day. Loved gifts give 3 hearts, liked 2, anything else 1, and disliked ones cost a heart. Birthday gifts count double, and the morning message tells you whose birthday it is. At 10 hearts a villager gives you something special. Hearts are listed at the bottom of your bag.
 - **Small talk:** walk up to a villager and they'll say something new every day.
-- **Collection board (town plaza, west):** donate one of every fish, every crop, bug and fossil, and a crystal shard. Each donation earns 25 coins and shows who brought it.
+- **Collection board (town plaza, west):** donate one of every fish, every crop, bug, fossil, shell and valley find, and a crystal shard. Each donation earns 25 coins and shows who brought it.
 
 ## Farm animals, festivals and little surprises
 
@@ -134,6 +134,8 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 - **Town projects:** roped-off building sites around town (Flower Garden, Wishing Well, Market Stall, Lamp Posts, and the Puffwell Statue last). Press F at a site and give what it needs, a little at a time, together with friends. Each finished project is built for good and helps the town: friendlier villagers, more shooting stars, 10% more from the sell crate, warm lamps at night. Some projects also bring a new villager, who moves to town the next morning.
 - **Mailbox (south of the town plaza):** villagers write when you become friends, send gifts, and remind you about festivals. Take the gifts out with F.
 - **Bugs and digging:** buy a bug net and a shovel at the shop (they work from your bag). Bugs flutter around outdoors and change with the season and time of day. Sparkly spots in town, the meadow, the forest and on the farm hide fossils, coins and seeds; three new ones appear every morning.
+- **Sunny Shore (summer):** a portal on the farm's east edge opens in summer and takes you to the beach. Shells wash up on the sand every morning (seashells, conches, starfish, sand dollars, coral, and now and then a pearl): walk up and press F, no tool needed. Fish anywhere along the waterline for sea fish, and the sand has dig spots too.
+- **Lantern Vale (after the ending):** once Mira lights the lantern, a portal appears at the east edge of Whisper Forest (until then it isn't there, and the map shows "???"). The twilight valley is safe. Moonpetals, glowcaps, starmoss and the odd moonstone turn up every morning, there are dig spots, and its pond has every pond fish plus the Starfin, which only bites there at night.
 - **Festivals (day 8 of every season, booth on the plaza):** Spring Egg Hunt (find painted eggs around town), Summer Fishing Derby (show a fish), Harvest Fair (show a crop) and Star Night (come after sunset). Each festival gives a prize you can only win there. You get a letter the day before.
 - **Traveling merchant:** on some random days a cart shows up in town with rare furniture and seeds from other seasons.
 - **Lost things:** now and then a villager loses something special and the news tells you where. Bring it back for coins and 2 hearts. Each one only happens once.
@@ -172,9 +174,9 @@ The F key does whatever is closest, in this order: revive a downed friend → ta
 
 Walk into a **portal** to travel. The whole group goes together.
 
-Cozy Lane ← Puffwell Town → Blossom Meadow (Snowball Field to the east, Sunny Farm to the south) → Whisper Forest → Crystal Cave (King Slime boss)
+Cozy Lane ← Puffwell Town → Blossom Meadow (Snowball Field to the east, Sunny Farm to the south, Sunny Shore past the farm in summer, Lantern Vale past the forest after the ending) → Whisper Forest → Crystal Cave (King Slime boss)
 
-Puffwell Town, Cozy Lane, Sunny Farm and Snowball Field are safe: no slimes there, however many friends join. Slimes live in the meadow, the forest, the cave and the Mine, and each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
+Puffwell Town, Cozy Lane, Sunny Farm, Sunny Shore, Lantern Vale and Snowball Field are safe: no slimes there, however many friends join. Slimes live in the meadow, the forest, the cave and the Mine, and each area is harder than the one before. The King Slime slams the ground every few seconds, so step out of the pink ring.
 
 ## Story
 
