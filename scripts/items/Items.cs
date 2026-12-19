@@ -131,6 +131,12 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("sand_dollar", "Sand Dollar", "", Toon.Cream.Darkened(0.05f), Value: 40),
         new("coral", "Coral Twig", "", new Color("#ff8fa8"), Value: 60),
         new("pearl", "Pearl", "", new Color("#f4f0ff"), Value: 300),
+        // Lantern Vale, after the ending (see Finds.Daily, Fishing.Catches)
+        new("moonpetal", "Moonpetal", "", new Color("#d6c2ff"), Value: 70),
+        new("glowcap", "Glowcap", "", new Color("#9fe8d8"), Heal: 15, Value: 60),
+        new("starmoss", "Starmoss", "", new Color("#b8e6a8"), Value: 50),
+        new("moonstone", "Moonstone", "", new Color("#eef0ff"), Value: 500),
+        new("starfin", "Starfin", "", new Color("#ffe9a8"), Heal: 40, Value: 400),
         // festivals, wishes and the traveling merchant
         new("painted_egg", "Painted Egg", "", Toon.Mint.Lightened(0.2f), Value: 10),
         new("star_fragment", "Star Fragment", "", Toon.Butter.Lightened(0.3f), Value: 100),
@@ -204,6 +210,6 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         Crop.Of(Id) != null || Id == "berry" || FarmBuild.Trees.Any(t => t.Fruit == Id) ? "crop" :
         Crop.FromSeeds(Id) != null ? "seeds" :
         Fishing.Catches.Any(c => c.Item == Id) ? "fish" :
-        Finds.Bugs.Any(b => b.Item == Id) || Finds.Fossils.Contains(Id) || Finds.Shells.Contains(Id) ? "find" :
+        Finds.Bugs.Any(b => b.Item == Id) || Finds.Fossils.Contains(Id) || Finds.Daily.Values.Any(d => d.Contains(Id)) ? "find" :
         IsFood ? "food" : "other";
 }

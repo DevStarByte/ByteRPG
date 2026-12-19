@@ -1,0 +1,238 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
+[ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
+[ext_resource type="Script" path="res://scripts/world/TownTree.cs" id="TownTree"]
+[ext_resource type="Script" path="res://scripts/world/Crystal.cs" id="Crystal"]
+[ext_resource type="Script" path="res://scripts/items/FishingSpot.cs" id="FishingSpot"]
+[ext_resource type="Script" path="res://scripts/items/FlowerPatch.cs" id="FlowerPatch"]
+[ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.8000, 0.7608, 0.9412, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7451, 0.7059, 0.9216, 1)
+ambient_light_energy = 0.7
+fog_enabled = true
+fog_light_color = Color(0.8549, 0.8000, 0.9608, 1)
+fog_density = 0.012
+
+[node name="Valley" type="Node3D"]
+script = ExtResource("Level")
+Title = "Lantern Vale"
+Difficulty = 1.0
+SlimeCount = 0
+Indoor = false
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(1.0000, 0.8902, 0.9412, 1)
+light_energy = 0.95
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19)
+
+[node name="Ground" type="Node3D" parent="."]
+script = ExtResource("TownGround")
+GroundColor = Color(0.6588, 0.8314, 0.7686, 1)
+Paths = false
+
+[node name="PortalForest" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23.5)
+script = ExtResource("Portal")
+Target = "res://scenes/levels/Forest.tscn"
+Label = "Forest"
+
+[node name="Pond" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -5)
+script = ExtResource("FishingSpot")
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Tree0" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.88004, 0, -0.47489, 0, 1, 0, 0.47489, 0, -0.88004, -18.604, 0, 5.768)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree1" type="Node3D" parent="Trees"]
+transform = Transform3D(0.79480, 0, -0.60687, 0, 1, 0, 0.60687, 0, 0.79480, 16.617, 0, -8.633)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree2" type="Node3D" parent="Trees"]
+transform = Transform3D(0.97062, 0, -0.24063, 0, 1, 0, 0.24063, 0, 0.97062, -19.677, 0, -0.938)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree3" type="Node3D" parent="Trees"]
+transform = Transform3D(0.97192, 0, 0.23532, 0, 1, 0, -0.23532, 0, 0.97192, 7.631, 0, 17.504)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree4" type="Node3D" parent="Trees"]
+transform = Transform3D(0.07353, 0, -0.99729, 0, 1, 0, 0.99729, 0, 0.07353, -14.653, 0, -15.519)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree5" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.28368, 0, 0.95892, 0, 1, 0, -0.95892, 0, -0.28368, 14.470, 0, 9.712)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree6" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.04303, 0, -0.99907, 0, 1, 0, 0.99907, 0, -0.04303, 18.088, 0, 11.579)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree7" type="Node3D" parent="Trees"]
+transform = Transform3D(0.44445, 0, 0.89580, 0, 1, 0, -0.89580, 0, 0.44445, -5.368, 0, -14.365)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree8" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.82295, 0, 0.56812, 0, 1, 0, -0.56812, 0, -0.82295, 22.568, 0, -2.607)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree9" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.26864, 0, -0.96324, 0, 1, 0, 0.96324, 0, -0.26864, 8.308, 0, 12.633)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree10" type="Node3D" parent="Trees"]
+transform = Transform3D(0.45206, 0, -0.89199, 0, 1, 0, 0.89199, 0, 0.45206, -15.236, 0, -2.720)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree11" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.18745, 0, 0.98227, 0, 1, 0, -0.98227, 0, -0.18745, 18.379, 0, 3.514)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree12" type="Node3D" parent="Trees"]
+transform = Transform3D(0.90817, 0, -0.41861, 0, 1, 0, 0.41861, 0, 0.90817, 11.048, 0, -17.461)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree13" type="Node3D" parent="Trees"]
+transform = Transform3D(0.13604, 0, -0.99070, 0, 1, 0, 0.99070, 0, 0.13604, -6.698, 0, 15.448)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree14" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.93188, 0, 0.36276, 0, 1, 0, -0.36276, 0, -0.93188, 1.815, 0, -18.112)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree15" type="Node3D" parent="Trees"]
+transform = Transform3D(0.59774, 0, 0.80169, 0, 1, 0, -0.80169, 0, 0.59774, 18.034, 0, -2.294)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree16" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.75429, 0, 0.65655, 0, 1, 0, -0.65655, 0, -0.75429, -17.317, 0, -6.732)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree17" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.18786, 0, -0.98220, 0, 1, 0, 0.98220, 0, -0.18786, 13.710, 0, 14.766)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree18" type="Node3D" parent="Trees"]
+transform = Transform3D(0.86674, 0, 0.49876, 0, 1, 0, -0.49876, 0, 0.86674, -7.347, 0, 20.821)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree19" type="Node3D" parent="Trees"]
+transform = Transform3D(0.28577, 0, -0.95830, 0, 1, 0, 0.95830, 0, 0.28577, -12.879, 0, 13.455)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree20" type="Node3D" parent="Trees"]
+transform = Transform3D(0.99459, 0, -0.10390, 0, 1, 0, 0.10390, 0, 0.99459, -1.548, 0, -22.470)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Tree21" type="Node3D" parent="Trees"]
+transform = Transform3D(-0.11946, 0, -0.99284, 0, 1, 0, 0.99284, 0, -0.11946, 14.602, 0, -13.414)
+script = ExtResource("TownTree")
+Blossom = true
+
+[node name="Crystals" type="Node3D" parent="."]
+
+[node name="Crystal0" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.94190, 0, -0.33590, 0, 1, 0, 0.33590, 0, -0.94190, -11.000, 0, -9.000)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Crystal1" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.92879, 0, -0.37061, 0, 1, 0, 0.37061, 0, 0.92879, -3.000, 0, -8.000)
+script = ExtResource("Crystal")
+Tint = Color(0.7020, 0.8627, 1.0000, 1)
+
+[node name="Crystal2" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.44746, 0, -0.89430, 0, 1, 0, 0.89430, 0, 0.44746, 4.000, 0, -12.000)
+script = ExtResource("Crystal")
+Tint = Color(1.0000, 0.7020, 0.8196, 1)
+
+[node name="Crystal3" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.67810, 0, -0.73497, 0, 1, 0, 0.73497, 0, -0.67810, 9.000, 0, -4.000)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Crystal4" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.89974, 0, 0.43643, 0, 1, 0, -0.43643, 0, -0.89974, 12.000, 0, 6.000)
+script = ExtResource("Crystal")
+Tint = Color(0.7020, 0.8627, 1.0000, 1)
+
+[node name="Crystal5" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.67759, 0, -0.73544, 0, 1, 0, 0.73544, 0, 0.67759, -12.000, 0, 4.000)
+script = ExtResource("Crystal")
+Tint = Color(1.0000, 0.7020, 0.8196, 1)
+
+[node name="Crystal6" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.64687, 0, -0.76260, 0, 1, 0, 0.76260, 0, -0.64687, 6.000, 0, 10.000)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Crystal7" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.77247, 0, 0.63506, 0, 1, 0, -0.63506, 0, 0.77247, -6.000, 0, 11.000)
+script = ExtResource("Crystal")
+Tint = Color(0.7020, 0.8627, 1.0000, 1)
+
+[node name="Crystal8" type="Node3D" parent="Crystals"]
+transform = Transform3D(0.99211, 0, 0.12536, 0, 1, 0, -0.12536, 0, 0.99211, 0.000, 0, -16.000)
+script = ExtResource("Crystal")
+Tint = Color(1.0000, 0.7020, 0.8196, 1)
+
+[node name="Crystal9" type="Node3D" parent="Crystals"]
+transform = Transform3D(-0.55375, 0, 0.83269, 0, 1, 0, -0.83269, 0, -0.55375, 14.000, 0, -10.000)
+script = ExtResource("Crystal")
+Tint = Color(0.8392, 0.7608, 1.0000, 1)
+
+[node name="Flowers0" type="Node3D" parent="."]
+transform = Transform3D(-0.36303, 0, 0.93178, 0, 1, 0, -0.93178, 0, -0.36303, 3.000, 0, 2.000)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers1" type="Node3D" parent="."]
+transform = Transform3D(-0.86347, 0, 0.50440, 0, 1, 0, -0.50440, 0, -0.86347, -4.000, 0, 4.000)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers2" type="Node3D" parent="."]
+transform = Transform3D(0.63609, 0, -0.77162, 0, 1, 0, 0.77162, 0, 0.63609, 8.000, 0, -8.000)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers3" type="Node3D" parent="."]
+transform = Transform3D(0.97583, 0, -0.21853, 0, 1, 0, 0.21853, 0, 0.97583, -10.000, 0, -1.000)
+script = ExtResource("FlowerPatch")
+
+[node name="Flowers4" type="Node3D" parent="."]
+transform = Transform3D(0.99369, 0, -0.11214, 0, 1, 0, 0.11214, 0, 0.99369, 2.000, 0, -6.000)
+script = ExtResource("FlowerPatch")

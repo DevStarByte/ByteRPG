@@ -4374,4 +4374,22 @@ fight!</value>
   <data name="Item_pearl" xml:space="preserve">
     <value>Pearl</value>
   </data>
+  <data name="Place_LanternVale" xml:space="preserve">
+    <value>Lantern Vale</value>
+  </data>
+  <data name="Item_moonpetal" xml:space="preserve">
+    <value>Moonpetal</value>
+  </data>
+  <data name="Item_glowcap" xml:space="preserve">
+    <value>Glowcap</value>
+  </data>
+  <data name="Item_starmoss" xml:space="preserve">
+    <value>Starmoss</value>
+  </data>
+  <data name="Item_moonstone" xml:space="preserve">
+    <value>Moonstone</value>
+  </data>
+  <data name="Item_starfin" xml:space="preserve">
+    <value>Starfin</value>
+  </data>
 </root>

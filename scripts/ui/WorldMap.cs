@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -19,15 +20,17 @@ public partial class WorldMap : CanvasLayer
         ("res://scenes/levels/Cave.tscn", "Crystal Cave", Toon.Lilac, new(3, 2)),
         ("res://scenes/levels/Mine.tscn", "The Mine", Toon.Peach, new(3, 3)),
         (Finds.Beach, "Sunny Shore", new Color("#ffe2a8"), new(3, 1)),
+        (Finds.Valley, "Lantern Vale", Toon.Lilac.Lightened(0.2f), new(2, 3)), // "???" until the ending opens it
     };
 
     /// The portals between places (indexes into Places).
-    static readonly (int A, int B)[] Roads = { (0, 2), (1, 2), (2, 3), (2, 4), (4, 5), (5, 6), (6, 7), (3, 8) };
+    static readonly (int A, int B)[] Roads = { (0, 2), (1, 2), (2, 3), (2, 4), (4, 5), (5, 6), (6, 7), (3, 8), (5, 9) };
 
     static readonly Vector2 CellSize = new(150, 78);
     public Game G = null!;
     PanelContainer _panel = null!;
-    readonly Label[] _who = new Label[Places.Length];
+    readonly Label[] _who = new Label[Places.Length], _names = new Label[Places.Length];
+    Control _board = null!;
     double _t;
 
     public bool IsOpen => _panel.Visible;
@@ -39,16 +42,16 @@ public partial class WorldMap : CanvasLayer
         Ui.Window(_panel, Ui.Paper);
         AddChild(_panel);
         StickerTab.For(_panel, L.T("Map_Title"), Ui.Mint);
-        var board = new Control { CustomMinimumSize = CellSize * new Vector2(4, 4) };
+        var board = _board = new Control { CustomMinimumSize = CellSize * new Vector2(4, 4) };
         _panel.AddChild(board);
         Vector2 Mid(int i) => (Places[i].Cell + new Vector2(0.5f, 0.4f)) * CellSize;
         board.Draw += () =>
         {
-            foreach (var (a, b) in Roads) board.DrawLine(Mid(a), Mid(b), Toon.Path.Darkened(0.2f), 6, true);
+            foreach (var (a, b) in Roads.Where(r => Known(r.A) && Known(r.B))) board.DrawLine(Mid(a), Mid(b), Toon.Path.Darkened(0.2f), 6, true);
         };
         for (var i = 0; i < Places.Length; i++)
         {
-            var name = new Label { Text = L.Place(Places[i].Title), HorizontalAlignment = HorizontalAlignment.Center };
+            var name = _names[i] = new Label { Text = L.Place(Places[i].Title), HorizontalAlignment = HorizontalAlignment.Center };
             name.AddThemeStyleboxOverride("normal", Ui.Sticker(Places[i].Color, 8, 3, 6, 2));
             name.AddThemeColorOverride("font_color", Toon.Ink);
             board.AddChild(name);
@@ -67,6 +70,8 @@ public partial class WorldMap : CanvasLayer
     {
         _panel.Visible = !_panel.Visible;
         if (_panel.Visible) Audio.Play("page", -4);
+        for (var i = 0; i < Places.Length; i++) _names[i].Text = Known(i) ? L.Place(Places[i].Title) : "???";
+        _board.QueueRedraw();
         _t = 0;
         Ui.Place(_panel, Control.LayoutPreset.Center);
     }
@@ -75,6 +80,9 @@ public partial class WorldMap : CanvasLayer
     {
         if (e.IsActionPressed("map") && !Chat.Typing) Toggle();
     }
+
+    /// Lantern Vale stays a secret until the ending (the story's finale_done); every other place is always known.
+    bool Known(int i) => Places[i].Path != Finds.Valley || G.Story.Vars.GetValueOrDefault("finale_done") > 0;
 
     /// Who is in which place, refreshed twice a second while the map is open.
     public override void _Process(double delta)

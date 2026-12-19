@@ -24,7 +24,7 @@ public partial class Fishing : Node
     {
         ["boot"] = 0.1f, ["fish"] = 0.3f, ["carp"] = 0.35f, ["sunfish"] = 0.4f, ["icefish"] = 0.5f, ["trout"] = 0.55f,
         ["salmon"] = 0.6f, ["catfish"] = 0.65f, ["koi"] = 0.8f, ["golden_fish"] = 0.9f,
-        ["sardine"] = 0.3f, ["crab"] = 0.45f, ["pufferfish"] = 0.6f, ["octopus"] = 0.7f, ["swordfish"] = 0.85f,
+        ["sardine"] = 0.3f, ["crab"] = 0.45f, ["pufferfish"] = 0.6f, ["octopus"] = 0.7f, ["swordfish"] = 0.85f, ["starfin"] = 0.95f,
     };
 
     /// The local chibi holds a rod while fishing (see Chibi.Angling); Player sends it to the others with the pose.
@@ -60,23 +60,25 @@ public partial class Fishing : Node
     }
 
     /// What can bite: item, seasons (bit 0 = spring .. bit 3 = winter), when (0 any, 1 day, 2 night), weight,
-    /// and where (0 anywhere, 1 ponds, 2 the sea at Sunny Shore, which is open in summer).
+    /// and where (0 anywhere, 1 ponds, 2 the sea at Sunny Shore, which is open in summer, 3 the pond in Lantern Vale,
+    /// which also has every pond fish).
     public static readonly (string Item, int Seasons, int When, float Weight, int Water)[] Catches =
     {
         ("fish", 0b1111, 0, 30, 0), ("boot", 0b1111, 0, 10, 0), ("golden_fish", 0b1111, 0, 6, 0),
         ("carp", 0b0011, 0, 22, 1), ("koi", 0b0001, 1, 6, 1), ("sunfish", 0b0010, 1, 18, 1), ("catfish", 0b1111, 2, 14, 1),
         ("salmon", 0b0100, 0, 22, 1), ("trout", 0b1100, 0, 18, 1), ("icefish", 0b1000, 0, 24, 1),
         ("sardine", 0b0010, 0, 26, 2), ("crab", 0b0010, 0, 16, 2), ("pufferfish", 0b0010, 1, 10, 2), ("octopus", 0b0010, 2, 10, 2),
-        ("swordfish", 0b0010, 1, 4, 2),
+        ("swordfish", 0b0010, 1, 4, 2), ("starfin", 0b1111, 2, 8, 3),
     };
 
     static bool Night(double time) => time < 0.25 || time > 0.8;
 
     /// Host: roll a catch for this season, time of day and water. Luck makes the rare fish (golden, koi, swordfish) likelier.
-    string Catch(int season, double time, float luck, bool sea)
+    string Catch(int season, double time, float luck, int water)
     {
-        var can = Catches.Where(c => (c.Seasons >> season & 1) == 1 && (c.When == 0 || (c.When == 2) == Night(time)) && c.Water != (sea ? 1 : 2))
-            .Select(c => (c.Item, Weight: c.Item is "golden_fish" or "koi" or "swordfish" ? c.Weight * luck : c.Weight)).ToList();
+        var can = Catches.Where(c => (c.Seasons >> season & 1) == 1 && (c.When == 0 || (c.When == 2) == Night(time)) &&
+                                     (c.Water == 0 || c.Water == water || water == 3 && c.Water == 1))
+            .Select(c => (c.Item, Weight: c.Item is "golden_fish" or "koi" or "swordfish" or "starfin" ? c.Weight * luck : c.Weight)).ToList();
         var r = _rng.Randf() * can.Sum(c => c.Weight);
         foreach (var c in can) if ((r -= c.Weight) <= 0) return c.Item;
         return "fish";
@@ -140,9 +142,10 @@ public partial class Fishing : Node
         var spot = P(id) is { } p ? NearestSpot(GetTree(), p.GlobalPosition) : null;
         var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + window && spot != null;
         if (!ok) { RpcId(id, nameof(Result), ""); return; }
-        var item = Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0) + (G.Pets.Has(id, "lucky") ? 0.6f : 0), spot!.IsInGroup("sea"));
+        var water = spot!.IsInGroup("sea") ? 2 : G.World.At(spot.GlobalPosition) == Finds.Valley ? 3 : 1;
+        var item = Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0) + (G.Pets.Has(id, "lucky") ? 0.6f : 0), water);
         _fights[id] = (item, Now);
-        GD.Print($"hooked {item}");
+        GD.Print($"hooked {item} (water {water})");
         RpcId(id, nameof(Hooked), Difficulty.GetValueOrDefault(item, 0.4f), 0.24f + 0.012f * skill + (rod ? 0.06f : 0) + (steady ? 0.05f : 0));
     }
 

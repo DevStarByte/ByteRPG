@@ -17,7 +17,7 @@ public partial class World : Node3D
     {
         "res://scenes/levels/Town.tscn", "res://scenes/levels/Farm.tscn", "res://scenes/levels/Lane.tscn", "res://scenes/levels/Meadow.tscn",
         "res://scenes/levels/Forest.tscn", "res://scenes/levels/Cave.tscn", "res://scenes/levels/Mine.tscn", "res://scenes/levels/Snowfield.tscn",
-        Finds.Beach,
+        Finds.Beach, Finds.Valley,
     };
 
     /// Where a level sits in space. Levels not in Slots get a spot from their name, the same on every peer.

@@ -622,6 +622,7 @@ public partial class Audio : Node
         ["mine"] = new(67, 72, 57, true, new[] { 0, 6, 5, 4 }, Wave.Pluck, 0.35f, 0.45), // A minor, low and echoing, pick taps
         ["snow"] = new(71, 112, 72, false, new[] { 0, 3, 4, 5 }, Wave.Bell, 0.7f, 0.3), // C major, sleigh-bell brisk
         ["beach"] = new(103, 88, 63, false, new[] { 0, 4, 3, 4 }, Wave.Pluck, 0.5f, 0.35), // Eb major, lazy ukulele
+        ["valley"] = new(113, 68, 66, false, new[] { 0, 5, 3, 4 }, Wave.Bell, 0.4f, 0.5), // F# major, slow starlit bells
         ["festival"] = new(97, 116, 69, false, new[] { 0, 4, 5, 4 }, Wave.Bell, 0.8f, 0.2), // A major, fairground bells
     };
 

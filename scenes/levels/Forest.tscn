@@ -471,6 +471,13 @@ script = ExtResource("Portal")
 Target = "res://scenes/levels/Cave.tscn"
 Label = "Cave"
 
+[node name="PortalValley" type="Node3D" parent="Portals"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 0, 13.5)
+script = ExtResource("Portal")
+Target = "res://scenes/levels/Valley.tscn"
+Label = "Lantern Vale"
+Needs = "finale_done"
+
 [node name="Willow" type="Node3D" parent="."]
 transform = Transform3D(-0.97664, 0, 0.21486, 0, 1, 0, -0.21486, 0, -0.97664, 2.2, 0, 9)
 script = ExtResource("NpcSpot")

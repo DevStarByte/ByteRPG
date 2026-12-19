@@ -38,7 +38,7 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
 ## Project layout
 
     scenes/Main.tscn     game entry: menu, sessions
-    scenes/levels/       one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield, Mine, Beach (summer only, past the farm)
+    scenes/levels/       one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield, Mine, Beach (summer only, past the farm), Valley (Lantern Vale: its forest portal has `Needs = "finale_done"`, so it appears after the ending; `--var finale_done=1` opens it for testing)
     scripts/             one folder per feature; a feature's props (the nodes placed in levels) live with it
       core/              Main, Game (session + network), save, settings, input, palette, effects, audio, translations (L)
       net/               Steam lobby and relay peer

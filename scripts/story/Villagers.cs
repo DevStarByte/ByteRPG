@@ -18,10 +18,10 @@ public partial class Villagers : Node
     double _greetT;
     Game G => GetParent<Game>();
 
-    /// Everything the collection board takes: every fish but the boot, every crop, crystal shards, every bug, fossil and shell.
+    /// Everything the collection board takes: every fish but the boot, every crop, crystal shards, every bug, fossil, shell and valley find.
     public static readonly string[] Collectibles = Fishing.Catches.Select(c => c.Item).Where(i => i != "boot")
         .Concat(Crop.All.Select(c => c.Id)).Append("crystal")
-        .Concat(Finds.Bugs.Select(b => b.Item)).Concat(Finds.Fossils).Concat(Finds.Shells).ToArray();
+        .Concat(Finds.Bugs.Select(b => b.Item)).Concat(Finds.Fossils).Concat(Finds.Daily.Values.SelectMany(d => d)).ToArray();
 
     public override void _Ready()
     {
