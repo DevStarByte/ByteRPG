@@ -49,6 +49,11 @@ public partial class NpcSpot : PopUpProp
     {
         base._Process(delta);
         if (Engine.IsEditorHint() || Game(this) is not { } g || g.World.At(GlobalPosition) != Routine.Town || !Shown) return;
+        if (g.Wedding.Staged) // everyone is a guest at the wedding (stand-ins there): back on their routine after
+        {
+            Visible = false;
+            return;
+        }
         if (Story.Data.Npcs.FirstOrDefault(n => n.Id == NpcId) is not { Schedule: not null } def || Owner is not Node3D level)
             return;
         if (g.Visits.IsInsideTree() && g.Visits.Away(NpcId)) // at someone's house this afternoon (see Visits); at startup the town loads first

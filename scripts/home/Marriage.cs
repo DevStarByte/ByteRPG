@@ -156,7 +156,7 @@ public partial class Marriage : CanvasLayer
         G.Story.PushVars();
         Rpc(nameof(SetPair), "sweet", me, "");
         Rpc(nameof(SetPair), "spouse", me, key);
-        Rpc(nameof(Celebrate), from, from, L.Msg("Marry_NpcMarried", me, n.Name), 4);
+        G.Wedding.Start(from, 0, npcId, L.Msg("Marry_NpcMarried", me, n.Name)); // "just married" comes at the kiss
         G.Pets.Recheck(from);
         G.Mail.Send(me, "spouse_wedding", npcId, n.Loves?.FirstOrDefault(i => ItemDef.Get(i) is { Value: > 0 }) ?? "");
         GD.Print($"married: {me} + {npcId}");
@@ -236,7 +236,7 @@ public partial class Marriage : CanvasLayer
         G.Houses.MergeForWedding(a.Name, b.Name, me);
         Rpc(nameof(SetPair), "sweet", a.Name, "");
         Rpc(nameof(SetPair), "spouse", a.Name, b.Name);
-        Rpc(nameof(Celebrate), from, me, L.Msg("Marry_Married", a.Name, b.Name), 4);
+        G.Wedding.Start(from, me, "", L.Msg("Marry_Married", a.Name, b.Name));
         G.Pets.Recheck(from);
         G.Pets.Recheck(me);
         GD.Print($"married: {a.Name} + {b.Name}");
@@ -264,6 +264,9 @@ public partial class Marriage : CanvasLayer
 
     public void RefreshTag(Player p) =>
         p.RefreshTag(SpouseOf(p.PlayerName) != null ? "♥" : SweetheartOf(p.PlayerName) != null ? "♡" : "");
+
+    /// Host: the kiss at the wedding (Wedding): the "just married" line, bells and stars for everyone.
+    public void Cheer(long a, long b, string text) => Rpc(nameof(Celebrate), a, b, text, 4);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void Celebrate(long a, long b, string text, int bursts)

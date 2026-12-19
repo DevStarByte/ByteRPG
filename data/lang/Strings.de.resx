@@ -4327,6 +4327,27 @@ schlacht!</value>
   <data name="Item_picnic_blanket" xml:space="preserve">
     <value>Picknickdecke</value>
   </data>
+  <data name="Wed_Gathering" xml:space="preserve">
+    <value>{0} und {1} heiraten in der Stadt! Kommt und schaut zu~</value>
+  </data>
+  <data name="Wed_Hello" xml:space="preserve">
+    <value>Liebe Freunde und Nachbarn, danke, dass ihr heute unter dem Bogen zusammengekommen seid~</value>
+  </data>
+  <data name="Wed_Why" xml:space="preserve">
+    <value>Wir sind hier, weil {0} und {1} sich gefunden haben, genau hier in Puffwell.</value>
+  </data>
+  <data name="Wed_AskA" xml:space="preserve">
+    <value>{0}, willst du deine Sonnentage, deine Regentage und jede Ernte mit {1} teilen?</value>
+  </data>
+  <data name="Wed_AskB" xml:space="preserve">
+    <value>Und {0}, willst du deine mit {1} teilen?</value>
+  </data>
+  <data name="Wed_IDo" xml:space="preserve">
+    <value>Ja, ich will!</value>
+  </data>
+  <data name="Wed_Married" xml:space="preserve">
+    <value>Dann erkläre ich euch beim Schein der Jahreszeitenlaterne für verheiratet! Ihr dürft euch küssen~</value>
+  </data>
   <data name="Star_Shower" xml:space="preserve">
     <value>Ein Sternschnuppenregen! Die ganze Nacht fallen Sterne, drück F und wünsch dir was!</value>
   </data>

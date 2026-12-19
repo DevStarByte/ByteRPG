@@ -12,7 +12,7 @@ GODOT=${GODOT:-godot-mono}
 LOG=$(mktemp -d)
 dotnet build -v q -nologo >/dev/null || { echo "FAIL: build"; exit 1; }
 
-$GODOT --headless --path . -- --no-save --lang en --port $PORT --solo --name Farmy --farm-bot --quit-in 50 >"$LOG/farm.log" 2>&1 &
+$GODOT --headless --path . -- --no-save --lang en --port $PORT --solo --name Farmy --farm-bot --quit-in 85 >"$LOG/farm.log" 2>&1 &
 $GODOT --headless --path . -- --no-save --lang en --port $((PORT + 1)) --solo --travel "res://scenes/levels/Farm.tscn@1" --fish 4 --quit-in 40 >"$LOG/fish.log" 2>&1 &
 $GODOT --headless --path . -- --no-save --lang en --port $((PORT + 2)) --solo --name Decky --yard-bot --quit-in 40 >"$LOG/yard.log" 2>&1 &
 wait
@@ -37,6 +37,8 @@ check farm.log "dating: Farmy \+ " "a bouquet at 8 hearts makes sweethearts"
 check farm.log "bot: start after bouquet h8" "the 8-heart event comes next"
 check farm.log "isn't ready yet. Come back at 10 hearts" "no pendant before 10 hearts"
 check farm.log "married: Farmy \+ " "a pendant at 10 hearts: married"
+check farm.log "wedding: ceremony for Farmy \+ " "the wedding ceremony plays in town"
+check farm.log "wedding: done" "and ends, letting the couple go"
 check farm.log "bot: start after wedding spouse, spouse npc:" "the spouse talks like a spouse"
 check farm.log "spouse morning: " "a villager spouse has a morning round"
 check farm.log "scrapbook: .* sweethearts now" "the scrapbook keeps the day you started dating"

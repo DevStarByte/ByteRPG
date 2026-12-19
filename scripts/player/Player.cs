@@ -54,8 +54,8 @@ public partial class Player : CharacterBody3D
         } // remote players are moved by sync, not physics
 
         var game = GetParent().GetParent<Game>();
-        // downed, decorating (clicks place furniture), bonked by a snowball or posing for a photo: stand still
-        var down = game.Downed.Contains(PeerId) || game.Decorator.Active || game.Arena.Bonked(PeerId) || PhotoMode.On;
+        // downed, decorating (clicks place furniture), bonked by a snowball, posing for a photo or at your wedding: stand still
+        var down = game.Downed.Contains(PeerId) || game.Decorator.Active || game.Arena.Bonked(PeerId) || PhotoMode.On || game.Wedding.Holds(PeerId);
         // gamepad in a menu: the stick moves the focus, not you
         var inMenu = Ui.Pad && GetViewport().GuiGetFocusOwner() is { } f && f.IsVisibleInTree();
         var input = Chat.Typing || game.Story.IAmSpeaking || down || inMenu

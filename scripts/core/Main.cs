@@ -608,6 +608,13 @@ public partial class Main : Node3D
                 me.GlobalPosition = host.GlobalPosition + new Vector3(1, 0, 0);
                 GetTree().CreateTimer(0.3).Timeout += () => _game!.RequestRevive(1);
             };
+        if (Has("--wedding")) // screenshots: the ceremony with a villager (--wedding iris), without marrying anyone
+            GetTree().CreateTimer(Arg("--wedding-at", "1.5").ToFloat()).Timeout += () =>
+            {
+                if (_game == null || !Multiplayer.IsServer()) return;
+                var npc = Story.Data.Npc(Arg("--wedding", "iris"));
+                _game.Wedding.Start(1, 0, npc.Id, L.Msg("Marry_NpcMarried", _game.Roster[1].Name, npc.Name));
+            };
         if (Has("--emote"))
             GetTree().CreateTimer(2.5).Timeout += () => _game?.SendEmote(1);
         if (Has("--furnish"))

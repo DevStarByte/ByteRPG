@@ -87,6 +87,7 @@ public partial class FarmBot : Node
             GD.Print($"bot: start after bouquet {Story.Data.Start(love.Id, G.Story.Vars)}");
             await Give(love.Id, "pendant", 8);
             await Give(love.Id, "pendant", 10);
+            await Wait(Wedding.Length + 1); // the ceremony in town; the couple can't walk off meanwhile
             // as if every earlier heart event happened too
             foreach (var v in love.Entry.SelectMany(e => e.If ?? []).Select(c => c.TrimStart('!')).Where(c => c.StartsWith(love.Id + "_")))
                 G.Story.Vars[v] = 1;

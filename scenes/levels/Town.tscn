@@ -906,6 +906,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.000, 0, 2.600)
 [node name="riverbank" type="Marker3D" parent="Places"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38.000, 0, -2.600)
 
+[node name="wedding" type="Marker3D" parent="Places"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15, 0, -18.5)
+
 [node name="Snowman1" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0, 9.6)
 script = ExtResource("Snowman")

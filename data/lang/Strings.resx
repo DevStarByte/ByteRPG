@@ -4338,6 +4338,27 @@ fight!</value>
   <data name="Item_snowman" xml:space="preserve">
     <value>Snowman</value>
   </data>
+  <data name="Wed_Gathering" xml:space="preserve">
+    <value>{0} and {1} are getting married in town! Come and watch~</value>
+  </data>
+  <data name="Wed_Hello" xml:space="preserve">
+    <value>Dear friends and neighbors, thank you for gathering under the arch today~</value>
+  </data>
+  <data name="Wed_Why" xml:space="preserve">
+    <value>We're here because {0} and {1} found each other, right here in Puffwell.</value>
+  </data>
+  <data name="Wed_AskA" xml:space="preserve">
+    <value>{0}, will you share your sunny days, your rainy days and every harvest with {1}?</value>
+  </data>
+  <data name="Wed_AskB" xml:space="preserve">
+    <value>And {0}, will you share yours with {1}?</value>
+  </data>
+  <data name="Wed_IDo" xml:space="preserve">
+    <value>I do!</value>
+  </data>
+  <data name="Wed_Married" xml:space="preserve">
+    <value>Then by the glow of the Seasonal Lantern, I call you married! You may kiss~</value>
+  </data>
   <data name="Star_Shower" xml:space="preserve">
     <value>A meteor shower! Stars fall all night, press F to make a wish!</value>
   </data>

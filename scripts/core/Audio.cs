@@ -612,6 +612,7 @@ public partial class Audio : Node
         ["mine"] = new(67, 72, 57, true, new[] { 0, 6, 5, 4 }, Wave.Pluck, 0.35f, 0.45), // A minor, low and echoing, pick taps
         ["snow"] = new(71, 112, 72, false, new[] { 0, 3, 4, 5 }, Wave.Bell, 0.7f, 0.3), // C major, sleigh-bell brisk
         ["festival"] = new(97, 116, 69, false, new[] { 0, 4, 5, 4 }, Wave.Bell, 0.8f, 0.2), // A major, fairground bells
+        ["wedding"] = new(131, 72, 65, false, new[] { 0, 3, 4, 0 }, Wave.Bell, 0.45f, 0.45), // F major, slow chapel bells
     };
 
     static readonly int[] MajorScale = { 0, 2, 4, 5, 7, 9, 11 }, MinorScale = { 0, 2, 3, 5, 7, 8, 10 };

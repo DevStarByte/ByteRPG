@@ -32,6 +32,7 @@ public partial class Game : Node3D
     public readonly Decorator Decorator = new() { Name = "Decorator" };
     public readonly Gathering Gathering = new() { Name = "Gathering" };
     public readonly Marriage Marriage = new() { Name = "Marriage" };
+    public readonly Wedding Wedding = new() { Name = "Wedding" };
     public readonly Arena Arena = new() { Name = "Arena" };
     public readonly Farm Farm = new() { Name = "Farm" };
     public readonly Shop Shop = new() { Name = "Shop" };
@@ -152,6 +153,7 @@ public partial class Game : Node3D
         AddChild(Decorator);
         AddChild(Gathering);
         AddChild(Marriage);
+        AddChild(Wedding);
         AddChild(Arena);
         AddChild(Farm);
         AddChild(Shop);
@@ -468,6 +470,12 @@ public partial class Game : Node3D
             _travelCd[id] = Time.GetTicksMsec() / 1000.0 + 3;
             Move(id, path, floor);
         }
+    }
+
+    /// Host: take a player to a level (the couple to their wedding in town), unless they are there already.
+    public void SendTo(long id, string path)
+    {
+        if (LevelOf(id) != path) Move(id, path, 0);
     }
 
     /// Host: send one player to a level, loading it here first if nobody is there yet.
