@@ -128,6 +128,13 @@ script = ExtResource("Portal")
 Target = "res://scenes/levels/Town.tscn"
 Label = "Town"
 
+[node name="PortalBeach" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 0, -1.5)
+script = ExtResource("Portal")
+Target = "res://scenes/levels/Beach.tscn"
+Label = "Sunny Shore"
+Season = 1
+
 [node name="Trees" type="Node3D" parent="."]
 
 [node name="Tree0" type="Node3D" parent="Trees"]

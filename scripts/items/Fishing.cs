@@ -24,6 +24,7 @@ public partial class Fishing : Node
     {
         ["boot"] = 0.1f, ["fish"] = 0.3f, ["carp"] = 0.35f, ["sunfish"] = 0.4f, ["icefish"] = 0.5f, ["trout"] = 0.55f,
         ["salmon"] = 0.6f, ["catfish"] = 0.65f, ["koi"] = 0.8f, ["golden_fish"] = 0.9f,
+        ["sardine"] = 0.3f, ["crab"] = 0.45f, ["pufferfish"] = 0.6f, ["octopus"] = 0.7f, ["swordfish"] = 0.85f,
     };
 
     /// The local chibi holds a rod while fishing (see Chibi.Angling); Player sends it to the others with the pose.
@@ -58,21 +59,24 @@ public partial class Fishing : Node
         _fight.Done = won => RpcId(1, nameof(Land), won);
     }
 
-    /// What can bite: item, seasons (bit 0 = spring .. bit 3 = winter), when (0 any, 1 day, 2 night), weight.
-    public static readonly (string Item, int Seasons, int When, float Weight)[] Catches =
+    /// What can bite: item, seasons (bit 0 = spring .. bit 3 = winter), when (0 any, 1 day, 2 night), weight,
+    /// and where (0 anywhere, 1 ponds, 2 the sea at Sunny Shore, which is open in summer).
+    public static readonly (string Item, int Seasons, int When, float Weight, int Water)[] Catches =
     {
-        ("fish", 0b1111, 0, 30), ("boot", 0b1111, 0, 10), ("golden_fish", 0b1111, 0, 6),
-        ("carp", 0b0011, 0, 22), ("koi", 0b0001, 1, 6), ("sunfish", 0b0010, 1, 18), ("catfish", 0b1111, 2, 14),
-        ("salmon", 0b0100, 0, 22), ("trout", 0b1100, 0, 18), ("icefish", 0b1000, 0, 24),
+        ("fish", 0b1111, 0, 30, 0), ("boot", 0b1111, 0, 10, 0), ("golden_fish", 0b1111, 0, 6, 0),
+        ("carp", 0b0011, 0, 22, 1), ("koi", 0b0001, 1, 6, 1), ("sunfish", 0b0010, 1, 18, 1), ("catfish", 0b1111, 2, 14, 1),
+        ("salmon", 0b0100, 0, 22, 1), ("trout", 0b1100, 0, 18, 1), ("icefish", 0b1000, 0, 24, 1),
+        ("sardine", 0b0010, 0, 26, 2), ("crab", 0b0010, 0, 16, 2), ("pufferfish", 0b0010, 1, 10, 2), ("octopus", 0b0010, 2, 10, 2),
+        ("swordfish", 0b0010, 1, 4, 2),
     };
 
     static bool Night(double time) => time < 0.25 || time > 0.8;
 
-    /// Host: roll a catch for this season and time of day. Luck makes the rare fish (golden, koi) likelier.
-    string Catch(int season, double time, float luck)
+    /// Host: roll a catch for this season, time of day and water. Luck makes the rare fish (golden, koi, swordfish) likelier.
+    string Catch(int season, double time, float luck, bool sea)
     {
-        var can = Catches.Where(c => (c.Seasons >> season & 1) == 1 && (c.When == 0 || (c.When == 2) == Night(time)))
-            .Select(c => (c.Item, Weight: c.Item is "golden_fish" or "koi" ? c.Weight * luck : c.Weight)).ToList();
+        var can = Catches.Where(c => (c.Seasons >> season & 1) == 1 && (c.When == 0 || (c.When == 2) == Night(time)) && c.Water != (sea ? 1 : 2))
+            .Select(c => (c.Item, Weight: c.Item is "golden_fish" or "koi" or "swordfish" ? c.Weight * luck : c.Weight)).ToList();
         var r = _rng.Randf() * can.Sum(c => c.Weight);
         foreach (var c in can) if ((r -= c.Weight) <= 0) return c.Item;
         return "fish";
@@ -133,9 +137,10 @@ public partial class Fishing : Node
         var (skill, rod) = (G.Pets.Skill(id, Skills.Fishing), Tools.Rod(G.Loot, id));
         var steady = G.Pets.Has(id, "steady");
         var window = Window + 0.04 * skill + (rod ? 0.3 : 0) + (steady ? 0.3 : 0);
-        var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + window && P(id) is { } p && NearestSpot(GetTree(), p.GlobalPosition) != null;
+        var spot = P(id) is { } p ? NearestSpot(GetTree(), p.GlobalPosition) : null;
+        var ok = _bites.Remove(id, out var at) && Now >= at && Now <= at + window && spot != null;
         if (!ok) { RpcId(id, nameof(Result), ""); return; }
-        var item = Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0) + (G.Pets.Has(id, "lucky") ? 0.6f : 0));
+        var item = Catch(G.Sky.Season, G.Sky.Time, 1 + 0.1f * skill + (rod ? 1 : 0) + (G.Pets.Has(id, "lucky") ? 0.6f : 0), spot!.IsInGroup("sea"));
         _fights[id] = (item, Now);
         GD.Print($"hooked {item}");
         RpcId(id, nameof(Hooked), Difficulty.GetValueOrDefault(item, 0.4f), 0.24f + 0.012f * skill + (rod ? 0.06f : 0) + (steady ? 0.05f : 0));

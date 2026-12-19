@@ -4338,4 +4338,40 @@ fight!</value>
   <data name="Item_snowman" xml:space="preserve">
     <value>Snowman</value>
   </data>
+  <data name="Place_SunnyShore" xml:space="preserve">
+    <value>Sunny Shore</value>
+  </data>
+  <data name="Item_sardine" xml:space="preserve">
+    <value>Silver Sardine</value>
+  </data>
+  <data name="Item_crab" xml:space="preserve">
+    <value>Beach Crab</value>
+  </data>
+  <data name="Item_pufferfish" xml:space="preserve">
+    <value>Puffy Pufferfish</value>
+  </data>
+  <data name="Item_octopus" xml:space="preserve">
+    <value>Night Octopus</value>
+  </data>
+  <data name="Item_swordfish" xml:space="preserve">
+    <value>Swordfish</value>
+  </data>
+  <data name="Item_seashell" xml:space="preserve">
+    <value>Pink Seashell</value>
+  </data>
+  <data name="Item_conch" xml:space="preserve">
+    <value>Spiral Conch</value>
+  </data>
+  <data name="Item_starfish" xml:space="preserve">
+    <value>Starfish</value>
+  </data>
+  <data name="Item_sand_dollar" xml:space="preserve">
+    <value>Sand Dollar</value>
+  </data>
+  <data name="Item_coral" xml:space="preserve">
+    <value>Coral Twig</value>
+  </data>
+  <data name="Item_pearl" xml:space="preserve">
+    <value>Pearl</value>
+  </data>
 </root>

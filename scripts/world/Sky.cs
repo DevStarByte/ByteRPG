@@ -313,6 +313,7 @@ public partial class Sky : Node
         Audio.Bed("crickets", outside && Time is > 0.8 or < 0.2 && Season != 3 && Weather != 1 && !snowy, -16);
         Audio.Bed("wind", outside && (snowy || Weather == 3), -14);
         Audio.Bed("fire", room, -12);
+        Audio.Bed("waves", outside && G.World.Level?.SceneFilePath.EndsWith("Beach.tscn") == true, -10);
         var level = G.World.Current;
         Audio.Music(room ? "home"
             : level.EndsWith("Town.tscn") && Festivals.Today(DayCount) ? "festival"

@@ -38,7 +38,7 @@ The tests use `godot-mono` from PATH; set `GODOT=/path/to/godot` to use another 
 ## Project layout
 
     scenes/Main.tscn     game entry: menu, sessions
-    scenes/levels/       one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield, Mine
+    scenes/levels/       one .tscn per level: Town → Meadow → Forest → Cave (boss), plus Lane, Farm, Snowfield, Mine, Beach (summer only, past the farm)
     scripts/             one folder per feature; a feature's props (the nodes placed in levels) live with it
       core/              Main, Game (session + network), save, settings, input, palette, effects, audio, translations (L)
       net/               Steam lobby and relay peer

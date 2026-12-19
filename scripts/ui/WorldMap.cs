@@ -18,10 +18,11 @@ public partial class WorldMap : CanvasLayer
         ("res://scenes/levels/Forest.tscn", "Whisper Forest", Toon.Grass.Darkened(0.15f), new(2, 2)),
         ("res://scenes/levels/Cave.tscn", "Crystal Cave", Toon.Lilac, new(3, 2)),
         ("res://scenes/levels/Mine.tscn", "The Mine", Toon.Peach, new(3, 3)),
+        (Finds.Beach, "Sunny Shore", new Color("#ffe2a8"), new(3, 1)),
     };
 
     /// The portals between places (indexes into Places).
-    static readonly (int A, int B)[] Roads = { (0, 2), (1, 2), (2, 3), (2, 4), (4, 5), (5, 6), (6, 7) };
+    static readonly (int A, int B)[] Roads = { (0, 2), (1, 2), (2, 3), (2, 4), (4, 5), (5, 6), (6, 7), (3, 8) };
 
     static readonly Vector2 CellSize = new(150, 78);
     public Game G = null!;

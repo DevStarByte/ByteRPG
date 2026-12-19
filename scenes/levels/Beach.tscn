@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Level.cs" id="Level"]
+[ext_resource type="Script" path="res://scripts/world/TownGround.cs" id="TownGround"]
+[ext_resource type="Script" path="res://scripts/world/Sea.cs" id="Sea"]
+[ext_resource type="Script" path="res://scripts/world/Palm.cs" id="Palm"]
+[ext_resource type="Script" path="res://scripts/world/Rock.cs" id="Rock"]
+[ext_resource type="Script" path="res://scripts/world/Portal.cs" id="Portal"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.7647, 0.9137, 1.0000, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8627, 0.7843, 0.8824, 1)
+ambient_light_energy = 0.65
+fog_enabled = true
+fog_light_color = Color(0.8000, 0.9294, 1.0000, 1)
+fog_density = 0.005
+
+[node name="Beach" type="Node3D"]
+script = ExtResource("Level")
+Title = "Sunny Shore"
+Difficulty = 1.0
+SlimeCount = 0
+Indoor = false
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(1.0000, 0.9608, 0.8824, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 6)
+
+[node name="Ground" type="Node3D" parent="."]
+script = ExtResource("TownGround")
+GroundColor = Color(0.9686, 0.8980, 0.7255, 1)
+Paths = false
+
+[node name="Sea" type="Node3D" parent="."]
+script = ExtResource("Sea")
+Shore = -10.0
+
+[node name="PortalFarm" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24, 0, 6)
+script = ExtResource("Portal")
+Target = "res://scenes/levels/Farm.tscn"
+Label = "Farm"
+
+[node name="Palms" type="Node3D" parent="."]
+
+[node name="Palm0" type="Node3D" parent="Palms"]
+transform = Transform3D(-0.58471, 0, 0.81124, 0, 1, 0, -0.81124, 0, -0.58471, -14.352, 0, 17.302)
+script = ExtResource("Palm")
+
+[node name="Palm1" type="Node3D" parent="Palms"]
+transform = Transform3D(-0.66368, 0, -0.74802, 0, 1, 0, 0.74802, 0, -0.66368, -8.855, 0, 22.072)
+script = ExtResource("Palm")
+
+[node name="Palm2" type="Node3D" parent="Palms"]
+transform = Transform3D(0.97240, 0, -0.23330, 0, 1, 0, 0.23330, 0, 0.97240, -2.884, 0, 17.015)
+script = ExtResource("Palm")
+
+[node name="Palm3" type="Node3D" parent="Palms"]
+transform = Transform3D(0.84207, 0, -0.53936, 0, 1, 0, 0.53936, 0, 0.84207, 4.867, 0, 20.140)
+script = ExtResource("Palm")
+
+[node name="Palm4" type="Node3D" parent="Palms"]
+transform = Transform3D(0.71269, 0, -0.70148, 0, 1, 0, 0.70148, 0, 0.71269, 10.849, 0, 16.654)
+script = ExtResource("Palm")
+
+[node name="Palm5" type="Node3D" parent="Palms"]
+transform = Transform3D(0.94553, 0, 0.32553, 0, 1, 0, -0.32553, 0, 0.94553, 16.446, 0, 22.255)
+script = ExtResource("Palm")
+
+[node name="Palm6" type="Node3D" parent="Palms"]
+transform = Transform3D(0.98842, 0, 0.15172, 0, 1, 0, -0.15172, 0, 0.98842, 22.154, 0, 12.793)
+script = ExtResource("Palm")
+
+[node name="Palm7" type="Node3D" parent="Palms"]
+transform = Transform3D(-0.24542, 0, -0.96942, 0, 1, 0, 0.96942, 0, -0.24542, 22.093, 0, 2.717)
+script = ExtResource("Palm")
+
+[node name="Palm8" type="Node3D" parent="Palms"]
+transform = Transform3D(-0.35832, 0, -0.93360, 0, 1, 0, 0.93360, 0, -0.35832, 20.289, 0, -6.764)
+script = ExtResource("Palm")
+
+[node name="Palm9" type="Node3D" parent="Palms"]
+transform = Transform3D(-0.87233, 0, 0.48892, 0, 1, 0, -0.48892, 0, -0.87233, -21.368, 0, 16.361)
+script = ExtResource("Palm")
+
+[node name="Palm10" type="Node3D" parent="Palms"]
+transform = Transform3D(-0.95585, 0, 0.29384, 0, 1, 0, -0.29384, 0, -0.95585, 8.278, 0, 3.745)
+script = ExtResource("Palm")
+
+[node name="Palm11" type="Node3D" parent="Palms"]
+transform = Transform3D(0.27383, 0, -0.96178, 0, 1, 0, 0.96178, 0, 0.27383, -6.874, 0, 7.119)
+script = ExtResource("Palm")
+
+[node name="Rocks" type="Node3D" parent="."]
+
+[node name="Rock0" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.42547, 0, 0.90497, 0, 1, 0, -0.90497, 0, -0.42547, -16.000, 0, -8.000)
+script = ExtResource("Rock")
+Size = 1.3
+Tint = Color(0.9608, 0.8824, 0.8235, 1)
+
+[node name="Rock1" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.89768, 0, -0.44064, 0, 1, 0, 0.44064, 0, -0.89768, -11.000, 0, -8.500)
+script = ExtResource("Rock")
+Size = 0.9
+Tint = Color(0.9608, 0.8824, 0.8235, 1)
+
+[node name="Rock2" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.39130, 0, -0.92026, 0, 1, 0, 0.92026, 0, -0.39130, 14.000, 0, -8.000)
+script = ExtResource("Rock")
+Size = 1.5
+Tint = Color(0.9608, 0.8824, 0.8235, 1)
+
+[node name="Rock3" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.85989, 0, 0.51047, 0, 1, 0, -0.51047, 0, -0.85989, 19.000, 0, -8.600)
+script = ExtResource("Rock")
+Size = 1.0
+Tint = Color(0.9608, 0.8824, 0.8235, 1)
+
+[node name="Rock4" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.95663, 0, -0.29131, 0, 1, 0, 0.29131, 0, -0.95663, 3.000, 0, -8.200)
+script = ExtResource("Rock")
+Size = 0.8
+Tint = Color(0.9608, 0.8824, 0.8235, 1)
+
+[node name="Rock5" type="Node3D" parent="Rocks"]
+transform = Transform3D(-0.30672, 0, -0.95180, 0, 1, 0, 0.95180, 0, -0.30672, -18.000, 0, 10.000)
+script = ExtResource("Rock")
+Size = 1.1
+Tint = Color(0.9608, 0.8824, 0.8235, 1)
+
+[node name="Rock6" type="Node3D" parent="Rocks"]
+transform = Transform3D(0.27281, 0, 0.96207, 0, 1, 0, -0.96207, 0, 0.27281, 15.000, 0, 8.000)
+script = ExtResource("Rock")
+Size = 1.2
+Tint = Color(0.9608, 0.8824, 0.8235, 1)

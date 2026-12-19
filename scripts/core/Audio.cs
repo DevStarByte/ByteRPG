@@ -571,6 +571,22 @@ public partial class Audio : Node
                         Note(b, t + k * 0.035, 0.02, f, f, Wave.Sine, 0.5f, 0.003);
             }
         })),
+        ["waves"] = () =>
+        {
+            var b = Mix(Hiss(8, 600, 1f), Hiss(8, 2200, 0.35f));
+            for (var i = 0; i < b.Length; i++) // two waves per loop: a slow swell, a hiss as it breaks, then it draws back
+            {
+                var k = (2.0 * i / b.Length) % 1;
+                b[i] *= (float)(0.25 + 0.75 * Math.Pow(Math.Sin(Math.PI * k), 3));
+            }
+
+            return Peak(Mix(b, One(8, n =>
+            {
+                foreach (var t in new[] { 1.7, 6.1 }) // a gull far off
+                    for (var c = 0; c < 2; c++)
+                        Note(n, t + c * 0.32, 0.22, 1500, 1150, Wave.Sine, 0.08f, 0.02, 6);
+            })));
+        },
         ["fountain"] = () => Peak(Mix(Hiss(5, 2500, 0.5f), Hiss(5, 900, 1f), One(5, b =>
         {
             var r = new Random(7);
@@ -605,6 +621,7 @@ public partial class Audio : Node
         ["farm"] = new(89, 96, 67, false, new[] { 0, 3, 4, 0 }, Wave.Pluck, 0.55f, 0.3), // G major, sunny banjo-ish
         ["mine"] = new(67, 72, 57, true, new[] { 0, 6, 5, 4 }, Wave.Pluck, 0.35f, 0.45), // A minor, low and echoing, pick taps
         ["snow"] = new(71, 112, 72, false, new[] { 0, 3, 4, 5 }, Wave.Bell, 0.7f, 0.3), // C major, sleigh-bell brisk
+        ["beach"] = new(103, 88, 63, false, new[] { 0, 4, 3, 4 }, Wave.Pluck, 0.5f, 0.35), // Eb major, lazy ukulele
         ["festival"] = new(97, 116, 69, false, new[] { 0, 4, 5, 4 }, Wave.Bell, 0.8f, 0.2), // A major, fairground bells
     };
 

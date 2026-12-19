@@ -59,6 +59,12 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("salmon", "Maple Salmon", "", new Color("#ff9a7a"), Heal: 20, Value: 75),
         new("trout", "Misty Trout", "", new Color("#a9c4d8"), Heal: 15, Value: 50),
         new("icefish", "Frost Fish", "", new Color("#dff2ff"), Heal: 15, Value: 60),
+        // the sea at Sunny Shore (summer)
+        new("sardine", "Silver Sardine", "", new Color("#c8d8e8"), Heal: 10, Value: 35),
+        new("crab", "Beach Crab", "", new Color("#ff8a6a"), Heal: 15, Value: 70),
+        new("pufferfish", "Puffy Pufferfish", "", new Color("#f5e08a"), Value: 110),
+        new("octopus", "Night Octopus", "", new Color("#c98ad6"), Heal: 20, Value: 140),
+        new("swordfish", "Swordfish", "", new Color("#7fa8d6"), Heal: 30, Value: 260),
         // farm cooking (see Recipes)
         new("jam", "Strawberry Jam", "", new Color("#ff5c7a"), Heal: 40, BuffSpeed: 0.15f, BuffSecs: 90, Value: 260),
         new("salad", "Garden Salad", "", Toon.Mint, Heal: 50, BuffDmg: 0.1f, BuffSecs: 90, Value: 160),
@@ -118,6 +124,13 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         new("fossil_claw", "Tiny Claw Fossil", "", new Color("#d8c8b8"), Value: 120),
         new("fossil_egg", "Fossil Egg", "", new Color("#e0d0c8"), Value: 150),
         new("fossil_skull", "Little Skull Fossil", "", new Color("#ece4d8"), Value: 200),
+        // shells on the beach (see Finds.Shells)
+        new("seashell", "Pink Seashell", "", Toon.Pink.Lightened(0.2f), Value: 20),
+        new("conch", "Spiral Conch", "", Toon.Peach, Value: 45),
+        new("starfish", "Starfish", "", new Color("#ffb070"), Value: 35),
+        new("sand_dollar", "Sand Dollar", "", Toon.Cream.Darkened(0.05f), Value: 40),
+        new("coral", "Coral Twig", "", new Color("#ff8fa8"), Value: 60),
+        new("pearl", "Pearl", "", new Color("#f4f0ff"), Value: 300),
         // festivals, wishes and the traveling merchant
         new("painted_egg", "Painted Egg", "", Toon.Mint.Lightened(0.2f), Value: 10),
         new("star_fragment", "Star Fragment", "", Toon.Butter.Lightened(0.3f), Value: 100),
@@ -191,6 +204,6 @@ public record ItemDef(string Id, string En, string Slot, Color Color, float DmgP
         Crop.Of(Id) != null || Id == "berry" || FarmBuild.Trees.Any(t => t.Fruit == Id) ? "crop" :
         Crop.FromSeeds(Id) != null ? "seeds" :
         Fishing.Catches.Any(c => c.Item == Id) ? "fish" :
-        Finds.Bugs.Any(b => b.Item == Id) || Finds.Fossils.Contains(Id) ? "find" :
+        Finds.Bugs.Any(b => b.Item == Id) || Finds.Fossils.Contains(Id) || Finds.Shells.Contains(Id) ? "find" :
         IsFood ? "food" : "other";
 }
