@@ -15,7 +15,10 @@ public static class Settings
 
     public static float RenderScale = 1;
     public static float UiScale = 1; // bigger = larger windows and text (fewer UI units on screen)
-    public const float MinUi = 0.75f, MaxUi = 1.5f;
+    public const float MinUi = 0.75f, MaxUi = 2f;
+
+    /// Colour-blind filter over the whole screen: 0 off, 1 red-weak (protan), 2 green-weak (deutan), 3 blue-weak (tritan).
+    public static int Colorblind;
     public static float CameraSpeed = 1;
     public static float CameraDistance = 9.5f; // mouse wheel / zoom keys change it in play too
     public const float MinDistance = 4, MaxDistance = 15;
@@ -51,6 +54,7 @@ public static class Settings
             Rumble = (bool)c.GetValue("controls", "rumble", Rumble);
             ToggleReel = (bool)c.GetValue("controls", "toggle_reel", ToggleReel);
             MaxFps = Mathf.Max((int)c.GetValue("video", "max_fps", MaxFps), 0);
+            Colorblind = Mathf.Clamp((int)c.GetValue("video", "colorblind", Colorblind), 0, 3);
             MasterVolume = Mathf.Clamp((float)c.GetValue("audio", "master", MasterVolume), 0, 1);
             MusicVolume = Mathf.Clamp((float)c.GetValue("audio", "music", MusicVolume), 0, 1);
             SfxVolume = Mathf.Clamp((float)c.GetValue("audio", "sfx", SfxVolume), 0, 1);
@@ -82,6 +86,7 @@ public static class Settings
         c.SetValue("controls", "rumble", Rumble);
         c.SetValue("controls", "toggle_reel", ToggleReel);
         c.SetValue("video", "max_fps", MaxFps);
+        c.SetValue("video", "colorblind", Colorblind);
         c.SetValue("audio", "master", MasterVolume);
         c.SetValue("audio", "music", MusicVolume);
         foreach (var (a, k) in Keys) c.SetValue("keys", a, (long)k);
@@ -101,6 +106,47 @@ public static class Settings
         tree.Root.Scaling3DScale = RenderScale;
         Engine.MaxFps = MaxFps;
         ApplyShadows(tree);
+        ApplyColorblind(tree);
+    }
+
+    /// Daltonize: simulate what the eye misses (LMS cone space), then move that lost difference into colors it can tell apart.
+    const string FilterShader = """
+        shader_type canvas_item;
+        uniform sampler2D screen : hint_screen_texture, filter_linear;
+        uniform int mode;
+        void fragment() {
+            vec3 c = texture(screen, SCREEN_UV).rgb;
+            float l = 17.8824 * c.r + 43.5161 * c.g + 4.11935 * c.b;
+            float m = 3.45565 * c.r + 27.1554 * c.g + 3.86714 * c.b;
+            float s = 0.0299566 * c.r + 0.184309 * c.g + 1.46709 * c.b;
+            if (mode == 1) l = 2.02344 * m - 2.52581 * s;
+            else if (mode == 2) m = 0.494207 * l + 1.24827 * s;
+            else s = -0.395913 * l + 0.801109 * m;
+            vec3 sim = vec3(0.0809444479 * l - 0.130504409 * m + 0.116721066 * s,
+                            -0.0102485335 * l + 0.0540193266 * m - 0.113614708 * s,
+                            -0.000365296938 * l - 0.00412161469 * m + 0.693511405 * s);
+            vec3 e = c - sim;
+            COLOR = vec4(clamp(c + vec3(0.0, 0.7 * e.r + e.g, 0.7 * e.r + e.b), 0.0, 1.0), 1.0);
+        }
+        """;
+
+    /// The filter sits on its own canvas layer above everything (game and windows), on the root so it outlives scenes.
+    static CanvasLayer? _filter;
+
+    static void ApplyColorblind(SceneTree tree)
+    {
+        var layer = _filter;
+        if (!GodotObject.IsInstanceValid(layer))
+        {
+            layer = new CanvasLayer { Name = "ColorFilter", Layer = 128 };
+            var rect = new ColorRect { MouseFilter = Control.MouseFilterEnum.Ignore, Material = new ShaderMaterial { Shader = new Shader { Code = FilterShader } } };
+            rect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            layer.AddChild(rect);
+            tree.Root.CallDeferred(Node.MethodName.AddChild, layer); // Apply can run while the root is busy setting up
+            _filter = layer;
+        }
+        layer!.Visible = Colorblind > 0;
+        ((ShaderMaterial)layer.GetChild<ColorRect>(0).Material).SetShaderParameter("mode", Colorblind);
     }
 
     /// Every sun in the scene (current level, menu backdrop); called again after a level loads.

@@ -40,8 +40,8 @@ public static class Routine
         {
             "weekday" => Calendar.Weekday(day) < 5,
             "weekend" => Calendar.Weekday(day) >= 5,
-            "sunny" => weather == 0,
-            "rain" => weather == 1,
+            "sunny" => weather is 0 or Sky.Meteors,
+            "rain" => weather is 1 or Sky.Storm,
             "windy" => weather is 2 or 3,
             "snow" => weather == 4,
             _ => null,

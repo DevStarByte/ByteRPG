@@ -30,6 +30,7 @@ public partial class Main : Node3D
         AddChild(new Audio { Name = "Audio" });
         if (Has("--clean")) (Settings.ShowChat, Settings.ShowFps) = (false, false); // screenshots: no chat log or fps
         if (Has("--ui-scale")) Settings.UiScale = Arg("--ui-scale", "1").ToFloat(); // screenshots (saved only if a setting changes)
+        if (Has("--colorblind")) Settings.Colorblind = Arg("--colorblind", "0").ToInt(); // screenshots: 1 red-, 2 green-, 3 blue-weak
         Settings.Apply(GetTree());
         AddChild(new FpsLabel());
         if (Has("--check-story"))
@@ -502,6 +503,7 @@ public partial class Main : Node3D
             {
                 if (_game == null || !Multiplayer.IsServer()) return;
                 foreach (var (kind, n) in new[] { ("chicken", 3), ("cow", 2), ("sheep", 2) }) _game.Story.Vars["animals_" + kind] = n;
+                _game.Story.Vars["farm_pet"] = 1; // and the farm dog
                 _game.Story.Vars["merchant_day"] = _game.Sky.DayCount;
                 _game.Story.PushVars();
             };

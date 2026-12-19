@@ -130,6 +130,15 @@ public partial class CozyBot : Node
         if (G.Animals.Near(Me!.GlobalPosition) is { } a) G.Animals.RequestPet(a);
         await Wait(0.5);
 
+        // the farm's own pet: adopt a dog at the gate, step away from the pen, wait for it to trot over, pet it
+        await GoTo("animal_pen_gate");
+        G.Animals.DebugAdopt("dog");
+        await Wait(0.5);
+        Teleport(pen.GlobalPosition + new Vector3(AnimalPen.W / 2 + 5, 0, 3));
+        for (var i = 0; i < 40 && G.Animals.Near(Me!.GlobalPosition) is not { Kind: "dog" }; i++) await Wait(0.1);
+        if (G.Animals.Near(Me!.GlobalPosition) is { Kind: "dog" } dog) G.Animals.RequestPet(dog);
+        await Wait(0.5);
+
         // overnight machines and a sprinkler: strawberries in a jar; a turnip with a sprinkler next to it
         G.Loot.AddItem(1, "strawberry", 3);
         var jar = G.GetTree().GetNodesInGroup("maker").OfType<Maker>().First(m => m.Kind == "jar");

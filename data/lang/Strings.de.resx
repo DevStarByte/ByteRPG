@@ -71,7 +71,7 @@
     <value>{0}:{1:00} Uhr</value>
   </data>
   <data name="Weather_Names" xml:space="preserve">
-    <value>Klar|Regen|Blütenwind|Fallendes Laub|Schnee</value>
+    <value>Klar|Regen|Blütenwind|Fallendes Laub|Schnee|Gewitter|Nebel|Sternschnuppennacht</value>
   </data>
   <data name="Weather_Sunny" xml:space="preserve">
     <value>Sonnig</value>
@@ -4326,5 +4326,38 @@ schlacht!</value>
   </data>
   <data name="Item_picnic_blanket" xml:space="preserve">
     <value>Picknickdecke</value>
+  </data>
+  <data name="Star_Shower" xml:space="preserve">
+    <value>Ein Sternschnuppenregen! Die ganze Nacht fallen Sterne, drück F und wünsch dir was!</value>
+  </data>
+  <data name="Animal_dog" xml:space="preserve">
+    <value>Hund</value>
+  </data>
+  <data name="Animal_cat" xml:space="preserve">
+    <value>Katze</value>
+  </data>
+  <data name="Pen_AdoptLine" xml:space="preserve">
+    <value>{0} für den Hof (kostenlos)</value>
+  </data>
+  <data name="Pen_Adopt" xml:space="preserve">
+    <value>Aufnehmen</value>
+  </data>
+  <data name="Pen_Adopted" xml:space="preserve">
+    <value>{0} hat ein Haustier für den Hof aufgenommen: {1}! Es läuft dir auf dem Hof hinterher. Streichle es jeden Tag~</value>
+  </data>
+  <data name="Settings_Colorblind" xml:space="preserve">
+    <value>Farben: {0}</value>
+  </data>
+  <data name="Settings_Colorblind0" xml:space="preserve">
+    <value>normal</value>
+  </data>
+  <data name="Settings_Colorblind1" xml:space="preserve">
+    <value>Rot-Schwäche</value>
+  </data>
+  <data name="Settings_Colorblind2" xml:space="preserve">
+    <value>Grün-Schwäche</value>
+  </data>
+  <data name="Settings_Colorblind3" xml:space="preserve">
+    <value>Blau-Schwäche</value>
   </data>
 </root>

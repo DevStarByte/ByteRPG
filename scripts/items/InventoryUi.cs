@@ -100,7 +100,7 @@ public partial class InventoryUi : CanvasLayer
         // friendship with the villagers
         Line(L.T("Bag_Hearts", string.Join("  ", G.Story.Residents.Select(n => $"{n.Name} {Villagers.Hearts(G.Story.Vars, n.Id)}/{Villagers.MaxHearts}"))), Toon.Pink.Darkened(0.35f));
         // top right under the clock, growing to the left; a full bag scrolls instead of running off the screen
-        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(170) + 8, Mathf.Min(_rows.GetCombinedMinimumSize().Y, Ui.FitHeight(52, 8)));
+        _scroll.CustomMinimumSize = new Vector2(Ui.Fit(170) + 8, Mathf.Min(_rows.GetCombinedMinimumSize().Y, Ui.FitHeight(52)));
         Ui.Place(_panel, Control.LayoutPreset.TopRight, 10);
         _panel.Position += new Vector2(0, 42);
         Ui.Refocus(_panel, focus);

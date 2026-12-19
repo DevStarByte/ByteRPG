@@ -73,8 +73,8 @@
     <comment>{0} hour 0-23, {1} minutes, {2} hour 1-12, {3} am/pm</comment>
   </data>
   <data name="Weather_Names" xml:space="preserve">
-    <value>Clear|Rain|Blossom wind|Falling leaves|Snow</value>
-    <comment>Keep the order and the | separators: Clear|Rain|Blossom wind|Falling leaves|Snow</comment>
+    <value>Clear|Rain|Blossom wind|Falling leaves|Snow|Storm|Fog|Meteor shower</value>
+    <comment>Keep the order and the | separators: Clear|Rain|Blossom wind|Falling leaves|Snow|Storm|Fog|Meteor shower</comment>
   </data>
   <data name="Weather_Sunny" xml:space="preserve">
     <value>Sunny</value>
@@ -4337,5 +4337,38 @@ fight!</value>
   </data>
   <data name="Item_snowman" xml:space="preserve">
     <value>Snowman</value>
+  </data>
+  <data name="Star_Shower" xml:space="preserve">
+    <value>A meteor shower! Stars fall all night, press F to make a wish!</value>
+  </data>
+  <data name="Animal_dog" xml:space="preserve">
+    <value>Dog</value>
+  </data>
+  <data name="Animal_cat" xml:space="preserve">
+    <value>Cat</value>
+  </data>
+  <data name="Pen_AdoptLine" xml:space="preserve">
+    <value>A {0} of the farm's own (free)</value>
+  </data>
+  <data name="Pen_Adopt" xml:space="preserve">
+    <value>Adopt</value>
+  </data>
+  <data name="Pen_Adopted" xml:space="preserve">
+    <value>{0} adopted a {1}! It will follow you around the farm. Pet it every day~</value>
+  </data>
+  <data name="Settings_Colorblind" xml:space="preserve">
+    <value>Colors: {0}</value>
+  </data>
+  <data name="Settings_Colorblind0" xml:space="preserve">
+    <value>normal</value>
+  </data>
+  <data name="Settings_Colorblind1" xml:space="preserve">
+    <value>red-weak</value>
+  </data>
+  <data name="Settings_Colorblind2" xml:space="preserve">
+    <value>green-weak</value>
+  </data>
+  <data name="Settings_Colorblind3" xml:space="preserve">
+    <value>blue-weak</value>
   </data>
 </root>

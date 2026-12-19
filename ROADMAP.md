@@ -104,6 +104,11 @@ Quality of life
 - Storage chests: a chest you craft and place in your room, a pantry or closet to decorate around
 - Sorting the bag by kind (crops, fish, furniture, ...)
 
+Polish
+- Accessibility: a colour-blind filter (red-, green- or blue-weak) and UI size up to 200%
+- Rare special weather days: storm, fog, meteor shower
+- A farm dog or cat to adopt at the pen gate, which follows you around the farm
+
 Seasonal touches
 - Snowmen in winter, kites in spring, umbrellas in the rain, swimming or a boat on the pond in summer
 

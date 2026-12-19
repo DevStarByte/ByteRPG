@@ -28,6 +28,7 @@ public partial class Events : Node
     readonly RandomNumberGenerator _rng = new();
     readonly HashSet<long> _wished = new(); // host: who wished on the current star
     double _starUntil, _starCheck; // host and local: when the current star is gone
+    int _showerStars; // host: stars so far in meteor showers; wishes come back every 10th, not every star
     Game G => GetParent<Game>();
     static double Now => Time.GetTicksMsec() / 1000.0;
     Dictionary<string, int> Vars => G.Story.Vars;
@@ -138,18 +139,21 @@ public partial class Events : Node
 
     public override void _Process(double delta)
     {
-        if (!Multiplayer.IsServer() || (_starCheck += delta) < 60) return; // about 1-2 stars on a clear night
+        var shower = G.Sky.Weather == Sky.Meteors;
+        if (!Multiplayer.IsServer() || (_starCheck += delta) < (shower ? 12 : 60)) return; // about 1-2 stars on a clear night, dozens in a shower
         _starCheck = 0;
         var night = G.Sky.Time > 0.8 || G.Sky.Time < 0.2;
-        var chance = Festivals.Today(G.Sky.DayCount) && G.Sky.Season == 3 ? 0.6f : G.Projects.Built("well") ? 0.25f : 0.12f;
+        var chance = shower ? 0.7f : Festivals.Today(G.Sky.DayCount) && G.Sky.Season == 3 ? 0.6f : G.Projects.Built("well") ? 0.25f : 0.12f;
         var outside = G.Roster.Keys.Any(id => G.World.LevelNode(G.LevelOf(id)) is { Indoor: false }); // somebody can see the sky
-        if (!night || G.Sky.Weather != 0 || !outside || StarActive || _rng.Randf() > chance) return;
-        _wished.Clear();
-        Rpc(nameof(Star), _rng.Randf());
+        if (!night || G.Sky.Weather is not (0 or Sky.Meteors) || !outside || StarActive || _rng.Randf() > chance) return;
+        var say = !shower || _showerStars++ % 10 == 0; // a shower speaks up only now and then, not every star
+        if (say) _wished.Clear();
+        Rpc(nameof(Star), _rng.Randf(), say ? shower ? "Star_Shower" : "Star_Falling" : "");
     }
 
+    /// line: the chat line to show ("" in the middle of a shower).
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    void Star(float seed)
+    void Star(float seed, string line)
     {
         _starUntil = Now + StarSecs;
         Audio.Play("sparkle");
@@ -169,7 +173,7 @@ public partial class Events : Node
         var t = star.CreateTween();
         t.TweenProperty(star, "global_position", from + basis.X * (seed < 0.5f ? 18 : -18) - basis.Y * 7, StarSecs * 0.6);
         t.TweenCallback(Callable.From(star.QueueFree));
-        G.Chat.Add(L.T("Star_Falling"), Toon.Butter);
+        if (line != "") G.Chat.Add(L.T(line), Toon.Butter);
     }
 
     public void Wish() => RpcId(1, nameof(MakeWish));
@@ -201,6 +205,6 @@ public partial class Events : Node
     public void DebugStar()
     {
         _wished.Clear();
-        Rpc(nameof(Star), 0.3f);
+        Rpc(nameof(Star), 0.3f, "Star_Falling");
     }
 }

@@ -98,6 +98,8 @@ public partial class SettingsUi : Control
         Toggle(shows, L.T("Settings_Rumble"), Settings.Rumble, v => Settings.Rumble = v);
         Toggle(shows, L.T("Settings_ToggleReel"), Settings.ToggleReel, v => Settings.ToggleReel = v);
         Language(comfort);
+        Cycle(comfort, () => L.T("Settings_Colorblind", L.T("Settings_Colorblind" + Settings.Colorblind)),
+            () => Settings.Colorblind = (Settings.Colorblind + 1) % 4);
         var controls = new Button { Text = L.T("Settings_Controls") };
         controls.Pressed += () => ShowControls(controls);
         comfort.AddChild(controls);
@@ -205,6 +207,19 @@ public partial class SettingsUi : Control
             Changed();
         };
         col.AddChild(fps);
+    }
+
+    /// A button that steps through a setting's choices on each click.
+    void Cycle(VBoxContainer col, Func<string> text, Action next)
+    {
+        var b = new Button { Text = text() };
+        b.Pressed += () =>
+        {
+            next();
+            b.Text = text();
+            Changed();
+        };
+        col.AddChild(b);
     }
 
     static void Act(VBoxContainer page, string text, Action act)

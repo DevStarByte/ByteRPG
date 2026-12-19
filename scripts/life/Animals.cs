@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -11,6 +12,8 @@ namespace Bytebloom;
 /// Everything is kept in story variables (saved and synced already):
 ///   animals_<kind> = how many, aheart_<kind>_<i> = hearts 0..10, apet_<kind>_<i> = day petted + 1,
 ///   prod_<item> = waiting to be collected, pen_tier = 0..2.
+/// The farm's own pet is adopted at the gate too (free, one per world): a dog or a cat that trots after whoever is
+/// nearest on the farm. farm_pet = 1 dog / 2 cat; it is petted for hearts like the others (aheart_dog_0, ...).
 public partial class Animals : Node
 {
     public const int MaxHearts = 10;
@@ -26,6 +29,9 @@ public partial class Animals : Node
         (12, new() { ["coin"] = 5000, ["wood"] = 50, ["stone"] = 40, ["iron_ore"] = 10 }),
     };
 
+    public static readonly string[] FarmPets = { "dog", "cat" };
+    const float FollowRange = 25;
+
     readonly List<(string Kind, int I, Node3D View)> _views = new(); // everyone: animals in the current level
     readonly RandomNumberGenerator _rng = new();
     string _drawn = "";
@@ -40,7 +46,11 @@ public partial class Animals : Node
 
     public override void _ExitTree() => G.Story.VarsChanged -= Redraw;
 
-    int Count(string kind) => Vars.GetValueOrDefault("animals_" + kind);
+    int Count(string kind) => Array.IndexOf(FarmPets, kind) is >= 0 and var f
+        ? Vars.GetValueOrDefault("farm_pet") == f + 1 ? 1 : 0
+        : Vars.GetValueOrDefault("animals_" + kind);
+
+    string? FarmPet => Vars.GetValueOrDefault("farm_pet") is >= 1 and <= 2 and var f ? FarmPets[f - 1] : null;
     int Total => Kinds.Sum(k => Count(k.Kind));
     int Tier => Mathf.Clamp(Vars.GetValueOrDefault("pen_tier"), 0, Tiers.Length - 1);
 
@@ -79,12 +89,16 @@ public partial class Animals : Node
     bool AtPen(long id) => G.Players.GetNodeOrNull<Player>(id.ToString()) is { } p && Pen is { } pen &&
                            (pen.GlobalPosition with { Y = 0 }).DistanceTo(p.GlobalPosition with { Y = 0 }) < AnimalPen.W;
 
+    /// On the farm at all (the farm pet roams it), not just at the pen.
+    bool OnFarm(long id) => G.Players.GetNodeOrNull<Player>(id.ToString()) is { } p && Pen is { } pen &&
+                            (pen.GlobalPosition with { Y = 0 }).DistanceTo(p.GlobalPosition with { Y = 0 }) < FollowRange * 2;
+
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     void DoPet(string kind, int i)
     {
         if (!Multiplayer.IsServer()) return;
         var id = Sender();
-        if (!AtPen(id) || i < 0 || i >= Count(kind) || PettedToday(kind, i)) return;
+        if (!(FarmPets.Contains(kind) ? OnFarm(id) : AtPen(id)) || i < 0 || i >= Count(kind) || PettedToday(kind, i)) return;
         Vars[$"apet_{kind}_{i}"] = G.Sky.DayCount + 1;
         Vars[$"aheart_{kind}_{i}"] = Mathf.Min(Hearts(kind, i) + 1, MaxHearts);
         G.Story.PushVars();
@@ -125,6 +139,12 @@ public partial class Animals : Node
                     rows.Add(new($"{ItemDef.Get(item)?.Name} x{n}", L.T("Pen_Collect"), () => RpcId(1, nameof(Collect))));
         }
 
+        if (FarmPet is { } pet)
+            rows.Add(new(L.T("Pen_Animal", KindName(pet), 1, Hearts(pet, 0), MaxHearts) + (PettedToday(pet, 0) ? "  ✓" : ""),
+                Color: Toon.Pink.Darkened(0.35f)));
+        else
+            foreach (var pet2 in FarmPets)
+                rows.Add(new(L.T("Pen_AdoptLine", KindName(pet2)), L.T("Pen_Adopt"), () => RpcId(1, nameof(Adopt), pet2)));
         foreach (var (kind, _, price) in Kinds)
             rows.Add(new(L.T("Pen_BuyLine", KindName(kind), price), L.T("Pen_Buy"),
                 Total < Room && G.Loot.Count(me, "coin") >= price ? () => RpcId(1, nameof(Buy), kind) : null));
@@ -154,6 +174,21 @@ public partial class Animals : Node
         G.Story.PushVars();
         Rpc(nameof(Note), L.Msg("Pen_Welcome", G.Roster[id].Name, L.Ref("Animal_" + kind)));
         GD.Print($"bought {kind} ({i + 1})");
+    }
+
+    /// Host: the farm's own dog or cat, free and only one per world.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    void Adopt(string kind)
+    {
+        if (!Multiplayer.IsServer()) return;
+        var id = Sender();
+        var f = Array.IndexOf(FarmPets, kind);
+        if (!AtPen(id) || f < 0 || FarmPet != null) return;
+        Vars["farm_pet"] = f + 1;
+        Vars[$"aheart_{kind}_0"] = 0;
+        G.Story.PushVars();
+        Rpc(nameof(Note), L.Msg("Pen_Adopted", G.Roster[id].Name, L.Ref("Animal_" + kind)));
+        GD.Print($"adopted farm pet {kind}");
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -212,6 +247,7 @@ public partial class Animals : Node
     /// Debug bots: what the pen menu buttons do.
     public void DebugBuy(string kind) => RpcId(1, nameof(Buy), kind);
     public void DebugCollect() => RpcId(1, nameof(Collect));
+    public void DebugAdopt(string kind) => RpcId(1, nameof(Adopt), kind);
 
     // ---------- views ----------
 
@@ -219,7 +255,7 @@ public partial class Animals : Node
     void Redraw()
     {
         var pen = Pen;
-        var key = pen == null ? "" : $"{pen.GetInstanceId()}|{string.Join(",", Kinds.Select(k => Count(k.Kind)))}";
+        var key = pen == null ? "" : $"{pen.GetInstanceId()}|{string.Join(",", Kinds.Select(k => Count(k.Kind)))}|{FarmPet}";
         if (key == _drawn) return;
         _drawn = key;
         foreach (var v in _views.Where(v => IsInstanceValid(v.View))) v.View.QueueFree();
@@ -232,6 +268,11 @@ public partial class Animals : Node
                 pen.AddChild(v);
                 _views.Add((kind, i, v));
             }
+        if (FarmPet is not { } pet || pen.GetParent() is not Node3D level) return;
+        var p = Build(pet); // loose on the farm, not in the pen
+        level.AddChild(p);
+        p.GlobalPosition = pen.GlobalPosition + new Vector3(AnimalPen.W / 2 + 1.5f, 0, 0);
+        _views.Add((pet, 0, p));
     }
 
     /// Level changed: the pen (if any) is a new node, so draw again.
@@ -249,6 +290,11 @@ public partial class Animals : Node
         {
             var v = _views[n].View;
             if (!IsInstanceValid(v)) continue;
+            if (FarmPets.Contains(_views[n].Kind))
+            {
+                Trot(v, t, (float)delta);
+                continue;
+            }
             var s = t * 0.12f + n * 2.4f;
             var to = new Vector3(Mathf.Sin(s) * (AnimalPen.W / 2 - 1.2f), v.Position.Y, Mathf.Cos(s * 0.8f + n) * (AnimalPen.D / 2 - 1f));
             var step = to - v.Position;
@@ -256,6 +302,24 @@ public partial class Animals : Node
             v.Rotation = new Vector3(Mathf.Sin(t * 2.5f + n) * 0.05f, yaw, Mathf.Sin(t * 6 + n) * 0.07f); // nod and waddle
             v.Position = v.Position.Lerp(to, (float)delta * 2);
         }
+    }
+
+    /// The farm pet: trots after the nearest player on the farm, sits and wags when it's caught up, naps by the pen
+    /// when nobody's around. Each peer works it out from the synced player positions; it's only a look.
+    void Trot(Node3D v, float t, float delta)
+    {
+        var at = v.GlobalPosition;
+        var owner = G.Players.GetChildren().OfType<Player>().Where(p => p.Visible && p.GlobalPosition.DistanceTo(at) < FollowRange)
+            .OrderBy(p => p.GlobalPosition.DistanceTo(at)).FirstOrDefault();
+        var home = Pen is { } pen ? pen.GlobalPosition + new Vector3(AnimalPen.W / 2 + 1.5f, 0, 0) : at;
+        var to = owner == null ? home : owner.GlobalPosition + (at - owner.GlobalPosition).Normalized() * 1f; // within PetReach
+        var step = (to - at) with { Y = 0 };
+        var moving = step.Length() > 0.3f;
+        if (moving) v.GlobalPosition = at + step.LimitLength(Mathf.Min(step.Length() * 3, 5.5f) * delta);
+        var look = owner != null && !moving ? owner.GlobalPosition - at : step; // caught up: look at you
+        var yaw = look.LengthSquared() > 0.0001f ? Mathf.Atan2(look.X, look.Z) : v.Rotation.Y;
+        v.Rotation = new Vector3(0, Mathf.LerpAngle(v.Rotation.Y, yaw, Mathf.Min(1, delta * 8)), moving ? Mathf.Sin(t * 14) * 0.08f : 0);
+        if (v.GetNodeOrNull<Node3D>("Tail") is { } tail) tail.Rotation = new Vector3(0, Mathf.Sin(t * (owner != null ? 16 : 2)) * 0.5f, 0);
     }
 
     static Node3D Build(string kind)
@@ -282,6 +346,27 @@ public partial class Animals : Node
                     Toon.Add(v, Ball(0.03f), eye, new Vector3(s * 0.12f, 0.85f, 0.81f), false);
                     Toon.Add(v, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.07f, Height = 0.3f, RadialSegments = 6 }, Colors.White, new Vector3(s * 0.25f, 0.15f, s * 0.3f));
                 }
+                break;
+            case "dog": // a round pup with floppy ears and a wagging tail
+            case "cat": // a little cat with pointy ears and a tail held up
+                var dog = kind == "dog";
+                var fur = dog ? new Color("#d29a62") : new Color("#f2b36b");
+                Toon.Add(v, Ball(0.24f), fur, new Vector3(0, 0.28f, -0.05f)).Scale = new Vector3(0.9f, 0.85f, 1.25f);
+                Toon.Add(v, Ball(dog ? 0.2f : 0.18f), fur, new Vector3(0, 0.55f, 0.25f));
+                Toon.Add(v, Ball(0.08f), dog ? Toon.Cream : Toon.Cream.Lightened(0.2f), new Vector3(0, 0.5f, 0.42f)).Scale = new Vector3(1.2f, 0.8f, 0.8f);
+                Toon.Add(v, Ball(0.03f), eye, new Vector3(0, 0.53f, 0.49f), false); // nose
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Toon.Add(v, Ball(0.025f), eye, new Vector3(s * 0.08f, 0.6f, 0.41f), false);
+                    if (dog) Toon.Add(v, Ball(0.08f), fur.Darkened(0.3f), new Vector3(s * 0.17f, 0.57f, 0.22f)).Scale = new Vector3(0.5f, 1.3f, 0.8f);
+                    else Toon.Add(v, new PrismMesh { Size = new Vector3(0.12f, 0.14f, 0.05f) }, fur, new Vector3(s * 0.1f, 0.74f, 0.22f));
+                    foreach (var z in new[] { 0.1f, -0.2f })
+                        Toon.Add(v, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.05f, Height = 0.16f, RadialSegments = 6 }, fur.Darkened(0.1f), new Vector3(s * 0.11f, 0.08f, z));
+                }
+                var tail = new Node3D { Name = "Tail", Position = new Vector3(0, 0.32f, -0.32f) };
+                v.AddChild(tail);
+                Toon.Add(tail, new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.045f, Height = 0.28f, RadialSegments = 6 }, fur.Darkened(0.15f),
+                    new Vector3(0, 0.1f, -0.06f)).Rotation = new Vector3(dog ? -0.7f : -0.25f, 0, 0);
                 break;
             default: // sheep: a fluffy cloud with a little face
                 foreach (var (x, y, z) in new[] { (0f, 0.45f, 0f), (0.2f, 0.5f, 0.15f), (-0.2f, 0.5f, 0.15f), (0.2f, 0.48f, -0.18f), (-0.2f, 0.48f, -0.18f), (0f, 0.62f, 0f) })

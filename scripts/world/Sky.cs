@@ -25,11 +25,17 @@ public partial class Sky : Node
     public int Tomorrow; // the forecast: the weather the next day starts with (the host rolls it a day ahead)
     public int DayCount; // days since Spring 1, year 1
     public int Season => Calendar.Season(DayCount);
-    public bool Raining => Weather == 1;
+    public bool Raining => Weather is 1 or Storm;
+
+    /// Rare special days (about 1 in 14): they last the whole day. A storm counts as rain; a meteor shower is a clear day
+    /// whose night rains shooting stars (Events).
+    public const int Storm = 5, Fog = 6, Meteors = 7;
+    static readonly int[][] SeasonSpecials = { new[] { Storm, Fog, Meteors }, new[] { Storm, Meteors }, new[] { Storm, Fog, Meteors }, new[] { Fog, Meteors } };
+    const float SpecialChance = 0.07f;
 
     /// "Tomorrow: Rain. ..." for the request board.
     public string Forecast => L.T("Forecast_Line", Tomorrow == 0 ? L.T("Weather_Sunny") : WeatherNames[Tomorrow]) +
-                              (Tomorrow == 1 ? " " + L.T("Forecast_Rain") : "");
+                              (Tomorrow is 1 or Storm ? " " + L.T("Forecast_Rain") : "");
 
     /// Host: a new day began (after DayCount changed). Bool: the season changed too.
     public System.Action<bool>? DayStarted;
@@ -40,7 +46,8 @@ public partial class Sky : Node
     public readonly HashSet<long> Sleepers = new(); // host
     public readonly HashSet<long> InBed = new(); // everyone: who the host counts as in bed tonight
     readonly RandomNumberGenerator _rng = new();
-    double _syncT, _weatherT = 120;
+    double _syncT, _weatherT = 120, _boltT = 8;
+    float _flash; // lightning flash 0..1 (local)
     int _shownSeason = -1;
     CpuParticles3D _rain = null!, _petals = null!, _leaves = null!, _snow = null!, _fireflies = null!;
     Game G => GetParent<Game>();
@@ -105,7 +112,7 @@ public partial class Sky : Node
         if (Multiplayer.IsServer())
         {
             if (before < Calendar.Morning && Time >= Calendar.Morning) NewDay();
-            if ((_weatherT -= delta) <= 0)
+            if ((_weatherT -= delta) <= 0 && Weather < Storm) // special days keep their weather
             {
                 _weatherT = _rng.RandfRange(400, 800); // a few weather changes a day
                 var was = Weather;
@@ -121,7 +128,7 @@ public partial class Sky : Node
             }
         }
 
-        Apply();
+        Apply(delta);
     }
 
     int RollWeather(int season)
@@ -136,6 +143,11 @@ public partial class Sky : Node
         return table[0].Weather;
     }
 
+    /// Tomorrow's weather: now and then a special day, else the season's usual.
+    int RollDay(int season) => _rng.Randf() < SpecialChance
+        ? SeasonSpecials[season][_rng.RandiRange(0, SeasonSpecials[season].Length - 1)]
+        : RollWeather(season);
+
     /// Host: the clock passed 6:00, or everyone slept.
     void NewDay()
     {
@@ -143,7 +155,7 @@ public partial class Sky : Node
         DayCount++;
         Sleepers.Clear();
         Weather = Tomorrow;
-        Tomorrow = RollWeather(Calendar.Season(DayCount + 1));
+        Tomorrow = RollDay(Calendar.Season(DayCount + 1));
         _weatherT = _rng.RandfRange(400, 800); // a few weather changes a day
         GD.Print($"new day: {Calendar.Date(DayCount)}, {WeatherNames[Weather]}");
         Push();
@@ -156,7 +168,7 @@ public partial class Sky : Node
         DayCount = Mathf.Max(0, dayCount);
         Time = time is >= 0 and < 1 ? time : 0.3;
         Weather = RollWeather(Season);
-        Tomorrow = RollWeather(Calendar.Season(DayCount + 1));
+        Tomorrow = RollDay(Calendar.Season(DayCount + 1));
         Push();
     }
 
@@ -243,26 +255,29 @@ public partial class Sky : Node
 
     // ---------- visuals ----------
 
-    void Apply()
+    void Apply(double delta)
     {
         if (_shownSeason != Season || TownTree.Season != Season) ShowSeason();
         // inside a house room (a player's or a villager's): only the room, in a warm dark, like its own level
         var room = G.Players.GetNodeOrNull<Player>(Multiplayer.GetUniqueId().ToString()) is { } me && InRoom(me.GlobalPosition);
         var indoor = G.World.Level?.Indoor == true || room;
-        _rain.Emitting = !indoor && Weather == 1;
+        _rain.Emitting = !indoor && Raining;
         _petals.Emitting = !indoor && Weather == 2;
         _leaves.Emitting = !indoor && Weather == 3;
         _snow.Emitting = !indoor && Weather == 4;
         _fireflies.Emitting = !indoor && Season == 1 && Weather == 0 && Time is > 0.78 and < 0.97; // summer evenings
         Ambience(indoor, room);
+        Lightning(delta, !indoor);
         if (indoor && !room) return; // caves keep the lighting set in their scene
         var i = 1;
         while (Keys[i].T < Time) i++;
         var (a, b) = (Keys[i - 1], Keys[i]);
         var k = (float)((Time - a.T) / (b.T - a.T));
         var w = G.World;
-        var grey = Weather == 1 ? 0.35f : Weather == 4 ? 0.2f : 0;
-        w.Env.BackgroundColor = a.Sky.Lerp(b.Sky, k).Lerp(new Color("#9aa3b8"), grey);
+        var grey = Weather switch { 1 => 0.35f, Storm => 0.6f, Fog => 0.45f, 4 => 0.2f, _ => 0f };
+        w.Env.BackgroundColor = a.Sky.Lerp(b.Sky, k).Lerp(new Color(Weather == Storm ? "#6d7388" : "#9aa3b8"), grey).Lerp(Colors.White, _flash * 0.6f);
+        if (!w.Env.HasMeta("fog0")) w.Env.SetMeta("fog0", w.Env.FogDensity); // levels may share a cached Environment
+        w.Env.FogDensity = Weather == Fog && !room ? 0.05f : (float)w.Env.GetMeta("fog0"); // a fog day: the world fades out a few steps away
         w.Env.AmbientLightColor = a.Amb.Lerp(b.Amb, k);
         w.Env.FogLightColor = w.Env.BackgroundColor.Lerp(Colors.White, 0.3f); // haze follows the sky, dark at night
         if (room)
@@ -273,10 +288,20 @@ public partial class Sky : Node
         }
 
         w.Sun.LightColor = a.Sun.Lerp(b.Sun, k);
-        w.Sun.LightEnergy = Mathf.Lerp(a.Energy, b.Energy, k) * (1 - grey * 0.6f);
+        w.Sun.LightEnergy = Mathf.Lerp(a.Energy, b.Energy, k) * (1 - grey * 0.6f) + _flash * 2;
         // sun swings across the sky by day; at night the same light acts as soft moonlight from above
         var arc = (float)(Time * Mathf.Tau);
         w.Sun.Rotation = new Vector3(-Mathf.Lerp(0.5f, 1.3f, Mathf.Abs(Mathf.Sin(arc))), arc, 0);
+    }
+
+    /// Storms, outdoors (local, not synced: it's only a look): now and then a white flash and a rumble of thunder.
+    void Lightning(double delta, bool outside)
+    {
+        _flash = Mathf.Max(0, _flash - (float)delta * 5);
+        if (Weather != Storm || !outside || (_boltT -= delta) > 0) return;
+        _boltT = _rng.RandfRange(7, 20);
+        _flash = 1;
+        GetTree().CreateTimer(_rng.RandfRange(0.3f, 1.2f)).Timeout += () => Audio.Play("thunder", -4); // sound lags the light
     }
 
     /// Inside a house room (a player's or a villager's).
@@ -307,11 +332,11 @@ public partial class Sky : Node
     {
         var outside = !indoor;
         var snowy = Weather == 4 || G.World.Level?.SceneFilePath.EndsWith("Snowfield.tscn") == true;
-        Audio.Bed("rain", outside && Weather == 1, -10);
-        Audio.Bed("roof", room && Weather == 1, -12);
-        Audio.Bed("birds", outside && Time is > 0.24 and < 0.78 && Weather is 0 or 2 or 3 && !snowy, -12);
-        Audio.Bed("crickets", outside && Time is > 0.8 or < 0.2 && Season != 3 && Weather != 1 && !snowy, -16);
-        Audio.Bed("wind", outside && (snowy || Weather == 3), -14);
+        Audio.Bed("rain", outside && Raining, Weather == Storm ? -6 : -10);
+        Audio.Bed("roof", room && Raining, -12);
+        Audio.Bed("birds", outside && Time is > 0.24 and < 0.78 && Weather is 0 or 2 or 3 or Meteors && !snowy, -12);
+        Audio.Bed("crickets", outside && Time is > 0.8 or < 0.2 && Season != 3 && !Raining && !snowy, -16);
+        Audio.Bed("wind", outside && (snowy || Weather is 3 or Storm), -14);
         Audio.Bed("fire", room, -12);
         var level = G.World.Current;
         Audio.Music(room ? "home"
